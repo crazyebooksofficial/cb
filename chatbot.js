@@ -222,7 +222,7 @@
   }
 
   /* ---------- styles ---------- */
-  var ORANGE = "#f5a623";
+  var ORANGE = "var(--ac,#1FA5B3)";
   var CSS = `
   .cecb-fab{position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:7px;padding:7px 16px 7px 8px;border:0;border-radius:9999px;cursor:pointer;background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4338ca 100%);color:#fff;font:800 14px/1 Inter,system-ui,sans-serif;box-shadow:0 10px 26px rgba(49,46,129,.45),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .15s ease,box-shadow .15s ease}
   .cecb-fab:active{transform:scale(.94)}
@@ -250,7 +250,7 @@
   .cecb-mini{width:26px;height:26px;border-radius:50%;background:#111;border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:13px;overflow:hidden;flex:none}
   .cecb-mini img{width:100%;height:100%;object-fit:cover}
   .cecb-bub{max-width:80%;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.5;color:#111;background:#fff;border-bottom-left-radius:5px;white-space:pre-line;word-break:break-word;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-  .cecb-row.cecb-user .cecb-bub{background:${ORANGE};color:#1a1305;font-weight:600;border-bottom-left-radius:16px;border-bottom-right-radius:5px}
+  .cecb-row.cecb-user .cecb-bub{background:${ORANGE};color:#06262b;font-weight:600;border-bottom-left-radius:16px;border-bottom-right-radius:5px}
   .cecb-bub .cecb-act{display:inline-block;margin-top:7px;margin-right:6px;padding:5px 12px;border:0;border-radius:9999px;background:#111;color:#fff;font:800 11.5px Inter,system-ui,sans-serif;cursor:pointer}
   .cecb-bub .cecb-act:active{transform:scale(.94)}
   .cecb-typing{display:inline-flex;gap:4px;padding:4px 2px}
@@ -258,7 +258,7 @@
   .cecb-typing i:nth-child(2){animation-delay:.15s}.cecb-typing i:nth-child(3){animation-delay:.3s}
   @keyframes cecb-b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
   .cecb-chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 8px;flex:none;background:#000;border-top:1px solid rgba(255,255,255,.08)}
-  .cecb-chip{border:0;background:${ORANGE};color:#1a1305;border-radius:14px;padding:9px 16px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+  .cecb-chip{border:0;background:${ORANGE};color:#06262b;border-radius:14px;padding:9px 16px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
   .cecb-chip:active{transform:scale(.94)}
   .cecb-note{align-self:center;max-width:92%;text-align:center;font-size:11px;line-height:1.45;color:#9ca3af;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;margin:2px 0 4px}
   .cecb-privacy{flex:none;text-align:center;font-size:10.5px;line-height:1.4;color:#6b7280;background:#000;padding:6px 14px 4px}
