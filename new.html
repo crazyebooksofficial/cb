@@ -1380,6 +1380,23 @@ html[data-theme="dark"] #ceSeries .cs-cta{border-color:#fff}
 @media (min-width:640px){#ceSeries{max-width:640px;margin-left:auto;margin-right:auto}}
 @media (prefers-reduced-motion:reduce){#ceSeries .cs-card{transition:none}}
 </style>
+<style id="ce-restore-css">
+.ce-restore,.ce-save-ids{margin-top:14px;border:1px solid rgba(var(--ac-rgb),.4);border-radius:16px;padding:12px;background:rgba(var(--ac-rgb),.08);max-width:100%;overflow:hidden}
+.ce-restore summary{font-weight:900;font-size:.9rem;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.ce-rs-help{font-size:.78rem;margin:6px 0 8px;opacity:.8}
+.ce-rs-label{display:block;font-size:.72rem;font-weight:800;margin:8px 0 4px}
+.ce-rs-input{display:block;width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid rgba(var(--ac-rgb),.6);padding:8px 12px;font-size:16px;background:#fff;color:#0F2A30}
+html[data-theme="dark"] .ce-rs-input{background:#0F1636;color:#F1F7F8}
+.ce-rs-btn,.ce-sv-btn{min-height:44px;margin-top:12px;padding:8px 18px;border-radius:12px;border:2px solid #0E1B3D;background:var(--ce-teal-grad);color:#06222A;font-weight:900;font-size:.85rem;cursor:pointer}
+html[data-theme="dark"] .ce-rs-btn,html[data-theme="dark"] .ce-sv-btn{border-color:#fff}
+.ce-rs-btn[disabled]{opacity:.6}
+.ce-rs-msg{font-size:.8rem;margin-top:8px;min-height:1em;font-weight:700;overflow-wrap:anywhere}
+.ce-save-ids h4{font-size:.85rem;font-weight:900;margin:0 0 4px}
+.ce-save-ids p{font-size:.75rem;opacity:.8;margin:0 0 6px}
+.ce-sv-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ce-sv-id{font-family:ui-monospace,monospace;font-size:.72rem;overflow-wrap:anywhere;flex:1 1 100%}
+.ce-sv-btn{margin-top:0;min-height:40px;padding:6px 12px;font-size:.75rem}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -2106,6 +2123,17 @@ html[data-theme="dark"] #ceSeries .cs-cta{border-color:#fff}
           <button id="libraryTabDeclined" type="button" role="tab" aria-selected="false" class="ce-lib-tab">Declined</button>
         </div>
         <div id="libraryItems" class="mt-4 space-y-3"><p class="text-sm text-slate-500 ce-book-loading" role="status">Loading your library&#8230;</p></div>
+        <div id="ceSaveIds" class="ce-save-ids" hidden></div>
+        <details id="ceRestore" class="ce-restore">
+          <summary>Lost your books? Restore them</summary>
+          <p class="ce-rs-help">Enter the order ID from your order and the WhatsApp number you used. Your books come back on this device.</p>
+          <label class="ce-rs-label" for="ceRsId">Order ID</label>
+          <input id="ceRsId" class="ce-rs-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CEB-2026…">
+          <label class="ce-rs-label" for="ceRsPhone">WhatsApp number</label>
+          <input id="ceRsPhone" class="ce-rs-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210">
+          <button id="ceRsBtn" type="button" class="ce-rs-btn">Restore my books</button>
+          <p id="ceRsMsg" class="ce-rs-msg" role="status" aria-live="polite"></p>
+        </details>
       </div>
     </section>
 
@@ -6403,6 +6431,71 @@ html[data-theme="dark"] #ceSeries .cs-cta{border-color:#fff}
     @media (max-width:640px){ .ce-logo-flake { font-size:15px; right:1px; } }
   </style>
 
+<script id="ce-restore-js">
+(function(){
+  function $(i){return document.getElementById(i);}
+  var ID_RE=/^CEB-[0-9]{8}-[A-F0-9]{16}$/;
+  function msg(t,ok){var m=$('ceRsMsg');if(!m)return;m.textContent=t;m.style.color=ok?'#0a7d74':'#b91c1c';}
+  async function restore(){
+    var id=($('ceRsId').value||'').trim().toUpperCase(), ph=($('ceRsPhone').value||'').trim();
+    var digits=ph.replace(/\D/g,'');
+    if(!ID_RE.test(id)){msg('Check the order ID. It looks like CEB-20261201-XXXXXXXXXXXXXXXX.',false);return;}
+    if(digits.length<10){msg('Enter the full WhatsApp number you used for the order.',false);return;}
+    if(typeof supabase==='undefined'||!supabase){msg('Cannot reach the store right now. Try again in a minute.',false);return;}
+    var b=$('ceRsBtn');b.disabled=true;msg('Checking\u2026',true);
+    try{
+      var r=await supabase.rpc('restore_my_purchase',{p_purchase_id:id,p_phone:ph});
+      if(r.error){ if(/rate_limited/.test(r.error.message||'')) msg('Too many tries. Please wait an hour or message us on Telegram.',false); else msg('Could not restore right now. Try again in a minute.',false); return; }
+      var row=Array.isArray(r.data)?r.data[0]:r.data;
+      if(!row||!row.access_token){msg('No order found with that ID and number. Check both and try again.',false);return;}
+      rememberPurchaseReference(row.purchase_id,row.access_token);
+      $('ceRsPhone').value='';
+      msg('Done. Your books are back in My Books.',true);
+      if(typeof loadMyLibrary==='function') loadMyLibrary();
+    }catch(e){msg('Could not restore right now. Try again in a minute.',false);}
+    finally{b.disabled=false;}
+  }
+  $('ceRsBtn')&&$('ceRsBtn').addEventListener('click',restore);
+  function copy(text,btn){
+    var done=function(){var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1500);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}else fallback();
+    function fallback(){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}t.remove();}
+  }
+  function renderSave(){
+    var box=$('ceSaveIds');if(!box||typeof getStoredPurchaseReferences!=='function')return;
+    var refs=[];try{refs=getStoredPurchaseReferences();}catch(e){}
+    if(!refs.length){box.hidden=true;box.innerHTML='';return;}
+    var sig=refs.map(function(r){return r.purchaseId;}).join(',');
+    if(box.dataset.sig===sig)return; box.dataset.sig=sig;
+    box.hidden=false;box.innerHTML='';
+    var h=document.createElement('h4');h.textContent='Save your order ID';box.appendChild(h);
+    var p=document.createElement('p');p.textContent='Keep it safe. If you clear your browser or change phone, restore your books with this ID and your WhatsApp number.';box.appendChild(p);
+    refs.forEach(function(r){
+      var row=document.createElement('div');row.className='ce-sv-row';
+      var idEl=document.createElement('span');idEl.className='ce-sv-id';idEl.textContent=r.purchaseId;row.appendChild(idEl);
+      var b1=document.createElement('button');b1.type='button';b1.className='ce-sv-btn';b1.textContent='Copy order ID';b1.addEventListener('click',function(){copy(r.purchaseId,b1);});row.appendChild(b1);
+      var b2=document.createElement('button');b2.type='button';b2.className='ce-sv-btn';b2.textContent='Copy restore link';
+      b2.addEventListener('click',function(){var u=location.origin+location.pathname+'?restore='+encodeURIComponent(r.purchaseId+'.'+r.accessToken);copy(u,b2);});row.appendChild(b2);
+      box.appendChild(row);
+    });
+  }
+  var li=$('libraryItems');
+  if(li){new MutationObserver(renderSave).observe(li,{childList:true});}
+  renderSave();
+  /* restore link: ?restore=ID.TOKEN saves the order on this device, then opens Library */
+  try{
+    var q=new URLSearchParams(location.search).get('restore');
+    if(q){
+      var parts=q.split('.');
+      if(parts.length===2&&ID_RE.test(parts[0])&&/^[a-f0-9]{64}$/.test(parts[1])){
+        rememberPurchaseReference(parts[0],parts[1]);
+        history.replaceState(null,'',location.pathname+location.hash);
+        setTimeout(function(){ if(typeof openMyLibrary==='function') openMyLibrary(); },1200);
+      }
+    }
+  }catch(e){}
+})();
+</script>
 <script id="ce-snow-js">
 (function(){
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
