@@ -1643,11 +1643,23 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
       #bookDetailsModal .ce-detail-panel { transition:none; }
     }
   </style>
+
+  <style id="winter-sale-css">
+    #ceSaleStrip, .ce-sale-chip { display:none; }
+    html[data-ce-sale="on"] #ceSaleStrip { display:block; }
+    html[data-ce-sale="on"] .ce-sale-chip { display:inline-flex; }
+    html:not([data-ce-view="home"]) #ceSaleStrip { display:none !important; }
+    #ceSaleStrip { background:linear-gradient(90deg,#0b3b3a,#0f5b57 55%,#0b3b3a); color:#e8fffb; border-bottom:1px solid rgba(var(--ac-rgb),.45); }
+    #ceSaleStrip .ce-sale-in { max-width:80rem; margin:0 auto; padding:.5rem 1rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.35rem .8rem; font-size:.78rem; font-weight:700; text-align:center; }
+    #ceSaleStrip b { color:#7ff3e4; letter-spacing:.12em; text-transform:uppercase; font-size:.68rem; font-weight:900; }
+    #ceSaleStrip a { color:#0b2a29; background:#7ff3e4; border-radius:999px; padding:.22rem .7rem; font-weight:900; font-size:.72rem; text-decoration:none; }
+    .ce-sale-chip { align-items:center; gap:.3rem; margin-top:.4rem; padding:.18rem .55rem; border-radius:8px; font-size:.7rem; font-weight:900; letter-spacing:.03em; color:#0b2a29; background:#7ff3e4; width:fit-content; }
+  </style>
   <header class="ce-glass-bar ce-banner" id="ceBanner">
     <div class="ce-banner-inner mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <a href="#home" id="siteLogoLink" class="ce-banner-logo" aria-label="Crazy E-Book home">
         <img src="img/logo-crazy-badge.png" alt="Crazy E-Books" class="site-logo-light" width="76" height="76" fetchpriority="high" />
-        <img src="img/logo-crazy-badge.png" alt="" aria-hidden="true" class="site-logo-dark" width="76" height="76" fetchpriority="high" />
+        <img src="img/logo-crazy-badge.png" alt="" aria-hidden="true" class="site-logo-dark" width="76" height="76" fetchpriority="high" /><span class="ce-logo-flake" aria-hidden="true">&#10052;</span>
       </a>
       <div class="ce-banner-copy">
         <div id="siteBrand" class="ce-banner-title">Crazy E-Book</div>
@@ -1660,6 +1672,7 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
       </div>
     </div>
   </header>
+  <div id="ceSaleStrip" role="note" aria-label="Winter sale"><div class="ce-sale-in"><b>Winter sale</b><span>20% off every book, 1 Dec to 28 Feb</span><a href="#books">Shop the sale</a></div></div>
 
   <div class="ce-deskbar hidden lg:block">
     <nav class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2 sm:px-6 lg:px-8" aria-label="Desktop navigation">
@@ -1759,7 +1772,7 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
     <section id="deepOffer" class="deep-promo promo-carousel" aria-label="Offers and new books" aria-roledescription="carousel">
       <div class="promo-viewport" id="promoViewport">
         <div class="promo-track" id="promoTrack">
-          <div class="promo-slide active" role="group" aria-roledescription="slide" aria-label="New self improvement books, slide 1 of 4">
+          <div class="promo-slide active" role="group" aria-roledescription="slide" aria-label="New self improvement books">
             <div class="deep-promo-card promo-si-card">
               <p class="deep-promo-kicker promo-si-kicker">2 new books · Self Improvement</p>
               <div class="promo-si-books">
@@ -1789,7 +1802,7 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
               <p class="deep-promo-note">₹69 = both languages of ONE book. Choose on the book card.</p>
             </div>
           </div>
-          <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="Free samples, slide 2 of 4">
+          <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="Free samples">
             <div class="deep-promo-card promo-poster-card">
               <img src="img/promo-sample.webp" width="1080" height="1350" loading="lazy" alt="Poster: Read the book before you buy - free sample PDF with every book">
               <div class="promo-poster-text">
@@ -1802,7 +1815,7 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
               </div>
             </div>
           </div>
-          <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="Hindi and English editions, slide 3 of 4">
+          <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="Hindi and English editions">
             <div class="deep-promo-card promo-poster-card">
               <img src="img/promo-bilingual.webp" width="1080" height="1350" loading="lazy" alt="Poster: Hindi and English editions of the same book, side by side">
               <div class="promo-poster-text">
@@ -1815,13 +1828,16 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
               </div>
             </div>
           </div>
-          <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="Ask assistant help, slide 4 of 4">
-            <div class="deep-promo-card promo-ask-card">
-              <div class="promo-poster-text">
-                <span class="promo-ask-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
-                <p class="deep-promo-kicker">Meet Crazy Bot</p>
+          <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="Ask assistant help">
+            <div class="deep-promo-card promo-ask-card promo-bot-card">
+              <div class="promo-bot">
+                <img class="promo-bot-img" src="img/chatbot-avatar.png" width="96" height="96" loading="lazy" alt="Crazy Bot, the store's AI assistant">
+                <p class="deep-promo-kicker">Meet Crazy Bot, our AI helper</p>
                 <h2 class="deep-promo-title">Questions? Just tap Ask</h2>
-                <p class="deep-promo-text">The mint Ask button on the Home page opens Crazy Bot. Ask about books, prices, offers, payment or delivery - it answers instantly, any time.</p>
+                <ul class="promo-bot-list">
+                  <li><b>What it does:</b> answers instantly about books, prices, offers, payment and delivery.</li>
+                  <li><b>What it is for:</b> quick help any time, so you do not have to wait for a reply. It can also send a call request to the team.</li>
+                </ul>
                 <div class="deep-promo-row">
                   <button type="button" class="deep-promo-btn" id="promoAskCta">Try Ask now</button>
                 </div>
@@ -1857,6 +1873,7 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
           }
         }
         function go(k) {
+          n = slides.length; dots = Array.prototype.slice.call(document.querySelectorAll(".promo-dot"));
           i = ((k % n) + n) % n;
           track.style.transform = "translateX(" + (-i * 100) + "%)";
           for (var j = 0; j < n; j++) {
@@ -1897,6 +1914,7 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
         });
         viewport.addEventListener("pointercancel", function () { touchX = null; start(); });
         if (reduce.addEventListener) reduce.addEventListener("change", function () { stop(); start(); });
+        window.cePromoGo = go;
         go(0); start();
       })();
     </script>
@@ -3202,7 +3220,7 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
             <p class="book-category mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">${escapeHtml(book.category || 'Digital Book')}</p>
             <h3 class="mt-2 break-words text-base font-black tracking-tight sm:text-lg">${escapeHtml(editionSiblings(book).length && book.editionTitle ? book.editionTitle : book.title)}</h3>
             <div class="book-price-line mt-2">${offText ? `<span class="ce-off-pct"${editionMode ? ` data-edition-off="${escapeHtml(book.id)}"` : ''}>${offText}</span>` : (editionMode ? `<span class="ce-off-pct" data-edition-off="${escapeHtml(book.id)}" hidden></span>` : '')}<span class="ce-price-now"><span class="book-price text-xl font-black text-slate-950" ${editionSiblings(book).length ? `data-edition-price="${escapeHtml(book.id)}"` : ''}>${editionSiblings(book).length ? editionPriceText(book) : money(book.price)}</span>${editionSiblings(book).length ? `<span class="book-mrp" data-edition-mrp="${escapeHtml(book.id)}">${editionMrpText(book)}</span>` : (Number(book.mrp) > Number(book.price) && Number.isFinite(Number(book.mrp)) ? `<span class="book-mrp" aria-label="MRP ${money(book.mrp)}">${money(book.mrp)}</span>` : '')}</span></div>
-            ${editionPickerHtml(book)}
+            ${saleChipHtml(book)}${editionPickerHtml(book)}
             <div class="book-actions mt-3 grid grid-cols-2 gap-2">
               ${editionSiblings(book).length ? `<div data-edition-sample="${escapeHtml(book.id)}">${editionSampleInner(book, false)}</div>` : sample ? `<a href="${escapeHtml(sample)}" target="_blank" rel="noopener noreferrer" class="sample-btn rounded-xl border border-amber-400 px-2 py-2.5 text-center text-xs font-extrabold leading-tight text-amber-700 transition hover:border-amber-500 hover:bg-amber-50">Free<br>Sample</a>` : `<button type="button" disabled title="Sample unavailable for this book" aria-label="Sample unavailable for ${escapeHtml(book.title)}" class="sample-btn cursor-not-allowed rounded-xl border border-slate-300 px-2 py-2.5 text-xs font-extrabold text-slate-400 opacity-60">No sample</button>`}
               <button type="button" data-add-cart="${escapeHtml(book.id)}" aria-label="Add ${escapeHtml(book.title)} to cart" class="add-cart-btn rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-2.5 text-[10px] font-extrabold text-indigo-800">+ Add to Cart</button>
@@ -3416,7 +3434,14 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
       document.getElementById("checkoutStepDetails").classList.toggle("hidden", step !== 1);
       document.getElementById("checkoutStepReview").classList.toggle("hidden", step !== 2);
       document.getElementById("checkoutStepLabel").textContent = step === 1 ? "Step 1 of 3 · Your details" : "Step 2 of 3 · Review";
+      let saleApplied = false;
+      if (step === 1) saleAutoDone = false;
+      if (step === 2 && SALE.live && !saleAutoDone) {
+        saleAutoDone = true;
+        if (!checkoutBundle && !activeCouponCode && saleInWindow()) { activeCouponCode = SALE.code; activeCouponPercent = SALE.pct; discountMode = 'coupon'; saleApplied = true; }
+      }
       if (step === 2) renderCheckoutReview();
+      if (saleApplied) showCouponStatus('\u2713 Winter sale applied \u00b7 ' + SALE.pct + '% off', true);
     }
     function goCheckoutReview() {
       const err = document.getElementById("detailsError"); err.classList.add("hidden");
@@ -3858,6 +3883,50 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
     const COMBO_COUPON_STACK = false;
     let activeCouponCode = null;
     let activeCouponPercent = 0;
+
+    /* ---- Winter sale: 20% off all books, 1 Dec 2026 to 28 Feb 2027 (IST) ----
+       The discount itself is the server coupon WINTER20 (price is computed by Supabase, never by this page).
+       Sale UI and auto-apply switch on only if validate_coupon confirms WINTER20 is valid at 20%, inside the date window.
+       ?salepreview=1 shows the sale UI only (no auto-apply), for previews. */
+    const SALE = { code: 'WINTER20', pct: 20, start: Date.parse('2026-12-01T00:00:00+05:30'), end: Date.parse('2027-03-01T00:00:00+05:30'), live: false };
+    let saleAutoDone = false;
+    function saleInWindow() { const n = Date.now(); return n >= SALE.start && n < SALE.end; }
+    function saleChipHtml(book) {
+      if (!book || book.free || !(Number(book.price) > 0)) return '';
+      return '<span class="ce-sale-chip">Winter sale: ' + SALE.pct + '% off</span>';
+    }
+    function saleAddSlide() {
+      const track = document.getElementById('promoTrack'); if (!track || document.getElementById('promoSaleSlide')) return;
+      const slide = document.createElement('div');
+      slide.className = 'promo-slide'; slide.id = 'promoSaleSlide';
+      slide.setAttribute('role', 'group'); slide.setAttribute('aria-roledescription', 'slide'); slide.setAttribute('aria-label', 'Winter sale');
+      slide.innerHTML = '<div class="deep-promo-card promo-ask-card promo-sale-card"><div class="promo-poster-text"><p class="deep-promo-kicker">Winter sale \u00b7 1 Dec to 28 Feb</p><h2 class="deep-promo-title">20% off every book</h2><p class="deep-promo-text">Programming guides, comics and self-improvement books. The discount is applied automatically at checkout, no code needed.</p><div class="deep-promo-row"><a class="deep-promo-btn" href="#books">Shop the sale</a></div><p class="deep-promo-note">Sale price replaces other offers (3-book bundle, combo): the better one for you is used. Ends 28 February.</p></div></div>';
+      track.insertBefore(slide, track.firstChild);
+      const dotsBox = document.querySelector('.promo-dots');
+      if (dotsBox) { const d = document.createElement('button'); d.type = 'button'; d.className = 'promo-dot'; d.setAttribute('aria-label', 'Winter sale'); d.setAttribute('aria-current', 'false'); d.addEventListener('click', () => window.cePromoGo && window.cePromoGo(0)); dotsBox.insertBefore(d, dotsBox.firstChild); }
+      track.querySelectorAll('.promo-slide').forEach(() => {});
+      if (window.cePromoGo) window.cePromoGo(0);
+    }
+    function saleShow(on) {
+      document.documentElement.setAttribute('data-ce-sale', on ? 'on' : 'off');
+      if (on) saleAddSlide();
+    }
+    (function initSale() {
+      const preview = /[?&]salepreview=1(&|$)/.test(location.search);
+      if (!preview && !saleInWindow()) return;
+      if (preview) saleShow(true);
+      let tries = 0;
+      const timer = setInterval(async () => {
+        if (++tries > 60) { clearInterval(timer); return; }
+        if (!supabaseReady || !supabase) return;
+        clearInterval(timer);
+        try {
+          const { data, error } = await supabase.rpc('validate_coupon', { p_code: SALE.code });
+          const row = Array.isArray(data) ? data[0] : data;
+          if (!error && row && row.status === 'valid' && Number(row.discount_percent) === SALE.pct && saleInWindow()) { SALE.live = true; saleShow(true); }
+        } catch (e) { /* no sale UI if the coupon cannot be confirmed */ }
+      }, 500);
+    })();
     const CART_KEY = "crazyebook-cart-v1";
     let cartItems = loadCart();
     let detailsBookId = null;
@@ -6217,6 +6286,72 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
     })();
   </script>
   <script src="chatbot.js?v=17" defer></script>
+
+  <style id="ce-dec1-css">
+    /* Ask slide: full width, centred, with the bot image */
+    .promo-bot-card { display:block !important; grid-template-columns:1fr !important; padding:1.1rem 1rem !important; }
+    .promo-bot { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.4rem; width:100%; }
+    .promo-bot-img { width:96px; height:96px; border-radius:50%; object-fit:cover; border:3px solid var(--ac); box-shadow:0 8px 20px rgba(0,0,0,.18); }
+    .promo-bot .deep-promo-title, .promo-bot .deep-promo-kicker { margin-top:0; }
+    .promo-bot-list { list-style:none; margin:.2rem 0 0; padding:0; display:grid; gap:.5rem; text-align:left; font-size:.82rem; line-height:1.45; }
+    .promo-bot-list li { padding:.55rem .7rem; border-radius:.8rem; background:rgba(var(--ac-rgb),.16); }
+    .promo-bot-list b { font-weight:900; }
+    /* Home: remove the 3D-book / featured box */
+    #heroSection .hero-showcase, .featured-book-panel { display:none !important; }
+    /* Light theme: one light mint-blue background everywhere, no white strips */
+    html[data-theme="light"], html[data-theme="light"] body { background:#e1f4f3 !important; background-image:none !important; }
+    html[data-theme="light"] #heroSection { background:transparent !important; }
+    html[data-theme="light"] #heroSection > .absolute { display:none !important; }
+    html[data-theme="light"] #siteFooter { background:#d2edeb !important; background-image:none !important; }
+    html[data-theme="light"] main, html[data-theme="light"] .ce-win-titlebar { background:transparent !important; }
+    /* Settings: every section always open, nothing to collapse, no close X */
+    #settingsWin .ce-set-panel { display:block !important; }
+    #settingsWin [data-ce-acc] { pointer-events:none; cursor:default; }
+    #settingsWin [data-ce-acc] .ce-set-chev { display:none !important; }
+    #settingsWin .ce-xwrap { display:none !important; }
+    /* Help buttons: mint, not purple */
+    #ceHelpPanel .bg-indigo-600, #ceHelpPanel #ceRequestCall { background:var(--ac) !important; color:#0b2a29 !important; border-color:#0b2a29 !important; }
+    /* Header credits readable */
+    html[data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub { color:#EAF6F8 !important; opacity:1 !important; font-weight:700 !important; }
+  </style>
+
+  <style id="ce-snow-css">
+    #ceSaleStrip .ce-sale-in { flex-wrap:nowrap !important; padding:.18rem .6rem !important; gap:.5rem !important; font-size:.72rem !important; line-height:1.2; white-space:nowrap; }
+    #ceSaleStrip b { font-size:.62rem !important; }
+    #ceSaleStrip a { padding:.12rem .55rem !important; font-size:.66rem !important; }
+    #ceSnow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:9999; }
+    .ce-banner-logo { position:relative; }
+    .ce-logo-flake { position:absolute; top:-1px; right:3px; font-size:20px; line-height:1; color:#5cc8ff; text-shadow:0 0 6px #2f9bff, 0 0 2px #fff; pointer-events:none; z-index:2; }
+    @media (max-width:640px){ .ce-logo-flake { font-size:15px; right:1px; } }
+  </style>
+
+<script id="ce-snow-js">
+(function(){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c=document.createElement('canvas'); c.id='ceSnow'; c.setAttribute('aria-hidden','true'); document.body.appendChild(c);
+  var x=c.getContext('2d'), W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,2), flakes=[], run=true;
+  function size(){ W=innerWidth; H=innerHeight; c.width=W*dpr; c.height=H*dpr; x.setTransform(dpr,0,0,dpr,0,0); }
+  size(); addEventListener('resize',size);
+  var N=W<640?26:44;
+  for(var i=0;i<N;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:2+Math.random()*3.5,v:.35+Math.random()*.7,p:Math.random()*6.28,s:.4+Math.random()*.8,a:.45+Math.random()*.45,t:Math.random()<.5});
+  function arm(f){ x.beginPath(); for(var k=0;k<3;k++){var a=k*Math.PI/3; x.moveTo(f.x-Math.cos(a)*f.r,f.y-Math.sin(a)*f.r); x.lineTo(f.x+Math.cos(a)*f.r,f.y+Math.sin(a)*f.r);} x.stroke(); }
+  function tick(){
+    if(!run) return;
+    x.clearRect(0,0,W,H);
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    for(var i=0;i<flakes.length;i++){ var f=flakes[i];
+      f.y+=f.v; f.p+=.015*f.s; f.x+=Math.sin(f.p)*.4;
+      if(f.y>H+8){ f.y=-8; f.x=Math.random()*W; }
+      x.globalAlpha=f.a;
+      if(f.t){ x.strokeStyle=dark?'#cfeeff':'#4fb6e8'; x.lineWidth=1.2; arm(f); }
+      else { x.fillStyle=dark?'#ffffff':'#7fc9ee'; x.beginPath(); x.arc(f.x,f.y,f.r*.5,0,6.28); x.fill(); }
+    }
+    requestAnimationFrame(tick);
+  }
+  document.addEventListener('visibilitychange',function(){ run=!document.hidden; if(run) requestAnimationFrame(tick); });
+  requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>
 
