@@ -2190,8 +2190,8 @@ html[data-theme="dark"] .ce-rs-btn,html[data-theme="dark"] .ce-sv-btn{border-col
           </div>
           <div class="mt-3 flex items-center gap-3">
             <span class="text-[11px] font-bold opacity-60">Volume</span>
-            <input id="ceSoundVol" type="range" min="0" max="100" step="5" value="60" class="flex-1" aria-label="Sound volume">
-            <span id="ceSoundVolVal" class="text-[11px] font-black" style="min-width:36px;text-align:right">60%</span>
+            <input id="ceSoundVol" type="range" min="0" max="100" step="5" value="45" class="flex-1" aria-label="Sound volume">
+            <span id="ceSoundVolVal" class="text-[11px] font-black" style="min-width:36px;text-align:right">45%</span>
           </div>
         </div>
       </div>
@@ -5789,10 +5789,10 @@ html[data-theme="dark"] .ce-rs-btn,html[data-theme="dark"] .ce-sv-btn{border-col
     /* v66 (Akki): the old tap.wav felt sharp and harsh. Soft calm chime instead -
        a gentle sine "bubble": no sharp attack, low gain, quick smooth decay.
        Synthesized with Web Audio, so no audio file is needed. */
-    var soundOn = true, actx, soundStyle = 'chime', soundVol = 60;
+    var soundOn = true, actx, soundStyle = 'drop', soundVol = 45;
     try { soundOn = localStorage.getItem('ce-sound-v1') !== '0'; } catch (e) {}
-    try { soundStyle = localStorage.getItem('ce-sound-style-v1') || 'chime'; } catch (e) {}
-    try { soundVol = Math.max(0, Math.min(100, parseInt(localStorage.getItem('ce-sound-vol-v1') || '60', 10) || 0)); } catch (e) {}
+    try { soundStyle = localStorage.getItem('ce-sound-style-v1') || 'drop'; } catch (e) {}
+    try { soundVol = Math.max(0, Math.min(100, parseInt(localStorage.getItem('ce-sound-vol-v1') || '45', 10) || 0)); } catch (e) {}
     function playTap() {
       if (!soundOn) return;
       try {
