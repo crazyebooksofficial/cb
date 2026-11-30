@@ -1349,6 +1349,37 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
 </style>
 <style id="ce-nobubble">html[data-nav-style="pill"] .ce-bottom-nav{bottom:calc(6px + env(safe-area-inset-bottom,0px)) !important;padding-bottom:8px !important;padding-top:8px !important;}
 .ce-bn-glow{background:transparent !important;box-shadow:none !important;}</style>
+<style id="ce-series">
+#ceSeries{margin:0 0 18px;border-radius:26px;padding:14px 12px 16px;overflow:hidden;position:relative;border:1px solid rgba(var(--ac-rgb),.4);background:radial-gradient(120% 70% at 50% 0%,rgba(20,216,196,.22),transparent 65%),linear-gradient(180deg,#E8F6F8,#D2ECF0);box-shadow:0 10px 26px rgba(44,109,116,.16);max-width:100%}
+html[data-theme="dark"] #ceSeries{background:radial-gradient(120% 70% at 50% 0%,rgba(31,165,179,.30),transparent 65%),linear-gradient(180deg,#141B45,#0C1230);border-color:rgba(255,255,255,.14);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#ceSeries .cs-tabs{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
+#ceSeries .cs-tab{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid rgba(var(--ac-rgb),.5);background:rgba(255,255,255,.55);color:#0F2A30;font-size:12px;font-weight:800;cursor:pointer}
+html[data-theme="dark"] #ceSeries .cs-tab{background:rgba(255,255,255,.07);color:#DCEBEE}
+#ceSeries .cs-tab[aria-selected="true"]{background:var(--ce-teal-grad);color:#06222A;border-color:transparent}
+#ceSeries .cs-stage{position:relative;width:100%;height:clamp(190px,56vw,250px);margin:8px 0 4px}
+#ceSeries .cs-set{position:absolute;inset:0}
+#ceSeries .cs-set[hidden]{display:none}
+#ceSeries .cs-card{position:absolute;bottom:6%;left:50%;width:27%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.75);box-shadow:0 10px 22px rgba(0,0,0,.35);background:#101636;transform-origin:50% 100%;transition:transform .35s ease}
+#ceSeries .cs-card img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+#ceSeries .cs-prog .cs-card img{object-position:50% 62%}
+#ceSeries .cs-card:nth-of-type(1){transform:translateX(calc(-50% - 112%)) rotate(-14deg);z-index:1;bottom:2%}
+#ceSeries .cs-card:nth-of-type(2){transform:translateX(calc(-50% - 58%)) rotate(-7deg);z-index:2;bottom:5%}
+#ceSeries .cs-card:nth-of-type(3){transform:translateX(-50%) scale(1.14);z-index:5;bottom:9%;border-color:#fff}
+#ceSeries .cs-card:nth-of-type(4){transform:translateX(calc(-50% + 58%)) rotate(7deg);z-index:2;bottom:5%}
+#ceSeries .cs-card:nth-of-type(5){transform:translateX(calc(-50% + 112%)) rotate(14deg);z-index:1;bottom:2%}
+#ceSeries .cs-badge{position:absolute;left:50%;top:2%;transform:translateX(-50%);z-index:8;padding:5px 12px;border-radius:999px;background:#0E1B3D;color:#fff;border:1.5px solid #8EE6F0;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+#ceSeries .cs-copy{text-align:center;padding:0 4px}
+#ceSeries .cs-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#0a7d74}
+html[data-theme="dark"] #ceSeries .cs-kicker{color:#7FE3EE}
+#ceSeries .cs-title{margin:2px 0 0;font-size:1.25rem;line-height:1.2;font-weight:900;color:#0F2A30}
+html[data-theme="dark"] #ceSeries .cs-title{color:#F1F7F8}
+#ceSeries .cs-sub{margin:4px auto 10px;max-width:30ch;font-size:.82rem;line-height:1.35;color:#3B5359}
+html[data-theme="dark"] #ceSeries .cs-sub{color:#BFD0D2}
+#ceSeries .cs-cta{min-height:44px;padding:8px 20px;border-radius:14px;border:2px solid #0E1B3D;background:var(--ce-teal-grad);color:#06222A;font-weight:900;font-size:.9rem;cursor:pointer}
+html[data-theme="dark"] #ceSeries .cs-cta{border-color:#fff}
+@media (min-width:640px){#ceSeries{max-width:640px;margin-left:auto;margin-right:auto}}
+@media (prefers-reduced-motion:reduce){#ceSeries .cs-card{transition:none}}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -1722,6 +1753,51 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
         </div>
     </section>
     <section id="featuredBook" class="mx-auto max-w-7xl px-4 pb-2 pt-2 sm:px-6 lg:px-8" aria-label="Featured book">
+<div id="ceSeries" aria-label="Featured book series">
+  <div class="cs-tabs" role="tablist">
+    <button type="button" class="cs-tab" role="tab" aria-selected="true" data-cs="si">Self Improvement</button>
+    <button type="button" class="cs-tab" role="tab" aria-selected="false" data-cs="prog">Programming</button>
+  </div>
+  <div class="cs-stage">
+    <div class="cs-set cs-si" data-cs-set="si"><span class="cs-badge">&#128081; New series</span>
+      <div class="cs-card"><img src="covers/self-improvement-comparison-en-cover.webp" alt="The Comparison Trap cover" loading="lazy" width="640" height="854"></div>
+      <div class="cs-card"><img src="covers/self-improvement-en-cover.webp" alt="Not Tomorrow, Today cover" loading="lazy" width="480" height="640"></div>
+      <div class="cs-card"><img src="covers/motivational-en-cover.webp" alt="Being Alone, Connecting with Yourself cover" loading="lazy" width="480" height="640"></div>
+      <div class="cs-card"><img src="covers/self-improvement-discipline-en-cover.webp" alt="Motivation Fades, Discipline Stays cover" loading="lazy" width="640" height="854"></div>
+      <div class="cs-card"><img src="covers/self-improvement-small-habits-en-cover.webp" alt="Small Habits, Big Changes cover" loading="lazy" width="640" height="854"></div>
+    </div>
+    <div class="cs-set cs-prog" data-cs-set="prog" hidden><span class="cs-badge">&#128081; Top Best Seller</span>
+      <div class="cs-card"><img src="covers/css30.webp" alt="CSS 30-day plan cover" loading="lazy" width="480" height="1201"></div>
+      <div class="cs-card"><img src="covers/cpp30.webp" alt="C++ 30-day plan cover" loading="lazy" width="480" height="1200"></div>
+      <div class="cs-card"><img src="covers/p30d-cover.webp" alt="Python 30-day plan cover" loading="lazy" width="480" height="742"></div>
+      <div class="cs-card"><img src="covers/j30.webp" alt="Java 30-day plan cover" loading="lazy" width="480" height="777"></div>
+      <div class="cs-card"><img src="covers/js30.webp" alt="JavaScript 30-day plan cover" loading="lazy" width="480" height="1200"></div>
+    </div>
+  </div>
+  <div class="cs-copy">
+    <div class="cs-kicker" id="csKicker">New series</div>
+    <h2 class="cs-title" id="csTitle">Self Improvement books</h2>
+    <p class="cs-sub" id="csSub">Short, honest guides in Hindi and English. Start small, change daily.</p>
+    <button type="button" class="cs-cta" id="csCta">See the series</button>
+  </div>
+</div>
+<script>
+(function(){
+  var root=document.getElementById('ceSeries'); if(!root) return;
+  var INFO={si:{k:'New series',t:'Self Improvement books',s:'Short, honest guides in Hindi and English. Start small, change daily.',b:'See the series',c:'Self Improvement'},
+            prog:{k:'30-day plans',t:'Programming for beginners',s:'Learn one language in 30 days, with a free sample first.',b:'Browse programming books',c:'Programming language'}};
+  function show(key){
+    root.querySelectorAll('.cs-tab').forEach(function(b){b.setAttribute('aria-selected',b.dataset.cs===key?'true':'false');});
+    root.querySelectorAll('[data-cs-set]').forEach(function(s){s.hidden=s.dataset.csSet!==key;});
+    var i=INFO[key]; document.getElementById('csKicker').textContent=i.k; document.getElementById('csTitle').textContent=i.t; document.getElementById('csSub').textContent=i.s; document.getElementById('csCta').textContent=i.b; root.dataset.cur=key;
+  }
+  root.querySelectorAll('.cs-tab').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.cs);});});
+  document.getElementById('csCta').addEventListener('click',function(){
+    var c=INFO[root.dataset.cur||'si'].c; var t=document.querySelector('[data-ce-category="'+c+'"]'); if(t) t.click();
+  });
+  root.dataset.cur='si';
+})();
+</script>
       <div class="featured-book-panel hero-showcase">
 
           <div id="heroScene" class="hero-scene" aria-label="Interactive 3D ebook model">
