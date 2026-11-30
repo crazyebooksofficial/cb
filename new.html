@@ -1347,44 +1347,6 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
 /* v115: restore original nav height and extend the desktop pill horizontally for corner clearance */
 @media (min-width: 1024px) { .ce-bottom-nav { padding-left: 28px !important; padding-right: 28px !important; } }
 </style>
-  <style id="ce-motion">
-    /* Smooth, subtle motion layer. All of it switches off under prefers-reduced-motion. */
-    @media (prefers-reduced-motion: no-preference) {
-      @keyframes ceMotionRise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-      @keyframes ceMotionFade { from { opacity:0; } to { opacity:1; } }
-      @keyframes ceMotionPop { from { opacity:0; transform:scale(.97); } to { opacity:1; transform:none; } }
-      /* buttons and links: quick, smooth state changes */
-      button, a.rounded-xl, a.rounded-2xl, a.rounded-full, .deep-promo-btn, .category-btn, .ce-tile, .book-card, input, select, textarea {
-        transition-property:transform, box-shadow, background-color, border-color, color, filter, opacity;
-        transition-duration:.18s; transition-timing-function:cubic-bezier(.2,.7,.2,1);
-      }
-      button:active:not(:disabled), a.rounded-xl:active, a.rounded-2xl:active, .deep-promo-btn:active, .category-btn:active, .ce-tile:active { transform:scale(.97); transition-duration:.08s; }
-      @media (hover:hover) {
-        button:hover:not(:disabled):not(.promo-dot):not(.promo-arrow), a.rounded-xl:hover, a.rounded-2xl:hover, .deep-promo-btn:hover { filter:brightness(1.05); }
-        .book-card { transition-duration:.22s; }
-        .book-card:hover { transform:translateY(-3px); box-shadow:0 14px 30px rgba(15,60,70,.16); }
-        .ce-tile:hover { transform:translateY(-2px) scale(1.03); }
-      }
-      /* card entrances (short stagger on the first row or two) */
-      .book-card, .ce-tile, .deep-promo-card, #featuredBook > *, #bundleSection > *, .ce-win .rounded-2xl { animation:ceMotionRise .42s cubic-bezier(.2,.7,.2,1) backwards; }
-      .book-card:nth-child(2), .ce-tile:nth-child(2) { animation-delay:.05s; }
-      .book-card:nth-child(3), .ce-tile:nth-child(3) { animation-delay:.1s; }
-      .book-card:nth-child(4), .ce-tile:nth-child(4) { animation-delay:.15s; }
-      .book-card:nth-child(n+5), .ce-tile:nth-child(n+5) { animation-delay:.2s; }
-      /* page / window transitions */
-      .ce-win:not(.hidden) { animation:ceMotionRise .3s cubic-bezier(.2,.7,.2,1) backwards; }
-      #home { animation:ceMotionFade .35s ease backwards; }
-      .promo-slide.active .deep-promo-card { animation:ceMotionPop .4s ease backwards; }
-      /* sections ease in as the page loads */
-      #categoryTiles, #deepOffer, #books, #authors { animation:ceMotionFade .5s ease backwards; }
-      /* dots, switches, chips */
-      .promo-dot, .review-dot { transition:transform .2s ease, width .25s ease, background-color .2s ease; }
-      details > summary { transition:color .18s ease; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
-    }
-  </style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
