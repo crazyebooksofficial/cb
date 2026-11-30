@@ -1347,6 +1347,8 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
 /* v115: restore original nav height and extend the desktop pill horizontally for corner clearance */
 @media (min-width: 1024px) { .ce-bottom-nav { padding-left: 28px !important; padding-right: 28px !important; } }
 </style>
+<style id="ce-nobubble">html[data-nav-style="pill"] .ce-bottom-nav{bottom:calc(6px + env(safe-area-inset-bottom,0px)) !important;padding-bottom:8px !important;padding-top:8px !important;}
+.ce-bn-glow{background:transparent !important;box-shadow:none !important;}</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -6374,6 +6376,50 @@ html[data-ui-theme="bento"][data-theme="dark"] #bookDetailsModal .ce-detail-fact
     #ceSaleStrip .ce-sale-in { flex-wrap:wrap !important; white-space:normal !important; max-width:100%; box-sizing:border-box; padding:.3rem .6rem !important; gap:.15rem .5rem !important; text-align:center; }
     #ceSaleStrip .ce-sale-in > span { min-width:0; }
     #ceSnow { max-width:100vw; }
+  </style>
+
+  <style id="ce-offers-fill">
+    @media (max-width:640px) {
+      .promo-slide .deep-promo-card { justify-content:center; padding:1rem .9rem; }
+      /* poster slides: picture on top, centred text below */
+      .promo-slide .promo-poster-card { grid-template-columns:1fr !important; grid-template-rows:auto auto; align-content:center; justify-items:center; gap:.9rem; text-align:center; }
+      .promo-slide .promo-poster-card > img { width:min(64%,230px); align-self:center; }
+      .promo-slide .promo-poster-card .promo-poster-text { height:auto; align-items:center; justify-content:center; gap:.65rem; text-align:center; }
+      .promo-slide .promo-poster-card .deep-promo-kicker { font-size:.74rem; }
+      .promo-slide .promo-poster-card .deep-promo-title { font-size:1.55rem; }
+      .promo-slide .promo-poster-card .deep-promo-text { font-size:.98rem; line-height:1.45; }
+      .promo-slide .promo-poster-card .deep-promo-btn { min-height:46px; font-size:.92rem; padding:.55rem 1.3rem; }
+      /* sale slide */
+      .promo-sale-card .promo-poster-text { gap:.8rem !important; }
+      .promo-sale-card .promo-poster-text::before { content:"\2744"; font-size:3.6rem; line-height:1; color:#5cc8ff; text-shadow:0 0 14px rgba(47,155,255,.6); }
+      .promo-sale-card .deep-promo-kicker { font-size:.78rem; }
+      .promo-sale-card .deep-promo-title { font-size:2.1rem; line-height:1.1; }
+      .promo-sale-card .deep-promo-text { font-size:1rem; line-height:1.5; }
+      .promo-sale-card .deep-promo-note { font-size:.8rem; line-height:1.45; }
+      .promo-sale-card .deep-promo-btn { min-height:48px; font-size:.98rem; padding:.6rem 1.6rem; }
+      /* ask slide */
+      .promo-bot-card .promo-bot { gap:.65rem; }
+      .promo-bot-img { width:116px !important; height:116px !important; }
+      .promo-bot-card .deep-promo-kicker { font-size:.78rem; }
+      .promo-bot-card .deep-promo-title { font-size:1.5rem; }
+      .promo-bot-list { font-size:.92rem !important; gap:.65rem !important; }
+      .promo-bot-list li { padding:.7rem .85rem !important; }
+      .promo-bot-card .deep-promo-btn { min-height:46px; font-size:.95rem; padding:.55rem 1.5rem; }
+      /* new books slide */
+      .promo-si-card { gap:.9rem !important; padding:1rem .8rem !important; }
+      .promo-si-card .deep-promo-kicker { font-size:.78rem; text-align:center; }
+      .promo-si-book { padding:.65rem .5rem; }
+      .promo-si-book h3 { font-size:.92rem; }
+      .promo-si-book p { font-size:.72rem; }
+      .promo-si-covers img { height:104px; }
+      .promo-si-covers figcaption { font-size:.68rem; }
+      .promo-si-price { font-size:1.12rem; }
+      .promo-si-price small { font-size:.74rem; }
+      .promo-si-save { font-size:.8rem; }
+      .promo-si-card .deep-promo-row { gap:.6rem .9rem; }
+      .promo-si-card .deep-promo-btn { min-height:46px; font-size:.92rem; padding:.5rem 1.2rem; }
+      .promo-si-card .deep-promo-note { font-size:.78rem; }
+    }
   </style>
 </body>
 </html>
