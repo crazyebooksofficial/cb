@@ -19,13 +19,13 @@
     botName: "Crazy Bot",
     buttonLabel: "Ask",
     avatarUrl: "img/chatbot-avatar.png",
-    avatarEmoji: "\u{1F4DA}",
+    avatarEmoji: "CE",
     greetingTitle: "Hello there!",
     greetingSub: "Ask me a question or two!",
     disclosure: "Ye chat support team ko bheji jaati hai.",
     relayUrl: "https://ikrrdcyoeyzwedebgzbn.supabase.co/functions/v1/send-chat-telegram",
     supportContacts: [
-      { label: "\u{1F4DE} Call request karein", call: true }
+      { label: "Call request karein", call: true }
     ]
   };
 
@@ -224,9 +224,9 @@
   /* ---------- styles ---------- */
   var ORANGE = "var(--ac,#1FA5B3)";
   var CSS = `
-  .cecb-fab{position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:7px;padding:7px 16px 7px 8px;border:0;border-radius:9999px;cursor:pointer;background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4338ca 100%);color:#fff;font:800 14px/1 Inter,system-ui,sans-serif;box-shadow:0 10px 26px rgba(49,46,129,.45),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .15s ease,box-shadow .15s ease}
+  .cecb-fab{position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:7px;padding:7px 16px 7px 8px;border:0;border-radius:9999px;cursor:pointer;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%);color:#06262B;font:800 14px/1 Inter,system-ui,sans-serif;box-shadow:0 10px 26px rgba(31,165,179,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .15s ease}
   .cecb-fab:active{transform:scale(.94)}
-  .cecb-fab:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(49,46,129,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+  .cecb-fab:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(31,165,179,.55),inset 0 1px 0 rgba(255,255,255,.35)}
   .cecb-fab .cecb-fab-ava{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:17px;overflow:hidden;flex:none}
   .cecb-fab .cecb-fab-ava img{width:100%;height:100%;object-fit:cover;border-radius:50%}
   .cecb-fab .cecb-fab-label{letter-spacing:.2px}
@@ -349,9 +349,9 @@
 
     if (!q) return withActs("Kuch likho to sahi, phir batata hoon!");
     if (/^(hi+|hello+|hey+|namaste|hola|yo|hii+)\b/.test(q))
-      return withActs("Hello! Main " + CONFIG.botName + " hoon \u{1F44B} Books, prices, offers, payment ya download - kuch bhi pooch lo.");
+      return withActs("Hello! Main " + CONFIG.botName + " hoon. Books, prices, offers, payment ya download - kuch bhi pooch lo.");
     if (/thank|shukriya|dhanyavad/.test(q))
-      return withActs("Arre koi baat nahi! \u{1F60A} Aur kuch poochna ho to main yahin hoon.");
+      return withActs("Arre koi baat nahi! Aur kuch poochna ho to main yahin hoon.");
     if (/(kaun ho|who are you|tum kya|what are you)/.test(q))
       return withActs("Main " + CONFIG.botName + " hoon - Crazy E-Book ka chhota sa helper. Books, prices, offers aur site use karne mein help karta hoon.");
 
@@ -440,7 +440,7 @@
     }
     var digits = normalizeIndianMobile(t);
     if (!digits) {
-      botSay("Hmm, ye number sahi nahi lag raha \u{1F605} 10-digit mobile number bhejo, jaise 98765 43210. Cancel karna ho to 'cancel' likh do.");
+      botSay("Hmm, ye number sahi nahi lag raha. 10-digit mobile number bhejo, jaise 98765 43210. Cancel karna ho to 'cancel' likh do.");
       return;
     }
     if (callSaving) {
@@ -461,8 +461,8 @@
         return;
       }
       lastCallNumber = digits;
-      relay("user", "\u{1F4DE} CALL REQUEST: +91 " + digits);
-      botSay("Ho gaya! \u2705 Aapka number +91 " + digits + " save ho gaya hai. Team jald hi aapko isi number par call karegi \u{1F64C}");
+      relay("user", "CALL REQUEST: +91 " + digits);
+      botSay("Ho gaya! \u2705 Aapka number +91 " + digits + " save ho gaya hai. Team jald hi aapko isi number par call karegi.");
     });
   }
 
@@ -551,7 +551,7 @@
     });
     function startCallRequest() {
       callAwaiting = true;
-      botSay("Bilkul! \u{1F4DE} Apna 10-digit mobile number yahan type karke bhej do - team ussi number par aapko jald call karegi.\n(Cancel karna ho to 'cancel' likh do.)");
+      botSay("Bilkul! Apna 10-digit mobile number yahan type karke bhej do - team ussi number par aapko jald call karegi.\n(Cancel karna ho to 'cancel' likh do.)");
     }
     function botReply(userText) {
       var row = el("div", "cecb-row");
@@ -597,7 +597,7 @@
       if (!greeted) {
         greeted = true;
         addDayDivider();
-        addMsg("Hello! My name is " + CONFIG.botName + ", and I'm here to help answer your questions! \u{1F60A}", false);
+        addMsg("Hello! My name is " + CONFIG.botName + ", and I'm here to help answer your questions!", false);
         setTimeout(function () { addMsg("What can I help you with? Neeche topics se choose karo ya apna sawaal type karo.", false); }, 450);
       }
       // Auto-focus only where there is no on-screen keyboard (mouse/trackpad).
