@@ -5582,6 +5582,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       document.getElementById("adminTabVisitors").classList.toggle("hidden", tab !== "visitors");
       if (tab === "visitors") loadVisitorStats();
       document.getElementById("adminTabData").classList.toggle("hidden", tab !== "data");
+      if (window.__ceAdminNavSync) window.__ceAdminNavSync();
     }
 
     function loadSettingsForm() {
@@ -7233,6 +7234,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     });
     sheet.querySelectorAll("button[data-nav]").forEach(function (b) { b.classList.toggle("on", b.dataset.nav === t); });
   }
+  window.__ceAdminNavSync = sync;
   var expectPop = false;
   function hideSheet() { sheet.hidden = true; modal.classList.remove("ce-more-open"); }
   function sheetOpen() { return !sheet.hidden; }
