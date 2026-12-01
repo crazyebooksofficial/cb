@@ -7048,6 +7048,15 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   html .cecb-fab { scale:.78; transform-origin:100% 100%; }
   html[data-tap="large"] .ce-bn-item { min-height:58px !important; }
 </style>
+<style id="ce-v145-css">
+  /* v145 (Akki): "See the series" uses the same soft sky-teal as the Ask button, light and dark */
+  html[data-theme] #ceSeries .cs-cta { background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%) !important; color:#06262B !important; }
+  /* v145: nav label "Collections" always fits, whatever the font or phone text scaling */
+  @media (max-width:430px) { html .ce-bottom-nav > #ceColNav.ce-bn-item { padding-left:0; padding-right:0; }
+    html .ce-bottom-nav > #ceColNav.ce-bn-item > span:last-child { font-size:8px !important; letter-spacing:-.3px !important; max-width:none !important; overflow:visible !important; text-overflow:clip !important; white-space:nowrap !important; } }
+  /* v145 (Akki): no thin divider line above the copyright row in the footer, light and dark */
+  #siteFooter .tc-row { border-top:0 !important; border-top-width:0 !important; }
+</style>
 </body>
 </html>
 
