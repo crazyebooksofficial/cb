@@ -1,6 +1,6 @@
 # Crazy E-Book
 
-Static storefront for Crazy E-Book by Akki. It keeps the existing single-page catalogue, search, categories, previews, book upload, UPI QR, admin login, showcase settings, and private delivery-link storage.
+Static storefront for Crazy E-Book by Akki & Aadi. It keeps the existing single-page catalogue, search, categories, previews, book upload, UPI QR, admin login, showcase settings, and private delivery-link storage.
 
 ## Files
 
@@ -109,7 +109,7 @@ If an order creation error occurs, verify that `supabase-setup.sql` ran successf
 
 ## Contact and delivery
 
-- Brand: Crazy E-Book, by Akki.
+- Brand: Crazy E-Book, by Akki & Aadi.
 - Customer/support Telegram: [@crazyebookofficial](https://t.me/crazyebookofficial).
 - Purchase notifications: [@crazyebook](https://t.me/crazyebook). Bot: [@CrazyEbookPurchaseBot](https://t.me/CrazyEbookPurchaseBot).
 - UPI ID is read from Admin → Settings for Copy UPI, Pay Now, and the generated payment QR.
@@ -118,7 +118,7 @@ If an order creation error occurs, verify that `supabase-setup.sql` ran successf
 
 Delivery unlocks on the website after payment approval. The customer uses **Download Your Ebook** to open the matching book's private Drive link. **Mark Delivered** is for admin tracking. Use **Copy Purchase Details** when needed. Add only real books and real customer-approved reviews in Admin; starter/demo books are not published.
 
-By Akki
+By Akki & Aadi
 
 
 
