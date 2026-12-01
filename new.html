@@ -7225,7 +7225,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   var dashboard = document.getElementById("adminDashboardView");
   var primary = ["books", "purchases", "visitors", "reviews"];
   function sync() {
-    nav.hidden = !dashboard || dashboard.classList.contains("hidden") || modal.classList.contains("hidden") || modal.classList.contains("ce-kb");
+    var mobile = window.matchMedia("(max-width:700px)").matches;
+    nav.hidden = !mobile || !dashboard || dashboard.classList.contains("hidden") || modal.classList.contains("hidden") || modal.classList.contains("ce-kb");
     var t = (typeof activeAdminTab !== "undefined") ? activeAdminTab : "books";
     nav.querySelectorAll("button[data-nav]").forEach(function (b) {
       var n = b.dataset.nav; b.classList.toggle("on", n === t || (n === "more" && primary.indexOf(t) < 0));
