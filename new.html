@@ -1399,6 +1399,16 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 .ce-sv-id{font-family:ui-monospace,monospace;font-size:.72rem;overflow-wrap:anywhere;flex:1 1 100%}
 .ce-sv-btn{margin-top:0;min-height:40px;padding:6px 12px;font-size:.75rem}
 </style>
+
+  <style id="ce-header-slim">
+    /* Slimmer brand banner, keep Winter Sale strip and header copy intact. */
+    header.ce-glass-bar.ce-banner .ce-banner-inner { min-height:0; padding:10px 32px; }
+    header.ce-glass-bar.ce-banner .ce-banner-logo { width:60px; height:60px; }
+    @media (max-width:640px) {
+      header.ce-glass-bar.ce-banner .ce-banner-inner { gap:10px; padding:8px 12px; }
+      header.ce-glass-bar.ce-banner .ce-banner-logo { width:48px; height:48px; border-width:2px; }
+    }
+  </style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
