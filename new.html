@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-ce-view="home">
 <head>
+<script>/* registered first so it can claim Back for the admin More sheet before the page handlers run */window.addEventListener("popstate",function(e){if(window.__cePopGuard)window.__cePopGuard(e);},true);</script>
   <script>
     /* v146 (Akki): site-wide defaults, applied once per browser. Sound: Click, Taskbar: Floating pill, Background: Diagonal lines, Winter snow: Off.
        Earlier saved choices for these four are reset one time; after that every visitor can change them again and the choice is kept. */
@@ -7240,10 +7241,10 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     try { if (history.state && history.state.ceMore) { expectPop = true; setTimeout(function () { expectPop = false; }, 800); history.back(); } } catch (e) {}
   }
   /* Back (browser or Android app): close the More sheet first, without touching the admin portal underneath */
-  window.addEventListener("popstate", function (e) {
+  window.__cePopGuard = function (e) {
     if (expectPop) { expectPop = false; e.stopImmediatePropagation(); return; }
     if (sheetOpen()) { hideSheet(); e.stopImmediatePropagation(); }
-  }, true);
+  };
   /* used by the Android app: returns true if it closed something */
   window.ceHandleBack = function () {
     if (sheetOpen()) { closeSheet(); return true; }
