@@ -1436,6 +1436,14 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       header.ce-glass-bar.ce-banner .ce-banner-logo { width:48px; height:48px; border-width:2px; }
     }
   </style>
+<style id="ce-v158-chips">
+/* v158: Books page category chips: even 2-column grid on phones, same size and spacing (Akki) */
+@media (max-width: 640px) {
+  #filterPills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #filterPills .category-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; padding: 8px 10px; text-align: center; line-height: 1.2; white-space: normal; }
+}
+@media (max-width: 360px) { #filterPills .category-btn { font-size: 11px; padding-left: 6px; padding-right: 6px; } }
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
