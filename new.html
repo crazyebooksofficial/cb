@@ -2288,6 +2288,44 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
             <button type="button" data-cor="round" class="ce-uit-opt" aria-pressed="false">Round</button>
             <button type="button" data-cor="sharp" class="ce-uit-opt" aria-pressed="false">Sharp</button>
           </div>
+          <p class="mt-3 text-[11px] font-bold opacity-60">Accent color</p>
+          <div class="mt-1 grid grid-cols-3 gap-2" id="ceAccentOptions">
+            <button type="button" data-acc="default" class="ce-uit-opt" aria-pressed="true">Teal (default)</button>
+            <button type="button" data-acc="blue" class="ce-uit-opt" aria-pressed="false">Blue</button>
+            <button type="button" data-acc="violet" class="ce-uit-opt" aria-pressed="false">Violet</button>
+            <button type="button" data-acc="pink" class="ce-uit-opt" aria-pressed="false">Pink</button>
+            <button type="button" data-acc="orange" class="ce-uit-opt" aria-pressed="false">Orange</button>
+            <button type="button" data-acc="green" class="ce-uit-opt" aria-pressed="false">Green</button>
+          </div>
+          <p class="mt-3 text-[11px] font-bold opacity-60">Button shape</p>
+          <div class="mt-1 grid grid-cols-3 gap-2" id="ceBtnOptions">
+            <button type="button" data-btn="default" class="ce-uit-opt" aria-pressed="true">Soft (default)</button>
+            <button type="button" data-btn="pill" class="ce-uit-opt" aria-pressed="false">Pill</button>
+            <button type="button" data-btn="square" class="ce-uit-opt" aria-pressed="false">Square</button>
+          </div>
+          <p class="mt-3 text-[11px] font-bold opacity-60">Card style</p>
+          <div class="mt-1 grid grid-cols-3 gap-2" id="ceCardOptions">
+            <button type="button" data-card="default" class="ce-uit-opt" aria-pressed="true">Default</button>
+            <button type="button" data-card="flat" class="ce-uit-opt" aria-pressed="false">Flat</button>
+            <button type="button" data-card="outlined" class="ce-uit-opt" aria-pressed="false">Outlined</button>
+          </div>
+          <p class="mt-3 text-[11px] font-bold opacity-60">Animations</p>
+          <div class="mt-1 grid grid-cols-2 gap-2" id="ceAnimOptions">
+            <button type="button" data-anim="default" class="ce-uit-opt" aria-pressed="true">Normal (default)</button>
+            <button type="button" data-anim="off" class="ce-uit-opt" aria-pressed="false">Reduced</button>
+          </div>
+          <p class="mt-3 text-[11px] font-bold opacity-60">Background pattern</p>
+          <div class="mt-1 grid grid-cols-2 gap-2" id="cePatOptions">
+            <button type="button" data-pat="default" class="ce-uit-opt" aria-pressed="true">None (default)</button>
+            <button type="button" data-pat="dots" class="ce-uit-opt" aria-pressed="false">Dots</button>
+            <button type="button" data-pat="grid" class="ce-uit-opt" aria-pressed="false">Grid</button>
+            <button type="button" data-pat="lines" class="ce-uit-opt" aria-pressed="false">Diagonal lines</button>
+          </div>
+          <p class="mt-3 text-[11px] font-bold opacity-60">Tap size</p>
+          <div class="mt-1 grid grid-cols-2 gap-2" id="ceTapOptions">
+            <button type="button" data-tap="default" class="ce-uit-opt" aria-pressed="true">Standard (default)</button>
+            <button type="button" data-tap="large" class="ce-uit-opt" aria-pressed="false">Large</button>
+          </div>
           <button type="button" id="ceSnowRow" class="ce-set-row" style="padding:8px 2px;">
             <span class="ce-icrow"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>Winter snow</span><span id="ceSnowState" class="ce-set-pill">On</span>
           </button>
@@ -6762,9 +6800,41 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     }
   </style>
 <script>(function(){var b=document.getElementById("ceGoSite2");if(b)b.addEventListener("click",function(){try{localStorage.setItem("ce-site","2")}catch(e){}location.href="site2.html"})})();try{if(!/[?&]site=1/.test(location.search)||1){}}catch(e){}</script>
-<style id="ce-v142a-css">
+<script>
+/* v142: accent color, button shape, card style, animations, background pattern, tap size */
+(function(){
+  var G=[['ceAccentOptions','acc','ce-accent-v1','accent'],['ceBtnOptions','btn','ce-btnshape-v1','btnShape'],['ceCardOptions','card','ce-cardstyle-v1','cardStyle'],['ceAnimOptions','anim','ce-anim-v1','anim'],['cePatOptions','pat','ce-pattern-v1','pattern'],['ceTapOptions','tap','ce-tap-v1','tap']];
+  function g(k){try{return localStorage.getItem(k)||'default';}catch(e){return 'default';}}
+  G.forEach(function(r){
+    var box=document.getElementById(r[0]); var ds=document.documentElement.dataset;
+    function paint(){
+      var v=g(r[2]); if(v==='default') delete ds[r[3]]; else ds[r[3]]=v;
+      if(box) box.querySelectorAll('[data-'+r[1]+']').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-'+r[1])===v?'true':'false'); });
+    }
+    if(box) box.querySelectorAll('[data-'+r[1]+']').forEach(function(b){ b.addEventListener('click',function(){ try{localStorage.setItem(r[2],b.getAttribute('data-'+r[1]));}catch(e){} paint(); }); });
+    paint();
+  });
+})();
+</script>
+<style id="ce-v142-css">
+  html[data-accent="blue"][data-theme]{--ac:#3B82F6;--ac-rgb:59,130,246;--ac-sp:59 130 246;--ac-lt:#93C5FD;--ac-lt-rgb:147,197,253;--ac-lt-sp:147 197 253;--ce-acc-a:#3B82F6;--ce-acc-b:#93C5FD}
+  html[data-accent="violet"][data-theme]{--ac:#8B5CF6;--ac-rgb:139,92,246;--ac-sp:139 92 246;--ac-lt:#C4B5FD;--ac-lt-rgb:196,181,253;--ac-lt-sp:196 181 253;--ce-acc-a:#8B5CF6;--ce-acc-b:#C4B5FD}
+  html[data-accent="pink"][data-theme]{--ac:#EC4899;--ac-rgb:236,72,153;--ac-sp:236 72 153;--ac-lt:#F9A8D4;--ac-lt-rgb:249,168,212;--ac-lt-sp:249 168 212;--ce-acc-a:#EC4899;--ce-acc-b:#F9A8D4}
+  html[data-accent="orange"][data-theme]{--ac:#F59E0B;--ac-rgb:245,158,11;--ac-sp:245 158 11;--ac-lt:#FCD34D;--ac-lt-rgb:252,211,77;--ac-lt-sp:252 211 77;--ce-acc-a:#F59E0B;--ce-acc-b:#FCD34D}
+  html[data-accent="green"][data-theme]{--ac:#22C55E;--ac-rgb:34,197,94;--ac-sp:34 197 94;--ac-lt:#86EFAC;--ac-lt-rgb:134,239,172;--ac-lt-sp:134 239 172;--ce-acc-a:#22C55E;--ce-acc-b:#86EFAC}
+  html[data-accent][data-theme] #heroSection a[href="#books"].bg-amber-400, html[data-accent][data-theme] #ceSeries .cs-tab[aria-selected="true"], html[data-accent][data-theme] #ceSeries .cs-cta { background:linear-gradient(135deg,var(--ce-acc-a),var(--ce-acc-b)) !important; color:#101828 !important; }
+  html[data-btn-shape="pill"] #heroSection a[href="#books"], html[data-btn-shape="pill"] .cs-cta, html[data-btn-shape="pill"] .deep-promo-btn, html[data-btn-shape="pill"] .ce-sv-btn, html[data-btn-shape="pill"] .ce-rs-btn { border-radius:9999px !important; }
+  html[data-btn-shape="square"] #heroSection a[href="#books"], html[data-btn-shape="square"] .cs-cta, html[data-btn-shape="square"] .cs-tab, html[data-btn-shape="square"] .deep-promo-btn, html[data-btn-shape="square"] .ce-sv-btn, html[data-btn-shape="square"] .ce-rs-btn { border-radius:2px !important; }
+  html[data-card-style="flat"] .ce-tile, html[data-card-style="flat"] .book-card, html[data-card-style="flat"] .ce-glass, html[data-card-style="flat"] .ce-pane-card, html[data-card-style="flat"] .deep-promo-card, html[data-card-style="flat"] .promo-si-card { box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+  html[data-card-style="outlined"]:not(#ceZ) .ce-tile, html[data-card-style="outlined"]:not(#ceZ) .book-card, html[data-card-style="outlined"]:not(#ceZ) .ce-glass, html[data-card-style="outlined"]:not(#ceZ) .ce-pane-card, html[data-card-style="outlined"]:not(#ceZ) .deep-promo-card, html[data-card-style="outlined"]:not(#ceZ) .promo-si-card { box-shadow:none !important; border:2px solid rgba(var(--ac-rgb),.7) !important; }
+  html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+  html[data-pattern="dots"]:not(#ceZ) body { background-image:radial-gradient(rgba(var(--ac-rgb),.6) 1.6px, transparent 2px) !important; background-size:20px 20px !important; background-repeat:repeat !important; }
+  html[data-pattern="grid"]:not(#ceZ) body { background-image:linear-gradient(rgba(var(--ac-rgb),.32) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--ac-rgb),.32) 1px, transparent 1px) !important; background-size:24px 24px !important; background-repeat:repeat !important; }
+  html[data-pattern="lines"]:not(#ceZ) body { background-image:repeating-linear-gradient(45deg, rgba(var(--ac-rgb),.3) 0 1px, transparent 1px 14px) !important; background-repeat:repeat !important; }
+  html[data-tap="large"] .ce-uit-opt, html[data-tap="large"] .cs-tab, html[data-tap="large"] .cs-cta, html[data-tap="large"] .ce-set-row, html[data-tap="large"] #heroSection a[href="#books"] { min-height:52px !important; }
   /* v142 (Akki): smaller floating Ask button, same sky-teal, stays above the bottom bar */
   html .cecb-fab { scale:.78; transform-origin:100% 100%; }
+  html[data-tap="large"] .ce-bn-item { min-height:58px !important; }
 </style>
 </body>
 </html>
