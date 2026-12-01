@@ -1,7 +1,7 @@
 {
   "name": "Crazy E-Book",
   "short_name": "Crazy E-Book",
-  "description": "Student ebooks from Rs 9 to Rs 49, by Akki & Aadi.",
+  "description": "Student ebooks from Rs 9 to Rs 49, by Akki.",
   "start_url": "./index.html",
   "scope": "./",
   "id": "./",

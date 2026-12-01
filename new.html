@@ -29,7 +29,7 @@
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Crazy E-Book by Akki and Aadi: student ebooks from 9 rupees, Winter Sale 20% off" />
+  <meta property="og:image:alt" content="Crazy E-Book by Akki: student ebooks from 9 rupees, Winter Sale 20% off" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Crazy E-Book | Student ebooks from ₹9, Winter Sale 20% off" />
   <meta name="twitter:description" content="Original coding guides, comics and self-improvement ebooks in Hindi and English, from ₹9. Free sample PDF with every book. Winter Sale: 20% off every book till 28 Feb." />
@@ -1753,7 +1753,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         <div id="siteBrand" class="ce-banner-title">Crazy E-Book</div>
         <div class="ce-banner-details">
           <div class="ce-banner-tag">Ebooks for Students - from just &#8377;9</div>
-          <div id="siteCreators" class="ce-banner-sub">by Akki &amp; Aadi</div>
+          <div id="siteCreators" class="ce-banner-sub">by Akki</div>
           <div class="ce-banner-sub ce-banner-wide">Programming &bull; Self-Improvement &bull; Comics</div>
           <div class="ce-banner-sub ce-banner-wide">crazyebooks.official &bull; t.me/crazyebookofficial</div>
         </div>
@@ -1789,7 +1789,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 
       <div class="relative mx-auto max-w-7xl px-4 pb-4 pt-6 sm:px-6 lg:px-8">
         <div class="hero-intro reveal">
-          <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Original ebooks by Akki &amp; Aadi</p>
+          <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Original ebooks by Akki</p>
           <h1 class="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Ebooks made for students.</h1>
           <p class="mt-2 max-w-xl text-sm font-semibold opacity-70">Coding guides, comics and self-improvement books in Hindi &amp; English - from just &#8377;9. Read a free sample before you buy.</p>
           <a href="#books" class="mt-4 inline-block rounded-xl bg-amber-400 px-6 py-3 text-sm font-extrabold text-slate-950">Browse books</a>
@@ -2467,7 +2467,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         </button>
         <div id="ceAboutPanel" class="ce-set-panel hidden">
           <p id="aboutCreators" class="text-sm leading-6 opacity-80">
-            Akki & Aadi are two teenage creators from India who enjoy turning complicated topics into cleaner, more useful digital learning material.
+            Akki is a teenage creator from India who enjoys turning complicated topics into cleaner, more useful digital learning material.
           </p>
           <p class="mt-3 text-sm leading-6 opacity-80">
             <span id="aboutBrand">Crazy E-Book</span> started as a small student-led project: make notes easier to understand, make practical tech learning less intimidating, and create original content that feels useful rather than overwhelming.
@@ -2513,7 +2513,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         <div>
           <div id="footerBrand" class="text-lg font-black text-white">Crazy E-Books</div>
           <p class="mt-2 text-xs leading-5 text-slate-400">Digital learning material for students and curious learners.</p>
-          <p id="footerCreators" class="mt-2 text-xs font-semibold text-slate-500">by Akki &amp; Aadi</p>
+          <p id="footerCreators" class="mt-2 text-xs font-semibold text-slate-500">by Akki</p>
         </div>
 
         <div>
@@ -2714,7 +2714,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       </div>
 
       <div id="adminDashboardView" class="hidden p-5 sm:p-6">
-        <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
+        <div id="adminTabStrip" class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
           <button class="admin-tab active rounded-xl border px-4 py-2.5 text-xs font-black" data-admin-tab="books">Books</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="purchases">Purchases</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="visitors">Visitors</button>
@@ -2934,6 +2934,24 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
             <strong>Catalog, purchases, private delivery links, and reviews sync through the configured Supabase project. Keep the project URL and publishable key aligned with your Supabase project.</strong>
           </div>
         </section>
+        <nav id="adminAppNav" class="ce-admin-nav bg-white" aria-label="Admin sections">
+          <button type="button" data-nav="books"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Books</span></button>
+          <button type="button" data-nav="purchases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Orders</span></button>
+          <button type="button" data-nav="visitors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Visitors</span></button>
+          <button type="button" data-nav="reviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>Reviews</span></button>
+          <button type="button" data-nav="more" id="adminNavMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>More</span></button>
+        </nav>
+        <div id="adminMoreSheet" class="ce-more-sheet" hidden>
+          <div class="ce-more-backdrop" data-more-close></div>
+          <div class="ce-more-card bg-white" role="menu">
+            <div class="ce-more-grip"></div>
+            <button type="button" data-nav="coupons"><b>Coupons</b><small>Discount codes</small></button>
+            <button type="button" data-nav="showcase"><b>Website Management</b><small>Hero, themes, default view</small></button>
+            <button type="button" data-nav="settings"><b>Settings</b><small>Contact and payment details</small></button>
+            <button type="button" data-nav="data"><b>Backup / Restore</b><small>Export or import store data</small></button>
+            <button type="button" data-more-logout class="ce-more-danger"><b>Log out</b><small>Sign out of the admin portal</small></button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -2956,7 +2974,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       purchaseTelegramLink: "https://t.me/crazyebook",
       instagramLink: "https://www.instagram.com/crazyebooks.official?stkn=YmNlZm9iN2Nlczhl",
       botUsername: "@CrazyEbookPurchaseBot",
-      creators: "Akki & Aadi",
+      creators: "Akki",
       supportEmail: "crazyebook.official@gmail.com",
       upiId: "",
       upiQrImage: "upi-qr.jpg",
@@ -3358,10 +3376,11 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       document.getElementById("footerBrand").textContent = (STORE.brandName === "Crazy E-Book" || !STORE.brandName) ? "Crazy E-Books" : STORE.brandName;
       document.getElementById("aboutBrand").textContent = STORE.brandName || "Crazy E-Book";
       document.getElementById("copyrightBrand").textContent = (STORE.brandName === "Crazy E-Book" || !STORE.brandName) ? "Crazy E-Books" : STORE.brandName;
-      document.getElementById("footerCreators").textContent = `by ${STORE.creators || "Akki & Aadi"}`;
-      document.getElementById("aboutCreators").textContent = `${STORE.creators || "The creators"} create clearer, more useful digital learning material.`;
+      const ceCreators = String(STORE.creators || "Akki").replace(/\s*(&|and|,)\s*Aadi\b/ig, "").replace(/\bAadi\b/ig, "Akki");
+      document.getElementById("footerCreators").textContent = `by ${ceCreators}`;
+      document.getElementById("aboutCreators").textContent = `${ceCreators} ${/&|\band\b|,/i.test(ceCreators) ? "create" : "creates"} clearer, more useful digital learning material.`;
       document.getElementById("heroShowcaseFooter").textContent = STORE.brandName || "Crazy E-Book";
-      document.getElementById("siteCreators").textContent = `by ${STORE.creators || "Akki & Aadi"}`;
+      document.getElementById("siteCreators").textContent = `by ${ceCreators}`;
       var promoTg = document.getElementById("promoTelegramLink"); if (promoTg) promoTg.href = safeUrl(STORE.telegramLink);
       var navTg = document.getElementById("navTelegram"); if (navTg) navTg.href = safeUrl(STORE.telegramLink);
       document.getElementById("footerTelegram").href = safeUrl(STORE.telegramLink);
@@ -3371,7 +3390,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       email.href = `mailto:${STORE.supportEmail}`;
       document.getElementById("footerEmailText").textContent = STORE.supportEmail;
       const title = document.querySelector("title");
-      if (title) title.textContent = `${STORE.brandName || "Crazy E-Book"} — by ${STORE.creators || "Akki & Aadi"}`;
+      if (title) title.textContent = `${STORE.brandName || "Crazy E-Book"} — by ${ceCreators}`;
 
       document.getElementById("year").textContent = new Date().getFullYear();
       renderHero();
@@ -5566,7 +5585,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     }
 
     function loadSettingsForm() {
-      const fields = {settingBrand: STORE.brandName, settingCreators: STORE.creators, settingUpi: STORE.upiId, settingEmail: STORE.supportEmail, settingTelegram: STORE.telegramLink, settingInstagram: STORE.instagramLink};
+      const fields = {settingBrand: STORE.brandName, settingCreators: String(STORE.creators || "").replace(/\s*(&|and|,)\s*Aadi\b/ig, "").replace(/\bAadi\b/ig, "Akki"), settingUpi: STORE.upiId, settingEmail: STORE.supportEmail, settingTelegram: STORE.telegramLink, settingInstagram: STORE.instagramLink};
       Object.entries(fields).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value || ""; });
     }
     async function saveSettings(event) {
@@ -7098,6 +7117,130 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   html:not([data-anim="off"]) :is(.book-card, .ce-tile, .ce-col-card, .promo-si-card):nth-child(4) { animation-delay:.21s; }
   html:not([data-anim="off"]) :is(.book-card, .ce-tile, .ce-col-card, .promo-si-card):nth-child(n+5) { animation-delay:.28s; }
 </style>
+<style id="ce-admin-app">
+  /* Admin portal, app-style layout. Phone only (<=700px). Desktop is untouched. */
+  #adminAppNav, #adminMoreSheet { display:none; }
+  @media (max-width:700px) {
+    #adminModal .admin-panel { border-radius:0 !important; max-height:none; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; animation-fill-mode:backwards !important; }
+    html[data-ui-theme] #adminModal .admin-panel { animation-fill-mode:backwards !important; }
+    /* compact app bar */
+    #adminModal .admin-panel > .sticky { padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px; }
+    #adminModal .admin-panel > .sticky .flex { align-items:center; gap:12px; }
+    #adminModal .admin-panel > .sticky p { display:none; }
+    #adminModal .admin-panel > .sticky h2 { margin:0; font-size:18px; line-height:1.2; }
+    #adminModal .ce-traffic { margin:0 !important; order:2; margin-left:auto !important; }
+    #adminModal .admin-panel > .sticky .flex > div:last-child { order:1; }
+    #adminModal .admin-panel > .sticky .flex { width:100%; }
+    #closeAdminModal { width:40px; height:40px; border-radius:9999px; background-size:46%; }
+    #adminLoginView { padding:20px 16px; }
+    #adminLoginView > div { padding:22px 18px; }
+    /* tabs live in the bottom bar now */
+    #adminTabStrip { display:none !important; }
+    #adminDashboardView { padding:6px 14px calc(96px + env(safe-area-inset-bottom,0px)); }
+    #adminDashboardView .admin-tab-panel { padding-top:12px; }
+    #adminDashboardView .admin-tab-panel h3 { font-size:22px; line-height:1.2; }
+    #adminDashboardView .admin-tab-panel > div:first-child > div > p:last-child { font-size:13px; }
+    /* touch-size controls */
+    #adminDashboardView button, #adminMoreSheet button { min-height:46px; }
+    #adminDashboardView input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),
+    #adminDashboardView select, #adminDashboardView textarea { min-height:48px; font-size:16px; border-radius:14px; padding:12px 14px; }
+    #adminDashboardView textarea { min-height:96px; }
+    #adminDashboardView input[type=checkbox], #adminDashboardView input[type=radio] { width:22px; height:22px; }
+    #adminDashboardView label { font-size:12px; }
+    #adminDashboardView form button[type=submit], #adminDashboardView form > button, #newBookBtn, #refreshVisitorsBtn { min-height:50px; font-size:15px; border-radius:14px; }
+    #newBookBtn { width:100%; }
+    #adminDashboardView .rounded-2xl { border-radius:18px; }
+    #adminDashboardView .grid.xl\:grid-cols-\[1fr_360px\] { margin-top:14px; }
+    /* books table becomes cards */
+    #adminTabBooks .admin-table-wrap { border:0 !important; background:transparent !important; overflow:visible; }
+    #adminTabBooks table, #adminTabBooks tbody { display:block; width:100%; min-width:0; }
+    #adminTabBooks thead { display:none; }
+    #adminTabBooks tbody tr { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px 8px; margin-bottom:12px; padding:14px; border:1px solid rgba(148,163,184,.45) !important; border-radius:18px; background:#fff; box-shadow:0 4px 14px rgba(15,23,42,.07); }
+    html[data-theme="dark"] #adminTabBooks tbody tr { background:#171F46; border-color:rgba(255,255,255,.14) !important; box-shadow:none; }
+    #adminTabBooks tbody td { display:block; padding:0 !important; border:0; white-space:normal; }
+    #adminTabBooks tbody td[colspan] { grid-column:1 / -1; padding:20px 0 !important; }
+    #adminTabBooks tbody td:nth-child(1) { grid-column:1 / -1; }
+    #adminTabBooks tbody td:nth-child(1) > div { min-width:0 !important; }
+    #adminTabBooks tbody td:nth-child(2), #adminTabBooks tbody td:nth-child(3), #adminTabBooks tbody td:nth-child(4) { padding-top:10px !important; border-top:1px dashed rgba(148,163,184,.5); }
+    #adminTabBooks tbody td:nth-child(2)::before { content:"Price"; }
+    #adminTabBooks tbody td:nth-child(3)::before { content:"Rating"; }
+    #adminTabBooks tbody td:nth-child(4)::before { content:"Showcase"; }
+    #adminTabBooks tbody td:nth-child(2)::before, #adminTabBooks tbody td:nth-child(3)::before, #adminTabBooks tbody td:nth-child(4)::before { display:block; margin-bottom:2px; font-size:10px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; opacity:.55; }
+    #adminTabBooks tbody td:nth-child(5) { grid-column:1 / -1; }
+    #adminTabBooks tbody td:nth-child(5) > div { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    #adminTabBooks tbody td:nth-child(5) button { width:100%; min-height:48px; font-size:14px; border-radius:14px; }
+    #adminTabBooks .feature-btn { text-align:left; min-height:0; padding:0; }
+    #adminTabBooks .admin-cover-preview, #adminTabBooks tbody td:nth-child(1) .grid.h-\[108px\] { width:64px; height:86px; flex:none; }
+    /* order cards and filters */
+    #adminTabPurchases article { padding:14px; border-radius:18px; }
+    #adminTabPurchases article button, #adminTabPurchases article a.rounded-xl { min-height:46px; }
+    #adminTabPurchases article .flex.flex-wrap button { flex:1 1 calc(50% - 8px); }
+    #adminTabPurchases, #adminTabCoupons, #adminTabReviews { overflow-x:hidden; }
+    #adminTabPurchases > div.flex button, #adminTabPurchases [data-purchase-filter] { min-height:40px; padding-left:14px; padding-right:14px; }
+    /* long text and tables never push the page sideways */
+    #adminDashboardView { overflow-x:hidden; }
+    #adminDashboardView table { max-width:100%; }
+    #adminDashboardView pre, #adminDashboardView code { white-space:pre-wrap; word-break:break-word; }
+    /* bottom tab bar */
+    #adminAppNav.ce-admin-nav { position:fixed; left:0; right:0; bottom:0; z-index:75; display:grid; grid-template-columns:repeat(5,1fr); padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px)); border-top:1px solid rgba(148,163,184,.45); box-shadow:0 -8px 24px rgba(15,23,42,.1); }
+    html[data-theme="dark"] .ce-admin-nav { border-top-color:rgba(255,255,255,.14); box-shadow:0 -8px 24px rgba(0,0,0,.5); }
+    .ce-admin-nav button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:56px; padding:6px 2px; border:0; border-radius:16px; background:transparent; color:#64748b; font-size:11px; font-weight:800; -webkit-tap-highlight-color:transparent; }
+    html[data-theme="dark"] .ce-admin-nav button { color:#9fb0c8; }
+    .ce-admin-nav button svg { width:24px; height:24px; }
+    .ce-admin-nav button.on { color:#0f172a; background:rgba(var(--ac-rgb),.32); }
+    html[data-theme="dark"] .ce-admin-nav button.on { color:#fff; background:rgba(var(--ac-rgb),.4); }
+    .ce-admin-nav button:active { transform:scale(.95); }
+    
+    #adminModal.ce-kb #adminDashboardView { padding-bottom:24px; }
+    #adminModal.ce-kb #adminAppNav.ce-admin-nav { display:none; }
+    /* More sheet */
+    #adminMoreSheet:not([hidden]) { display:block; position:fixed; inset:0; z-index:80; }
+    .ce-more-backdrop { position:absolute; inset:0; background:rgba(2,6,23,.5); }
+    .ce-more-card { position:absolute; left:0; right:0; bottom:0; padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px)); border-radius:24px 24px 0 0; box-shadow:0 -12px 40px rgba(0,0,0,.3); animation:ceMoreUp .22s ease-out both; }
+    @keyframes ceMoreUp { from { transform:translateY(40px); opacity:.4; } to { transform:none; opacity:1; } }
+    .ce-more-grip { width:42px; height:5px; border-radius:9999px; background:rgba(148,163,184,.6); margin:2px auto 10px; }
+    .ce-more-card button { display:block; width:100%; text-align:left; margin-top:8px; padding:12px 16px; border-radius:16px; border:1px solid rgba(148,163,184,.45); background:transparent; color:inherit; min-height:60px; }
+    .ce-more-card button b { display:block; font-size:16px; font-weight:900; }
+    .ce-more-card button small { display:block; margin-top:2px; font-size:12px; opacity:.65; }
+    .ce-more-card button.on { background:rgba(var(--ac-rgb),.3); border-color:rgba(var(--ac-rgb),.9); }
+    .ce-more-card .ce-more-danger b { color:#e11d48; }
+    #toast { bottom:calc(88px + env(safe-area-inset-bottom,0px)); width:calc(100% - 28px); max-width:420px; text-align:center; }
+  }
+</style>
+<script id="ce-admin-app-js">
+(function () {
+  var modal = document.getElementById("adminModal"), nav = document.getElementById("adminAppNav"), sheet = document.getElementById("adminMoreSheet");
+  if (!modal || !nav || !sheet || typeof switchAdminTab !== "function") return;
+  var primary = ["books", "purchases", "visitors", "reviews"];
+  function sync() {
+    var t = (typeof activeAdminTab !== "undefined") ? activeAdminTab : "books";
+    nav.querySelectorAll("button[data-nav]").forEach(function (b) {
+      var n = b.dataset.nav; b.classList.toggle("on", n === t || (n === "more" && primary.indexOf(t) < 0));
+    });
+    sheet.querySelectorAll("button[data-nav]").forEach(function (b) { b.classList.toggle("on", b.dataset.nav === t); });
+  }
+  function closeSheet() { sheet.hidden = true; }
+  function go(tab) {
+    closeSheet(); switchAdminTab(tab); sync();
+    var p = modal.querySelector(".admin-panel"); if (p) p.scrollTop = 0;
+  }
+  nav.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-nav]"); if (!b) return;
+    if (b.dataset.nav === "more") { sheet.hidden = !sheet.hidden; sync(); } else go(b.dataset.nav);
+  });
+  sheet.addEventListener("click", function (e) {
+    if (e.target.hasAttribute("data-more-close")) { closeSheet(); return; }
+    if (e.target.closest("[data-more-logout]")) { closeSheet(); document.getElementById("adminLogoutBtn").click(); return; }
+    var b = e.target.closest("button[data-nav]"); if (b) go(b.dataset.nav);
+  });
+  document.querySelectorAll(".admin-tab").forEach(function (b) { b.addEventListener("click", function () { setTimeout(sync, 0); }); });
+  /* hide the bar while the keyboard is open */
+  modal.addEventListener("focusin", function (e) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) modal.classList.add("ce-kb"); });
+  modal.addEventListener("focusout", function () { setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) modal.classList.remove("ce-kb"); }, 150); });
+  new MutationObserver(function () { if (modal.classList.contains("hidden")) { closeSheet(); modal.classList.remove("ce-kb"); } else sync(); }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+  sync();
+})();
+</script>
 </body>
 </html>
 
