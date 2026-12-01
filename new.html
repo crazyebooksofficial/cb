@@ -7329,6 +7329,10 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   }
   function sync() {
     if (!isAdmin()) { document.querySelectorAll("[data-ce-ao]").forEach(function (n) { n.remove(); }); return; }
+    document.querySelectorAll("[data-ce-ao]").forEach(function (w) {
+      var id = w.getAttribute("data-ce-ao"), has = !!linkFor(id), shown = !!w.querySelector(".ce-ao-btn");
+      if (has !== shown) { var n = mk(id, w.className.replace("ce-ao-wrap", "").trim()); if (w.id) n.id = w.id; w.replaceWith(n); }
+    });
     document.querySelectorAll("#bookGrid .book-card").forEach(function (card) {
       var id = card.dataset.details; if (!id || card.querySelector("[data-ce-ao]")) return;
       card.appendChild(mk(id, "ce-ao-card"));
