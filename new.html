@@ -7085,6 +7085,23 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   html[data-theme="dark"] .ce-col-card { border-color:rgba(var(--ac-rgb),.55); box-shadow:0 12px 28px rgba(0,0,0,.35), 0 0 0 1px rgba(var(--ac-rgb),.12); }
   html[data-theme="dark"] .ce-col-meta span { background:rgba(var(--ac-rgb),.22); }
 </style>
+<style id="ce-v148-motion">
+  /* v148 (Akki): (1) every book in Collections floats up and down like the old featured book; (2) content rises up from below with a soft blur on every page.
+     Both are turned off by Settings > Animations > Reduced. */
+  @keyframes ceCoverFloat { 0%,100% { translate:0 0; rotate:-.8deg; } 50% { translate:0 -7px; rotate:.8deg; } }
+  @keyframes ceRiseBlur { from { opacity:0; transform:translateY(26px); filter:blur(6px); } to { opacity:1; transform:none; filter:none; } }
+  html:not([data-anim="off"]) .ce-col-fan img { animation:ceColFi .7s cubic-bezier(.32,.72,0,1) backwards, ceCoverFloat 4.8s ease-in-out 1s infinite; }
+  html:not([data-anim="off"]) .ce-col-fan img:nth-child(2) { animation-delay:.09s, 1.5s; }
+  html:not([data-anim="off"]) .ce-col-fan img:nth-child(3) { animation-delay:.18s, 2s; }
+  html:not([data-anim="off"]) .ce-col-sg .bk img { animation:ceCoverFloat 5s ease-in-out infinite; }
+  html:not([data-anim="off"]) .ce-col-sg .bk:nth-child(2n) img { animation-delay:-1.7s; }
+  html:not([data-anim="off"]) .ce-col-sg .bk:nth-child(3n) img { animation-delay:-3.2s; }
+  html:not([data-anim="off"]) :is(.book-card, .ce-tile, .deep-promo-card, .promo-si-card, .ce-col-card, #ceSeries, .ce-col-sec, .ce-col-sheet-ttl, #heroSection .reveal, #settingsWin .border-b, #libraryItems > *, #cartItems > *) { animation:ceRiseBlur .65s cubic-bezier(.32,.72,0,1) backwards; }
+  html:not([data-anim="off"]) :is(.book-card, .ce-tile, .ce-col-card, .promo-si-card):nth-child(2) { animation-delay:.07s; }
+  html:not([data-anim="off"]) :is(.book-card, .ce-tile, .ce-col-card, .promo-si-card):nth-child(3) { animation-delay:.14s; }
+  html:not([data-anim="off"]) :is(.book-card, .ce-tile, .ce-col-card, .promo-si-card):nth-child(4) { animation-delay:.21s; }
+  html:not([data-anim="off"]) :is(.book-card, .ce-tile, .ce-col-card, .promo-si-card):nth-child(n+5) { animation-delay:.28s; }
+</style>
 </body>
 </html>
 
