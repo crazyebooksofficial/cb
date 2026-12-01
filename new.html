@@ -6556,7 +6556,9 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     html[data-theme="dark"], html[data-theme="dark"] body, html[data-theme="dark"] body.bg-slate-50, html[data-theme="dark"] .bg-slate-50 { background:#0b1322 !important; background-image:none !important; color:#e9f1f7; }
     html[data-theme="dark"] #heroSection { background:transparent !important; }
     html[data-theme="dark"] #heroSection > .absolute { display:none !important; }
-    html[data-theme="dark"] #siteFooter { background:#101c33 !important; background-image:none !important; border-color:rgba(var(--ac-rgb),.35) !important; color:#d5e3ee; }
+    html[data-theme="dark"] #siteFooter { background:transparent !important; background-image:none !important; border-color:rgba(var(--ac-rgb),.35) !important; color:#d5e3ee; }
+    /* v137b (Akki): footer is not a box in dark either - no card border/shadow, blend into the page */
+    html[data-theme="dark"] body > footer#siteFooter { border:none !important; box-shadow:none !important; border-radius:0 !important; }
     html[data-theme="dark"] #siteFooter h2, html[data-theme="dark"] #siteFooter h3 { color:#ffffff; }
     html[data-theme="dark"] .ce-bottom-nav { background:#0f1a2e !important; border-color:rgba(var(--ac-rgb),.45) !important; }
     html[data-theme="dark"] .book-card, html[data-theme="dark"] .category-card, html[data-theme="dark"] .ce-pane-card, html[data-theme="dark"] .deep-promo-card { background:#13213a !important; border-color:rgba(var(--ac-rgb),.38) !important; }
