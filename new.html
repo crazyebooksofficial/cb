@@ -1390,6 +1390,8 @@ html[data-theme="dark"] .ce-rs-input{background:#0F1636;color:#F1F7F8}
 .ce-rs-btn,.ce-sv-btn{min-height:44px;margin-top:12px;padding:8px 18px;border-radius:12px;border:2px solid #0E1B3D;background:var(--ce-teal-grad);color:#06222A;font-weight:900;font-size:.85rem;cursor:pointer}
 html[data-theme="dark"] .ce-rs-btn,html[data-theme="dark"] .ce-sv-btn{border-color:#fff}
 .ce-rs-btn[disabled]{opacity:.6}
+.ce-rs-warn{font-size:.75rem;font-weight:700;margin:10px 0 0;color:#8a4b00}
+html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 .ce-rs-msg{font-size:.8rem;margin-top:8px;min-height:1em;font-weight:700;overflow-wrap:anywhere}
 .ce-save-ids h4{font-size:.85rem;font-weight:900;margin:0 0 4px}
 .ce-save-ids p{font-size:.75rem;opacity:.8;margin:0 0 6px}
@@ -2131,6 +2133,7 @@ html[data-theme="dark"] .ce-rs-btn,html[data-theme="dark"] .ce-sv-btn{border-col
           <input id="ceRsId" class="ce-rs-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CEB-2026…">
           <label class="ce-rs-label" for="ceRsPhone">WhatsApp number</label>
           <input id="ceRsPhone" class="ce-rs-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210">
+          <p class="ce-rs-warn">Note: restoring stops the old device or old restore link from opening this order.</p>
           <button id="ceRsBtn" type="button" class="ce-rs-btn">Restore my books</button>
           <p id="ceRsMsg" class="ce-rs-msg" role="status" aria-live="polite"></p>
         </details>
