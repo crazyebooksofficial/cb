@@ -5743,7 +5743,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       }
     });
 
-    document.getElementById("closeAdminModal").addEventListener("click", closeAdminModal);
+    document.getElementById("closeAdminModal").addEventListener("click", () => closeAdminModal());
 
     async function adminLogin() {
       const errorElement = document.getElementById("adminLoginError");
