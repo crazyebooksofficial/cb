@@ -2189,6 +2189,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
             <button type="button" data-uit="outline" class="ce-uit-opt" aria-pressed="false">Flat outline</button>
             <button type="button" data-uit="contrast" class="ce-uit-opt" aria-pressed="false">High contrast</button>
             <button type="button" data-uit="minimal" class="ce-uit-opt" aria-pressed="false">Minimal</button>
+            <button type="button" data-uit="sky" class="ce-uit-opt" aria-pressed="false">Sky blue (light mode)</button>
           </div>
           <p class="mt-2 text-[11px] leading-4 opacity-60">Applies across the whole site and is remembered on this browser.</p>
           <div class="mt-2 border-t border-slate-400/20 pt-2">
@@ -5739,7 +5740,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 
       // UI theme picker (site-wide styles) + combinable effects
       var UIT_KEY = "ce-ui-theme-v1", FXP_KEY = "ce-fx-parallax-v1", FXH_KEY = "ce-fx-hover-v1";
-      var UIT_NAMES = { "default": "Glossy (default)", "matte": "Matte", "neu": "Neumorphism", "clay": "Claymorphism", "aurora": "Aurora gradients", "brutal": "Neo-Brutalism", "bento": "Bento grid", "outline": "Flat outline", "contrast": "High contrast", "minimal": "Minimal" };
+      var UIT_NAMES = { "default": "Glossy (default)", "matte": "Matte", "neu": "Neumorphism", "clay": "Claymorphism", "aurora": "Aurora gradients", "brutal": "Neo-Brutalism", "bento": "Bento grid", "outline": "Flat outline", "contrast": "High contrast", "minimal": "Minimal", "sky": "Sky blue (light mode)" };
       var pxPairs = null, pxTick = false;
       function uitGet(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
       function paintUiTheme() {
@@ -6545,6 +6546,18 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     html[data-ui-theme="contrast"][data-theme="dark"] body { color:#ffffff !important; }
     html[data-ui-theme="contrast"][data-theme="dark"] .ce-tile, html[data-ui-theme="contrast"][data-theme="dark"] .book-card, html[data-ui-theme="contrast"][data-theme="dark"] .ce-glass, html[data-ui-theme="contrast"][data-theme="dark"] .ce-pane-card, html[data-ui-theme="contrast"][data-theme="dark"] .deep-promo-card, html[data-ui-theme="contrast"][data-theme="dark"] .promo-si-card, html[data-ui-theme="contrast"][data-theme="dark"] .ce-bottom-nav { border-color:rgba(255,255,255,.6) !important; }
     html[data-ui-theme="contrast"] .ce-uit-opt { border-width:2px !important; }
+    html[data-ui-theme="sky"][data-theme="light"][data-theme="light"][data-theme="light"][data-theme="light"] { --diwali-sky: linear-gradient(180deg,#BFE3F8 0%,#DDF1FC 45%,#EEF8FE 100%); }
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) { background-color:#CFE9FA !important; }
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) body { background-color:transparent !important; background-image:linear-gradient(180deg,#BFE3F8 0%,#DDF1FC 45%,#EEF8FE 100%) !important; background-attachment:fixed !important; }
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) .ce-tile,
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) .book-card,
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) .ce-glass,
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) .ce-pane-card,
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) .deep-promo-card,
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) .promo-si-card,
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) .ce-search,
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) .ce-bottom-nav { background:#FFFFFF !important; border-color:rgba(37,99,235,.22) !important; box-shadow:0 6px 18px rgba(37,99,235,.10) !important; }
+    html[data-ui-theme="sky"]:not([data-theme="dark"]) .ce-uit-opt[aria-pressed="true"] { border-color:#2563EB !important; color:#1D4ED8 !important; }
     html[data-ui-theme="minimal"] .ce-tile, html[data-ui-theme="minimal"] .book-card, html[data-ui-theme="minimal"] .ce-glass, html[data-ui-theme="minimal"] .ce-pane-card, html[data-ui-theme="minimal"] .deep-promo-card, html[data-ui-theme="minimal"] .promo-si-card, html[data-ui-theme="minimal"] .ce-bottom-nav { box-shadow:none !important; border-radius:10px !important; border-width:1px !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
     html[data-ui-theme="minimal"] .ce-uit-opt, html[data-ui-theme="minimal"] .cs-tab, html[data-ui-theme="minimal"] .cs-cta { box-shadow:none !important; border-radius:8px !important; }
     /* --- 6 new fonts --- */
