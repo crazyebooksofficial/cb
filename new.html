@@ -42,7 +42,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Crazy E-Book" />
   <script>try { var __ceTheme = localStorage.getItem("crazyebook-theme-v1"); if (__ceTheme !== "dark" && __ceTheme !== "light") { var __ceCfg = null; try { __ceCfg = JSON.parse(localStorage.getItem("crazyebook-site-config-v1") || "null"); } catch (e2) {} __ceTheme = (__ceCfg && __ceCfg.defaultTheme === "dark") ? "dark" : "light"; } document.documentElement.dataset.theme = __ceTheme; } catch (e) { document.documentElement.dataset.theme = "light"; }</script>
-  <script>try{if(localStorage.getItem("ce-site")==="2"&&!/[?&]site=1/.test(location.search)){location.replace("site2.html")}}catch(e){}</script>
+  <script>try{localStorage.removeItem("ce-site")}catch(e){}</script>
 <script>try { var de = document.documentElement; de.dataset.uiTheme = localStorage.getItem("ce-ui-theme-v1") || "brutal"; /* v61b: Neo-Brutalism is the default UI theme for fresh/unset visitors (Akki) */ de.dataset.fxParallax = localStorage.getItem("ce-fx-parallax-v1") !== "0" ? "1" : "0"; de.dataset.fxHover = localStorage.getItem("ce-fx-hover-v1") !== "0" ? "1" : "0"; } catch (e) {}</script>
   <link rel="manifest" href="manifest.json?v=55" />
 <link rel="icon" href="favicon.ico?v=2" sizes="any" />
@@ -2270,10 +2270,6 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         <button id="themeToggleBtn" type="button" class="theme-toggle rounded-full border border-white/30 px-3 py-2 text-sm font-bold" aria-label="Current theme: dark. Switch to light mode." aria-pressed="true"><span id="themeToggleIcon" aria-hidden="true"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span> <span id="themeToggleLabel">Dark</span></button>
       </div>
 
-      <div class="border-b border-slate-400/20">
-        <div class="ce-set-row" style="cursor:default"><span class="ce-icrow"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>Website version</span>
-          <span style="display:inline-flex;gap:6px"><button type="button" class="ce-uit-opt" aria-pressed="true" disabled style="padding:6px 12px">Site 1</button><button type="button" id="ceGoSite2" class="ce-uit-opt" aria-pressed="false" style="padding:6px 12px">Site 2</button></span></div>
-      </div>
 
       <div class="border-b border-slate-400/20">
         <button type="button" class="ce-set-row" aria-expanded="true" aria-controls="ceUiPanel" style="cursor:default">
@@ -7026,7 +7022,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       .promo-si-card .deep-promo-note { font-size:.78rem; }
     }
   </style>
-<script>(function(){var b=document.getElementById("ceGoSite2");if(b)b.addEventListener("click",function(){try{localStorage.setItem("ce-site","2")}catch(e){}location.href="site2.html"})})();try{if(!/[?&]site=1/.test(location.search)||1){}}catch(e){}</script>
+
 <script>
 /* v142: accent color, button shape, card style, animations, background pattern, tap size */
 (function(){
