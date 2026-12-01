@@ -7297,6 +7297,68 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   sync(); flag();
 })();
 </script>
+<style id="ce-v159-admin-open">
+.ce-ao-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 8px; }
+.ce-ao-card { padding: 0 2px 2px; }
+.ce-ao-btn { border: 0; border-radius: 9999px; background: #5ed4e0; color: #0b1220; font-size: 11px; font-weight: 800; line-height: 1; padding: 8px 12px; cursor: pointer; }
+.ce-ao-btn:active { transform: scale(.97); }
+.ce-ao-badge { font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #b45309; background: #fef3c7; border-radius: 9999px; padding: 4px 8px; }
+.ce-ao-none { font-size: 11px; font-weight: 700; color: #64748b; }
+</style>
+<script id="ce-admin-open">
+/* v159: admin-only "Open full book" (owner/free access, no cart, no approval). The private link is read
+   at click time from the signed-in admin store. Nothing is written to the page for visitors. */
+(function () {
+  function isAdmin() { try { return adminAuthenticated === true; } catch (e) { return false; } }
+  function linkFor(id) {
+    try {
+      var b = STORE.books.find(function (x) { return Number(x.id) === Number(id); });
+      var u = b && b.fileLink ? safeHrefOrBlank(b.fileLink) : "";
+      return /^https:\/\//.test(u) ? u : "";
+    } catch (e) { return ""; }
+  }
+  function mk(id, cls) {
+    var w = document.createElement("span");
+    w.className = "ce-ao-wrap " + (cls || "");
+    w.setAttribute("data-ce-ao", String(id));
+    var inner = linkFor(id)
+      ? '<button type="button" class="ce-ao-btn" data-ce-ao-id="' + String(id).replace(/[^0-9]/g, "") + '">Open full book</button>'
+      : '<span class="ce-ao-none">No full file linked</span>';
+    w.innerHTML = inner + '<span class="ce-ao-badge">Admin preview</span>';
+    return w;
+  }
+  function sync() {
+    if (!isAdmin()) { document.querySelectorAll("[data-ce-ao]").forEach(function (n) { n.remove(); }); return; }
+    document.querySelectorAll("#bookGrid .book-card").forEach(function (card) {
+      var id = card.dataset.details; if (!id || card.querySelector("[data-ce-ao]")) return;
+      card.appendChild(mk(id, "ce-ao-card"));
+    });
+    var meta = document.getElementById("detailsMetadata");
+    if (meta) {
+      var cur = document.getElementById("ceAoDetails"), id2 = (typeof detailsBookId !== "undefined") ? detailsBookId : null;
+      if (id2 != null && (!cur || cur.getAttribute("data-ce-ao") !== String(id2))) {
+        if (cur) cur.remove();
+        var w = mk(id2, "ce-ao-details"); w.id = "ceAoDetails"; meta.insertAdjacentElement("beforebegin", w);
+      }
+    }
+    document.querySelectorAll("#adminBooksTable tr").forEach(function (tr) {
+      var eb = tr.querySelector("[data-edit]"); if (!eb || tr.querySelector("[data-ce-ao]")) return;
+      var box = eb.parentElement; if (box) box.appendChild(mk(eb.getAttribute("data-edit"), "ce-ao-row"));
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-ce-ao-id]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!isAdmin()) return;
+    var u = linkFor(b.getAttribute("data-ce-ao-id")); if (u) window.open(u, "_blank", "noopener");
+  }, true);
+  var t = null;
+  function later() { if (t) return; t = requestAnimationFrame(function () { t = null; sync(); }); }
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+  setInterval(sync, 1500);
+  sync();
+})();
+</script>
 </body>
 </html>
 
