@@ -3123,8 +3123,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       });
       setInterval(() => {
         const purchasesTab = document.getElementById("adminTabPurchases");
-        if (adminAuthenticated && purchasesTab && !purchasesTab.classList.contains("hidden")) loadPurchases();
-      }, 15000);
+        if (!document.hidden && adminAuthenticated && purchasesTab && !purchasesTab.classList.contains("hidden")) loadPurchases();
+      }, 30000);
       const { data, error } = await supabase.from("storefront_public").select("data").eq("id", 1).maybeSingle();
       if (error) throw error;
       if (data?.data && Array.isArray(data.data.books)) STORE = mergeStore(data.data);
@@ -7205,6 +7205,14 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     .ce-more-card .ce-more-danger b { color:#e11d48; }
     #toast { bottom:calc(88px + env(safe-area-inset-bottom,0px)); width:calc(100% - 28px); max-width:420px; text-align:center; }
   }
+  @media (max-width:700px) {
+    /* perf: while the admin portal is open on a phone, the storefront behind it is not painted and its animations are paused */
+    html.ce-admin-open body > *:not(#adminModal):not(#toast) { visibility:hidden !important; }
+    html.ce-admin-open body > *:not(#adminModal), html.ce-admin-open body > *:not(#adminModal) * { animation-play-state:paused !important; transition:none !important; }
+    html.ce-admin-open body { background-image:none !important; animation:none !important; }
+    html.ce-admin-open #adminModal { background:#0f172a !important; }
+    #adminModal .admin-panel { contain:layout style; will-change:auto; }
+  }
 </style>
 <script id="ce-admin-app-js">
 (function () {
@@ -7218,14 +7226,42 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     });
     sheet.querySelectorAll("button[data-nav]").forEach(function (b) { b.classList.toggle("on", b.dataset.nav === t); });
   }
-  function closeSheet() { sheet.hidden = true; }
+  var expectPop = false;
+  function hideSheet() { sheet.hidden = true; }
+  function sheetOpen() { return !sheet.hidden; }
+  function openSheet() {
+    if (sheetOpen()) return;
+    sheet.hidden = false;
+    try { history.pushState(Object.assign({}, history.state || {}, { ceMore: 1 }), "", location.href); } catch (e) {}
+  }
+  function closeSheet() {
+    if (!sheetOpen()) return;
+    hideSheet();
+    try { if (history.state && history.state.ceMore) { expectPop = true; setTimeout(function () { expectPop = false; }, 800); history.back(); } } catch (e) {}
+  }
+  /* Back (browser or Android app): close the More sheet first, without touching the admin portal underneath */
+  window.addEventListener("popstate", function (e) {
+    if (expectPop) { expectPop = false; e.stopImmediatePropagation(); return; }
+    if (sheetOpen()) { hideSheet(); e.stopImmediatePropagation(); }
+  }, true);
+  /* used by the Android app: returns true if it closed something */
+  window.ceHandleBack = function () {
+    if (sheetOpen()) { closeSheet(); return true; }
+    var o = ["buyModal", "bookDetailsModal", "reviewReadModal", "reviewSubmitModal"].filter(function (id) { var m = document.getElementById(id); return m && !m.classList.contains("hidden"); })[0];
+    if (o) {
+      if (o === "buyModal") closeBuyModal(); else closeTransientOverlay({ bookDetailsModal: "details", reviewReadModal: "reviewRead", reviewSubmitModal: "reviewSubmit" }[o]);
+      return true;
+    }
+    if (!modal.classList.contains("hidden") && typeof activeAdminTab !== "undefined" && activeAdminTab !== "books" && document.getElementById("adminDashboardView") && !document.getElementById("adminDashboardView").classList.contains("hidden")) { go("books"); return true; }
+    return false;
+  };
   function go(tab) {
     closeSheet(); switchAdminTab(tab); sync();
     var p = modal.querySelector(".admin-panel"); if (p) p.scrollTop = 0;
   }
   nav.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-nav]"); if (!b) return;
-    if (b.dataset.nav === "more") { sheet.hidden = !sheet.hidden; sync(); } else go(b.dataset.nav);
+    if (b.dataset.nav === "more") { if (sheetOpen()) closeSheet(); else openSheet(); sync(); } else go(b.dataset.nav);
   });
   sheet.addEventListener("click", function (e) {
     if (e.target.hasAttribute("data-more-close")) { closeSheet(); return; }
@@ -7236,8 +7272,9 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   /* hide the bar while the keyboard is open */
   modal.addEventListener("focusin", function (e) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) modal.classList.add("ce-kb"); });
   modal.addEventListener("focusout", function () { setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) modal.classList.remove("ce-kb"); }, 150); });
-  new MutationObserver(function () { if (modal.classList.contains("hidden")) { closeSheet(); modal.classList.remove("ce-kb"); } else sync(); }).observe(modal, { attributes: true, attributeFilter: ["class"] });
-  sync();
+  function flag() { document.documentElement.classList.toggle("ce-admin-open", !modal.classList.contains("hidden")); }
+  new MutationObserver(function () { if (modal.classList.contains("hidden")) { hideSheet(); modal.classList.remove("ce-kb"); } else sync(); flag(); }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+  sync(); flag();
 })();
 </script>
 </body>
