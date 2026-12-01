@@ -1360,6 +1360,7 @@ html[data-theme="dark"] #ceSeries{background:radial-gradient(120% 70% at 50% 0%,
 #ceSeries .cs-tab{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid rgba(var(--ac-rgb),.5);background:rgba(255,255,255,.55);color:#0F2A30;font-size:12px;font-weight:800;cursor:pointer}
 html[data-theme="dark"] #ceSeries .cs-tab{background:rgba(255,255,255,.07);color:#DCEBEE}
 #ceSeries .cs-tab[aria-selected="true"]{background:var(--ce-teal-grad);color:#06222A;border-color:transparent}
+html[data-theme="dark"] #ceSeries .cs-tab[aria-selected="true"]{background:var(--ce-teal-grad);color:#06222A;border-color:transparent} /* v136: keep the active tab mint-teal in dark too */
 #ceSeries .cs-stage{position:relative;width:100%;height:clamp(190px,56vw,250px);margin:8px 0 4px}
 #ceSeries .cs-set{position:absolute;inset:0}
 #ceSeries .cs-set[hidden]{display:none}
@@ -6425,7 +6426,11 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     html[data-theme="light"], html[data-theme="light"] body { background:#e1f4f3 !important; background-image:none !important; }
     html[data-theme="light"] #heroSection { background:transparent !important; }
     html[data-theme="light"] #heroSection > .absolute { display:none !important; }
-    html[data-theme="light"] #siteFooter { background:#d2edeb !important; background-image:none !important; }
+    html[data-theme="light"] #siteFooter { background:transparent !important; background-image:none !important; }
+    /* v136 (Akki): footer is not a blue box - no card border/shadow, blend into the page */
+    /* v136 (Akki): Browse books button uses the same mint-teal as the active series tab, light and dark */
+    #heroSection a[href="#books"].bg-amber-400 { background:var(--ce-teal-grad) !important; color:#06222A !important; }
+    html[data-theme="light"] body > footer#siteFooter { border:none !important; box-shadow:none !important; border-radius:0 !important; }
     html[data-theme="light"] main, html[data-theme="light"] .ce-win-titlebar { background:transparent !important; }
     /* Settings: every section always open, nothing to collapse, no close X */
     #settingsWin .ce-set-panel { display:block !important; }
