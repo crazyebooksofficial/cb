@@ -7192,11 +7192,11 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     .ce-admin-nav button:active { transform:scale(.95); }
     
     #adminModal.ce-kb #adminDashboardView { padding-bottom:24px; }
-    #adminModal.ce-kb #adminAppNav.ce-admin-nav { display:none; }
     /* More sheet */
-    #adminMoreSheet:not([hidden]) { display:block; position:fixed; inset:0; z-index:80; }
+    #adminMoreSheet[hidden], #adminAppNav[hidden] { display:none !important; }
+    #adminMoreSheet:not([hidden]) { display:block; position:fixed; inset:0; z-index:80; overflow:hidden; }
     .ce-more-backdrop { position:absolute; inset:0; background:rgba(2,6,23,.5); }
-    .ce-more-card { position:absolute; left:0; right:0; bottom:0; padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px)); border-radius:24px 24px 0 0; box-shadow:0 -12px 40px rgba(0,0,0,.3); animation:ceMoreUp .22s ease-out both; }
+    .ce-more-card { position:absolute; left:0; right:0; bottom:0; touch-action:pan-y; max-height:calc(100dvh - env(safe-area-inset-top,0px)); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px)); border-radius:24px 24px 0 0; box-shadow:0 -12px 40px rgba(0,0,0,.3); animation:ceMoreUp .22s ease-out both; }
     @keyframes ceMoreUp { from { transform:translateY(40px); opacity:.4; } to { transform:none; opacity:1; } }
     .ce-more-grip { width:42px; height:5px; border-radius:9999px; background:rgba(148,163,184,.6); margin:2px auto 10px; }
     .ce-more-card button { display:block; width:100%; text-align:left; margin-top:8px; padding:12px 16px; border-radius:16px; border:1px solid rgba(148,163,184,.45); background:transparent; color:inherit; min-height:60px; }
@@ -7208,8 +7208,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   }
   @media (max-width:700px) {
     /* perf: while the admin portal is open on a phone, the storefront behind it is not painted and its animations are paused */
-    html.ce-admin-open body > *:not(#adminModal):not(#toast) { visibility:hidden !important; }
-    html.ce-admin-open body > *:not(#adminModal), html.ce-admin-open body > *:not(#adminModal) * { animation-play-state:paused !important; transition:none !important; }
+    html.ce-admin-open body > *:not(#adminModal):not(#toast):not(#adminAppNav):not(#adminMoreSheet) { visibility:hidden !important; }
+    html.ce-admin-open body > *:not(#adminModal):not(#adminAppNav):not(#adminMoreSheet), html.ce-admin-open body > *:not(#adminModal):not(#adminAppNav):not(#adminMoreSheet) * { animation-play-state:paused !important; transition:none !important; }
     html.ce-admin-open body { background-image:none !important; animation:none !important; }
     html.ce-admin-open #adminModal { background:#0f172a !important; }
     #adminModal .admin-panel { contain:layout style; will-change:auto; }
@@ -7219,8 +7219,13 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 (function () {
   var modal = document.getElementById("adminModal"), nav = document.getElementById("adminAppNav"), sheet = document.getElementById("adminMoreSheet");
   if (!modal || !nav || !sheet || typeof switchAdminTab !== "function") return;
+  /* Keep viewport-fixed mobile controls outside the scrolling/contained admin panel. */
+  document.body.appendChild(nav);
+  document.body.appendChild(sheet);
+  var dashboard = document.getElementById("adminDashboardView");
   var primary = ["books", "purchases", "visitors", "reviews"];
   function sync() {
+    nav.hidden = !dashboard || dashboard.classList.contains("hidden") || modal.classList.contains("hidden") || modal.classList.contains("ce-kb");
     var t = (typeof activeAdminTab !== "undefined") ? activeAdminTab : "books";
     nav.querySelectorAll("button[data-nav]").forEach(function (b) {
       var n = b.dataset.nav; b.classList.toggle("on", n === t || (n === "more" && primary.indexOf(t) < 0));
@@ -7228,11 +7233,12 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     sheet.querySelectorAll("button[data-nav]").forEach(function (b) { b.classList.toggle("on", b.dataset.nav === t); });
   }
   var expectPop = false;
-  function hideSheet() { sheet.hidden = true; }
+  function hideSheet() { sheet.hidden = true; modal.classList.remove("ce-more-open"); }
   function sheetOpen() { return !sheet.hidden; }
   function openSheet() {
     if (sheetOpen()) return;
     sheet.hidden = false;
+    modal.classList.add("ce-more-open");
     try { history.pushState(Object.assign({}, history.state || {}, { ceMore: 1 }), "", location.href); } catch (e) {}
   }
   function closeSheet() {
@@ -7274,7 +7280,9 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   modal.addEventListener("focusin", function (e) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) modal.classList.add("ce-kb"); });
   modal.addEventListener("focusout", function () { setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) modal.classList.remove("ce-kb"); }, 150); });
   function flag() { document.documentElement.classList.toggle("ce-admin-open", !modal.classList.contains("hidden")); }
-  new MutationObserver(function () { if (modal.classList.contains("hidden")) { hideSheet(); modal.classList.remove("ce-kb"); } else sync(); flag(); }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+  var stateObserver = new MutationObserver(function () { if (modal.classList.contains("hidden")) { hideSheet(); modal.classList.remove("ce-kb"); } sync(); flag(); });
+  stateObserver.observe(modal, { attributes: true, attributeFilter: ["class"] });
+  if (dashboard) stateObserver.observe(dashboard, { attributes: true, attributeFilter: ["class"] });
   sync(); flag();
 })();
 </script>
