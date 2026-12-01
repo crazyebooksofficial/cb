@@ -7072,6 +7072,19 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   /* v145 (Akki): no thin divider line above the copyright row in the footer, light and dark */
   #siteFooter .tc-row { border-top:0 !important; border-top-width:0 !important; }
 </style>
+<style id="ce-v147-col">
+  /* v147: Collections page - fuller, more attractive cards, no cropped covers, less empty space (layout/spacing/color only) */
+  .ce-col-grid { gap:16px; }
+  .ce-col-card { padding:14px 14px 10px; border:2px solid rgba(var(--ac-rgb),.5); background:linear-gradient(165deg,#FFFFFF 0%,#E3F5F8 100%); box-shadow:0 12px 26px rgba(31,165,179,.20); }
+  .ce-col-card h3 { font-size:19px; margin-top:6px; }
+  .ce-col-card > p { font-size:12px; margin:3px 0 14px; }
+  .ce-col-fan { height:150px; margin-bottom:0; }
+  .ce-col-fan img { width:30%; max-width:104px; }
+  .ce-col-meta { font-size:11.5px; }
+  .ce-col-meta span { padding:3px 9px; border-radius:9999px; background:rgba(var(--ac-rgb),.18); }
+  html[data-theme="dark"] .ce-col-card { border-color:rgba(var(--ac-rgb),.55); box-shadow:0 12px 28px rgba(0,0,0,.35), 0 0 0 1px rgba(var(--ac-rgb),.12); }
+  html[data-theme="dark"] .ce-col-meta span { background:rgba(var(--ac-rgb),.22); }
+</style>
 </body>
 </html>
 
