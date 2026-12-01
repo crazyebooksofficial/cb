@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="en" data-ce-view="home">
 <head>
+  <script>
+    /* v146 (Akki): site-wide defaults, applied once per browser. Sound: Click, Taskbar: Floating pill, Background: Diagonal lines, Winter snow: Off.
+       Earlier saved choices for these four are reset one time; after that every visitor can change them again and the choice is kept. */
+    (function () {
+      try {
+        if (localStorage.getItem('ce-defaults-v2')) return;
+        localStorage.setItem('ce-sound-style-v1', 'click');
+        localStorage.setItem('ce-nav-style-v1', 'pill');
+        localStorage.setItem('ce-pattern-v1', 'lines');
+        localStorage.setItem('ce-snow-v1', '0');
+        localStorage.setItem('ce-defaults-v2', '1');
+      } catch (e) {}
+    })();
+  </script>
+
   <meta charset="UTF-8" />
   <meta name="google-site-verification" content="743FaD-BtFGXkc-E1JywPEG13s2vuS8ukwuX1tRU0Rk" />
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
