@@ -639,6 +639,8 @@
       .ce-bottom-nav > .ce-bn-item { flex: 1 1 0; width: 0; min-width: 0; max-width: none; }
       .ce-bottom-nav > .ce-bn-item > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
       .ce-bottom-nav > #openCartBtn.ce-bn-item, .ce-bottom-nav > #openLibraryBtn.ce-bn-item { margin: 0 !important; padding: 4px 1px; font-size: 9px; }
+      .ce-bottom-nav > #ceColNav.ce-bn-item { font-size: 8.4px; letter-spacing: -.2px; } /* v143: keep "Collections" untruncated */
+      @media (min-width: 1024px) { .ce-bottom-nav > #ceColNav.ce-bn-item { font-size: 11px; letter-spacing: 0; } }
     }
     .ce-bn-item { min-width: 0; flex: 1 1 0; padding: 4px 1px; font-size: 9px; white-space: nowrap; }
     @media (min-width: 1024px) { .ce-bn-item { padding: 4px 10px; font-size: 11px; } }
@@ -1008,7 +1010,8 @@
     @media (prefers-reduced-motion: reduce) { .ce-win-in-l, .ce-win-in-r { animation: none; } }
     html[data-ce-view="search"] #books > .reveal:first-child { display: none; }
     html[data-ce-view="search"] #booksIntro { display: none; } /* v73b: star-field made the old first-child selector miss */
-    html:not([data-ce-view="search"]) #books .ce-searchbar { display: none !important; }
+    html:not([data-ce-view="search"]):not([data-ce-view="books"]) #books .ce-searchbar { display: none !important; }
+    html[data-ce-view="books"] #ceSearchBack { display: none; } /* v143: merged Books+Search page - no back arrow on a main tab */
     html[data-ce-view="search"] #books, html[data-ce-view="books"] #books { padding-top: 1.25rem; }
     html[data-ce-view="offers"] #deepOffer { margin-top: 1.25rem; }
     .ce-topnav a { position: relative; }
@@ -1016,10 +1019,12 @@
     html[data-ce-view="home"] .ce-topnav a[href="#home"],
     html[data-ce-view="search"] .ce-topnav a[href="#search"],
     html[data-ce-view="books"] .ce-topnav a[href="#books"],
+    html[data-ce-view="collections"] .ce-topnav a[href="#collections"],
     html[data-ce-view="offers"] .ce-topnav a[href="#deepOffer"] { opacity: 1; }
     html[data-ce-view="home"] .ce-topnav a[href="#home"]::after,
     html[data-ce-view="search"] .ce-topnav a[href="#search"]::after,
     html[data-ce-view="books"] .ce-topnav a[href="#books"]::after,
+    html[data-ce-view="collections"] .ce-topnav a[href="#collections"]::after,
     html[data-ce-view="offers"] .ce-topnav a[href="#deepOffer"]::after { opacity: 1; }
   </style>
 
@@ -1746,8 +1751,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     <nav class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2 sm:px-6 lg:px-8" aria-label="Desktop navigation">
       <div class="ce-topnav flex items-center gap-6">
         <a href="#home" class="text-sm font-semibold opacity-80 transition hover:opacity-100">Home</a>
-        <a href="#search" class="text-sm font-semibold opacity-80 transition hover:opacity-100">Search</a>
         <a href="#books" class="text-sm font-semibold opacity-80 transition hover:opacity-100">Books</a>
+        <a href="#collections" class="text-sm font-semibold opacity-80 transition hover:opacity-100">Collections</a>
         <a href="#deepOffer" class="text-sm font-semibold opacity-80 transition hover:opacity-100">Offers</a>
       </div>
       <span class="ce-hd-traffic flex ml-auto" aria-label="Window controls"><button type="button" id="ceWinMax" class="ce-tl ce-tl-g" aria-label="Enter fullscreen" title="Enter fullscreen"></button></span>
@@ -2093,6 +2098,88 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         <p class="mt-5 text-xs font-black uppercase tracking-[.18em] text-slate-400">Explore a topic</p>
         <div id="emptyBookSuggestions" class="mt-3 flex flex-wrap justify-center gap-2" aria-label="Suggested topics"></div>
       </div>
+    </section>
+
+  <style id="ce-v143-collections">
+    /* v143 (Aadi): Site-2-style Collections tab on Site 1 - cover-fan cards + bottom-sheet
+       shelf. Themed with Site 1 colours; light/dark inherit the page palette. */
+    .ce-col-grid { display:grid; grid-template-columns:1fr; gap:14px; }
+    @media (min-width:640px) { .ce-col-grid { grid-template-columns:1fr 1fr; } }
+    @media (min-width:1024px) { .ce-col-grid { grid-template-columns:1fr 1fr 1fr; } }
+    .ce-col-card { width:100%; text-align:center; font:inherit; color:inherit; cursor:pointer; border:1px solid #e2e8f0; background:#fff; border-radius:20px; padding:12px 12px 0; position:relative; overflow:hidden; display:block; box-shadow:0 1px 2px rgba(15,23,42,.06); transition:transform .35s cubic-bezier(.32,.72,0,1); }
+    html[data-theme="dark"] .ce-col-card { border-color:#3a4670; background:linear-gradient(165deg,#1d254f 0%,#141b3d 100%); box-shadow:0 10px 26px rgba(0,0,0,.22); }
+    .ce-col-card:active { transform:scale(.97); }
+    .ce-col-meta { display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:#64748b; }
+    html[data-theme="dark"] .ce-col-meta { color:#BFD0D2; }
+    .ce-col-meta span { display:inline-flex; gap:4px; align-items:center; }
+    .ce-col-meta svg { width:12px; height:12px; }
+    .ce-col-card h3 { margin:2px 0 0; font-size:16px; font-weight:900; letter-spacing:-.01em; }
+    .ce-col-card > p { margin:2px 0 8px; font-size:11px; font-weight:600; color:#64748b; }
+    html[data-theme="dark"] .ce-col-card > p { color:#BFD0D2; }
+    .ce-col-fan { position:relative; height:118px; display:flex; justify-content:center; }
+    .ce-col-fan img { position:absolute; top:0; width:27%; max-width:88px; aspect-ratio:2/3; object-fit:cover; border-radius:6px; background:#e2e8f0; box-shadow:0 6px 14px rgba(0,0,0,.3); transform-origin:50% 120%; transition:transform .7s cubic-bezier(.32,.72,0,1); }
+    html[data-theme="dark"] .ce-col-fan img { background:#1d254f; }
+    .ce-col-fan img:nth-child(1) { transform:translateX(-62%) rotate(-10deg); z-index:1; }
+    .ce-col-fan img:nth-child(2) { transform:translateY(-4px); z-index:3; }
+    .ce-col-fan img:nth-child(3) { transform:translateX(66%) rotate(8deg); z-index:2; }
+    .ce-col-card:hover .ce-col-fan img:nth-child(1), .ce-col-card:active .ce-col-fan img:nth-child(1) { transform:translateX(-80%) rotate(-15deg); }
+    .ce-col-card:hover .ce-col-fan img:nth-child(3), .ce-col-card:active .ce-col-fan img:nth-child(3) { transform:translateX(84%) rotate(13deg); }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes ceColFi { from { opacity:0; margin-top:40px; } to { opacity:1; margin-top:0; } }
+      .ce-col-fan img { animation:ceColFi .7s cubic-bezier(.32,.72,0,1) backwards; }
+      .ce-col-fan img:nth-child(2) { animation-delay:.09s; }
+      .ce-col-fan img:nth-child(3) { animation-delay:.18s; }
+    }
+    /* collection bottom sheet */
+    .ce-col-sc { position:fixed; inset:0; z-index:46; background:rgba(2,6,23,0); transition:background .4s ease; }
+    .ce-col-sc.on { background:rgba(2,6,23,.5); }
+    .ce-col-sc[hidden], .ce-col-sheet[hidden] { display:none !important; }
+    .ce-col-sheet { position:fixed; left:0; right:0; bottom:0; top:54px; z-index:47; max-width:640px; margin:0 auto; background:#F8FBFC; color:#0f172a; border-radius:24px 24px 0 0; box-shadow:0 -12px 40px rgba(0,0,0,.25); transform:translateY(105%); transition:transform .5s cubic-bezier(.32,.72,0,1); will-change:transform; display:flex; flex-direction:column; }
+    .ce-col-sheet.on { transform:none; }
+    .ce-col-sheet.drag { transition:none; }
+    html[data-theme="dark"] .ce-col-sheet { background:#0f1633; color:#F1F7F8; }
+    .ce-col-grab { width:38px; height:5px; border-radius:5px; background:rgba(120,140,145,.55); margin:10px auto 4px; flex:none; cursor:pointer; }
+    .ce-col-body { overflow-y:auto; overscroll-behavior:contain; padding:4px 18px calc(28px + env(safe-area-inset-bottom)); flex:1; }
+    .ce-col-sheet-ttl { text-align:center; font-weight:900; font-size:17px; margin:2px 0 2px; }
+    .ce-col-sheet-sub { text-align:center; font-size:11.5px; font-weight:600; color:#64748b; margin-bottom:12px; }
+    html[data-theme="dark"] .ce-col-sheet-sub { color:#BFD0D2; }
+    .ce-col-srow { margin-bottom:12px; }
+    .ce-col-srow .ce-search { width:100%; border-radius:14px; padding:10px 14px; font-size:13px; }
+    .ce-col-sec { font-size:10px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; color:#64748b; margin:12px 0 8px; }
+    html[data-theme="dark"] .ce-col-sec { color:#BFD0D2; }
+    .ce-col-shelf { display:flex; margin:0 0 6px; border-bottom:9px solid #9C7048; overflow:hidden; position:relative; height:calc(min(100vw, 640px)/2); max-height:230px; box-shadow:0 8px 10px -6px rgba(0,0,0,.35); }
+    html[data-theme="dark"] .ce-col-shelf { border-bottom-color:#6b4a2c; }
+    .ce-col-trk { display:flex; width:100%; height:100%; transition:transform .8s cubic-bezier(.32,.72,0,1); }
+    .ce-col-shelf .it { flex:0 0 33.3333%; padding:0; border:0; background:none; height:100%; cursor:pointer; }
+    .ce-col-shelf .it img { width:100%; height:100%; object-fit:cover; display:block; }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes ceColRv { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
+      .ce-col-sheet.on .ce-col-shelf .it { animation:ceColRv .6s cubic-bezier(.32,.72,0,1) backwards; animation-delay:calc(.2s + var(--i,0)*.08s); }
+    }
+    .ce-col-sg { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .ce-col-sg .bk { border:0; background:none; padding:0; text-align:left; position:relative; font:inherit; color:inherit; cursor:pointer; }
+    .ce-col-sg .bk img { display:block; width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:10px; background:#e2e8f0; box-shadow:0 10px 24px rgba(20,40,44,.22); transition:transform .35s cubic-bezier(.32,.72,0,1); }
+    html[data-theme="dark"] .ce-col-sg .bk img { background:#1d254f; box-shadow:0 10px 24px rgba(0,0,0,.5); }
+    .ce-col-sg .bk:active img { transform:scale(.96); }
+    .ce-col-sg .bk b { display:block; font-size:12px; font-weight:800; margin-top:7px; line-height:1.25; }
+    .ce-col-sg .bk small { font-size:11.5px; font-weight:700; color:#64748b; }
+    html[data-theme="dark"] .ce-col-sg .bk small { color:#BFD0D2; }
+    .ce-col-empty { grid-column:1/-1; text-align:center; color:#64748b; padding:30px 0; font-size:13px; font-weight:600; }
+    html[data-theme="dark"] .ce-col-empty { color:#BFD0D2; }
+  </style>
+
+    <!-- =========================================================
+         COLLECTIONS (v143: Site-2-style collection showcase)
+         ========================================================= -->
+    <section id="collections" class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8 hidden">
+      <div class="reveal flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Collections</p>
+          <h2 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Browse by collection.</h2>
+          <p class="mt-2 max-w-xl text-sm font-semibold opacity-70">Fan through a collection, open its shelf, and pick your next read.</p>
+        </div>
+      </div>
+      <div id="collectionsGrid" class="ce-col-grid mt-6"></div>
     </section>
 
     <!-- =========================================================
@@ -2466,11 +2553,17 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     .tc-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: .75rem; row-gap: .25rem; }
   </style>
 
+  <div id="ceColSc" class="ce-col-sc" hidden></div>
+  <div id="ceColSheet" class="ce-col-sheet" role="dialog" aria-modal="true" aria-label="Collection" hidden>
+    <div class="ce-col-grab" id="ceColGrab"></div>
+    <div class="ce-col-body" id="ceColBody"></div>
+  </div>
+
   <nav class="ce-bottom-nav" aria-label="Primary navigation">
     <span class="ce-bn-glow" id="ceBnGlow" aria-hidden="true"></span>
     <a href="#home" class="ce-bn-item"><span aria-hidden="true" class="ce-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
-    <button id="ceSearchNavBtn" type="button" class="ce-bn-item" aria-label="Search books"><span aria-hidden="true" class="ce-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Search</span></button>
     <a href="#books" class="ce-bn-item"><span aria-hidden="true" class="ce-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span>Books</span></a>
+    <a href="#collections" id="ceColNav" class="ce-bn-item"><span aria-hidden="true" class="ce-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 7h5M20 7v13a1 1 0 0 1-1 1H7"/></svg></span><span>Collections</span></a>
     <a href="#deepOffer" class="ce-bn-item" data-nav-center="1"><span aria-hidden="true" class="ce-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8 8a2 2 0 0 0 2.828 0l7.172-7.172a2 2 0 0 0 0-2.828z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/></svg></span><span>Offers</span></a>
     <button id="openCartBtn" type="button" class="ce-bn-item" aria-label="Open cart"><span aria-hidden="true" class="ce-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span><span>Cart (<span id="cartCount">0</span>)</span></button>
     <button id="openLibraryBtn" type="button" class="ce-bn-item" aria-label="Open My Library"><span aria-hidden="true" class="ce-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Library</span></button>
@@ -5823,10 +5916,6 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       window.addEventListener("scroll", function () { if (!pxTick) { pxTick = true; requestAnimationFrame(pxUpdate); } }, { passive: true });
       paintUiTheme();
 
-      // Bottom-nav Search: switch to the Search window and focus the search box
-      byId("ceSearchNavBtn").addEventListener("click", function () {
-        if (window.ceShowWindow) window.ceShowWindow("search");
-      });
 
       // Hero category tiles reuse the catalogue's filter pills
       document.querySelectorAll("[data-ce-category]").forEach(function (el) {
@@ -6105,16 +6194,17 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       // v54/v55: MyJio-style full-window navigation. Home keeps every section exactly
       // as before; Search, Books, Offers, Cart, Library and Settings are full-page
       // windows (no popups). Tapping a nav item switches the window with a slide.
-      var ORDER = ["home", "search", "books", "offers", "cart", "library", "settings"];
+      var ORDER = ["home", "search", "books", "collections", "offers", "cart", "library", "settings"];
       /* v65 (Akki): Home = hero + categories + featured + footer only. The Diwali offers
            carousel, the pick-3 bundle and the Reviews section move to the Offers window; the
            book grid lives in Books/Search only. */
       var HOME_SECTIONS = ["heroSection", "categoryTiles", "featuredBook", "siteFooter"];
-      var MANAGED = HOME_SECTIONS.concat(["deepOffer", "bundleSection", "books", "authors", "cartWin", "libraryWin", "settingsWin"]);
+      var MANAGED = HOME_SECTIONS.concat(["deepOffer", "bundleSection", "books", "collections", "authors", "cartWin", "libraryWin", "settingsWin"]);
       var WINDOWS = {
         home: HOME_SECTIONS,
         search: ["books"],
         books: ["books"],
+        collections: ["collections"],
         offers: ["deepOffer", "bundleSection", "authors"],
         cart: ["cartWin"],
         library: ["libraryWin"],
@@ -6122,15 +6212,15 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       };
       var NAV = {
         home: 'a.ce-bn-item[href="#home"]',
-        search: '#ceSearchNavBtn',
         books: 'a.ce-bn-item[href="#books"]',
+        collections: 'a.ce-bn-item[href="#collections"]',
         offers: 'a.ce-bn-item[href="#deepOffer"]',
         cart: '#openCartBtn',
         library: '#openLibraryBtn',
         settings: '#ceSettingsBtn'
       };
-      var TITLES = { home: "Home", search: "Search", books: "Books", offers: "Offers", cart: "Cart", library: "Library", settings: "Settings" };
-      var HASH = { "#home": "home", "#search": "search", "#books": "books", "#offers": "offers", "#deepOffer": "offers", "#cart": "cart", "#library": "library", "#settings": "settings" };
+      var TITLES = { home: "Home", search: "Search", books: "Books", collections: "Collections", offers: "Offers", cart: "Cart", library: "Library", settings: "Settings" };
+      var HASH = { "#home": "home", "#search": "books", "#books": "books", "#collections": "collections", "#offers": "offers", "#deepOffer": "offers", "#cart": "cart", "#library": "library", "#settings": "settings" };
       var current = "home";
       var lastWin = "home";
 
@@ -6215,11 +6305,11 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 
       // Home / Search / Offers taps switch windows instead of anchor-scrolling.
       document.addEventListener("click", function (event) {
-        var link = event.target.closest('a[href="#home"], a[href="#search"], a[href="#deepOffer"], a[href="#offers"]');
+        var link = event.target.closest('a[href="#home"], a[href="#search"], a[href="#collections"], a[href="#deepOffer"], a[href="#offers"]');
         if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         var h = link.getAttribute("href");
-        ceShowWindow(h === "#home" ? "home" : h === "#search" ? "search" : "offers");
+        ceShowWindow(h === "#home" ? "home" : h === "#search" ? "search" : h === "#collections" ? "collections" : "offers");
       });
 
       // Android/browser Back returns to the previous window instead of leaving.
@@ -6253,6 +6343,128 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       } catch (e) {}
       ceShowWindow("home", { push: false, animate: false });
       if (firstWin !== "home") ceShowWindow(firstWin);
+    })();
+  </script>
+  <script id="ce-v143-collections-js">
+    /* v143 (Aadi): Site-2-style Collections tab on Site 1 - cover-fan cards; tapping a card
+       opens a bottom sheet with the auto-sliding collection shelf + full grid; tapping a book
+       opens the usual Site 1 book details. Additive: catalogue (re)loads re-render via renderFilters. */
+    (function () {
+      var COL_META = {
+        "Programming language": { n: "Programming Languages", s: "Code your way up" },
+        "Programming Comic's": { n: "Comics", s: "Learn with Bolt" },
+        "Self Improvement": { n: "Self Improvement", s: "Grow your mind" }
+      };
+      function byId2(id) { return document.getElementById(id); }
+      function colMeta(k) { return COL_META[k] || { n: k, s: "Handpicked for you" }; }
+      function colBooks(k) {
+        return STORE.books.filter(function (b) { return b.status !== "inactive" && b.category === k; });
+      }
+      function colCover(b) { return coverUrl(String(b.coverImage || "")); }
+      var ICO_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      var ICO_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/></svg>';
+
+      function renderCollections() {
+        var grid = byId2("collectionsGrid");
+        if (!grid || typeof STORE === "undefined" || !STORE.books || !STORE.books.length) return;
+        var cats = categories().filter(function (c) { return c !== "All"; });
+        grid.innerHTML = cats.map(function (k, i) {
+          var bs = colBooks(k);
+          if (!bs.length) return "";
+          var meta = colMeta(k);
+          var mn = Math.min.apply(0, bs.map(function (b) { return Number(b.price) || 0; }));
+          var fan = bs.filter(function (b) { return colCover(b); }).slice(0, 3)
+            .map(function (b) { return '<img loading="lazy" decoding="async" alt="" src="' + escapeHtml(colCover(b)) + '">'; }).join("");
+          return '<button type="button" class="ce-col-card" data-col="' + escapeHtml(k) + '">'
+            + '<div class="ce-col-meta"><span>' + ICO_CLOCK + 'From ' + escapeHtml(money(mn)) + '</span><span>' + ICO_BOOK + bs.length + ' ' + (bs.length === 1 ? 'book' : 'books') + '</span></div>'
+            + '<h3>' + escapeHtml(meta.n) + '</h3><p>' + escapeHtml(meta.s) + '</p>'
+            + '<div class="ce-col-fan">' + fan + '</div></button>';
+        }).join("");
+        grid.querySelectorAll("[data-col]").forEach(function (el) {
+          el.addEventListener("click", function () { openCollection(el.getAttribute("data-col")); });
+        });
+      }
+      window.renderCollections = renderCollections;
+
+      var shT = null, hideT = null;
+      function fillColSg(bs, q) {
+        q = (q || "").toLowerCase();
+        var l = bs.filter(function (b) { return !q || (b.title || "").toLowerCase().indexOf(q) > -1; });
+        byId2("ceColSg").innerHTML = l.map(function (b) {
+          var c = colCover(b);
+          return '<button type="button" class="bk" data-colbook="' + escapeHtml(b.id) + '">'
+            + (c ? '<img loading="lazy" decoding="async" alt="' + escapeHtml(b.title) + ' cover" src="' + escapeHtml(c) + '">' : '')
+            + '<b>' + escapeHtml(b.title) + '</b><small>' + escapeHtml(money(b.price)) + '</small></button>';
+        }).join("") || '<div class="ce-col-empty">No books found</div>';
+      }
+      function openCollection(k) {
+        var bs = colBooks(k);
+        if (!bs.length) return;
+        var meta = colMeta(k);
+        var body = byId2("ceColBody");
+        var shelfBooks = bs.filter(function (b) { return colCover(b); }).slice(0, 6);
+        body.innerHTML =
+          '<div class="ce-col-sheet-ttl">' + escapeHtml(meta.n) + '</div>'
+          + '<div class="ce-col-sheet-sub">' + escapeHtml(meta.s) + '</div>'
+          + '<div class="ce-col-srow"><input id="ceColQ" class="ce-search" type="search" placeholder="Search this collection" autocomplete="off" aria-label="Search this collection"></div>'
+          + '<div class="ce-col-sec">Top books in this collection</div>'
+          + '<div class="ce-col-shelf"><div class="ce-col-trk" id="ceColTrk">'
+          + shelfBooks.map(function (b, i) { return '<button type="button" class="it" data-colbook="' + escapeHtml(b.id) + '" style="--i:' + (i % 3) + '"><img loading="lazy" decoding="async" alt="" src="' + escapeHtml(colCover(b)) + '"></button>'; }).join("")
+          + '</div></div>'
+          + '<div class="ce-col-sec">All ' + bs.length + ' ' + (bs.length === 1 ? 'book' : 'books') + '</div>'
+          + '<div class="ce-col-sg" id="ceColSg"></div>';
+        fillColSg(bs, "");
+        body.scrollTop = 0;
+        byId2("ceColQ").addEventListener("input", function () { fillColSg(bs, this.value); });
+        var sc = byId2("ceColSc"), sh = byId2("ceColSheet");
+        clearTimeout(hideT);
+        sc.hidden = false; sh.hidden = false;
+        requestAnimationFrame(function () { requestAnimationFrame(function () { sc.classList.add("on"); sh.classList.add("on"); }); });
+        document.body.style.overflow = "hidden";
+        clearInterval(shT);
+        var n = 0, cnt = shelfBooks.length;
+        if (cnt > 3) shT = setInterval(function () {
+          var trk = byId2("ceColTrk"); if (!trk) return;
+          n = (n + 1) % (cnt - 2); trk.style.transform = "translateX(-" + n * 33.3333 + "%)";
+        }, 2600);
+      }
+      function closeCollection() {
+        clearInterval(shT);
+        var sc = byId2("ceColSc"), sh = byId2("ceColSheet");
+        if (!sh || sh.hidden) return;
+        sh.style.transform = "";
+        sc.classList.remove("on"); sh.classList.remove("on"); sh.classList.remove("drag");
+        document.body.style.overflow = "";
+        clearTimeout(hideT);
+        hideT = setTimeout(function () { sc.hidden = true; sh.hidden = true; }, 480);
+      }
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-colbook]");
+        if (b) { if (typeof openBookDetails === "function") openBookDetails(b.getAttribute("data-colbook")); return; }
+        if (e.target.id === "ceColSc" || e.target.closest("#ceColGrab")) closeCollection();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !byId2("ceColSheet").hidden) closeCollection();
+      });
+      /* drag-down to close (site2 feel) */
+      (function () {
+        var sh = byId2("ceColSheet"), y0 = null, dy = 0;
+        function s(e) { var bd = byId2("ceColBody"); if (e.target.closest("#ceColBody") && bd.scrollTop > 0 && !e.target.closest("#ceColGrab")) return; y0 = e.touches[0].clientY; dy = 0; sh.classList.add("drag"); }
+        function m(e) { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = "translateY(" + dy + "px)"; }
+        function en() { if (y0 == null) return; y0 = null; sh.classList.remove("drag"); if (dy > 110) closeCollection(); else sh.style.transform = ""; }
+        sh.addEventListener("touchstart", s, { passive: true });
+        sh.addEventListener("touchmove", m, { passive: true });
+        sh.addEventListener("touchend", en);
+      })();
+      /* close the sheet if the window changes underneath */
+      new MutationObserver(function () { closeCollection(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ["data-ce-view"] });
+      /* keep collections in sync with catalogue (re)loads and admin edits */
+      try {
+        var __rf = renderFilters;
+        renderFilters = function () { __rf.apply(this, arguments); renderCollections(); };
+      } catch (e) {}
+      renderCollections();
     })();
   </script>
   <script id="ce-v56-navscroll">
