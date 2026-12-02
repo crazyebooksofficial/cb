@@ -4018,7 +4018,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       }
       if (!whatsapp && !telegram) { errorBox.textContent = "Please provide either your WhatsApp number or Telegram username."; errorBox.classList.remove("hidden"); return; }
       if (!STORE.upiId) { errorBox.textContent = "Saved payment details are unavailable. Please refresh or contact support."; errorBox.classList.remove("hidden"); return; }
-      if ((Array.isArray(reviewKeys) && reviewKeys.length > 100) || (Array.isArray(checkoutCartKeys) && checkoutCartKeys.length > 100)) { errorBox.textContent = "Max 100 books per order. Please split into two orders."; errorBox.classList.remove("hidden"); return; }
+      if ((Array.isArray(reviewKeys) && reviewKeys.length > 300) || (Array.isArray(checkoutCartKeys) && checkoutCartKeys.length > 300)) { errorBox.textContent = "Max 300 books per order. Please split into two orders."; errorBox.classList.remove("hidden"); return; }
       const button = document.getElementById("createPurchaseBtn"); button.disabled = true; button.textContent = "Creating order…";
       let purchaseSaved = false;
       let couponPriceMismatch = false;
@@ -4104,7 +4104,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         errorBox.textContent = checkoutBundle && !purchaseSaved ? "The 3-book bundle offer could not be confirmed. No order was created. Please try again later." : pairRpcUnavailable ? "Combo offer is unavailable right now. Remove the combo book and try again." : purchaseSaved
           ? `Order ${latestPurchaseId} was saved, but checkout could not finish. Please do not create it again; refresh and check the saved order status.`
           : couponRpcUnavailable ? "Supabase cannot find the coupon checkout function. Run the latest supabase-coupons-migration.sql in the SQL Editor, then refresh this page and try again." : activeCouponCode ? `Coupon order creation failed${couponErrorCode ? ` (${couponErrorCode})` : ''}. Please try again; if it keeps failing, share this code with support.` : couponIssue.includes('coupon') ? "Your coupon is no longer available. Please review the updated total and try again." : "Something went wrong while creating your order. Please try again.";
-        if (/between 1 and 100/i.test(String((error && error.message) || ""))) errorBox.textContent = "Max 100 books per order. Please split into two orders.";
+        if (/between 1 and 300/i.test(String((error && error.message) || ""))) errorBox.textContent = "Max 300 books per order. Please split into two orders.";
         errorBox.classList.remove("hidden");
       } finally { if (!couponPriceMismatch) { button.disabled = checkoutBundle && !bundleValidated; button.textContent = "Create order and continue"; } }
     }
@@ -4573,7 +4573,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       const cartSaving = cartBundle ? couponDiscountFor(cartNormal, 10) : pairSavingRaw(items.map(b => String(b.id)));
       document.getElementById("cartTotal").innerHTML = (cartSaving > 0 ? `<del class="mr-2 text-xs opacity-60">${money(cartNormal)}</del>` : "") + money2(cartNormal - cartSaving) + (cartBundle ? '<span class="block text-xs font-bold text-amber-500">3-book bundle · 10% off</span>' : "");
       document.getElementById("cartCheckout").disabled = !items.length;
-      (function(){ var tot = document.getElementById("cartTotal"); if (!tot || !tot.parentNode || !tot.parentNode.parentNode) return; var note = document.getElementById("ceCartCap"); if (items.length > 100) { if (!note) { note = document.createElement("p"); note.id = "ceCartCap"; note.className = "mt-2 text-xs font-bold"; note.style.color = "#f87171"; tot.parentNode.parentNode.insertBefore(note, tot.parentNode.nextSibling); } note.textContent = "Max 100 books per order. Please split into two orders."; } else if (note) note.remove(); })();
+      (function(){ var tot = document.getElementById("cartTotal"); if (!tot || !tot.parentNode || !tot.parentNode.parentNode) return; var note = document.getElementById("ceCartCap"); if (items.length > 300) { if (!note) { note = document.createElement("p"); note.id = "ceCartCap"; note.className = "mt-2 text-xs font-bold"; note.style.color = "#f87171"; tot.parentNode.parentNode.insertBefore(note, tot.parentNode.nextSibling); } note.textContent = "Max 300 books per order. Please split into two orders."; } else if (note) note.remove(); })();
       document.querySelectorAll("[data-cart-remove]").forEach(button => button.addEventListener("click", () => { cartItems = cartItems.filter(id => String(id) !== button.dataset.cartRemove); saveCart(); }));
       renderCartReco(items);
       syncCartFeedback();
