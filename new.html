@@ -56,7 +56,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&family=Poppins:wght@400;600;700;800&family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&family=Merriweather:wght@400;700;900&family=Caveat:wght@600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&family=Poppins:wght@400;600;700;800&family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&family=Merriweather:wght@400;700;900&family=Caveat:wght@600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&family=Poppins:wght@400;600;700;800&family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&family=Merriweather:wght@400;700;900&family=Caveat:wght@600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" /></noscript>
   <title>Crazy E-Book | Original ebooks by Akki, 269 books from ₹9, Winter Sale 20% off</title>
 
   <!-- Tailwind CSS CDN -->
@@ -1441,6 +1442,33 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 }
 @media (max-width: 360px) { #filterPills .category-btn { font-size: 11px; padding-left: 6px; padding-right: 6px; } }
 </style>
+<style id="ce-desk-v170">
+@font-face{font-family:'Comic Neue';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ComicNeue-Regular.ttf) format('truetype')}
+@font-face{font-family:'Comic Neue';font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/ComicNeue-Bold.ttf) format('truetype')}
+
+@media (min-width:900px){
+  #filterPills{flex-wrap:wrap !important;overflow:visible !important;row-gap:.5rem}
+  #filterPills .category-btn{flex:0 0 auto}
+  #ceDeskTrust:not(.hidden){display:block}
+}
+#ceDeskTrust{display:none}
+#ceDeskTrust .ce-dt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:.75rem}
+#ceDeskTrust .ce-dt-card{border:1px solid rgba(148,163,184,.28);border-radius:1rem;padding:1.1rem 1.2rem;background:rgba(148,163,184,.08)}
+#ceDeskTrust .ce-dt-card b{display:block;font-size:1rem;font-weight:800;margin-bottom:.25rem}
+#ceDeskTrust .ce-dt-card span{font-size:.85rem;font-weight:600;opacity:.75;line-height:1.4}
+#ceDeskTrust a.ce-dt-card{text-decoration:none;color:inherit}
+</style>
+<style id="ce-fan-v172">
+#ceSeries .cs-stage{height:auto !important;aspect-ratio:2/1;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+@media (min-width:1024px){
+  #ceSeries{max-width:1180px !important;padding:22px 24px 26px !important}
+  #ceSeries .cs-stage{aspect-ratio:3.1/1}
+  #ceSeries .cs-card{width:15% !important}
+  #ceSeries .cs-badge{font-size:13px;padding:6px 16px}
+  #ceSeries .cs-title{font-size:1.9rem}
+  #ceSeries .cs-sub{font-size:1rem;max-width:48ch}
+}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -1805,13 +1833,15 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     </section>
 
 
-    <section id="categoryTiles" class="mx-auto max-w-7xl px-4 pb-2 pt-2 sm:px-6 lg:px-8" aria-label="Shop by category">
-      <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Shop by category</p>
-        <div class="ce-tiles mt-3" style="grid-template-columns: repeat(3, minmax(0,1fr));" aria-label="Book categories">
-          <button class="ce-tile" type="button" data-ce-category="Programming language"><span class="ce-tile-art" aria-hidden="true"><img src="img/cat-prog.webp" alt="" loading="lazy" decoding="async"></span><span>Programming Languages</span></button>
-          <button class="ce-tile" type="button" data-ce-category="Self Improvement"><span class="ce-tile-art" aria-hidden="true"><img src="img/cat-self.webp" alt="" loading="lazy" decoding="async"></span><span>Self Improvement</span></button>
-          <button class="ce-tile" type="button" data-ce-category="Programming Comic's"><span class="ce-tile-art" aria-hidden="true"><img src="img/cat-comics.webp" alt="" loading="lazy" decoding="async"></span><span>Comics</span></button>
-        </div>
+    
+        <section id="ceDeskTrust" class="mx-auto max-w-7xl px-4 pb-2 pt-4 sm:px-6 lg:px-8" aria-label="Why Crazy E-Book">
+      <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Why Crazy E-Book</p>
+      <div class="ce-dt-grid">
+        <div class="ce-dt-card"><b>Free sample PDF</b><span>Read a sample of every book before you buy.</span></div>
+        <div class="ce-dt-card"><b>Instant download</b><span>Your book link arrives right after payment.</span></div>
+        <div class="ce-dt-card"><b>From just &#8377;9</b><span>Student-friendly prices, Winter Sale 20% off.</span></div>
+        <a class="ce-dt-card" href="https://t.me/crazyebookofficial" target="_blank" rel="noopener"><b>Need help? Telegram</b><span>Message us at t.me/crazyebookofficial.</span></a>
+      </div>
     </section>
     <section id="featuredBook" class="mx-auto max-w-7xl px-4 pb-2 pt-2 sm:px-6 lg:px-8" aria-label="Featured book">
 <div id="ceSeries" aria-label="One book from every collection">
@@ -5899,7 +5929,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       catalogueReady = true;
       setupLinks(); renderFilters(); renderHero(); renderBooks(); renderBundle(); renderReviews(); refreshAdminView();
       if (typeof window.ceRenderCollectionFan === "function") window.ceRenderCollectionFan();
-      try { localStorage.setItem("ce-store-cache", JSON.stringify({ t: Date.now(), books: STORE.books })); } catch (e) {}
+      try { try{localStorage.removeItem("ce-store-cache");}catch(_e){} localStorage.setItem("ce-store-cache-v2", JSON.stringify({ t: Date.now(), books: STORE.books })); } catch (e) {}
       recordWebsiteVisit();
       notifyBuyerVisit();
     };
@@ -5907,8 +5937,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       console.error("Supabase initialization failed:", error);
       if (!STORE.books.length) {
         try {
-          const cache = JSON.parse(localStorage.getItem("ce-store-cache") || "null");
-          if (cache && Array.isArray(cache.books) && cache.books.length) STORE = mergeStore({ books: cache.books });
+          const cache = JSON.parse(localStorage.getItem("ce-store-cache-v2") || "null");
+          if (cache && (Date.now() - (cache.t||0)) < 21600000 && Array.isArray(cache.books) && cache.books.length) STORE = mergeStore({ books: cache.books });
         } catch (e) {}
       }
       if (retriesLeft > 0) {
@@ -6284,7 +6314,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       /* v65 (Akki): Home = hero + categories + featured + footer only. The Diwali offers
            carousel, the pick-3 bundle and the Reviews section move to the Offers window; the
            book grid lives in Books/Search only. */
-      var HOME_SECTIONS = ["heroSection", "categoryTiles", "featuredBook", "siteFooter"];
+      var HOME_SECTIONS = ["heroSection", "ceDeskTrust", "featuredBook", "siteFooter"];
       var MANAGED = HOME_SECTIONS.concat(["deepOffer", "bundleSection", "books", "collections", "authors", "cartWin", "libraryWin", "settingsWin"]);
       var WINDOWS = {
         home: HOME_SECTIONS,
@@ -6748,7 +6778,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     .ce-bottom-nav { padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
     /* 32: font picker */
     html[data-font="serif"] body, html[data-font="serif"] h1, html[data-font="serif"] h2, html[data-font="serif"] h3, html[data-font="serif"] button, html[data-font="serif"] input, html[data-font="serif"] select, html[data-font="serif"] textarea, html[data-font="serif"] a, html[data-font="serif"] .cecb-fab { font-family:Georgia, 'Times New Roman', 'Nirmala UI', serif !important; }
-    html[data-font="rounded"] body, html[data-font="rounded"] h1, html[data-font="rounded"] h2, html[data-font="rounded"] h3, html[data-font="rounded"] button, html[data-font="rounded"] input, html[data-font="rounded"] select, html[data-font="rounded"] textarea, html[data-font="rounded"] a, html[data-font="rounded"] .cecb-fab { font-family:ui-rounded, 'SF Pro Rounded', 'Segoe UI Rounded', 'Comic Sans MS', system-ui, sans-serif !important; }
+    html[data-font="rounded"] body, html[data-font="rounded"] h1, html[data-font="rounded"] h2, html[data-font="rounded"] h3, html[data-font="rounded"] button, html[data-font="rounded"] input, html[data-font="rounded"] select, html[data-font="rounded"] textarea, html[data-font="rounded"] a, html[data-font="rounded"] .cecb-fab { font-family:ui-rounded, 'SF Pro Rounded', 'Segoe UI Rounded', 'Comic Sans MS', 'Comic Neue', system-ui, sans-serif !important; }
     html[data-font="mono"] body, html[data-font="mono"] h1, html[data-font="mono"] h2, html[data-font="mono"] h3, html[data-font="mono"] button, html[data-font="mono"] input, html[data-font="mono"] select, html[data-font="mono"] textarea, html[data-font="mono"] a, html[data-font="mono"] .cecb-fab { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace !important; }
     /* 33: nav styles */
     html[data-nav-style="glow"] .ce-bn-glow { background:transparent !important; box-shadow:none !important; }
@@ -7575,14 +7605,20 @@ html[data-theme="dark"] #collections h2{background:linear-gradient(92deg,#8EE6F0
     var positions=null,cards=null,t=0,timer=null,resumeT=null;
     var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function capture(){cards=[].slice.call(fan.querySelectorAll('.cs-card'));positions=cards.map(function(c){return{tr:c.style.transform,z:c.style.zIndex,b:c.style.bottom};});t=0;}
-    function tick(){if(!cards||cards.length<2||document.hidden)return;t=(t+1)%cards.length;cards.forEach(function(c,j){var p=positions[(j-t%cards.length+cards.length)%cards.length];c.style.transform=p.tr;c.style.zIndex=p.z;c.style.bottom=p.b;});}
-    function start(){if(reduced||timer||!positions||positions.length<2)return;timer=setInterval(tick,3500);}
+    function tick(d){if(!cards||cards.length<2||document.hidden)return;d=(d===-1)?-1:1;t=(t+d+cards.length)%cards.length;cards.forEach(function(c,j){var p=positions[(j-t%cards.length+cards.length)%cards.length];c.style.transform=p.tr;c.style.zIndex=p.z;c.style.bottom=p.b;});}
+    function start(){if(reduced||timer||!positions||positions.length<2)return;timer=setInterval(function(){tick(1)},3500);}
     function stop(){if(timer){clearInterval(timer);timer=null;}}
     function pause(){stop();if(resumeT)clearTimeout(resumeT);resumeT=setTimeout(start,6000);}
     var orig=window.ceRenderCollectionFan;
     window.ceRenderCollectionFan=function(){if(orig)orig();capture();};
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){capture();start();});else{capture();start();}
     fan.addEventListener('pointerdown',pause);
+    (function(){var sx=null,sy=0,moved=false;
+      fan.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;moved=false;});
+      fan.addEventListener('pointerup',function(e){if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){moved=true;tick(dx<0?1:-1);}});
+      fan.addEventListener('pointercancel',function(){sx=null;});
+      fan.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
+    })();
     fan.addEventListener('mouseenter',stop);
     fan.addEventListener('mouseleave',function(){if(resumeT)clearTimeout(resumeT);start();});
     document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start();});
