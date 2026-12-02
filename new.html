@@ -8071,6 +8071,230 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
 <script id="ce-gridforce-v189">/* v189 (Akki): opening a collection always shows the vertical 2-column grid, never the horizontal slider */
 (function(){var orig=window.ceOpenCollection;if(typeof orig!=='function')return;window.ceOpenCollection=function(cat){try{var gb=document.querySelector('[data-book-view="grid"]');if(gb&&gb.getAttribute('aria-pressed')!=='true')gb.click();}catch(e){}return orig.call(this,cat);};})();
 </script>
+<style id="ce-admin-edit-v190">/* v190 (Akki): inline admin Edit on the public site - admin session only, no emoji */
+.book-card{position:relative}
+.ce-ae-btn{position:absolute;top:8px;right:8px;z-index:6;padding:5px 12px;border-radius:999px;border:2px solid #0E1B3D;background:#fff;color:#0E1B3D;font:800 11px/1.2 inherit;letter-spacing:.02em;box-shadow:0 3px 10px rgba(15,23,42,.18);cursor:pointer}
+.ce-ae-btn:active{transform:scale(.95)}
+html[data-theme="dark"] .ce-ae-btn{background:#0f172a;color:#e2e8f0;border-color:#e2e8f0}
+.ce-ae-details{position:static;display:inline-block;margin:8px 0;padding:8px 18px;font-size:12px}
+#ceAeOverlay{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:8px}
+@media(min-width:640px){#ceAeOverlay{align-items:center;padding:16px}}
+#ceAePanel{background:var(--bg,#fff);color:inherit;width:100%;max-width:680px;max-height:88vh;overflow:auto;border-radius:22px 22px 14px 14px;padding:18px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 24px 60px rgba(15,23,42,.35)}
+html[data-theme="dark"] #ceAePanel{background:#0f172a}
+#ceAePanel h3{margin:0 0 4px;font-size:17px;font-weight:900}
+#ceAePanel .ce-ae-sub{font-size:11px;opacity:.6;margin-bottom:12px}
+#ceAeForm{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){#ceAeForm{grid-template-columns:1fr 1fr}#ceAeForm .ce-ae-wide{grid-column:1/-1}}
+#ceAeForm label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;opacity:.85}
+#ceAeForm input[type="text"],#ceAeForm input[type="number"],#ceAeForm textarea{padding:9px 11px;border-radius:12px;border:1.5px solid rgba(148,163,184,.5);background:transparent;color:inherit;font:inherit;font-size:13px}
+#ceAeForm textarea{min-height:84px;resize:vertical}
+#ceAeForm .ce-ae-check{flex-direction:row;align-items:center;gap:8px}
+#ceAeForm .ce-ae-check input{width:18px;height:18px}
+.ce-ae-actions{position:sticky;bottom:0;display:flex;gap:10px;margin-top:14px;padding-top:10px;background:inherit}
+.ce-ae-actions button{flex:1;padding:12px;border-radius:14px;border:2px solid #0E1B3D;font:900 13px inherit;cursor:pointer}
+#ceAeSave{background:#14b8a6;color:#06262B}
+#ceAeCancel{background:transparent;color:inherit}
+html[data-theme="dark"] .ce-ae-actions button{border-color:#e2e8f0}
+</style>
+
+<script id="ce-admin-edit-v190-js">/* v190 (Akki): inline admin Edit on the public site. Admin session only (adminAuthenticated),
+   saves through the portal's own saveStore(). No emoji. */
+(function(){
+  function isAdmin(){ try{ return adminAuthenticated===true; }catch(e){ return false; } }
+  function findBook(id){ try{ return STORE.books.find(function(b){ return Number(b.id)===Number(id); }); }catch(e){ return null; } }
+  function mkBtn(id, extra){
+    var b=document.createElement('button');
+    b.type='button'; b.className='ce-ae-btn '+(extra||''); b.setAttribute('data-ce-ae',String(id));
+    b.textContent='Edit';
+    return b;
+  }
+  var FIELDS=[
+    ['bookCode','Book ID (code)','text'],
+    ['title','Title','text'],
+    ['category','Category','text'],
+    ['tag','Tag','text'],
+    ['editionGroup','Edition group','text'],
+    ['editionLang','Edition language','text'],
+    ['editionTitle','Edition title','text'],
+    ['subjects','Subjects (comma separated)','text'],
+    ['summary','Description (summary)','textarea'],
+    ['mrp','MRP','number'],
+    ['price','Price','number'],
+    ['rating','Rating (0-5)','number'],
+    ['coverImage','Cover image URL','text'],
+    ['coverClass','Cover style class','text'],
+    ['coverLabel','Cover label','text'],
+    ['sampleLink','Sample link','text'],
+    ['fileLink','Full book file link','text']
+  ];
+  var overlay=null, editingId=null;
+  function buildSheet(){
+    if(overlay) return;
+    overlay=document.createElement('div'); overlay.id='ceAeOverlay'; overlay.hidden=true;
+    var panel=document.createElement('div'); panel.id='ceAePanel';
+    var h=document.createElement('h3'); h.textContent='Edit book';
+    var sub=document.createElement('div'); sub.className='ce-ae-sub'; sub.id='ceAeSub';
+    var form=document.createElement('form'); form.id='ceAeForm';
+    FIELDS.forEach(function(f){
+      var lab=document.createElement('label');
+      if(f[2]==='textarea') lab.className='ce-ae-wide';
+      lab.appendChild(document.createTextNode(f[1]));
+      var inp;
+      if(f[2]==='textarea'){ inp=document.createElement('textarea'); }
+      else { inp=document.createElement('input'); inp.type=f[2]; if(f[2]==='number'){ inp.step='any'; inp.min='0'; } }
+      inp.name=f[0];
+      lab.appendChild(inp);
+      form.appendChild(lab);
+    });
+    var lf=document.createElement('label'); lf.className='ce-ae-check';
+    var cf=document.createElement('input'); cf.type='checkbox'; cf.name='free';
+    lf.appendChild(cf); lf.appendChild(document.createTextNode('Free book'));
+    var la=document.createElement('label'); la.className='ce-ae-check';
+    var ca=document.createElement('input'); ca.type='checkbox'; ca.name='active';
+    la.appendChild(ca); la.appendChild(document.createTextNode('Active (visible in store)'));
+    form.appendChild(lf); form.appendChild(la);
+    var acts=document.createElement('div'); acts.className='ce-ae-actions ce-ae-wide';
+    var save=document.createElement('button'); save.type='submit'; save.id='ceAeSave'; save.textContent='Save changes';
+    var cancel=document.createElement('button'); cancel.type='button'; cancel.id='ceAeCancel'; cancel.textContent='Cancel';
+    acts.appendChild(cancel); acts.appendChild(save);
+    form.appendChild(acts);
+    panel.appendChild(h); panel.appendChild(sub); panel.appendChild(form);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+    cancel.addEventListener('click',closeSheet);
+    overlay.addEventListener('click',function(e){ if(e.target===overlay) closeSheet(); });
+    form.addEventListener('submit',function(e){ e.preventDefault(); saveSheet(); });
+  }
+  function openEditor(id){
+    if(!isAdmin()) return;
+    var b=findBook(id); if(!b) return;
+    buildSheet();
+    editingId=b.id;
+    document.getElementById('ceAeSub').textContent=(b.title||'')+' · id '+b.id+' · saves through the admin store';
+    var form=document.getElementById('ceAeForm');
+    FIELDS.forEach(function(f){
+      var inp=form.elements[f[0]]; if(!inp) return;
+      var v=b[f[0]];
+      if(f[0]==='subjects') v=(b.subjects||[]).join(', ');
+      inp.value=(v===undefined||v===null)?'':v;
+    });
+    form.elements['free'].checked=!!b.free;
+    form.elements['active'].checked=b.status!=='inactive';
+    overlay.hidden=false;
+  }
+  function closeSheet(){ if(overlay) overlay.hidden=true; editingId=null; }
+  async function saveSheet(){
+    if(!isAdmin() || editingId==null) return;
+    var idx=STORE.books.findIndex(function(x){ return Number(x.id)===Number(editingId); });
+    if(idx<0) return;
+    var old=STORE.books[idx];
+    var form=document.getElementById('ceAeForm');
+    function gv(n){ return String(form.elements[n].value||'').trim(); }
+    var nb={
+      id: old.id,
+      bookCode: gv('bookCode').toUpperCase(),
+      status: form.elements['active'].checked ? 'active' : 'inactive',
+      createdAt: old.createdAt || new Date().toISOString(),
+      title: gv('title'),
+      category: gv('category'),
+      tag: gv('tag'),
+      editionGroup: gv('editionGroup'),
+      editionLang: gv('editionLang'),
+      editionTitle: gv('editionTitle'),
+      subjects: gv('subjects').split(',').map(function(s){return s.trim();}).filter(Boolean),
+      summary: gv('summary'),
+      mrp: Math.max(0, Number(gv('mrp'))||0),
+      price: Math.max(0, Number(gv('price'))||0),
+      rating: Math.min(5, Math.max(0, Number(gv('rating'))||0)),
+      coverImage: gv('coverImage'),
+      coverClass: gv('coverClass') || 'bg-slate-950 text-white',
+      coverLabel: gv('coverLabel') || 'BOOK',
+      sampleLink: gv('sampleLink'),
+      fileLink: gv('fileLink'),
+      free: form.elements['free'].checked
+    };
+    if(!nb.title || !nb.category || !nb.bookCode){ try{ showAdminToast('Title, category and Book ID are required'); }catch(e){} return; }
+    if(STORE.books.some(function(x){ return x.bookCode && x.bookCode.toUpperCase()===nb.bookCode && Number(x.id)!==Number(nb.id); })){ try{ showAdminToast('Book ID already exists. Choose a unique ID.'); }catch(e){} return; }
+    if(nb.free){ nb.price=0; nb.mrp=0; nb.tag=nb.tag||'Free'; }
+    var btn=document.getElementById('ceAeSave'); btn.disabled=true; btn.textContent='Saving...';
+    try{
+      /* Targeted save: only the changed DB fields of this one book row, then patch only this
+         book inside the storefront blob (fetched fresh right before writing). No full-table upsert. */
+      var dbMap={book_id:'bookCode',title:'title',description:'summary',category:'category',price:'price',cover_image:'coverImage',sample_link:'sampleLink',status:'status'};
+      var dbRow={id:String(nb.id),book_id:nb.bookCode,title:nb.title,description:nb.summary||'',category:nb.category||'',price:Number(nb.price)||0,cover_image:nb.coverImage||'',sample_link:nb.sampleLink||'',status:nb.status==='inactive'?'inactive':'active'};
+      var changed={};
+      Object.keys(dbMap).forEach(function(k){
+        var nv=dbRow[k], ov;
+        if(k==='book_id') ov=old.bookCode||''; else if(k==='description') ov=old.summary||''; else if(k==='cover_image') ov=old.coverImage||''; else if(k==='sample_link') ov=old.sampleLink||''; else if(k==='status') ov=(old.status==='inactive'?'inactive':'active'); else if(k==='price') ov=Number(old.price)||0; else ov=old[k]||'';
+        if(String(nv)!==String(ov)) changed[k]=nv;
+      });
+      var r1=await supabase.from('books').update(changed).eq('id',String(nb.id));
+      if(r1.error) throw r1.error;
+      var blobRes=await supabase.from('storefront_public').select('data').eq('id',1).maybeSingle();
+      if(blobRes.error) throw blobRes.error;
+      var blob=(blobRes.data && blobRes.data.data) || null;
+      if(blob && Array.isArray(blob.books)){
+        var bi=blob.books.findIndex(function(x){ return Number(x.id)===Number(nb.id); });
+        var pubBook=Object.assign({}, nb); delete pubBook.fileLink;
+        if(bi>=0) blob.books[bi]=Object.assign({}, blob.books[bi], pubBook); else blob.books.push(pubBook);
+        var r2=await supabase.from('storefront_public').upsert({id:1,data:blob});
+        if(r2.error) throw r2.error;
+      }
+      if(String(old.fileLink||'')!==String(nb.fileLink||'')){
+        var lp=await supabase.from('admin_store_private').select('delivery_links').eq('id',1).maybeSingle();
+        if(lp.error) throw lp.error;
+        var links=(lp.data && lp.data.delivery_links) || {};
+        if(nb.fileLink) links[String(nb.id)]=nb.fileLink; else delete links[String(nb.id)];
+        var r3=await supabase.from('admin_store_private').upsert({id:1,delivery_links:links});
+        if(r3.error) throw r3.error;
+        try{ privateLinks=links; }catch(e){}
+      }
+      STORE.books[idx]=nb;
+      try{ setupLinks(); }catch(e){}
+      try{ renderFilters(); }catch(e){}
+      try{ renderBooks(); }catch(e){}
+      try{ if(typeof renderAdminBooks==='function') renderAdminBooks(); }catch(e){}
+      try{ showAdminToast('Book updated'); }catch(e){}
+      closeSheet();
+    }catch(err){
+      try{ console.error('Inline edit save failed:', err); }catch(e){}
+      try{ showAdminToast('Could not save. Check the connection and try again.'); }catch(e){}
+    } finally { btn.disabled=false; btn.textContent='Save changes'; }
+  }
+  function sync(){
+    if(!isAdmin()){
+      document.querySelectorAll('[data-ce-ae]').forEach(function(n){ n.remove(); });
+      closeSheet();
+      return;
+    }
+    document.querySelectorAll('#bookGrid .book-card').forEach(function(card){
+      var id=card.dataset.details; if(!id) return;
+      if(!card.querySelector('[data-ce-ae]')) card.appendChild(mkBtn(id,'ce-ae-card'));
+    });
+    var meta=document.getElementById('detailsMetadata');
+    if(meta){
+      var cur=document.getElementById('ceAeDetails');
+      var id2=(typeof detailsBookId!=='undefined')?detailsBookId:null;
+      if(id2!=null && (!cur || cur.getAttribute('data-ce-ae')!==String(id2))){
+        if(cur) cur.remove();
+        var b=mkBtn(id2,'ce-ae-details'); b.id='ceAeDetails';
+        meta.insertAdjacentElement('beforebegin',b);
+      }
+    }
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest && e.target.closest('[data-ce-ae]'); if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    openEditor(b.getAttribute('data-ce-ae'));
+  },true);
+  var t=null;
+  function later(){ if(t) return; t=requestAnimationFrame(function(){ t=null; sync(); }); }
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+  setInterval(sync,2000);
+  sync();
+})();
+</script>
+
 </body>
 </html>
 
