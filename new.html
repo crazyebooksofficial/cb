@@ -8,7 +8,7 @@
     (function () {
       try {
         if (localStorage.getItem('ce-defaults-v2')) return;
-        localStorage.setItem('ce-sound-style-v1', 'click');
+        localStorage.setItem('ce-sound-style-v1', 'toy');
         localStorage.setItem('ce-nav-style-v1', 'pill');
         localStorage.setItem('ce-pattern-v1', 'lines');
         localStorage.setItem('ce-snow-v1', '0');
@@ -17,6 +17,10 @@
     })();
   </script>
 
+<script>/* v177 (Akki): new-visitor defaults. Only keys that are not set yet, so returning visitors keep their own choices. */
+(function(){try{var D={"ce-font-v1":"rounded","crazyebook-theme-v1":"dark","ce-ui-theme-v1":"default","ce-fx-parallax-v1":"1","ce-fx-hover-v1":"1","ce-sound-v1":"1","ce-sound-vol-v1":"100","ce-sound-style-v1":"toy","ce-nav-style-v1":"pill","ce-text-size-v1":"100","ce-corner-v1":"soft","ce-pattern-v1":"lines","ce-btnshape-v1":"default","ce-tap-v1":"default"};
+for(var k in D){if(localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}}catch(e){}})();
+</script>
   <meta charset="UTF-8" />
   <meta name="google-site-verification" content="743FaD-BtFGXkc-E1JywPEG13s2vuS8ukwuX1tRU0Rk" />
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
@@ -1483,6 +1487,13 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   .ce-col-sheet .ce-col-srow .ce-search{max-width:560px;margin:0 auto;display:block}
 }
 </style>
+<style id="ce-colnav-v177">
+#ceSetBar{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0 4px}
+#ceSetBar[hidden]{display:none}
+.ce-colhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.ce-colname{font-size:1.15rem;font-weight:900}
+.ce-colback{min-height:40px;padding:6px 16px;border-radius:999px;border:1.5px solid currentColor;background:rgba(148,163,184,.14);color:inherit;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -1795,7 +1806,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     <div class="ce-banner-inner mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <a href="#home" id="siteLogoLink" class="ce-banner-logo" aria-label="Crazy E-Book home">
         <img src="img/logo-crazy-badge.png" alt="Crazy E-Books" class="site-logo-light" width="76" height="76" fetchpriority="high" />
-        <img src="img/logo-crazy-badge.png" alt="" aria-hidden="true" class="site-logo-dark" width="76" height="76" fetchpriority="high" /><span class="ce-logo-flake" aria-hidden="true">&#10052;</span>
+        <img src="img/logo-crazy-badge.png" alt="" aria-hidden="true" class="site-logo-dark" width="76" height="76" fetchpriority="high" /><span class="ce-logo-flake" aria-hidden="true"></span>
       </a>
       <div class="ce-banner-copy">
         <div id="siteBrand" class="ce-banner-title">Crazy E-Book</div>
@@ -1860,7 +1871,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     <section id="featuredBook" class="mx-auto max-w-7xl px-4 pb-2 pt-2 sm:px-6 lg:px-8" aria-label="Featured book">
 <div id="ceSeries" aria-label="One book from every collection">
   <div class="cs-stage">
-    <div class="cs-set" id="csFan"><span class="cs-badge">&#128081; Every collection</span>
+    <div class="cs-set" id="csFan"><span class="cs-badge">Every collection</span>
       <button type="button" class="cs-card" data-cs-cat="Programming language" style="transform:translateX(calc(-50% - 145%)) rotate(-15deg);z-index:1;bottom:2%"><img src="covers/p30d-cover.webp" alt="Python 30-day plan cover" loading="lazy" width="480" height="742"></button>
       <button type="button" class="cs-card" data-cs-cat="Programming Comic's" style="transform:translateX(calc(-50% - 96.7%)) rotate(-10deg);z-index:2;bottom:5%"><img src="covers/pwbc-cover.webp" alt="Python with Bolt cover" loading="lazy"></button>
       <button type="button" class="cs-card" data-cs-cat="Self Improvement" style="transform:translateX(calc(-50% - 48.3%)) rotate(-5deg);z-index:3;bottom:8%"><img src="covers/motivational-en-cover.webp" alt="Being Alone, Connecting with Yourself cover" loading="lazy" width="480" height="640"></button>
@@ -1882,11 +1893,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   var root=document.getElementById('ceSeries'); if(!root) return;
   var fan=document.getElementById('csFan');
   function norm(v){return (v||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
-  function goCategory(cat){
-    var pill=null;
-    document.querySelectorAll('#filterPills [data-category]').forEach(function(b){ if(!pill && norm(b.getAttribute('data-category'))===norm(cat)) pill=b; });
-    if(pill){ pill.click(); } else if (typeof scrollToCatalogue==='function'){ scrollToCatalogue(); }
-  }
+  function goCategory(cat){ if(window.ceOpenCollection) window.ceOpenCollection(cat); else if (typeof scrollToCatalogue==='function'){ scrollToCatalogue(); } }
   function bind(){
     fan.querySelectorAll('.cs-card').forEach(function(c){
       c.addEventListener('click',function(){ goCategory(c.getAttribute('data-cs-cat')); });
@@ -1911,7 +1918,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     var n=picks.length, mid=(n-1)/2;
     var stepX=Math.min(58, 290/Math.max(n-1,1));
     var stepA=Math.min(7, 30/Math.max(n-1,1));
-    var html='<span class="cs-badge">&#128081; Every collection</span>';
+    var html='<span class="cs-badge">Every collection</span>';
     picks.forEach(function(p,i){
       var off=i-mid, ang=off*stepA, tx=off*stepX;
       var bottom=(10-(off*off)*(8/Math.max(mid*mid,1))).toFixed(1);
@@ -6528,37 +6535,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
             + '<b>' + escapeHtml(b.title) + '</b><small>' + escapeHtml(money(b.price)) + '</small></button>';
         }).join("") || '<div class="ce-col-empty">No books found</div>';
       }
-      function openCollection(k) {
-        var bs = colBooks(k);
-        if (!bs.length) return;
-        var meta = colMeta(k);
-        var body = byId2("ceColBody");
-        var shelfBooks = bs.filter(function (b) { return colCover(b); }).slice(0, 6);
-        body.innerHTML =
-          '<div class="ce-col-sheet-ttl">' + escapeHtml(meta.n) + '</div>'
-          + '<div class="ce-col-sheet-sub">' + escapeHtml(meta.s) + '</div>'
-          + '<div class="ce-col-srow"><input id="ceColQ" class="ce-search" type="search" placeholder="Search this collection" autocomplete="off" aria-label="Search this collection"></div>'
-          + '<div class="ce-col-sec">Top books in this collection</div>'
-          + '<div class="ce-col-shelf"><div class="ce-col-trk" id="ceColTrk">'
-          + shelfBooks.map(function (b, i) { return '<button type="button" class="it" data-colbook="' + escapeHtml(b.id) + '" style="--i:' + (i % 3) + '"><img loading="lazy" decoding="async" alt="" src="' + escapeHtml(colCover(b)) + '"></button>'; }).join("")
-          + '</div></div>'
-          + '<div class="ce-col-sec">All ' + bs.length + ' ' + (bs.length === 1 ? 'book' : 'books') + '</div>'
-          + '<div class="ce-col-sg" id="ceColSg"></div>';
-        fillColSg(bs, "");
-        body.scrollTop = 0;
-        byId2("ceColQ").addEventListener("input", function () { fillColSg(bs, this.value); });
-        var sc = byId2("ceColSc"), sh = byId2("ceColSheet");
-        clearTimeout(hideT);
-        sc.hidden = false; sh.hidden = false;
-        requestAnimationFrame(function () { requestAnimationFrame(function () { sc.classList.add("on"); sh.classList.add("on"); }); });
-        document.body.style.overflow = "hidden";
-        clearInterval(shT);
-        var n = 0, cnt = shelfBooks.length;
-        if (cnt > 3) shT = setInterval(function () {
-          var trk = byId2("ceColTrk"); if (!trk) return;
-          n = (n + 1) % (cnt - 2); trk.style.transform = "translateX(-" + n * 33.3333 + "%)";
-        }, 2600);
-      }
+      function openCollection(k) { if (window.ceOpenCollection) window.ceOpenCollection(k); }
       function closeCollection() {
         clearInterval(shT);
         var sc = byId2("ceColSc"), sh = byId2("ceColSheet");
@@ -7500,13 +7477,30 @@ html[data-theme="dark"] .ce-setbtn{border-color:#fff}
     else showToast('All already in your cart');
   }
   window.ceAddFullSet=addSet;
+  function normC(v){return (v||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+  window.ceOpenCollection=function(cat){
+    var pill=null;
+    document.querySelectorAll('#filterPills [data-category]').forEach(function(b){ if(!pill && b.getAttribute('data-category')===cat) pill=b; });
+    if(!pill) document.querySelectorAll('#filterPills [data-category]').forEach(function(b){ if(!pill && normC(b.getAttribute('data-category'))===normC(cat)) pill=b; });
+    if(pill) pill.click();
+    var si=document.getElementById('searchInput');
+    if(si && si.value){ si.value=''; si.dispatchEvent(new Event('input',{bubbles:true})); }
+    if(typeof window.ceShowWindow==='function') window.ceShowWindow('books');
+    setTimeout(function(){ try{ window.scrollTo(0,0); }catch(e){} },80);
+  };
+  window.ceClearCollection=function(){
+    var pill=document.querySelector('#filterPills [data-category="All"]'); if(pill) pill.click();
+  };
   function syncSetBar(){
     var bar=document.getElementById('ceSetBar'); if(!bar || typeof STORE==='undefined' || !STORE.books) return;
     var k=(typeof activeCategory!=='undefined')?activeCategory:'All';
     var bs=(k && k!=='All')?setBooks(k):[];
     if(!bs.length){ bar.hidden=true; bar.innerHTML=''; return; }
     bar.hidden=false;
-    bar.innerHTML='<button type="button" class="ce-setbtn" id="ceSetBtn">Add full set to cart \u00b7 '+money(setTotal(bs))+' ('+bs.length+' books)</button>';
+    var nm=COL_META2[k]||k;
+    bar.innerHTML='<div class="ce-colhead"><button type="button" class="ce-colback" id="ceColBack">&#8249; All books</button><b class="ce-colname"></b></div><button type="button" class="ce-setbtn" id="ceSetBtn">Add full set to cart \u00b7 '+money(setTotal(bs))+' ('+bs.length+' books)</button>';
+    bar.querySelector('.ce-colname').textContent=nm;
+    document.getElementById('ceColBack').addEventListener('click',window.ceClearCollection);
     document.getElementById('ceSetBtn').addEventListener('click',function(){ addSet(k); });
   }
   try{
@@ -7630,12 +7624,19 @@ html[data-theme="dark"] #collections h2{background:linear-gradient(92deg,#8EE6F0
     fan.addEventListener('pointerdown',pause);
     (function(){var sx=null,sy=0,moved=false;
       fan.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;moved=false;});
-      fan.addEventListener('pointerup',function(e){if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){moved=true;tick(dx<0?1:-1);}});
+      fan.addEventListener('pointerup',function(e){if(sx===null){return;}var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){moved=true;tick(dx<0?1:-1);}});
       fan.addEventListener('pointercancel',function(){sx=null;});
       fan.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
     })();
-    fan.addEventListener('mouseenter',stop);
-    fan.addEventListener('mouseleave',function(){if(resumeT)clearTimeout(resumeT);start();});
+    /* v177: hover pause for real mice only (touch taps fire a fake mouseenter and never a mouseleave, which froze the auto-advance) */
+    fan.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')stop();});
+    fan.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'){if(resumeT)clearTimeout(resumeT);start();}});
+    fan.addEventListener('pointercancel',function(){pause();});
+    window.addEventListener('blur',function(){stop();});
+    window.addEventListener('focus',function(){if(resumeT)clearTimeout(resumeT);start();});
+    /* watchdog: if nothing is running and the fan has not been touched for 8s, restart it */
+    var lastTouch=0;fan.addEventListener('pointerdown',function(){lastTouch=Date.now();},true);
+    setInterval(function(){if(!timer&&!document.hidden&&Date.now()-lastTouch>8000&&!(fan.matches&&fan.matches(':hover')&&window.matchMedia('(hover:hover)').matches)){if(!positions||!cards||!cards.length||!document.body.contains(cards[0]))capture();start();}},4000);
     document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start();});
   }
   /* v167 (Akki): sort bottom sheet */
@@ -7663,6 +7664,24 @@ html[data-theme="dark"] #collections h2{background:linear-gradient(92deg,#8EE6F0
   }
 })();
 </script>
+<script id="ce-no-emoji">(function(){var KEEP="\u2605\u2606\u2713\u2715\u2714\u2717";var re=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{231A}\u{231B}\u{23E9}-\u{23FA}\u{FE0F}\u{200D}]/gu;
+function clean(t){return t.replace(re,function(c){return KEEP.indexOf(c)>=0?c:"";});}
+function scrub(root){try{var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,L=[];while((n=w.nextNode())){var p=n.parentNode&&n.parentNode.nodeName;if(p==="SCRIPT"||p==="STYLE"||p==="TEXTAREA")continue;if(re.test(n.nodeValue)){re.lastIndex=0;L.push(n);}re.lastIndex=0;}L.forEach(function(x){x.nodeValue=clean(x.nodeValue);});}catch(e){}}
+function go(){scrub(document.body);var q=null;new MutationObserver(function(m){if(q)return;q=setTimeout(function(){q=null;scrub(document.body);},150);}).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.body)go();else document.addEventListener("DOMContentLoaded",go);})();</script>
+<style id="ce-fanfix-v177">
+#csFan{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#csFan .cs-card{-webkit-user-drag:none;user-drag:none}
+#csFan img{-webkit-user-drag:none;pointer-events:none}
+@media (max-width:820px){
+html body #filterPills{margin-left:0 !important;margin-right:0 !important;width:100% !important;max-width:100% !important;box-sizing:border-box !important;padding:2px 14px 8px !important;scroll-padding:0 14px;
+-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)}
+html body #ceSortViewBar{display:flex !important;flex-wrap:wrap !important;gap:8px !important;width:100% !important;max-width:100% !important;margin-left:0 !important;margin-right:0 !important;padding-left:0 !important;padding-right:0 !important;box-sizing:border-box !important;overflow:visible !important}
+html body #ceSortViewBar #ceSortBtn{flex:1 1 100% !important;min-width:0 !important;width:100% !important;box-sizing:border-box !important;justify-content:space-between}
+html body #ceSortViewBar .ce-sv-viewbtn{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important}
+html body #ceSortViewBar [data-book-view]{flex:1 1 0 !important;justify-content:center}
+}
+</style>
 </body>
 </html>
 
