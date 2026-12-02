@@ -18,7 +18,7 @@
   var CONFIG = {
     botName: "Crazy Bot",
     buttonLabel: "Ask",
-    avatarUrl: "img/chatbot-avatar-sky.webp",
+    avatarUrl: "img/chatbot-avatar-pop.webp",
     avatarEmoji: "CE",
     greetingTitle: "Hello there!",
     greetingSub: "Ask me a question or two!",

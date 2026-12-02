@@ -1994,7 +1994,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
           <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="Ask assistant help">
             <div class="deep-promo-card promo-ask-card promo-bot-card">
               <div class="promo-bot">
-                <img class="promo-bot-img" src="img/chatbot-avatar-sky.webp" width="96" height="96" loading="lazy" alt="Crazy Bot, the store's AI assistant">
+                <img class="promo-bot-img" src="img/chatbot-avatar-pop.webp" width="96" height="96" loading="lazy" alt="Crazy Bot, the store's AI assistant">
                 <p class="deep-promo-kicker">Meet Crazy Bot, our AI helper</p>
                 <h2 class="deep-promo-title">Questions? Just tap Ask</h2>
                 <ul class="promo-bot-list">
@@ -6676,7 +6676,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   </script>
 
   <!-- v80: custom chatbot - floating Ask assistant (self-contained, client-side only).
-       Hard retire: delete this line and chatbot.js. Bot image: img/chatbot-avatar-sky.webp. -->
+       Hard retire: delete this line and chatbot.js. Bot image: img/chatbot-avatar-pop.webp. -->
   <style id="ce-v123">
     /* v123: item-based change list */
     .ce-ic { width:15px; height:15px; display:inline-block; vertical-align:-2.5px; margin-right:6px; flex:none; }
@@ -6813,7 +6813,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       paintText(); paintCorner(); paintSnow();
     })();
   </script>
-  <script src="chatbot.js?v=19" defer></script>
+  <script src="chatbot.js?v=20" defer></script>
 
   <style id="ce-dec1-css">
     /* Ask slide: full width, centred, with the bot image */
@@ -7510,7 +7510,7 @@ html[data-theme="dark"] .ce-setbtn{border-color:#fff}
     var nav=document.querySelector('.ce-bottom-nav');
     if(nav&&!document.getElementById('ceAskNav')){
       var b=document.createElement('button');b.type='button';b.id='ceAskNav';b.className='ce-bn-item ce-bn-ask';b.setAttribute('aria-label','Ask the Crazy E-Book assistant');
-      b.innerHTML='<span aria-hidden="true" class="ce-bn-ico"><img src="img/chatbot-avatar-sky.webp" alt="" width="30" height="30"></span><span>Ask</span>';
+      b.innerHTML='<span aria-hidden="true" class="ce-bn-ico"><img src="img/chatbot-avatar-pop.webp" alt="" width="30" height="30"></span><span>Ask</span>';
       b.addEventListener('click',function(){var f=document.getElementById('cecbFab');if(f)f.click();});
       nav.appendChild(b);
     }
