@@ -17,8 +17,11 @@
     })();
   </script>
 
+<script>/* v189 (Akki): new default look for everyone, applied once per browser. After this one reset, later choices are kept. */
+(function(){try{if(localStorage.getItem('ce-defaults-v189'))return;var M={"crazyebook-theme-v1":"light","ce-ui-theme-v1":"sky","ce-accent-v1":"default","ce-font-v1":"serif","ce-nav-style-v1":"pill","ce-text-size-v1":"100","ce-line-v1":"default","ce-corner-v1":"leaf","ce-btnshape-v1":"default","ce-cardstyle-v1":"default","ce-pattern-v1":"zigzag","ce-density-v1":"default","ce-anim-v1":"default","ce-glass-v1":"default","ce-fx-parallax-v1":"1","ce-fx-hover-v1":"1","ce-snow-v1":"1","ce-sound-v1":"1","ce-sound-style-v1":"chime","ce-sound-vol-v1":"90","ce-tap-v1":"default"};for(var k in M){localStorage.setItem(k,M[k]);}localStorage.setItem('ce-defaults-v189','1');}catch(e){}})();
+</script>
 <script>/* v177 (Akki): new-visitor defaults. Only keys that are not set yet, so returning visitors keep their own choices. */
-(function(){try{var D={"ce-font-v1":"rounded","crazyebook-theme-v1":"dark","ce-ui-theme-v1":"default","ce-fx-parallax-v1":"1","ce-fx-hover-v1":"1","ce-sound-v1":"1","ce-sound-vol-v1":"100","ce-sound-style-v1":"toy","ce-nav-style-v1":"pill","ce-text-size-v1":"100","ce-corner-v1":"soft","ce-pattern-v1":"lines","ce-btnshape-v1":"default","ce-tap-v1":"default"};
+(function(){try{var D={"crazyebook-theme-v1":"light","ce-ui-theme-v1":"sky","ce-accent-v1":"default","ce-font-v1":"serif","ce-nav-style-v1":"pill","ce-text-size-v1":"100","ce-line-v1":"default","ce-corner-v1":"leaf","ce-btnshape-v1":"default","ce-cardstyle-v1":"default","ce-pattern-v1":"zigzag","ce-density-v1":"default","ce-anim-v1":"default","ce-glass-v1":"default","ce-fx-parallax-v1":"1","ce-fx-hover-v1":"1","ce-snow-v1":"1","ce-sound-v1":"1","ce-sound-style-v1":"chime","ce-sound-vol-v1":"90","ce-tap-v1":"default"};
 for(var k in D){if(localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}}catch(e){}})();
 </script>
   <meta charset="UTF-8" />
@@ -8059,6 +8062,15 @@ build();
 new MutationObserver(function(){if(!win.classList.contains('hidden'))refresh();}).observe(win,{attributes:true,attributeFilter:['class']});
 win.addEventListener('click',function(){setTimeout(refresh,120);});
 })();</script>
+<style id="ce-pills-v189">/* v189 (Akki): no horizontal strip on phone - category chips wrap in a 2-column grid */
+@media (max-width: 899px){
+#filterPills{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;flex-wrap:wrap !important;overflow:visible !important;overflow-x:visible !important;width:100% !important;max-width:100% !important}
+#filterPills .category-btn,#filterPills>*{width:100% !important;flex:1 1 auto !important;white-space:normal !important}
+}
+</style>
+<script id="ce-gridforce-v189">/* v189 (Akki): opening a collection always shows the vertical 2-column grid, never the horizontal slider */
+(function(){var orig=window.ceOpenCollection;if(typeof orig!=='function')return;window.ceOpenCollection=function(cat){try{var gb=document.querySelector('[data-book-view="grid"]');if(gb&&gb.getAttribute('aria-pressed')!=='true')gb.click();}catch(e){}return orig.call(this,cat);};})();
+</script>
 </body>
 </html>
 
