@@ -5923,7 +5923,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       if (STORE.books.length) renderHero();
       else document.getElementById("featuredBook")?.classList.add("hidden");
       document.getElementById("adminLoginError").textContent = "Could not connect to Supabase. Check your project configuration and SQL setup.";
-    });
+    };
+    Promise.race([initializeSupabase(), catalogueTimeout()]).then(onCatalogueReady).catch(error => onCatalogueError(error, 2));
     renderBooks();
     renderReviews();
     renderFaq();
