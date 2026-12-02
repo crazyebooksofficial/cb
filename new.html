@@ -1386,14 +1386,11 @@ html[data-theme="dark"] #ceSeries .cs-tab[aria-selected="true"]{background:var(-
 #ceSeries .cs-stage{position:relative;width:100%;height:clamp(190px,56vw,250px);margin:8px 0 4px}
 #ceSeries .cs-set{position:absolute;inset:0}
 #ceSeries .cs-set[hidden]{display:none}
-#ceSeries .cs-card{position:absolute;bottom:6%;left:50%;width:27%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.75);box-shadow:0 10px 22px rgba(0,0,0,.35);background:#101636;transform-origin:50% 100%;transition:transform .35s ease}
-#ceSeries .cs-card img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
-#ceSeries .cs-prog .cs-card img{object-position:50% 62%}
-#ceSeries .cs-card:nth-of-type(1){transform:translateX(calc(-50% - 112%)) rotate(-14deg);z-index:1;bottom:2%}
-#ceSeries .cs-card:nth-of-type(2){transform:translateX(calc(-50% - 58%)) rotate(-7deg);z-index:2;bottom:5%}
-#ceSeries .cs-card:nth-of-type(3){transform:translateX(-50%) scale(1.14);z-index:5;bottom:9%;border-color:#fff}
-#ceSeries .cs-card:nth-of-type(4){transform:translateX(calc(-50% + 58%)) rotate(7deg);z-index:2;bottom:5%}
-#ceSeries .cs-card:nth-of-type(5){transform:translateX(calc(-50% + 112%)) rotate(14deg);z-index:1;bottom:2%}
+#ceSeries .cs-card{position:absolute;bottom:6%;left:50%;width:21%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.75);box-shadow:0 10px 22px rgba(0,0,0,.35);background:#101636;transform-origin:50% 100%;transition:transform .35s ease,filter .2s ease;padding:0;font:inherit;cursor:pointer;display:block}
+#ceSeries .cs-card img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;pointer-events:none}
+#ceSeries .cs-card:hover{filter:brightness(1.07)}
+#ceSeries .cs-card:focus-visible{outline:3px solid #8EE6F0;outline-offset:2px}
+#ceSeries .cs-card.cs-mid{border-color:#fff}
 #ceSeries .cs-badge{position:absolute;left:50%;top:2%;transform:translateX(-50%);z-index:8;padding:5px 12px;border-radius:999px;background:#0E1B3D;color:#fff;border:1.5px solid #8EE6F0;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.3)}
 #ceSeries .cs-copy{text-align:center;padding:0 4px}
 #ceSeries .cs-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#0a7d74}
@@ -1817,49 +1814,73 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         </div>
     </section>
     <section id="featuredBook" class="mx-auto max-w-7xl px-4 pb-2 pt-2 sm:px-6 lg:px-8" aria-label="Featured book">
-<div id="ceSeries" aria-label="Featured book series">
-  <div class="cs-tabs" role="tablist">
-    <button type="button" class="cs-tab" role="tab" aria-selected="true" data-cs="si">Self Improvement</button>
-    <button type="button" class="cs-tab" role="tab" aria-selected="false" data-cs="prog">Programming</button>
-  </div>
+<div id="ceSeries" aria-label="One book from every collection">
   <div class="cs-stage">
-    <div class="cs-set cs-si" data-cs-set="si"><span class="cs-badge">&#128081; New series</span>
-      <div class="cs-card"><img src="covers/self-improvement-comparison-en-cover.webp" alt="The Comparison Trap cover" loading="lazy" width="640" height="854"></div>
-      <div class="cs-card"><img src="covers/self-improvement-en-cover.webp" alt="Not Tomorrow, Today cover" loading="lazy" width="480" height="640"></div>
-      <div class="cs-card"><img src="covers/motivational-en-cover.webp" alt="Being Alone, Connecting with Yourself cover" loading="lazy" width="480" height="640"></div>
-      <div class="cs-card"><img src="covers/self-improvement-discipline-en-cover.webp" alt="Motivation Fades, Discipline Stays cover" loading="lazy" width="640" height="854"></div>
-      <div class="cs-card"><img src="covers/self-improvement-small-habits-en-cover.webp" alt="Small Habits, Big Changes cover" loading="lazy" width="640" height="854"></div>
-    </div>
-    <div class="cs-set cs-prog" data-cs-set="prog" hidden><span class="cs-badge">&#128081; Top Best Seller</span>
-      <div class="cs-card"><img src="covers/css30.webp" alt="CSS 30-day plan cover" loading="lazy" width="480" height="1201"></div>
-      <div class="cs-card"><img src="covers/cpp30.webp" alt="C++ 30-day plan cover" loading="lazy" width="480" height="1200"></div>
-      <div class="cs-card"><img src="covers/p30d-cover.webp" alt="Python 30-day plan cover" loading="lazy" width="480" height="742"></div>
-      <div class="cs-card"><img src="covers/j30.webp" alt="Java 30-day plan cover" loading="lazy" width="480" height="777"></div>
-      <div class="cs-card"><img src="covers/js30.webp" alt="JavaScript 30-day plan cover" loading="lazy" width="480" height="1200"></div>
+    <div class="cs-set" id="csFan"><span class="cs-badge">&#128081; Every collection</span>
+      <button type="button" class="cs-card" data-cs-cat="Programming language" style="transform:translateX(calc(-50% - 145%)) rotate(-15deg);z-index:1;bottom:2%"><img src="covers/p30d-cover.webp" alt="Python 30-day plan cover" loading="lazy" width="480" height="742"></button>
+      <button type="button" class="cs-card" data-cs-cat="Programming Comic's" style="transform:translateX(calc(-50% - 96.7%)) rotate(-10deg);z-index:2;bottom:5%"><img src="covers/pwbc-cover.webp" alt="Python with Bolt cover" loading="lazy"></button>
+      <button type="button" class="cs-card" data-cs-cat="Self Improvement" style="transform:translateX(calc(-50% - 48.3%)) rotate(-5deg);z-index:3;bottom:8%"><img src="covers/motivational-en-cover.webp" alt="Being Alone, Connecting with Yourself cover" loading="lazy" width="480" height="640"></button>
+      <button type="button" class="cs-card cs-mid" data-cs-cat="AI Tools" style="transform:translateX(-50%) scale(1.1);z-index:4;bottom:10%"><img src="covers/chatgpt-students-en-cover-v2.webp" alt="ChatGPT for Students: 30-Day Plan cover" loading="lazy"></button>
+      <button type="button" class="cs-card" data-cs-cat="Design and Software Tools" style="transform:translateX(calc(-50% + 48.3%)) rotate(5deg);z-index:3;bottom:8%"><img src="covers/canva-made-easy-en-cover.webp" alt="Canva Made Easy: 30-Day Plan cover" loading="lazy"></button>
+      <button type="button" class="cs-card" data-cs-cat="Computer Basics and Office" style="transform:translateX(calc(-50% + 96.7%)) rotate(10deg);z-index:2;bottom:5%"><img src="covers/excel-zero-to-advanced-en-cover.webp" alt="MS Excel: Zero to Advanced cover" loading="lazy"></button>
+      <button type="button" class="cs-card" data-cs-cat="BCA &amp; College Subjects" style="transform:translateX(calc(-50% + 145%)) rotate(15deg);z-index:1;bottom:2%"><img src="covers/1-bca-viva-practical-qa-en-cover.webp" alt="BCA Viva and Practical Q&amp;A cover" loading="lazy"></button>
     </div>
   </div>
   <div class="cs-copy">
-    <div class="cs-kicker" id="csKicker">New series</div>
-    <h2 class="cs-title" id="csTitle">Self Improvement books</h2>
-    <p class="cs-sub" id="csSub">Short, honest guides in Hindi and English. Start small, change daily.</p>
-    <button type="button" class="cs-cta" id="csCta">See the series</button>
+    <div class="cs-kicker" id="csKicker">The full shelf</div>
+    <h2 class="cs-title" id="csTitle">Every collection, in one hand</h2>
+    <p class="cs-sub" id="csSub">One book from each collection. Tap a card to browse it.</p>
+    <button type="button" class="cs-cta" id="csCta">Browse all books</button>
   </div>
 </div>
 <script>
 (function(){
   var root=document.getElementById('ceSeries'); if(!root) return;
-  var INFO={si:{k:'New series',t:'Self Improvement books',s:'Short, honest guides in Hindi and English. Start small, change daily.',b:'See the series',c:'Self Improvement'},
-            prog:{k:'30-day plans',t:'Programming for beginners',s:'Learn one language in 30 days, with a free sample first.',b:'Browse programming books',c:'Programming language'}};
-  function show(key){
-    root.querySelectorAll('.cs-tab').forEach(function(b){b.setAttribute('aria-selected',b.dataset.cs===key?'true':'false');});
-    root.querySelectorAll('[data-cs-set]').forEach(function(s){s.hidden=s.dataset.csSet!==key;});
-    var i=INFO[key]; document.getElementById('csKicker').textContent=i.k; document.getElementById('csTitle').textContent=i.t; document.getElementById('csSub').textContent=i.s; document.getElementById('csCta').textContent=i.b; root.dataset.cur=key;
+  var fan=document.getElementById('csFan');
+  function norm(v){return (v||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+  function goCategory(cat){
+    var pill=null;
+    document.querySelectorAll('#filterPills [data-category]').forEach(function(b){ if(!pill && norm(b.getAttribute('data-category'))===norm(cat)) pill=b; });
+    if(pill){ pill.click(); } else if (typeof scrollToCatalogue==='function'){ scrollToCatalogue(); }
   }
-  root.querySelectorAll('.cs-tab').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.cs);});});
-  document.getElementById('csCta').addEventListener('click',function(){
-    var c=INFO[root.dataset.cur||'si'].c; var t=document.querySelector('[data-ce-category="'+c+'"]'); if(t) t.click();
-  });
-  root.dataset.cur='si';
+  function bind(){
+    fan.querySelectorAll('.cs-card').forEach(function(c){
+      c.addEventListener('click',function(){ goCategory(c.getAttribute('data-cs-cat')); });
+    });
+  }
+  bind();
+  document.getElementById('csCta').addEventListener('click',function(){ if (typeof scrollToCatalogue==='function') scrollToCatalogue(); });
+  window.ceRenderCollectionFan=function(){
+    if (typeof STORE==='undefined' || !STORE || !Array.isArray(STORE.books)) return;
+    function esc(s){ return (typeof escapeHtml==='function') ? escapeHtml(String(s)) : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+    function isHindi(b){ return String(b.editionLang||'').toLowerCase()==='hindi' || /\(hindi\)/i.test(b.title||'') || /-hi-/i.test(b.coverImage||''); }
+    var seen={}, picks=[];
+    STORE.books.forEach(function(b){
+      if(!b || b.status==='inactive' || !b.category || seen[b.category]) return;
+      var cand=STORE.books.filter(function(x){ return x.category===b.category && x.status!=='inactive' && !isHindi(x); });
+      var pick=cand[0] || b;
+      seen[b.category]=1;
+      picks.push({cat:b.category, book:pick});
+    });
+    if(!picks.length) return;
+    var n=picks.length, mid=(n-1)/2;
+    var stepX=Math.min(58, 290/Math.max(n-1,1));
+    var stepA=Math.min(7, 30/Math.max(n-1,1));
+    var html='<span class="cs-badge">&#128081; Every collection</span>';
+    picks.forEach(function(p,i){
+      var off=i-mid, ang=off*stepA, tx=off*stepX;
+      var bottom=(10-(off*off)*(8/Math.max(mid*mid,1))).toFixed(1);
+      var z=Math.round(n-Math.abs(off));
+      var tr = off===0 ? 'translateX(-50%) scale(1.1)' : 'translateX(calc(-50% '+(tx<0?'- ':'+ ')+Math.abs(tx).toFixed(1)+'%)) rotate('+ang.toFixed(1)+'deg)';
+      var img=(typeof coverUrl==='function'?coverUrl(String(p.book.coverImage||'')):String(p.book.coverImage||''));
+      var inner = img
+        ? '<img src="'+esc(img)+'" alt="'+esc(p.book.title)+' cover" loading="lazy">'
+        : '<div class="'+esc(p.book.coverClass||'bg-slate-950 text-white')+'" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:10px;font-weight:800">'+esc(p.book.title)+'</div>';
+      html+='<button type="button" class="cs-card'+(off===0?' cs-mid':'')+'" data-cs-cat="'+esc(p.cat)+'" style="transform:'+tr+';z-index:'+z+';bottom:'+bottom+'%">'+inner+'</button>';
+    });
+    fan.innerHTML=html;
+    bind();
+  };
 })();
 </script>
       <div class="featured-book-panel hero-showcase">
@@ -2102,6 +2123,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       </div>
 
       <div id="filterPills" class="reveal mt-5 flex flex-wrap gap-2"></div>
+      <div id="ceSetBar" class="ce-setbar" hidden></div>
 
       <div id="ceSortViewBar" class="ce-sortview reveal">
         <select id="bookSortBar" class="ce-sv-select" aria-label="Sort books by price">
@@ -2983,7 +3005,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       purchaseTelegramLink: "https://t.me/crazyebook",
       instagramLink: "https://www.instagram.com/crazyebooks.official?stkn=YmNlZm9iN2Nlczhl",
       botUsername: "@CrazyEbookPurchaseBot",
-      creators: "Akki",
+      creators: "Akki & Aadi",
       supportEmail: "crazyebook.official@gmail.com",
       upiId: "",
       upiQrImage: "upi-qr.jpg",
@@ -5866,6 +5888,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     Promise.race([initializeSupabase(), catalogueTimeout]).then(() => {
       catalogueReady = true;
       setupLinks(); renderFilters(); renderHero(); renderBooks(); renderBundle(); renderReviews(); refreshAdminView();
+      if (typeof window.ceRenderCollectionFan === "function") window.ceRenderCollectionFan();
       recordWebsiteVisit();
       notifyBuyerVisit();
     }).catch(error => {
@@ -7363,6 +7386,81 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
   setInterval(sync, 1500);
   sync();
+})();
+</script>
+
+<style id="ce-v161-askbtns">
+/* v161 (Akki): white and glow-blue buttons -> the Ask button sky-teal */
+html[data-theme] #checkoutNextBtn,
+html[data-theme] #checkoutBackBtn,
+html[data-theme] #createPurchaseBtn,
+html[data-theme] #cartCheckout,
+html[data-theme] .ce-rs-btn,
+html[data-theme] .ce-sv-btn,
+html[data-theme] #ceSeries .cs-tab[aria-selected="true"],
+html[data-theme] #heroSection a[href="#books"] {
+  background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%) !important;
+  background-color:transparent !important;
+  color:#06262B !important;
+  border:2px solid #0E1B3D !important;
+  box-shadow:0 8px 18px rgba(31,165,179,.30) !important;
+  text-shadow:none !important;
+}
+</style>
+
+<style id="ce-v162-setcss">
+/* v162 (Akki): "Add full set to cart" button, Ask-button sky-teal */
+.ce-setbar{display:flex;justify-content:center;margin:10px 0 0}
+.ce-setbtn{min-height:44px;padding:9px 18px;border-radius:14px;border:2px solid #0E1B3D;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%);color:#06262B;font-weight:900;font-size:.85rem;cursor:pointer;box-shadow:0 8px 18px rgba(31,165,179,.30)}
+html[data-theme="dark"] .ce-setbtn{border-color:#fff}
+.ce-col-setbtn-wrap{display:flex;justify-content:center;margin:2px 0 10px}
+</style>
+<script id="ce-v162-setjs">
+/* v162 (Akki): "Add full set to cart" - one tap adds every visible paid book of a collection.
+   Additive only: Books window bar under the category pills + button inside the Collections sheet. */
+(function(){
+  var COL_META2={"Programming language":"Programming Languages","Programming Comic's":"Comics","Self Improvement":"Self Improvement"};
+  function setBooks(k){
+    return STORE.books.filter(function(b){ return b.category===k && b.status!=='inactive' && !b.free && Number(b.price)>0 && !isHiddenEdition(b); });
+  }
+  function setTotal(bs){ return bs.reduce(function(s,b){ return s+(Number(b.price)||0); },0); }
+  function addSet(k){
+    var bs=setBooks(k), added=0;
+    bs.forEach(function(b){ if(!cartItems.some(function(id){ return String(id)===String(b.id); })){ cartItems.push(b.id); added++; } });
+    if(added){ saveCart(); showToast('Added '+added+' book'+(added===1?'':'s')+' to cart \u2713'); }
+    else showToast('All already in your cart');
+  }
+  window.ceAddFullSet=addSet;
+  function syncSetBar(){
+    var bar=document.getElementById('ceSetBar'); if(!bar || typeof STORE==='undefined' || !STORE.books) return;
+    var k=(typeof activeCategory!=='undefined')?activeCategory:'All';
+    var bs=(k && k!=='All')?setBooks(k):[];
+    if(!bs.length){ bar.hidden=true; bar.innerHTML=''; return; }
+    bar.hidden=false;
+    bar.innerHTML='<button type="button" class="ce-setbtn" id="ceSetBtn">Add full set to cart \u00b7 '+money(setTotal(bs))+' ('+bs.length+' books)</button>';
+    document.getElementById('ceSetBtn').addEventListener('click',function(){ addSet(k); });
+  }
+  try{
+    var __rfSet=renderFilters;
+    renderFilters=function(){ __rfSet.apply(this,arguments); syncSetBar(); };
+  }catch(e){}
+  var colBody=document.getElementById('ceColBody');
+  if(colBody){
+    new MutationObserver(function(){
+      var ttl=colBody.querySelector('.ce-col-sheet-ttl'); if(!ttl) return;
+      if(colBody.querySelector('.ce-col-setbtn-wrap')) return;
+      var name=ttl.textContent;
+      var cat=(typeof categories==='function'?categories():[]).filter(function(c){return c!=='All';}).find(function(c){ return c===name || COL_META2[c]===name; });
+      if(!cat) return;
+      var bs=setBooks(cat); if(!bs.length) return;
+      var wrap=document.createElement('div');
+      wrap.className='ce-col-setbtn-wrap';
+      wrap.innerHTML='<button type="button" class="ce-setbtn">Add full set to cart \u00b7 '+money(setTotal(bs))+' ('+bs.length+' books)</button>';
+      wrap.querySelector('button').addEventListener('click',function(){ addSet(cat); });
+      var srow=colBody.querySelector('.ce-col-srow');
+      colBody.insertBefore(wrap, srow||ttl.nextSibling);
+    }).observe(colBody,{childList:true});
+  }
 })();
 </script>
 </body>
