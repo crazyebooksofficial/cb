@@ -1872,7 +1872,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     <section id="featuredBook" class="mx-auto max-w-7xl px-4 pb-2 pt-2 sm:px-6 lg:px-8" aria-label="Featured book">
 <div id="ceSeries" aria-label="One book from every collection">
   <div class="cs-stage">
-    <div class="cs-set" id="csFan"><span class="cs-badge">Every collection</span>
+    <div class="cs-set" id="csFan">
       <button type="button" class="cs-card" data-cs-cat="Programming language" style="transform:translateX(calc(-50% - 145%)) rotate(-15deg);z-index:1;bottom:2%"><img src="covers/p30d-cover.webp" alt="Python 30-day plan cover" loading="lazy" width="480" height="742"></button>
       <button type="button" class="cs-card" data-cs-cat="Programming Comic's" style="transform:translateX(calc(-50% - 96.7%)) rotate(-10deg);z-index:2;bottom:5%"><img src="covers/pwbc-cover.webp" alt="Python with Bolt cover" loading="lazy"></button>
       <button type="button" class="cs-card" data-cs-cat="Self Improvement" style="transform:translateX(calc(-50% - 48.3%)) rotate(-5deg);z-index:3;bottom:8%"><img src="covers/motivational-en-cover.webp" alt="Being Alone, Connecting with Yourself cover" loading="lazy" width="480" height="640"></button>
@@ -1919,7 +1919,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     var n=picks.length, mid=(n-1)/2;
     var stepX=(window.innerWidth<640)?Math.min(58, 181/Math.max(n-1,1)):Math.min(58, 290/Math.max(n-1,1));
     var stepA=Math.min(7, 30/Math.max(n-1,1));
-    var html='<span class="cs-badge">Every collection</span>';
+    var html="";
     picks.forEach(function(p,i){
       var off=i-mid, ang=off*stepA, tx=off*stepX;
       var bottom=(10-(off*off)*(8/Math.max(mid*mid,1))).toFixed(1);
