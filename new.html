@@ -1766,7 +1766,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       </div>
     </div>
   </header>
-  <div id="ceSaleStrip" role="note" aria-label="Winter sale"><div class="ce-sale-in"><b>Winter sale</b><span>20% off every book, 1 Dec to 28 Feb</span><a href="#books">Shop the sale</a></div></div>
+  <div id="ceSaleStrip" role="note" aria-label="Winter sale"><div class="ce-sale-in"><div class="ce-mq"><div class="ce-mq-track"><span class="ce-mq-grp"><b>Winter sale</b><span>20% off every book, 1 Dec to 28 Feb</span><a href="#books">Shop the sale</a></span><span class="ce-mq-grp" aria-hidden="true"><b>Winter sale</b><span>20% off every book, 1 Dec to 28 Feb</span><a href="#books">Shop the sale</a></span><span class="ce-mq-grp" aria-hidden="true"><b>Winter sale</b><span>20% off every book, 1 Dec to 28 Feb</span><a href="#books">Shop the sale</a></span><span class="ce-mq-grp" aria-hidden="true"><b>Winter sale</b><span>20% off every book, 1 Dec to 28 Feb</span><a href="#books">Shop the sale</a></span><span class="ce-mq-grp" aria-hidden="true"><b>Winter sale</b><span>20% off every book, 1 Dec to 28 Feb</span><a href="#books">Shop the sale</a></span><span class="ce-mq-grp" aria-hidden="true"><b>Winter sale</b><span>20% off every book, 1 Dec to 28 Feb</span><a href="#books">Shop the sale</a></span></div></div></div></div>
 
   <div class="ce-deskbar hidden lg:block">
     <nav class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2 sm:px-6 lg:px-8" aria-label="Desktop navigation">
@@ -1994,7 +1994,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
           <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="Ask assistant help">
             <div class="deep-promo-card promo-ask-card promo-bot-card">
               <div class="promo-bot">
-                <img class="promo-bot-img" src="img/chatbot-avatar.png" width="96" height="96" loading="lazy" alt="Crazy Bot, the store's AI assistant">
+                <img class="promo-bot-img" src="img/chatbot-avatar-hd.webp" width="96" height="96" loading="lazy" alt="Crazy Bot, the store's AI assistant">
                 <p class="deep-promo-kicker">Meet Crazy Bot, our AI helper</p>
                 <h2 class="deep-promo-title">Questions? Just tap Ask</h2>
                 <ul class="promo-bot-list">
@@ -6676,7 +6676,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   </script>
 
   <!-- v80: custom chatbot - floating Ask assistant (self-contained, client-side only).
-       Hard retire: delete this line and chatbot.js. Bot image: img/chatbot-avatar.png. -->
+       Hard retire: delete this line and chatbot.js. Bot image: img/chatbot-avatar-hd.webp. -->
   <style id="ce-v123">
     /* v123: item-based change list */
     .ce-ic { width:15px; height:15px; display:inline-block; vertical-align:-2.5px; margin-right:6px; flex:none; }
@@ -6813,7 +6813,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       paintText(); paintCorner(); paintSnow();
     })();
   </script>
-  <script src="chatbot.js?v=17" defer></script>
+  <script src="chatbot.js?v=18" defer></script>
 
   <style id="ce-dec1-css">
     /* Ask slide: full width, centred, with the bot image */
@@ -7471,6 +7471,38 @@ html[data-theme="dark"] .ce-setbtn{border-color:#fff}
       colBody.insertBefore(wrap, srow||ttl.nextSibling);
     }).observe(colBody,{childList:true});
   }
+})();
+</script>
+<style id="ce-v163-ui">
+/* v163 (Akki): top strip removed, green dot in a corner, sale line scrolls like a news ticker, Ask button in the bottom bar */
+.ce-deskbar{display:none !important}
+#ceWinMax.ce-corner{position:fixed;top:8px;right:8px;z-index:80;width:14px;height:14px;margin:0}
+@media (max-width:1023px){#ceWinMax.ce-corner{display:none}}
+#ceSaleStrip .ce-sale-in{display:block !important;padding:.45rem 0 !important;overflow:hidden !important;white-space:nowrap !important;max-width:100% !important}
+#ceSaleStrip .ce-mq{overflow:hidden;width:100%}
+#ceSaleStrip .ce-mq-track{display:flex;width:max-content;animation:ceMarq 30s linear infinite;will-change:transform}
+#ceSaleStrip .ce-mq-grp{display:inline-flex;align-items:center;gap:.8rem;padding-right:3rem;flex:none;white-space:nowrap}
+#ceSaleStrip .ce-mq-grp>span{min-width:0;white-space:nowrap}
+@keyframes ceMarq{from{transform:translateX(0)}to{transform:translateX(-16.6667%)}}
+@media (prefers-reduced-motion:reduce){#ceSaleStrip .ce-mq-track{animation-duration:90s}}
+#cecbFab{display:none !important}
+.ce-bn-ask .ce-bn-ico img{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block}
+@media (min-width:1024px){.ce-bottom-nav{left:50% !important;right:auto !important;width:max-content !important;max-width:calc(100vw - 24px) !important;transform:translateX(-50%) translateZ(0) !important}}
+</style>
+<script id="ce-v163-js">
+(function(){
+  function go(){
+    var dot=document.getElementById('ceWinMax');
+    if(dot&&!dot.classList.contains('ce-corner')){document.body.appendChild(dot);dot.classList.add('ce-corner');}
+    var nav=document.querySelector('.ce-bottom-nav');
+    if(nav&&!document.getElementById('ceAskNav')){
+      var b=document.createElement('button');b.type='button';b.id='ceAskNav';b.className='ce-bn-item ce-bn-ask';b.setAttribute('aria-label','Ask the Crazy E-Book assistant');
+      b.innerHTML='<span aria-hidden="true" class="ce-bn-ico"><img src="img/chatbot-avatar-hd.webp" alt="" width="26" height="26"></span><span>Ask</span>';
+      b.addEventListener('click',function(){var f=document.getElementById('cecbFab');if(f)f.click();});
+      nav.appendChild(b);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>
 </body>
