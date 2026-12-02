@@ -7762,14 +7762,9 @@ html body #ceSortViewBar .ce-sv-ic{width:15px !important;height:15px !important;
 }
 </style>
 <style id="ce-fansmooth-v183">#ceSeries .cs-card{transition:transform 1s cubic-bezier(.22,.8,.25,1),filter .3s ease}#csFan{will-change:transform}</style>
-<script id="ce-colfade-v183">(function(){var orig=window.ceOpenCollection;if(typeof orig!=='function')return;var busy=false;
-window.ceOpenCollection=function(cat){var m=document.getElementById('home');var red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(!m||!m.animate||red||busy){return orig.call(this,cat);}busy=true;var self=this;
-var out=m.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-in',fill:'forwards'});
-function go(){try{orig.call(self,cat);}catch(e){}
-var a=m.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,.8,.25,1)'});
-out.cancel();setTimeout(function(){busy=false;},340);}
-out.onfinish=go;setTimeout(function(){if(busy&&out.playState!=='finished'){try{out.finish();}catch(e){}}},400);};})();</script>
+<script id="ce-colfade-v183">(function(){var orig=window.ceOpenCollection;if(typeof orig!=='function')return;
+window.ceOpenCollection=function(cat){var r=orig.call(this,cat);try{var m=document.getElementById('home');var red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(m&&m.animate&&!red){m.getAnimations().forEach(function(x){x.cancel();});m.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.22,.8,.25,1)'});}}catch(e){}return r;};})();</script>
 </body>
 </html>
 
