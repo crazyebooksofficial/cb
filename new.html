@@ -1447,7 +1447,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 @font-face{font-family:'Comic Neue';font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/ComicNeue-Bold.ttf) format('truetype')}
 
 @media (min-width:900px){
-  #filterPills{flex-wrap:wrap !important;overflow:visible !important;row-gap:.5rem}
+  html body #filterPills{flex-wrap:wrap !important;overflow:visible !important;overflow-x:visible !important;row-gap:.5rem}
   #filterPills .category-btn{flex:0 0 auto}
   #ceDeskTrust:not(.hidden){display:block}
 }
@@ -1462,13 +1462,14 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 #ceSeries .cs-stage{height:auto !important;aspect-ratio:2/1;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 @media (min-width:1024px){
   #ceSeries{max-width:1180px !important;padding:22px 24px 26px !important}
-  #ceSeries .cs-stage{aspect-ratio:3.1/1}
+  #ceSeries .cs-stage{aspect-ratio:3.6/1}
   #ceSeries .cs-card{width:15% !important}
   #ceSeries .cs-badge{font-size:13px;padding:6px 16px}
   #ceSeries .cs-title{font-size:1.9rem}
   #ceSeries .cs-sub{font-size:1rem;max-width:48ch}
 }
 </style>
+<script>window.CE_COL_ORDER=window.CE_COL_ORDER||["Programming language","Programming Comic's","Self Improvement","AI Tools","Design and Software Tools","Computer Basics and Office","BCA & College Subjects"];window.ceSortCats=function(a,f){var o=window.CE_COL_ORDER;return a.map(function(x,i){return[x,i]}).sort(function(p,q){var u=o.indexOf(f?f(p[0]):p[0]),v=o.indexOf(f?f(q[0]):q[0]);u=u<0?99:u;v=v<0?99:v;return u-v||p[1]-q[1]}).map(function(p){return p[0]})};</script>
 <style id="ce-colfs-v174">
 .ce-col-sheet{top:0 !important;max-width:none !important;border-radius:0 !important;box-shadow:none !important}
 .ce-col-sheet .ce-col-grab{position:relative}
@@ -1906,6 +1907,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       picks.push({cat:b.category, book:pick});
     });
     if(!picks.length) return;
+    if(window.ceSortCats){var order=window.ceSortCats(picks.map(function(p){return p.cat;}));picks=order.map(function(c){return picks.filter(function(p){return p.cat===c;})[0];});}
     var n=picks.length, mid=(n-1)/2;
     var stepX=Math.min(58, 290/Math.max(n-1,1));
     var stepA=Math.min(7, 30/Math.max(n-1,1));
@@ -6496,7 +6498,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       function renderCollections() {
         var grid = byId2("collectionsGrid");
         if (!grid || typeof STORE === "undefined" || !STORE.books || !STORE.books.length) return;
-        var cats = categories().filter(function (c) { return c !== "All"; });
+        var cats = (window.ceSortCats?window.ceSortCats:function(a){return a;})(categories().filter(function (c) { return c !== "All"; }));
         grid.innerHTML = cats.map(function (k, i) {
           var bs = colBooks(k);
           if (!bs.length) return "";
