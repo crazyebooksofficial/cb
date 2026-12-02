@@ -6912,6 +6912,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   function renderSave(){
     var box=$('ceSaveIds');if(!box||typeof getStoredPurchaseReferences!=='function')return;
     var refs=[];try{refs=getStoredPurchaseReferences();}catch(e){}
+    /* declined orders stay in the Declined tab only - never offer their order-ID card */
+    try{if(typeof libraryTabData!=='undefined'&&libraryTabData&&libraryTabData.declined){var dec={};libraryTabData.declined.forEach(function(it){if(it&&it.__pid)dec[it.__pid]=1;});refs=refs.filter(function(r){return !dec[r.purchaseId];});}}catch(e){}
     if(!refs.length){box.hidden=true;box.innerHTML='';return;}
     var sig=refs.map(function(r){return r.purchaseId;}).join(',');
     if(box.dataset.sig===sig)return; box.dataset.sig=sig;
