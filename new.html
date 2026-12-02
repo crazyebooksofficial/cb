@@ -1853,6 +1853,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
           <p class="mt-2 max-w-xl text-sm font-semibold opacity-70">Coding guides, comics and self-improvement books in Hindi &amp; English - from just &#8377;9. Read a free sample before you buy.</p>
           <a href="#books" class="mt-4 inline-block rounded-xl bg-amber-400 px-6 py-3 text-sm font-extrabold text-slate-950">Browse books</a>
         </div>
+        <div id="ceHeroArt" aria-hidden="true"></div>
 
       </div>
     </section>
@@ -7726,6 +7727,19 @@ html[data-glass="flat"] .ce-glass,html[data-glass="flat"] .ce-pane-card,html[dat
 html[data-line="relaxed"] body,html[data-line="relaxed"] p,html[data-line="relaxed"] li{line-height:1.75 !important}
 #settingsWin .ce-set-panel > p:first-child{margin-top:0}
 </style>
+<style id="ce-heroart-v180">
+#ceHeroArt{display:none}
+@media (min-width:1024px){
+#ceHeroArt{display:block;position:absolute;right:7%;top:6px;width:430px;height:190px;pointer-events:none}
+#ceHeroArt img{position:absolute;bottom:0;width:112px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 14px 30px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);opacity:0;transition:opacity .6s ease}
+#ceHeroArt img.in{opacity:1}
+#ceHeroArt img:nth-child(1){left:10px;transform:rotate(-9deg);bottom:6px}
+#ceHeroArt img:nth-child(2){left:105px;transform:rotate(-3deg);z-index:2;bottom:14px;width:124px}
+#ceHeroArt img:nth-child(3){left:215px;transform:rotate(4deg);z-index:1;bottom:8px}
+#ceHeroArt img:nth-child(4){left:305px;transform:rotate(10deg);bottom:2px}
+}
+</style>
+<script id="ce-heroart-v180">(function(){var box=document.getElementById('ceHeroArt');if(!box)return;var n=0,t=setInterval(function(){n++;var src=[].slice.call(document.querySelectorAll('#csFan img')).map(function(i){return i.currentSrc||i.src;}).filter(Boolean);var seen={};src=src.filter(function(u){if(seen[u])return false;seen[u]=1;return true;});if(src.length>=8||n>40){clearInterval(t);if(src.length<4)return;[1,4,7,10].forEach(function(k){var u=src[Math.min(k,src.length-1)];var im=new Image();im.alt='';im.decoding='async';im.src=u;box.appendChild(im);im.onload=function(){im.classList.add('in');};});}},500);})();</script>
 </body>
 </html>
 
