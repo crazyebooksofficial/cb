@@ -3915,6 +3915,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         if (!purchase?.purchase_id) throw new Error("Order creation returned no purchase ID");
         purchaseSaved = true;
         latestPurchaseId = purchase.purchase_id; latestPurchasePrice = Number(purchase.price); latestPurchaseAccessToken = accessToken;
+        try { localStorage.setItem('crazyebook-order-total:' + latestPurchaseId, String(latestPurchasePrice)); } catch (e) {}
         const expectedOriginal = checkoutSubtotal();
         const expectedAfterCombo = Math.round((expectedOriginal - pairSaveAtSubmit) * 100) / 100;
         const expectedDiscount = activeCouponCode ? couponDiscountFor(expectedAfterCombo, activeCouponPercent) : 0;
@@ -3982,6 +3983,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     }
 
     let customerStatusTimer = null;
+    function storedOrderTotal(purchaseId) { try { const v = Number(localStorage.getItem('crazyebook-order-total:' + purchaseId)); return v > 0 ? v : null; } catch (e) { return null; } }
     function openSavedPurchasePayment(purchaseId, accessToken) {
       rememberOverlay("buy");
       hideOtherOverlays("buy");
@@ -3996,6 +3998,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       document.getElementById("payNowBtn").classList.remove("hidden");
       document.getElementById("paymentCollectBox").classList.remove("hidden");
       document.getElementById("upiIdText").textContent = STORE.upiId || "";
+      { const st = storedOrderTotal(purchaseId); if (st != null) latestPurchasePrice = st; else if (latestPurchaseId !== purchaseId) latestPurchasePrice = null; }
       if (latestPurchasePrice != null) document.getElementById("modalPrice").textContent = money2(latestPurchasePrice);
       renderUpiQr(latestPurchasePrice, purchaseId);
       const verify = document.getElementById("verifyTelegram");
@@ -4013,12 +4016,19 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       const declined = p.payment_status === "Rejected";
       if (!approved && !declined) {
         latestPurchaseId = purchaseId; latestPurchaseAccessToken = accessToken;
-        if (Number(p.price) > 0) latestPurchasePrice = Number(p.price);
+        /* Rows are per book: a row price is only the order total for a one-book order. */
+        const orderTotal = storedOrderTotal(purchaseId) ?? (data.length === 1 && Number(p.price) > 0 ? Number(p.price) : null);
+        if (orderTotal != null) latestPurchasePrice = orderTotal; else if (latestPurchaseId !== purchaseId || data.length > 1) latestPurchasePrice = null;
         if (!selectedBook && p.book_key) selectedBook = bookById(p.book_key) || selectedBook;
         const upiEl = document.getElementById("upiIdText"); if (upiEl) upiEl.textContent = STORE.upiId || "";
-        const priceEl = document.getElementById("modalPrice"); if (priceEl && latestPurchasePrice != null) priceEl.textContent = money2(latestPurchasePrice);
-        renderUpiQr(latestPurchasePrice, purchaseId);
-        ["paymentCollectBox", "payNowBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("hidden"); });
+        const priceEl = document.getElementById("modalPrice");
+        if (latestPurchasePrice != null) {
+          if (priceEl) priceEl.textContent = money2(latestPurchasePrice);
+          renderUpiQr(latestPurchasePrice, purchaseId);
+          ["paymentCollectBox", "payNowBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("hidden"); });
+        } else {
+          ["paymentCollectBox", "payNowBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
+        }
       }
       const noticeState = approved ? "approved" : declined ? "declined" : "pending";
       document.getElementById("pendingPaymentInfo").classList.toggle("hidden", approved || declined);
@@ -4074,8 +4084,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     }
 
     function launchUpiPayment() {
-      if (!selectedBook || !latestPurchaseId || !STORE.upiId) { document.getElementById("paymentError").classList.remove("hidden"); return; }
-      const params = new URLSearchParams({ pa: STORE.upiId || "", pn: STORE.brandName || "Crazy E-Book", am: String(Number(latestPurchasePrice ?? selectedBook.price).toFixed(2)), cu: "INR", tn: `Purchase ${latestPurchaseId}` });
+      if (!latestPurchaseId || !STORE.upiId || !(Number(latestPurchasePrice) > 0)) { document.getElementById("paymentError").classList.remove("hidden"); return; }
+      const params = new URLSearchParams({ pa: STORE.upiId || "", pn: STORE.brandName || "Crazy E-Book", am: String(Number(latestPurchasePrice).toFixed(2)), cu: "INR", tn: `Purchase ${latestPurchaseId}` });
       const link = `upi://pay?${params.toString()}`;
       document.getElementById("paymentError").classList.add("hidden");
       window.location.href = link;
