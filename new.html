@@ -3577,8 +3577,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       const email = document.getElementById("footerEmail");
       email.href = `mailto:${STORE.supportEmail}`;
       document.getElementById("footerEmailText").textContent = STORE.supportEmail;
-      const title = document.querySelector("title");
-      if (title) title.textContent = `${STORE.brandName || "Crazy E-Book"} — by ${STORE.creators || "Akki"}`;
+      /* v210: page title stays the SEO title from the head (it was overwritten with "Crazy E-Book - by Akki") */
 
       document.getElementById("year").textContent = new Date().getFullYear();
       renderHero();
