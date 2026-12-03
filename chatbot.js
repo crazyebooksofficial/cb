@@ -437,7 +437,7 @@
         });
       }
     } catch (e) {}
-    out.push("Refer offer: dost ko bhejo, dono ko ek book par \u20B910 off (free books par nahi). Claim ke liye request bhejo.");
+    out.push("Refer offer: dost ko bhejo, dono ko ek book par \u20B910 off. Claim ke liye request bhejo.");
     out.push("Kisi bhi 3 books chuno to 10% off milta hai (ye offer doosre offers ke saath nahi judta).");
     if (!out.length) out.push("Abhi koi alag offer live nahi hai. Books \u20B9" + minPrice() + " se shuru hoti hain.");
     return out.join("\n") + "\n\nSabhi deals Offers section mein dikhte hain. Koi book chahiye to naam likho.";
@@ -553,7 +553,7 @@
 
     if (/(refund|wapas|money back|return|cancel|replace|replacement|badal)/.test(q)) return reply(policyText(), [{ label: "Free samples", say: "Show free sample" }].concat(supportActions().slice(0, 1)));
     if (/(link|pdf|file|book|order|library).*(nahi khul|nahi raha khul|khul nahi|not open|error|kharab|corrupt|nahi aa|nahi mil|nahi dikh|download nahi|problem|issue)|(nahi|not|cant|cannot).*(khul|open|download|mil|dikh)|\b(khul)\b.*\bnahi\b/.test(q)) return reply(linkProblem(), supportActions());
-    if (/(refer|dost|friend|invite|dosto)/.test(q)) return reply("Refer offer: apne dost ko Crazy E-Book bhejo. Aapko aur dost ko, dono ko ek book par \u20B910 off milta hai (free books par nahi). Claim ke liye neeche request bhejo, team aapse WhatsApp par baat karke offer laga degi. Dost ka naam batana mat bhoolna.", supportActions().slice(0, 1).concat(topicActions().slice(2)));
+    if (/(refer|dost|friend|invite|dosto)/.test(q)) return reply("Refer offer: apne dost ko Crazy E-Book bhejo. Aapko aur dost ko, dono ko ek book par \u20B910 off milta hai. Claim ke liye neeche request bhejo, team aapse WhatsApp par baat karke offer laga degi. Dost ka naam batana mat bhoolna.", supportActions().slice(0, 1).concat(topicActions().slice(2)));
     if (/(offer|discount|coupon|code|deal|sale|combo|bundle)/.test(q) && !/bca/.test(q)) return reply(offersText(), topicActions().slice(0, 2));
     if (/(payment|pay|upi|qr|kaise kharid|kharid kaise|order kaise|how to buy|purchase)/.test(q) && !/nahi|failed|fail|deducted|kat/.test(q)) return reply(howToBuy(), topicActions().slice(0, 2));
     if (/(payment|pay).*(nahi|failed|fail|deducted|kat|pending|atka)/.test(q)) return reply("Payment ke baad order Pending dikhe to approval ka wait karo, hum check karke approve karte hain. Paise kat gaye ho aur order na dikhe to request bhej do, saath mein payment ka screenshot ready rakho.", supportActions());
