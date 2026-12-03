@@ -1854,10 +1854,12 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         <div class="hero-intro reveal">
           <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Original ebooks by Akki</p>
           <h1 class="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Ebooks made for students.</h1>
+          <p class="ce-type" aria-label="Coding. Comics. Self-improvement."><span class="ce-type-ghost" aria-hidden="true">Coding. Comics. Self-improvement.</span><span class="ce-type-live" aria-hidden="true"></span></p>
           <p class="mt-2 max-w-xl text-sm font-semibold opacity-70">Coding guides, comics and self-improvement books in Hindi &amp; English - from just <span class="ce-glow9">&#8377;9</span>. Read a free sample before you buy.</p>
           <a href="#books" class="mt-4 inline-block rounded-xl bg-amber-400 px-6 py-3 text-sm font-extrabold text-slate-950">Browse books</a>
         </div>
         <div id="ceHeroArt" aria-hidden="true"></div>
+        <div id="ceMarquee" class="ce-mq" aria-hidden="true"><div class="ce-mq-track"></div></div>
 
       </div>
     </section>
@@ -8563,6 +8565,83 @@ html[data-theme="dark"][data-pattern="noise"]:not(#ceZ) body{background-image:ra
 html[data-theme="dark"][data-pattern="circles"]:not(#ceZ) body{background-image:radial-gradient(circle,transparent 8px,rgba(var(--ac-rgb),0.077) 9px,transparent 10px),radial-gradient(circle,transparent 3px,rgba(var(--ac-rgb),0.063) 4px,transparent 5px) !important;background-size:36px 36px,36px 36px !important;background-position:0 0,18px 18px !important;background-repeat:repeat !important}
 html[data-theme="dark"][data-pattern="zigzag"]:not(#ceZ) body{background-image:linear-gradient(135deg,rgba(var(--ac-rgb),0.07) 25%,transparent 25%),linear-gradient(225deg,rgba(var(--ac-rgb),0.07) 25%,transparent 25%) !important;background-size:20px 20px !important;background-repeat:repeat !important}
 </style>
+<style id="ce-anim-v211">
+/* v211 (Akki): remaining Home animations. transform/opacity only, reduced-motion safe. The card fan is not touched. */
+.ce-type{position:relative;display:inline-block;margin-top:.45rem;font-size:.95rem;font-weight:800;letter-spacing:.01em;color:var(--ac,#1FA5B3);min-height:1.5em;max-width:100%}
+.ce-type-ghost{visibility:hidden;white-space:nowrap}
+.ce-type-live{position:absolute;left:0;top:0;white-space:nowrap}
+html[data-theme="light"] .ce-type{color:#0E7C8A}
+.ce-mq{position:relative;margin-top:14px;height:132px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ce-mq-track{display:flex;gap:12px;width:max-content;padding:6px 0}
+.ce-mq-track img{height:120px;width:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.18);flex:none;background:rgba(128,128,128,.15)}
+@media (prefers-reduced-motion:reduce){ .ce-mq{overflow-x:auto;-webkit-mask-image:none;mask-image:none} }
+@media (prefers-reduced-motion:no-preference){
+  .ce-type-live::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:currentColor;animation:ce-caret 1s steps(1) infinite}
+  @keyframes ce-caret{50%{opacity:0}}
+  .ce-mq-track{animation:ce-mq 70s linear infinite;will-change:transform}
+  .ce-mq:hover .ce-mq-track,.ce-mq.ce-mq-pause .ce-mq-track{animation-play-state:paused}
+  @keyframes ce-mq{to{transform:translate3d(-50%,0,0)}}
+  #heroSection > .absolute.blur-3xl{will-change:transform;animation:ce-blob-a 16s ease-in-out infinite alternate}
+  #heroSection > .absolute.blur-3xl + .absolute.blur-3xl{animation-name:ce-blob-b;animation-duration:20s}
+  @keyframes ce-blob-a{to{transform:translate3d(-34px,26px,0) scale(1.08)}}
+  @keyframes ce-blob-b{to{transform:translate3d(40px,-22px,0) scale(1.1)}}
+  #heroSection a[href="#books"],.deep-promo-btn,#payNowBtn,#createPurchaseBtn,#checkoutNextBtn{position:relative;overflow:hidden;isolation:isolate}
+  #heroSection a[href="#books"]::after,.deep-promo-btn::after,#payNowBtn::after,#createPurchaseBtn::after,#checkoutNextBtn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;z-index:1;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translate3d(-130%,0,0) skewX(-18deg);animation:ce-shine 4.8s ease-in-out 1.5s infinite}
+  @keyframes ce-shine{0%,60%{transform:translate3d(-130%,0,0) skewX(-18deg)}100%{transform:translate3d(330%,0,0) skewX(-18deg)}}
+  .book-card{transition:transform .28s ease,box-shadow .28s ease,translate .28s ease,opacity .2s ease}
+  .book-card:active,.ce-dt-card:active,.ce-stat:active{translate:0 -4px;box-shadow:0 16px 28px rgba(15,23,42,.18)}
+  .ce-dt-card,.ce-stat{transition:translate .25s ease,box-shadow .25s ease}
+  .book-card.ce-card-in{animation:ce-card-rise .5s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes ce-card-rise{from{opacity:.001;translate:0 18px}to{opacity:1;translate:0 0}}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  .book-card:hover,.ce-dt-card:hover,.ce-stat:hover{translate:0 -5px}
+  .ce-dt-card:hover,.ce-stat:hover{box-shadow:0 14px 26px rgba(15,23,42,.16)}
+}
+</style>
+<script id="ce-anim-v211-js">
+(function(){
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 2. typing line */
+  var live=document.querySelector('.ce-type-live'),ghost=document.querySelector('.ce-type-ghost');
+  if(live&&ghost){
+    var full=ghost.textContent;
+    if(rm){ live.textContent=full; }
+    else{
+      var i=0; (function tick(){ i++; live.textContent=full.slice(0,i); if(i<full.length) setTimeout(tick,55+Math.random()*40); })();
+    }
+  }
+  if(rm) return;
+  /* 8. marquee */
+  var mq=document.getElementById('ceMarquee'),track=mq&&mq.querySelector('.ce-mq-track');
+  if(mq&&track){
+    var tries=0;
+    (function fill(){
+      try{
+        if(typeof STORE==='undefined'||!STORE.books||!STORE.books.length||typeof catalogueReady==='undefined'||!catalogueReady){ if(++tries<40) setTimeout(fill,1000); else mq.style.display='none'; return; }
+        var list=STORE.books.filter(function(b){ return b.status!=='inactive'&&b.coverImage&&!(typeof isHiddenEdition==='function'&&isHiddenEdition(b)); });
+        var step=Math.max(1,Math.floor(list.length/20)),pick=[];
+        for(var k=0;k<list.length&&pick.length<20;k+=step) pick.push(list[k]);
+        if(pick.length<6){ mq.style.display='none'; return; }
+        var html=''; for(var r=0;r<2;r++) pick.forEach(function(b){ var u=typeof coverUrl==='function'?coverUrl(String(b.coverImage)):String(b.coverImage); html+='<img src="'+u.replace(/"/g,'')+'" alt="" width="90" height="120" loading="lazy" decoding="async">'; });
+        track.innerHTML=html;
+      }catch(e){ mq.style.display='none'; }
+    })();
+    var t=null;
+    mq.addEventListener('touchstart',function(){ clearTimeout(t); mq.classList.add('ce-mq-pause'); },{passive:true});
+    var rel=function(){ clearTimeout(t); t=setTimeout(function(){ mq.classList.remove('ce-mq-pause'); },1200); };
+    mq.addEventListener('touchend',rel,{passive:true}); mq.addEventListener('touchcancel',rel,{passive:true});
+  }
+  /* 4. book cards rise in once when they scroll into view */
+  var grid=document.getElementById('bookGrid');
+  if(grid&&'IntersectionObserver' in window){
+    var seen=new WeakSet();
+    var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ io.unobserve(en.target); en.target.classList.add('ce-card-in'); } }); },{threshold:.1});
+    var scan=function(){ grid.querySelectorAll('.book-card').forEach(function(c){ if(!seen.has(c)){ seen.add(c); var r=c.getBoundingClientRect(); if(r.top>innerHeight) io.observe(c); } }); };
+    scan(); if('MutationObserver' in window) new MutationObserver(function(){ scan(); }).observe(grid,{childList:true});
+  }
+})();
+</script>
 <script id="ce-seo-v208">
 (function(){
   var tries=0;
