@@ -3260,8 +3260,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     STORE.reviews = [];
     let activeCategory = "All";
     let bookSort = "featured";
-    const BOOK_VIEW_KEY = "crazyebook-book-view-v1";
-    let bookView = "grid";
+    const BOOK_VIEW_KEY = "crazyebook-book-view-v2";
+    let bookView = (window.matchMedia && window.matchMedia("(max-width: 899px)").matches) ? "slider" : "grid";
     try { const savedBookView = localStorage.getItem(BOOK_VIEW_KEY); if (savedBookView === "grid" || savedBookView === "slider") bookView = savedBookView; } catch {}
     let selectedBook = null;
     let editingBookId = null;
@@ -8068,10 +8068,15 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
 #filterPills .category-btn,#filterPills>*{width:100% !important;flex:1 1 auto !important;white-space:normal !important}
 }
 </style>
-<script id="ce-gridforce-v189">/* v189 (Akki): opening a collection always shows the vertical 2-column grid, never the horizontal slider */
-(function(){var orig=window.ceOpenCollection;if(typeof orig!=='function')return;window.ceOpenCollection=function(cat){try{var gb=document.querySelector('[data-book-view="grid"]');if(gb&&gb.getAttribute('aria-pressed')!=='true')gb.click();}catch(e){}return orig.call(this,cat);};})();
+<style id="ce-phone-slider-v191">/* v191 (Akki): on phone the swipe slider shows books in a double layer (two rows) and the sides fade softly instead of cutting off */
+@media (max-width:899px){
+.category-book-row{grid-template-rows:repeat(2,auto);grid-auto-columns:47%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent)}
+}
+</style>
+<script id="ce-gridforce-v191">/* v191 (Akki): opening a collection always shows the vertical grid only, no horizontal list on top, on any width; the user's saved Slider/Grid choice is left untouched */
+(function(){var orig=window.ceOpenCollection;if(typeof orig!=='function')return;window.ceOpenCollection=function(cat){try{var KEY='crazyebook-book-view-v2';var prev=null;try{prev=localStorage.getItem(KEY);}catch(e){}var gb=document.querySelector('[data-book-view="grid"]');if(gb&&gb.getAttribute('aria-pressed')!=='true')gb.click();try{if(prev===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,prev);}catch(e){}}catch(e){}return orig.call(this,cat);};})();
 </script>
-<style id="ce-admin-edit-v190">/* v190 (Akki): inline admin Edit on the public site - admin session only, no emoji */
+<style id="ce-admin-edit-v191">/* v191 (Akki): inline admin Edit on the public site - admin session only, no emoji. Editor sheet: fixed footer, matched buttons */
 .book-card{position:relative}
 .ce-ae-btn{position:absolute;top:8px;right:8px;z-index:6;padding:5px 12px;border-radius:999px;border:2px solid #0E1B3D;background:#fff;color:#0E1B3D;font:800 11px/1.2 inherit;letter-spacing:.02em;box-shadow:0 3px 10px rgba(15,23,42,.18);cursor:pointer}
 .ce-ae-btn:active{transform:scale(.95)}
@@ -8079,25 +8084,27 @@ html[data-theme="dark"] .ce-ae-btn{background:#0f172a;color:#e2e8f0;border-color
 .ce-ae-details{position:static;display:inline-block;margin:8px 0;padding:8px 18px;font-size:12px}
 #ceAeOverlay{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:8px}
 @media(min-width:640px){#ceAeOverlay{align-items:center;padding:16px}}
-#ceAePanel{background:var(--bg,#fff);color:inherit;width:100%;max-width:680px;max-height:88vh;overflow:auto;border-radius:22px 22px 14px 14px;padding:18px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 24px 60px rgba(15,23,42,.35)}
+#ceAePanel{background:var(--bg,#fff);color:inherit;width:100%;max-width:680px;max-height:88vh;overflow:hidden;display:flex;flex-direction:column;border-radius:22px 22px 14px 14px;padding:18px 16px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 24px 60px rgba(15,23,42,.35)}
 html[data-theme="dark"] #ceAePanel{background:#0f172a}
 #ceAePanel h3{margin:0 0 4px;font-size:17px;font-weight:900}
-#ceAePanel .ce-ae-sub{font-size:11px;opacity:.6;margin-bottom:12px}
-#ceAeForm{display:grid;grid-template-columns:1fr;gap:10px}
-@media(min-width:640px){#ceAeForm{grid-template-columns:1fr 1fr}#ceAeForm .ce-ae-wide{grid-column:1/-1}}
-#ceAeForm label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;opacity:.85}
-#ceAeForm input[type="text"],#ceAeForm input[type="number"],#ceAeForm textarea{padding:9px 11px;border-radius:12px;border:1.5px solid rgba(148,163,184,.5);background:transparent;color:inherit;font:inherit;font-size:13px}
-#ceAeForm textarea{min-height:84px;resize:vertical}
-#ceAeForm .ce-ae-check{flex-direction:row;align-items:center;gap:8px}
-#ceAeForm .ce-ae-check input{width:18px;height:18px}
-.ce-ae-actions{position:sticky;bottom:0;display:flex;gap:10px;margin-top:14px;padding-top:10px;background:inherit}
+#ceAePanel .ce-ae-sub{font-size:11px;opacity:.6;margin-bottom:10px}
+#ceAeForm{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.ce-ae-fields{display:grid;grid-template-columns:1fr;gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 2px 4px}
+@media(min-width:640px){.ce-ae-fields{grid-template-columns:1fr 1fr}.ce-ae-fields .ce-ae-wide{grid-column:1/-1}}
+.ce-ae-fields label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;opacity:.85}
+.ce-ae-fields input[type="text"],.ce-ae-fields input[type="number"],.ce-ae-fields textarea{padding:9px 11px;border-radius:12px;border:1.5px solid rgba(148,163,184,.5);background:transparent;color:inherit;font:inherit;font-size:13px}
+.ce-ae-fields textarea{min-height:84px;resize:vertical}
+.ce-ae-fields .ce-ae-check{flex-direction:row;align-items:center;gap:8px}
+.ce-ae-fields .ce-ae-check input{width:18px;height:18px}
+.ce-ae-actions{flex:0 0 auto;display:flex;gap:10px;margin-top:10px;padding-top:12px;border-top:1.5px solid rgba(148,163,184,.35)}
 .ce-ae-actions button{flex:1;padding:12px;border-radius:14px;border:2px solid #0E1B3D;font:900 13px inherit;cursor:pointer}
 #ceAeSave{background:#14b8a6;color:#06262B}
-#ceAeCancel{background:transparent;color:inherit}
+#ceAeCancel{background:#fff;color:#0E1B3D}
 html[data-theme="dark"] .ce-ae-actions button{border-color:#e2e8f0}
+html[data-theme="dark"] #ceAeCancel{background:#1e293b;color:#e2e8f0}
 </style>
 
-<script id="ce-admin-edit-v190-js">/* v190 (Akki): inline admin Edit on the public site. Admin session only (adminAuthenticated),
+<script id="ce-admin-edit-v191-js">/* v191 (Akki): inline admin Edit on the public site. Admin session only (adminAuthenticated),
    saves through the portal's own saveStore(). No emoji. */
 (function(){
   function isAdmin(){ try{ return adminAuthenticated===true; }catch(e){ return false; } }
@@ -8135,6 +8142,7 @@ html[data-theme="dark"] .ce-ae-actions button{border-color:#e2e8f0}
     var h=document.createElement('h3'); h.textContent='Edit book';
     var sub=document.createElement('div'); sub.className='ce-ae-sub'; sub.id='ceAeSub';
     var form=document.createElement('form'); form.id='ceAeForm';
+    var fields=document.createElement('div'); fields.className='ce-ae-fields';
     FIELDS.forEach(function(f){
       var lab=document.createElement('label');
       if(f[2]==='textarea') lab.className='ce-ae-wide';
@@ -8144,7 +8152,7 @@ html[data-theme="dark"] .ce-ae-actions button{border-color:#e2e8f0}
       else { inp=document.createElement('input'); inp.type=f[2]; if(f[2]==='number'){ inp.step='any'; inp.min='0'; } }
       inp.name=f[0];
       lab.appendChild(inp);
-      form.appendChild(lab);
+      fields.appendChild(lab);
     });
     var lf=document.createElement('label'); lf.className='ce-ae-check';
     var cf=document.createElement('input'); cf.type='checkbox'; cf.name='free';
@@ -8152,17 +8160,16 @@ html[data-theme="dark"] .ce-ae-actions button{border-color:#e2e8f0}
     var la=document.createElement('label'); la.className='ce-ae-check';
     var ca=document.createElement('input'); ca.type='checkbox'; ca.name='active';
     la.appendChild(ca); la.appendChild(document.createTextNode('Active (visible in store)'));
-    form.appendChild(lf); form.appendChild(la);
-    var acts=document.createElement('div'); acts.className='ce-ae-actions ce-ae-wide';
+    fields.appendChild(lf); fields.appendChild(la);
+    var acts=document.createElement('div'); acts.className='ce-ae-actions';
     var save=document.createElement('button'); save.type='submit'; save.id='ceAeSave'; save.textContent='Save changes';
     var cancel=document.createElement('button'); cancel.type='button'; cancel.id='ceAeCancel'; cancel.textContent='Cancel';
     acts.appendChild(cancel); acts.appendChild(save);
-    form.appendChild(acts);
+    form.appendChild(fields); form.appendChild(acts);
     panel.appendChild(h); panel.appendChild(sub); panel.appendChild(form);
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
     cancel.addEventListener('click',closeSheet);
-    overlay.addEventListener('click',function(e){ if(e.target===overlay) closeSheet(); });
     form.addEventListener('submit',function(e){ e.preventDefault(); saveSheet(); });
   }
   function openEditor(id){
