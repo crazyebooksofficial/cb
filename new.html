@@ -8062,10 +8062,11 @@ build();
 new MutationObserver(function(){if(!win.classList.contains('hidden'))refresh();}).observe(win,{attributes:true,attributeFilter:['class']});
 win.addEventListener('click',function(){setTimeout(refresh,120);});
 })();</script>
-<style id="ce-pills-v189">/* v189 (Akki): no horizontal strip on phone - category chips wrap in a 2-column grid */
-@media (max-width: 899px){
-#filterPills{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;flex-wrap:wrap !important;overflow:visible !important;overflow-x:visible !important;width:100% !important;max-width:100% !important}
-#filterPills .category-btn,#filterPills>*{width:100% !important;flex:1 1 auto !important;white-space:normal !important}
+<style id="ce-pills-v189">/* v189+v194 (Akki): PC pills unchanged; on phone the category pills sit in 2 stacked rows that swipe horizontally together, the sides fading softly instead of a hard cut */
+@media (max-width:899px){
+html body #filterPills{display:grid !important;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none;grid-auto-columns:max-content;gap:8px;overflow-x:auto !important;overflow-y:hidden !important;overscroll-behavior-inline:contain;padding:4px 2px 10px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent)}
+html body #filterPills::-webkit-scrollbar{display:none}
+html body #filterPills .category-btn{display:flex;align-items:center;justify-content:center;width:auto !important;min-height:38px;padding:8px 14px;text-align:center;line-height:1.2;white-space:nowrap;flex:none}
 }
 </style>
 <style id="ce-phone-slider-v191">/* v191 (Akki): on phone the swipe slider shows books in a double layer (two rows) and the sides fade softly instead of cutting off */
@@ -8074,8 +8075,45 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
 #bookGrid .category-book-row > .book-card{flex:none;width:100%;max-width:none;min-width:0}
 }
 </style>
-<script id="ce-gridforce-v191">/* v191 (Akki): opening a collection always shows the vertical grid only, no horizontal list on top, on any width; the user's saved Slider/Grid choice is left untouched */
-(function(){var orig=window.ceOpenCollection;if(typeof orig!=='function')return;window.ceOpenCollection=function(cat){try{var KEY='crazyebook-book-view-v2';var prev=null;try{prev=localStorage.getItem(KEY);}catch(e){}var gb=document.querySelector('[data-book-view="grid"]');if(gb&&gb.getAttribute('aria-pressed')!=='true')gb.click();try{if(prev===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,prev);}catch(e){}}catch(e){}return orig.call(this,cat);};})();
+<style id="ce-colpop-v194">/* v194 (Akki): collection opens in its own full window, vertical 2-per-row grid only, never moves the Books page */
+.ce-col-sheet .ce-col-sg{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:16px}
+@media (min-width:900px){.ce-col-sheet .ce-col-sg{max-width:620px;margin:0 auto}}
+.ce-col-sheet .ce-col-shelf,.ce-col-sheet .ce-col-sec{display:none !important}
+</style>
+<script id="ce-colpop-v194-js">/* v194 (Akki): tapping a collection opens the collection window (overlay). The Books page and the route stay untouched. */
+(function(){
+  var NAMES={"Programming language":"Programming Languages","Programming Comic's":"Comics","Self Improvement":"Self Improvement"};
+  var SUBS={"Programming language":"Code your way up","Programming Comic's":"Learn with Bolt","Self Improvement":"Grow your mind"};
+  var cur=null,hideT=null;
+  function $(id){return document.getElementById(id);}
+  function list(k,q){
+    q=(q||'').toLowerCase();
+    return STORE.books.filter(function(b){return b.status!=='inactive'&&b.category===k&&(!q||(b.title||'').toLowerCase().indexOf(q)>-1);});
+  }
+  function fill(k,q){
+    var sg=$('ceColSg'); if(!sg) return;
+    sg.innerHTML=list(k,q).map(function(b){
+      var c=coverUrl(String(b.coverImage||''));
+      return '<button type="button" class="bk" data-colbook="'+escapeHtml(b.id)+'">'+(c?'<img loading="lazy" decoding="async" alt="'+escapeHtml(b.title)+' cover" src="'+escapeHtml(c)+'">':'')+'<b>'+escapeHtml(b.title)+'</b><small>'+escapeHtml(money(b.price))+'</small></button>';
+    }).join('')||'<div class="ce-col-empty">No books found</div>';
+  }
+  window.ceOpenCollection=function(k){
+    var sc=$('ceColSc'),sh=$('ceColSheet'),body=$('ceColBody'); if(!sc||!sh||!body) return;
+    var cats=[];try{cats=categories();}catch(e){}
+    if(cats.indexOf(k)<0){var n=String(k).toLowerCase().replace(/[^a-z0-9]/g,'');cats.forEach(function(c){if(String(c).toLowerCase().replace(/[^a-z0-9]/g,'')===n)k=c;});}
+    cur=k;
+    body.innerHTML='<div class="ce-col-sheet-ttl"></div><div class="ce-col-sheet-sub"></div><div class="ce-col-srow"><input type="search" class="ce-search" id="ceColQ" placeholder="Search in this collection" aria-label="Search in this collection" autocomplete="off"></div><div class="ce-col-sg" id="ceColSg"></div>';
+    body.querySelector('.ce-col-sheet-ttl').textContent=NAMES[k]||k;
+    body.querySelector('.ce-col-sheet-sub').textContent=SUBS[k]||'Handpicked for you';
+    fill(k,'');
+    $('ceColQ').addEventListener('input',function(){fill(cur,this.value);});
+    clearTimeout(hideT);
+    sc.hidden=false; sh.hidden=false; body.scrollTop=0;
+    void sh.offsetWidth;
+    sc.classList.add('on'); sh.classList.add('on');
+    document.body.style.overflow='hidden';
+  };
+})();
 </script>
 <style id="ce-admin-edit-v191">/* v191 (Akki): inline admin Edit on the public site - admin session only, no emoji. Editor sheet: fixed footer, matched buttons */
 .book-card{position:relative}
