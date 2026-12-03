@@ -7482,7 +7482,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     var inner = linkFor(id)
       ? '<button type="button" class="ce-ao-btn" data-ce-ao-id="' + String(id).replace(/[^0-9]/g, "") + '">Open full book</button>'
       : '<span class="ce-ao-none">No full file linked</span>';
-    w.innerHTML = inner + '<span class="ce-ao-badge">Admin preview</span>';
+    w.innerHTML = inner;
     return w;
   }
   function sync() {
@@ -8167,7 +8167,8 @@ html[data-theme="dark"] #ceAeCancel{background:#1e293b;color:#e2e8f0}
   function mkBtn(id, extra){
     var b=document.createElement('button');
     b.type='button'; b.className='ce-ae-btn '+(extra||''); b.setAttribute('data-ce-ae',String(id));
-    b.textContent='Edit';
+    if((extra||'').indexOf('ce-ae-card')>-1){ b.setAttribute('aria-label','Edit book'); b.title='Edit book'; b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'; }
+    else b.textContent='Edit';
     return b;
   }
   var FIELDS=[
@@ -8331,7 +8332,10 @@ html[data-theme="dark"] #ceAeCancel{background:#1e293b;color:#e2e8f0}
     }
     document.querySelectorAll('#bookGrid .book-card').forEach(function(card){
       var id=card.dataset.details; if(!id) return;
-      if(!card.querySelector('[data-ce-ae]')) card.appendChild(mkBtn(id,'ce-ae-card'));
+      var wrap=card.querySelector('[data-ce-ao]'); if(!wrap) return;
+      var ex=card.querySelector('[data-ce-ae]');
+      if(!ex) wrap.appendChild(mkBtn(id,'ce-ae-card'));
+      else if(ex.parentNode!==wrap) wrap.appendChild(ex);
     });
     var meta=document.getElementById('detailsMetadata');
     if(meta){
@@ -8357,6 +8361,27 @@ html[data-theme="dark"] #ceAeCancel{background:#1e293b;color:#e2e8f0}
 })();
 </script>
 
+
+<style id="ce-cardtight-v198">
+/* v198 (Akki): tighter book cards; admin row = Open full book + pencil. Admin row exists only in an admin session. */
+.ce-ao-wrap.ce-ao-card{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 0;padding:0}
+.ce-ao-card .ce-ao-btn{padding:7px 12px;font-size:11px}
+.ce-ao-card .ce-ae-btn,.ce-ae-btn.ce-ae-card{position:static;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;margin:0;flex:0 0 auto;border-radius:999px}
+@media(max-width:640px){
+  #bookGrid .category-book-row{-webkit-mask-image:none !important;mask-image:none !important}
+  #bookGrid .book-card{padding:10px !important;align-self:flex-start !important;height:auto !important}
+  #bookGrid .book-card .book-card-content{flex:0 0 auto !important}
+  #bookGrid .book-card .book-card-content{margin-top:8px !important}
+  #bookGrid .book-card .book-category{margin:0 !important;padding:.2rem .5rem !important;font-size:9px !important}
+  #bookGrid .book-card .book-card-content h3{min-height:0 !important;margin:6px 0 0 !important;line-height:1.2 !important}
+  #bookGrid .book-card .book-price-line{margin-top:4px !important;gap:2px 6px !important}
+  #bookGrid .book-card .ce-sale-chip,#bookGrid .book-card [class*="sale-chip"]{margin:6px 0 0 !important;padding:5px 8px !important;min-height:0 !important;font-size:11px !important;line-height:1.2 !important}
+  #bookGrid .book-card .book-actions{margin-top:6px !important;gap:6px !important;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) !important}
+  #bookGrid .book-card .book-actions button,#bookGrid .book-card .book-actions a,#bookGrid .book-card .book-actions .sample-btn,#bookGrid .book-card .book-actions .add-cart-btn{min-height:32px !important;height:32px !important;padding:2px 4px !important;font-size:10px !important;line-height:1.1 !important;white-space:nowrap !important;display:flex !important;align-items:center;justify-content:center;border-radius:10px !important}
+  #bookGrid .book-card .book-actions br{display:none !important}
+  #bookGrid .book-card .buy-btn{min-height:36px !important;padding:6px 10px !important;margin-top:6px !important;font-size:12px !important}
+}
+</style>
 </body>
 </html>
 
