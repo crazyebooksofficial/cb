@@ -2845,6 +2845,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         Verify on Telegram
       </a>
       <button id="continueShoppingBtn" type="button" class="mt-3 w-full rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold">Continue shopping</button>
+      <p id="ceTyNote" class="hidden mt-3 text-center text-xs font-semibold text-slate-500">Thank you for your purchase! Enjoy your book.</p>
       </div>
     </div>
   </div>
@@ -4162,6 +4163,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       document.getElementById("freeAccessLink").classList.add("hidden");
       document.getElementById("customerOrderStatus").classList.add("hidden");
       document.getElementById("pendingPaymentInfo").classList.remove("hidden");
+      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.add("hidden"); }
       document.getElementById("payNowBtn").classList.remove("hidden");
       document.getElementById("paymentCollectBox").classList.remove("hidden");
       document.getElementById("upiIdText").textContent = STORE.upiId || "";
@@ -4199,6 +4201,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       }
       const noticeState = approved ? "approved" : declined ? "declined" : "pending";
       document.getElementById("pendingPaymentInfo").classList.toggle("hidden", approved || declined);
+      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.toggle("hidden", !approved); } /* v225 (Akki): small thank-you line under Continue shopping after approval */
       ["paymentCollectBox", "payNowBtn", "paymentError"].forEach(id => { const el = document.getElementById(id); if (el && (approved || declined)) el.classList.add("hidden"); });
       const savedMessage = document.getElementById("checkoutSavedMessage");
       if (savedMessage) savedMessage.textContent = `Order ${purchaseId} saved. Payment status: ${approved ? "Approved" : declined ? "Rejected" : "Pending"}.`;
@@ -4933,6 +4936,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       document.getElementById("purchaseForm").classList.toggle("hidden", !!selectedBook.free || Number(selectedBook.price) === 0);
       document.getElementById("purchasePayment").classList.add("hidden");
       document.getElementById("pendingPaymentInfo").classList.remove("hidden");
+      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.add("hidden"); }
       document.getElementById("paymentCollectBox").classList.remove("hidden");
       document.getElementById("customerOrderStatus").classList.add("hidden");
       document.getElementById("freeAccessLink").classList.add("hidden");
@@ -8943,6 +8947,11 @@ html[data-theme="dark"] #libraryItems .ce-lc small{opacity:.75}
 html[data-theme="dark"] #libraryItems .ce-lc .ph{background:#1b2d5c}
 html[data-theme="dark"] #libraryItems .ce-lc .ce-pill{background:#17335f;color:#8EE6F0}
 html[data-theme="dark"] </style>
+<style id="ce-herobtn-v225">
+/* v225 (Akki): Browse books button and the sale pill share one height and sit on one centred line */
+#heroSection a[href="#books"].inline-block{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:44px;padding-top:0;padding-bottom:0;margin-top:1rem;vertical-align:middle}
+#heroSection .ce-cd{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:44px;padding-top:0;padding-bottom:0;margin-top:1rem;vertical-align:middle;line-height:1}
+</style>
 <script id="ce-seo-v208">
 (function(){
   var tries=0;
