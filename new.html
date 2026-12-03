@@ -8082,6 +8082,7 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
 .ce-ae-btn:active{transform:scale(.95)}
 html[data-theme="dark"] .ce-ae-btn{background:#0f172a;color:#e2e8f0;border-color:#e2e8f0}
 .ce-ae-details{position:static;display:inline-block;margin:8px 0;padding:8px 18px;font-size:12px}
+#ceAeOverlay[hidden]{display:none !important}
 #ceAeOverlay{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:8px}
 @media(min-width:640px){#ceAeOverlay{align-items:center;padding:16px}}
 #ceAePanel{background:var(--bg,#fff);color:inherit;width:100%;max-width:680px;max-height:88vh;overflow:hidden;display:flex;flex-direction:column;border-radius:22px 22px 14px 14px;padding:18px 16px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 24px 60px rgba(15,23,42,.35)}
