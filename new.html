@@ -1859,7 +1859,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
           <a href="#books" class="mt-4 inline-block rounded-xl bg-amber-400 px-6 py-3 text-sm font-extrabold text-slate-950">Browse books</a>
         </div>
         <div id="ceHeroArt" aria-hidden="true"></div>
-        <div id="ceMarquee" class="ce-mq" aria-hidden="true"><div class="ce-mq-track"></div></div>
+        <div id="ceMarquee" class="ce-mqb" aria-hidden="true"><div class="ce-mqb-track"></div></div>
 
       </div>
     </section>
@@ -8571,16 +8571,16 @@ html[data-theme="dark"][data-pattern="zigzag"]:not(#ceZ) body{background-image:l
 .ce-type-ghost{visibility:hidden;white-space:nowrap}
 .ce-type-live{position:absolute;left:0;top:0;white-space:nowrap}
 html[data-theme="light"] .ce-type{color:#0E7C8A}
-.ce-mq{position:relative;margin-top:14px;height:132px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.ce-mq-track{display:flex;gap:12px;width:max-content;padding:6px 0}
-.ce-mq-track img{height:120px;width:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.18);flex:none;background:rgba(128,128,128,.15)}
-@media (prefers-reduced-motion:reduce){ .ce-mq{overflow-x:auto;-webkit-mask-image:none;mask-image:none} }
+.ce-mqb{position:relative;margin-top:14px;height:132px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ce-mqb-track{display:flex;gap:12px;width:max-content;padding:6px 0}
+.ce-mqb-track img{height:120px;width:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.18);flex:none;background:rgba(128,128,128,.15)}
+@media (prefers-reduced-motion:reduce){ .ce-mqb{overflow-x:auto;-webkit-mask-image:none;mask-image:none} }
 @media (prefers-reduced-motion:no-preference){
   .ce-type-live::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:currentColor;animation:ce-caret 1s steps(1) infinite}
   @keyframes ce-caret{50%{opacity:0}}
-  .ce-mq-track{animation:ce-mq 70s linear infinite;will-change:transform}
-  .ce-mq:hover .ce-mq-track,.ce-mq.ce-mq-pause .ce-mq-track{animation-play-state:paused}
-  @keyframes ce-mq{to{transform:translate3d(-50%,0,0)}}
+  .ce-mqb-track{animation:ce-mqb 70s linear infinite;will-change:transform}
+  .ce-mqb:hover .ce-mqb-track,.ce-mqb.ce-mqb-pause .ce-mqb-track{animation-play-state:paused}
+  @keyframes ce-mqb{to{transform:translate3d(-50%,0,0)}}
   #heroSection > .absolute.blur-3xl{will-change:transform;animation:ce-blob-a 16s ease-in-out infinite alternate}
   #heroSection > .absolute.blur-3xl + .absolute.blur-3xl{animation-name:ce-blob-b;animation-duration:20s}
   @keyframes ce-blob-a{to{transform:translate3d(-34px,26px,0) scale(1.08)}}
@@ -8613,7 +8613,7 @@ html[data-theme="light"] .ce-type{color:#0E7C8A}
   }
   if(rm) return;
   /* 8. marquee */
-  var mq=document.getElementById('ceMarquee'),track=mq&&mq.querySelector('.ce-mq-track');
+  var mq=document.getElementById('ceMarquee'),track=mq&&mq.querySelector('.ce-mqb-track');
   if(mq&&track){
     var tries=0;
     (function fill(){
@@ -8628,8 +8628,8 @@ html[data-theme="light"] .ce-type{color:#0E7C8A}
       }catch(e){ mq.style.display='none'; }
     })();
     var t=null;
-    mq.addEventListener('touchstart',function(){ clearTimeout(t); mq.classList.add('ce-mq-pause'); },{passive:true});
-    var rel=function(){ clearTimeout(t); t=setTimeout(function(){ mq.classList.remove('ce-mq-pause'); },1200); };
+    mq.addEventListener('touchstart',function(){ clearTimeout(t); mq.classList.add('ce-mqb-pause'); },{passive:true});
+    var rel=function(){ clearTimeout(t); t=setTimeout(function(){ mq.classList.remove('ce-mqb-pause'); },1200); };
     mq.addEventListener('touchend',rel,{passive:true}); mq.addEventListener('touchcancel',rel,{passive:true});
   }
   /* 4. book cards rise in once when they scroll into view */
