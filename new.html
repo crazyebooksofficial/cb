@@ -8525,7 +8525,7 @@ html[data-theme="light"] .ce-glow9{color:#0E7C8A;text-shadow:0 0 8px rgba(31,165
     h.classList.remove('ce-hw-go'); void h.offsetWidth; setTimeout(function(){h.classList.add('ce-hw-go');},60);
     if(mo) mo.observe(h,{childList:true});
   }
-  if(h&&!rm){ splitH(); if('MutationObserver' in window){ mo=new MutationObserver(function(){ if(!h.querySelector('.ce-hw')) splitH(); }); mo.observe(h,{childList:true}); } }
+  /* v213: the headline is typed by the ce-anim-v211 script instead of the word slide-in */
   if(rm) return;
   /* 2. hero covers tilt on pointer/touch and drift on scroll */
   var art=document.getElementById('ceHeroArt'),tick=false,rx=0,ry=0;
@@ -8567,6 +8567,9 @@ html[data-theme="dark"][data-pattern="zigzag"]:not(#ceZ) body{background-image:l
 </style>
 <style id="ce-anim-v211">
 /* v211 (Akki): remaining Home animations. transform/opacity only, reduced-motion safe. The card fan is not touched. */
+.ce-tw{position:relative}
+.ce-tw-hide{visibility:hidden}
+.ce-tw-live{position:absolute;left:0;top:0;right:0;visibility:visible}
 .ce-type{position:relative;display:inline-block;margin-top:.45rem;font-size:.95rem;font-weight:800;letter-spacing:.01em;color:var(--ac,#1FA5B3);min-height:1.5em;max-width:100%}
 .ce-type-ghost{visibility:hidden;white-space:nowrap}
 .ce-type-live{position:absolute;left:0;top:0;white-space:nowrap}
@@ -8576,10 +8579,10 @@ html[data-theme="light"] .ce-type{color:#0E7C8A}
 .ce-mqb-track img{height:120px;width:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.18);flex:none;background:rgba(128,128,128,.15)}
 @media (prefers-reduced-motion:reduce){ .ce-mqb{overflow-x:auto;-webkit-mask-image:none;mask-image:none} }
 @media (prefers-reduced-motion:no-preference){
-  .ce-type-live::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:currentColor;animation:ce-caret 1s steps(1) infinite}
+  .ce-caret{display:inline-block;width:0;position:relative;overflow:visible}
+  .ce-caret::after{content:"";position:absolute;left:2px;top:-.95em;height:1em;width:2px;background:currentColor;animation:ce-caret 1s steps(1) infinite}
   @keyframes ce-caret{50%{opacity:0}}
   .ce-mqb-track{animation:ce-mqb 70s linear infinite;will-change:transform}
-  .ce-mqb:hover .ce-mqb-track,.ce-mqb.ce-mqb-pause .ce-mqb-track{animation-play-state:paused}
   @keyframes ce-mqb{to{transform:translate3d(-50%,0,0)}}
   #heroSection > .absolute.blur-3xl{will-change:transform;animation:ce-blob-a 16s ease-in-out infinite alternate}
   #heroSection > .absolute.blur-3xl + .absolute.blur-3xl{animation-name:ce-blob-b;animation-duration:20s}
@@ -8602,15 +8605,36 @@ html[data-theme="light"] .ce-type{color:#0E7C8A}
 <script id="ce-anim-v211-js">
 (function(){
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* 2. typing line */
-  var live=document.querySelector('.ce-type-live'),ghost=document.querySelector('.ce-type-ghost');
-  if(live&&ghost){
-    var full=ghost.textContent;
-    if(rm){ live.textContent=full; }
-    else{
-      var i=0; (function tick(){ i++; live.textContent=full.slice(0,i); if(i<full.length) setTimeout(tick,55+Math.random()*40); })();
+  /* 2. typing: headline, tagline and paragraph, in order, on every load */
+  var hero=document.getElementById('heroSection');
+  var h1=hero&&hero.querySelector('h1'), tag=hero&&hero.querySelector('.ce-type'), para=hero&&hero.querySelector('.hero-intro > p.mt-2');
+  var live=tag&&tag.querySelector('.ce-type-live'), ghost=tag&&tag.querySelector('.ce-type-ghost');
+  function caret(el){ var c=document.createElement('span'); c.className='ce-caret'; c.setAttribute('aria-hidden','true'); el.appendChild(c); }
+  if(live&&ghost){ live.textContent=ghost.textContent; }
+  if(!rm && h1 && tag && para){
+    var jobs=[{el:h1,txt:h1.textContent.trim(),ms:34},{el:tag,txt:ghost.textContent,ms:26},{el:para,txt:para.textContent.trim().replace(/\s+/g,' '),ms:18}];
+    var overlays=[];
+    jobs.forEach(function(j){
+      j.el.classList.add('ce-tw','ce-tw-hide');
+      var o=document.createElement('span'); o.className='ce-tw-live'; o.setAttribute('aria-hidden','true'); o.textContent=''; j.o=o; j.el.appendChild(o);
+    });
+    if(live) live.style.display='none';
+    var done=false;
+    function finish(){ if(done) return; done=true;
+      jobs.forEach(function(j){ j.el.classList.remove('ce-tw-hide','ce-tw'); if(j.o&&j.o.parentNode) j.o.parentNode.removeChild(j.o); });
+      if(live) live.style.display='';
+      caret(para);
     }
-  }
+    var k=0,pos=0;
+    (function tick(){
+      if(done) return;
+      var j=jobs[k]; if(!j){ finish(); return; }
+      if(!j.o.isConnected) j.el.appendChild(j.o);
+      pos++; j.o.textContent=j.txt.slice(0,pos);
+      if(pos>=j.txt.length){ k++; pos=0; setTimeout(tick,160); } else setTimeout(tick,j.ms+Math.random()*14);
+    })();
+    setTimeout(finish,12000);
+  } else if(rm){ /* reduced motion: static text, no caret */ }
   if(rm) return;
   /* 8. marquee */
   var mq=document.getElementById('ceMarquee'),track=mq&&mq.querySelector('.ce-mqb-track');
@@ -8627,10 +8651,6 @@ html[data-theme="light"] .ce-type{color:#0E7C8A}
         track.innerHTML=html;
       }catch(e){ mq.style.display='none'; }
     })();
-    var t=null;
-    mq.addEventListener('touchstart',function(){ clearTimeout(t); mq.classList.add('ce-mqb-pause'); },{passive:true});
-    var rel=function(){ clearTimeout(t); t=setTimeout(function(){ mq.classList.remove('ce-mqb-pause'); },1200); };
-    mq.addEventListener('touchend',rel,{passive:true}); mq.addEventListener('touchcancel',rel,{passive:true});
   }
   /* 4. book cards rise in once when they scroll into view */
   var grid=document.getElementById('bookGrid');
