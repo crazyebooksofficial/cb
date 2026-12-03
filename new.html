@@ -3357,9 +3357,14 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       }
       try {
         const publicData = { ...STORE, books: STORE.books.map(({ fileLink, ...book }) => book) };
-        const currentBookIds = new Set(STORE.books.map(book => String(book.id)));
-        const retainedDeletedBookLinks = Object.fromEntries(Object.entries(privateLinks).filter(([bookKey]) => !currentBookIds.has(bookKey)));
-        const links = { ...retainedDeletedBookLinks, ...Object.fromEntries(STORE.books.filter(book => book.fileLink).map(book => [String(book.id), book.fileLink])) };
+        /* v224 (Akki): delivery links are merged into the live DB map. Read the current map, change only touched keys, never rebuild from memory, never shrink. */
+        const { data: liveRow, error: liveErr } = await supabase.from("admin_store_private").select("delivery_links").eq("id", 1).maybeSingle();
+        if (liveErr) throw liveErr;
+        const liveLinks = (liveRow && liveRow.delivery_links && typeof liveRow.delivery_links === "object") ? liveRow.delivery_links : {};
+        const links = { ...liveLinks };
+        STORE.books.forEach(book => { const key = String(book.id); const val = String(book.fileLink || "").trim(); if (val && val !== links[key]) links[key] = val; });
+        const liveCount = Object.keys(liveLinks).length, newCount = Object.keys(links).length;
+        if (newCount < liveCount || (liveCount > 0 && newCount === 0)) { showAdminToast("Save stopped: delivery links would shrink. Nothing was written."); return false; }
         const [publicResult, privateResult] = await Promise.all([
           supabase.from("storefront_public").upsert({ id: 1, data: publicData }),
           supabase.from("admin_store_private").upsert({ id: 1, delivery_links: links })
@@ -3372,6 +3377,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         const keep = catalogue.map(book => book.id), stale = (existingBooks || []).map(row => row.id).filter(id => !keep.includes(id));
         if (stale.length) { const { error: archiveErr } = await supabase.from("books").update({ status: "inactive" }).in("id", stale); if (archiveErr) throw archiveErr; }
         privateLinks = links;
+        STORE.books.forEach(book => { if (!book.fileLink && links[String(book.id)]) book.fileLink = links[String(book.id)]; });
         return true;
       } catch (error) {
         console.error("Store save failed:", error);
@@ -5618,7 +5624,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         themeSettings: STORE.themeSettings,
         featuredBookId: STORE.featuredBookId,
         reviews: STORE.reviews,
-        books: STORE.books
+        books: STORE.books,
+        deliveryLinks: Object.assign({}, privateLinks, Object.fromEntries(STORE.books.filter(book => book.fileLink).map(book => [String(book.id), book.fileLink])))
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -5641,6 +5648,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       try {
         const parsed = JSON.parse(await file.text());
         if (!parsed || !Array.isArray(parsed.books)) throw new Error("Invalid backup");
+        const backupLinks = (parsed.deliveryLinks && typeof parsed.deliveryLinks === "object") ? parsed.deliveryLinks : {};
+        delete parsed.deliveryLinks;
         STORE = {
           ...clone(DEFAULT_STORE),
           ...parsed,
@@ -5651,6 +5660,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
             subjects: Array.isArray(book.subjects) ? book.subjects : String(book.subjects || "").split(",").map(s => s.trim()).filter(Boolean)
           }))
         };
+        STORE.books.forEach(book => { if (!book.fileLink && backupLinks[String(book.id)]) book.fileLink = backupLinks[String(book.id)]; });
         if (!await saveStore()) return;
         applySiteConfig();
         setupLinks();
