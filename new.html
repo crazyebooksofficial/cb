@@ -2018,7 +2018,6 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
               <div class="promo-si-books">
                 <article class="promo-si-book">
                   <h3>Being Alone,<br>Connecting with Yourself</h3>
-                  <p>अकेले रहना, खुद से जुड़ना</p>
                   <div class="promo-si-covers">
                     <figure><img src="covers/motivational-hi-cover.webp" width="1200" height="1600" loading="lazy" alt="Being Alone, Hindi edition"><figcaption>Hindi</figcaption></figure>
                     <figure><img src="covers/motivational-en-cover.webp" width="1200" height="1600" loading="lazy" alt="Being Alone, English edition"><figcaption>English</figcaption></figure>
@@ -2026,7 +2025,6 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
                 </article>
                 <article class="promo-si-book">
                   <h3>Not Tomorrow,<br>Today</h3>
-                  <p>कल से नहीं, आज से</p>
                   <div class="promo-si-covers">
                     <figure><img src="covers/self-improvement-hi-cover.webp" width="928" height="1238" loading="lazy" alt="Not Tomorrow Today, Hindi edition"><figcaption>Hindi</figcaption></figure>
                     <figure><img src="covers/self-improvement-en-cover.webp" width="928" height="1238" loading="lazy" alt="Not Tomorrow Today, English edition"><figcaption>English</figcaption></figure>
@@ -3978,7 +3976,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       const headLine = document.getElementById("buyModalBook");
       if (headLine) {
         const hb = bookById(reviewKeys[0]);
-        headLine.textContent = reviewKeys.length > 1 ? `${reviewKeys.length} editions · one order and one payment` : (hb ? hb.title : headLine.textContent);
+        headLine.textContent = reviewKeys.length > 1 ? `${reviewKeys.length} books · one order and one payment` : (hb ? hb.title : headLine.textContent);
       }
       const rows = []; const doneGroups = new Set();
       reviewKeys.forEach(key => {
@@ -4242,13 +4240,25 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       customerStatusTimer = setInterval(() => refreshCustomerPurchaseStatus(purchaseId, accessToken), 15000);
     }
 
+    /* v207: UPI link built by hand. URLSearchParams turned the "@" into %40 and spaces into "+", and several UPI apps then
+       fail to verify the ID. pa keeps a raw "@", text parts use %20, and the "app could not be opened" note only shows when
+       the page never lost focus (an app that opened sends the browser to the background). */
+    function upiLink(amount, purchaseId) {
+      const pa = String(STORE.upiId || "").trim();
+      const pn = encodeURIComponent(String(STORE.brandName || "Crazy E-Book"));
+      const tn = encodeURIComponent("Purchase " + purchaseId);
+      return "upi://pay?pa=" + pa.replace(/[^A-Za-z0-9._@-]/g, "") + "&pn=" + pn + "&am=" + Number(amount || 0).toFixed(2) + "&cu=INR&tn=" + tn;
+    }
     function launchUpiPayment() {
-      if (!latestPurchaseId || !STORE.upiId || !(Number(latestPurchasePrice) > 0)) { document.getElementById("paymentError").classList.remove("hidden"); return; }
-      const params = new URLSearchParams({ pa: STORE.upiId || "", pn: STORE.brandName || "Crazy E-Book", am: String(Number(latestPurchasePrice).toFixed(2)), cu: "INR", tn: `Purchase ${latestPurchaseId}` });
-      const link = `upi://pay?${params.toString()}`;
-      document.getElementById("paymentError").classList.add("hidden");
-      window.location.href = link;
-      setTimeout(() => document.getElementById("paymentError").classList.remove("hidden"), 1500);
+      const err = document.getElementById("paymentError");
+      if (!latestPurchaseId || !STORE.upiId || !(Number(latestPurchasePrice) > 0)) { err.classList.remove("hidden"); return; }
+      err.classList.add("hidden");
+      let left = false;
+      const mark = () => { left = true; };
+      const onVis = () => { if (document.hidden) left = true; };
+      window.addEventListener("blur", mark, { once: true }); window.addEventListener("pagehide", mark, { once: true }); document.addEventListener("visibilitychange", onVis);
+      window.location.href = upiLink(latestPurchasePrice, latestPurchaseId);
+      setTimeout(() => { document.removeEventListener("visibilitychange", onVis); if (!left && !document.hidden) err.classList.remove("hidden"); }, 2500);
     }
 
     function renderUpiQr(amount, purchaseId) {
@@ -4256,9 +4266,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       const fallback = document.getElementById("qrFallback");
       container.replaceChildren();
       if (!globalThis.QRCode || !STORE.upiId) { fallback.classList.remove("hidden"); return; }
-      const params = new URLSearchParams({ pa: STORE.upiId, pn: STORE.brandName || "Crazy E-Book", am: Number(amount || 0).toFixed(2), cu: "INR", tn: `Purchase ${purchaseId}` });
       try {
-        new QRCode(container, { text: `upi://pay?${params.toString()}`, width: 192, height: 192, correctLevel: QRCode.CorrectLevel.M });
+        new QRCode(container, { text: upiLink(amount, purchaseId), width: 192, height: 192, correctLevel: QRCode.CorrectLevel.M });
         fallback.classList.add("hidden");
       } catch { fallback.classList.remove("hidden"); }
     }
@@ -4910,7 +4919,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       const cartBooks = checkoutCartKeys.map(key => STORE.books.find(book => String(book.id) === key)).filter(Boolean);
       const cartCheckout = cartBooks.length > 0;
       document.getElementById("buyModalTitle").textContent = cartCheckout ? "Cart Checkout" : "Buy Now";
-      document.getElementById("buyModalBook").textContent = cartCheckout ? `${cartBooks.length} editions · one order and one payment` : selectedBook.title;
+      document.getElementById("buyModalBook").textContent = cartCheckout ? `${cartBooks.length} books · one order and one payment` : selectedBook.title;
       document.getElementById("purchaseForm").classList.toggle("hidden", !!selectedBook.free || Number(selectedBook.price) === 0);
       document.getElementById("purchasePayment").classList.add("hidden");
       document.getElementById("pendingPaymentInfo").classList.remove("hidden");
@@ -6954,7 +6963,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       paintText(); paintCorner(); paintSnow();
     })();
   </script>
-  <script src="chatbot.js?v=24" defer></script>
+  <script src="chatbot.js?v=25" defer></script>
 
   <style id="ce-dec1-css">
     /* Ask slide: full width, centred, with the bot image */
