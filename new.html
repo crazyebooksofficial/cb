@@ -29,9 +29,9 @@ for(var k in D){if(localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Original student ebooks by Akki: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 250+ books from ₹9, with a free sample PDF." />
+  <meta name="description" content="Original student ebooks by Akki: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
   <meta property="og:title" content="Crazy E-Book | Student ebooks from ₹9: coding, comics and self-improvement" />
-  <meta property="og:description" content="Original student ebooks by Akki: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 250+ books from ₹9, with a free sample PDF." />
+  <meta property="og:description" content="Original student ebooks by Akki: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
   <meta property="og:site_name" content="Crazy E-Book" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://crazyebooksofficial.github.io/cb/assets/share-preview-akki.jpg?v=2" />
@@ -41,7 +41,7 @@ for(var k in D){if(localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}
   <meta property="og:image:alt" content="Crazy E-Book: original student ebooks by Akki, from 9 rupees" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Crazy E-Book | Student ebooks from ₹9: coding, comics and self-improvement" />
-  <meta name="twitter:description" content="Original student ebooks by Akki: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 250+ books from ₹9, with a free sample PDF." />
+  <meta name="twitter:description" content="Original student ebooks by Akki: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
   <meta name="twitter:image" content="https://crazyebooksofficial.github.io/cb/assets/share-preview-akki.jpg?v=2" />
   <meta property="og:url" content="https://crazyebooksofficial.github.io/cb/new.html" />
   <link rel="canonical" href="https://crazyebooksofficial.github.io/cb/new.html" />
@@ -523,7 +523,7 @@ for(var k in D){if(localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}
   {
     "@context": "https://schema.org",
     "@graph": [
-      {"@type": "WebSite", "@id": "https://crazyebooksofficial.github.io/cb/#website", "name": "Crazy E-Book", "alternateName": ["Crazy E-Books", "Crazy Ebook", "CrazyEbook"], "url": "https://crazyebooksofficial.github.io/cb/new.html", "description": "Original student ebooks by Akki: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 250+ books from ₹9, with a free sample PDF.", "inLanguage": "en", "publisher": {"@id": "https://crazyebooksofficial.github.io/cb/#org"}},
+      {"@type": "WebSite", "@id": "https://crazyebooksofficial.github.io/cb/#website", "name": "Crazy E-Book", "alternateName": ["Crazy E-Books", "Crazy Ebook", "CrazyEbook"], "url": "https://crazyebooksofficial.github.io/cb/new.html", "description": "Original student ebooks by Akki: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF.", "inLanguage": "en", "publisher": {"@id": "https://crazyebooksofficial.github.io/cb/#org"}},
       {"@type": "Organization", "@id": "https://crazyebooksofficial.github.io/cb/#org", "name": "Crazy E-Book", "url": "https://crazyebooksofficial.github.io/cb/new.html", "logo": "https://crazyebooksofficial.github.io/cb/favicon-144.png", "founder": {"@type": "Person", "name": "Akki"}, "sameAs": ["https://www.instagram.com/crazyebooks.official", "https://www.youtube.com/@crazyebook.official"], "email": "crazyebook.official@gmail.com"}
     ]
   }
@@ -1869,7 +1869,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         <section id="ceDeskTrust" class="mx-auto max-w-7xl px-4 pb-2 pt-4 sm:px-6 lg:px-8" aria-label="Why Crazy E-Book">
       <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Why Crazy E-Book</p>
       <div class="ce-stats" aria-label="Store numbers">
-        <div class="ce-stat"><b><span data-ce-count="269" data-ce-from="0">269</span></b><span>ebooks</span></div>
+        <div class="ce-stat"><b><span id="ceEbookCount" data-ce-count="231" data-ce-from="0">231</span></b><span>ebooks</span></div>
         <div class="ce-stat"><b>&#8377;<span data-ce-count="9" data-ce-from="0">9</span></b><span>starting price</span></div>
         <div class="ce-stat"><b>&#8377;<span data-ce-count="0" data-ce-from="9">0</span></b><span>free sample PDF</span></div>
       </div>
@@ -3768,7 +3768,15 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       renderBooks();
     }
 
+    function ceUpdateCount() {
+      try {
+        const n = STORE.books.filter(b => b.status !== "inactive" && !isHiddenEdition(b)).length;
+        const el = document.getElementById("ceEbookCount");
+        if (el && n > 0) { el.setAttribute("data-ce-count", String(n)); el.textContent = String(n); }
+      } catch (e) {}
+    }
     function renderBooks() {
+      ceUpdateCount();
       document.querySelectorAll('[data-book-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.bookView === bookView)));
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const filtered = STORE.books.filter(book => {
