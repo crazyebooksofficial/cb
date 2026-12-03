@@ -8859,6 +8859,92 @@ html.ce-thanks-gate #customerPurchaseStatusCard,html.ce-thanks-gate #customerOrd
   setTimeout(function(){ /* a mutation may have fired before this script ran */ check(); },1500);
 })();
 </script>
+<style id="ce-lib-v217">
+/* v217 (Akki): Library only. */
+#libraryItems.ce-lib-on{display:block}
+#libraryItems .ce-lh{margin:14px 0 8px;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;opacity:.65}
+#libraryItems .ce-lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:700px){#libraryItems .ce-lg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#libraryItems .ce-lc{position:relative;display:flex;flex-direction:column;border:1px solid rgba(100,116,139,.3);border-radius:14px;padding:8px;background:rgba(255,255,255,.55)}
+#libraryItems .ce-lc img,#libraryItems .ce-lc .ph{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#e2e8f0;display:block}
+#libraryItems .ce-lc h3{margin:8px 0 2px;font-size:.8rem;font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#libraryItems .ce-lc small{font-size:10.5px;opacity:.65}
+#libraryItems .ce-heart{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#64748b;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#libraryItems .ce-heart svg{width:18px;height:18px}
+#libraryItems .ce-heart.on{color:#e11d48}
+#libraryItems .ce-heart.on svg{fill:currentColor}
+#libraryItems .ce-dl{margin-top:8px;display:block;text-align:center;border:0;border-radius:12px;padding:12px 8px;background:#fbbf24;color:#0b1b3a;font-weight:900;font-size:.85rem;text-decoration:none}
+#libraryItems .ce-rd{margin-top:6px;display:block;width:100%;text-align:center;border:1.5px solid #0E7C8A;border-radius:12px;padding:9px 8px;background:transparent;color:#0E7C8A;font-weight:900;font-size:.8rem}
+#libraryItems .ce-pill{display:inline-block;margin-top:6px;border-radius:99px;padding:3px 9px;font-size:10px;font-weight:900;background:#D9EAEC;color:#2C6D74;align-self:flex-start}
+#libraryItems .ce-bm{margin-top:4px;font-size:10.5px;font-weight:800;color:#0E7C8A}
+#libraryItems .ce-cont{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;padding:10px 12px;border-radius:14px;background:rgba(14,124,138,.14);font-size:.82rem;font-weight:800}
+#libraryItems .ce-cont button{border:0;border-radius:10px;padding:8px 12px;background:#0E7C8A;color:#fff;font-weight:900;font-size:.78rem;flex:none}
+#ceReader{position:fixed;inset:0;z-index:96;display:none;flex-direction:column;background:#0b1b3a}
+#ceReader.on{display:flex}
+#ceReader .bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0b1b3a;color:#fff;flex-wrap:wrap}
+#ceReader .bar b{flex:1;min-width:0;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ceReader .bar button,#ceReader .bar a{border:0;border-radius:9px;padding:7px 11px;background:#8EE6F0;color:#0b1b3a;font-weight:900;font-size:.78rem;text-decoration:none}
+#ceReader .bar input{width:56px;border-radius:8px;border:0;padding:6px;font-weight:800;text-align:center}
+#ceReader iframe{flex:1;width:100%;border:0;background:#fff}
+</style>
+<script id="ce-lib-v217-js">
+(function(){
+  var li=document.getElementById('libraryItems'); if(!li) return;
+  var FAV='ce-lib-fav-v1',BM='ce-lib-bm-v1',LAST='ce-lib-last-v1',busy=false;
+  function jget(k,d){ try{ return JSON.parse(localStorage.getItem(k)||'')||d; }catch(e){ return d; } }
+  function jset(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function drive(u){ var m=/drive\.google\.com\/file\/d\/([^\/?#]+)/.exec(u)||/drive\.google\.com\/(?:open|uc)\?[^#]*id=([^&#]+)/.exec(u); return m?m[1]:''; }
+  function dlUrl(u){ var d=drive(u); return d?'https://drive.google.com/uc?export=download&id='+d:u; }
+  function rdUrl(u){ var d=drive(u); return d?'https://drive.google.com/file/d/'+d+'/preview':u; }
+  var HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+  function keyOf(it){ return String(it.book_key||it.book_title||''); }
+  function ready(it){ return it.payment_status==='Paid'&&['Approved','Paid','Delivered'].indexOf(it.order_status)>=0&&String(it.delivery_url||'').indexOf('https://')===0; }
+  function card(it){
+    var k=keyOf(it),favs=jget(FAV,{}),bm=jget(BM,{}),cover=(typeof coverUrl==='function'?coverUrl(safeHrefOrBlank(it.cover_image)):''),img=cover?'<img src="'+esc(cover)+'" alt="" loading="lazy">':'<div class="ph"></div>';
+    var d=''; try{ d=new Date(it.created_at).toLocaleDateString(); }catch(e){}
+    if(ready(it)){
+      return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<button type="button" class="ce-heart'+(favs[k]?' on':'')+'" data-fav="'+esc(k)+'" aria-label="Favourite" aria-pressed="'+(favs[k]?'true':'false')+'">'+HEART+'</button><h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small>'+(bm[k]?'<div class="ce-bm">Bookmark: page '+esc(bm[k])+'</div>':'')+'<a class="ce-dl" href="'+esc(dlUrl(it.delivery_url))+'" target="_blank" rel="noopener noreferrer" data-dl="'+esc(k)+'">Download</a><button type="button" class="ce-rd" data-rd="'+esc(k)+'">Read online</button></article>';
+    }
+    return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><span class="ce-pill">Waiting for approval</span></article>';
+  }
+  var cache={};
+  function render(){
+    if(busy) return; if(typeof libraryActiveTab==='undefined'||libraryActiveTab!=='books') return;
+    var items=(libraryTabData&&libraryTabData.books)||[]; if(!items.length) return;
+    busy=true;
+    try{
+      cache={}; items.forEach(function(it){ if(ready(it)) cache[keyOf(it)]=it; });
+      var favs=jget(FAV,{}),last=jget(LAST,null),rd=items.filter(ready),pend=items.filter(function(i){ return !ready(i); });
+      var fv=rd.filter(function(i){ return favs[keyOf(i)]; }),rest=rd.filter(function(i){ return !favs[keyOf(i)]; });
+      var h='';
+      if(last&&cache[last.k]) h+='<div class="ce-cont"><span>Continue: '+esc(cache[last.k].book_title)+'</span><button type="button" data-rd="'+esc(last.k)+'">Resume</button></div>';
+      if(fv.length) h+='<div class="ce-lh">Favourites</div><div class="ce-lg">'+fv.map(card).join('')+'</div>';
+      if(rest.length) h+='<div class="ce-lh">Ready to read</div><div class="ce-lg">'+rest.map(card).join('')+'</div>';
+      if(pend.length) h+='<div class="ce-lh">Waiting for approval</div><div class="ce-lg">'+pend.map(card).join('')+'</div>';
+      li.classList.add('ce-lib-on'); li.innerHTML=h;
+    }catch(e){} 
+    setTimeout(function(){ busy=false; },0);
+  }
+  new MutationObserver(function(){ if(!busy) render(); }).observe(li,{childList:true});
+  /* reader window */
+  var R=document.createElement('div'); R.id='ceReader'; R.setAttribute('role','dialog'); R.setAttribute('aria-label','Reader');
+  R.innerHTML='<div class="bar"><button type="button" data-x>Back</button><b></b><label style="font-size:.75rem;font-weight:800;color:#fff">Page</label><input type="number" min="1" inputmode="numeric" aria-label="Bookmark page"><button type="button" data-save>Save page</button><a target="_blank" rel="noopener noreferrer">New tab</a></div><iframe title="Book" allow="fullscreen"></iframe>';
+  document.body.appendChild(R);
+  var fr=R.querySelector('iframe'),tt=R.querySelector('b'),pg=R.querySelector('input'),ex=R.querySelector('a'),curK='';
+  function openReader(k){
+    var it=cache[k]; if(!it) return; curK=k; var bm=jget(BM,{}); tt.textContent=it.book_title; pg.value=bm[k]||''; ex.href=it.delivery_url;
+    fr.src=rdUrl(it.delivery_url); R.classList.add('on'); jset(LAST,{k:k});
+  }
+  R.querySelector('[data-x]').addEventListener('click',function(){ R.classList.remove('on'); fr.src='about:blank'; setTimeout(function(){ busy=false; render(); },0); });
+  R.querySelector('[data-save]').addEventListener('click',function(){ var v=parseInt(pg.value,10); var bm=jget(BM,{}); if(v>0) bm[curK]=v; else delete bm[curK]; jset(BM,bm); this.textContent='Saved'; var b=this; setTimeout(function(){ b.textContent='Save page'; },1200); });
+  li.addEventListener('click',function(e){
+    var f=e.target.closest&&e.target.closest('[data-fav]'); if(f){ var k=f.getAttribute('data-fav'),m=jget(FAV,{}); if(m[k]) delete m[k]; else m[k]=1; jset(FAV,m); busy=false; render(); return; }
+    var r=e.target.closest&&e.target.closest('[data-rd]'); if(r){ openReader(r.getAttribute('data-rd')); return; }
+    var d=e.target.closest&&e.target.closest('[data-dl]'); if(d){ jset(LAST,{k:d.getAttribute('data-dl')}); }
+  });
+})();
+</script>
 <script id="ce-seo-v208">
 (function(){
   var tries=0;
