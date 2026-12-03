@@ -437,6 +437,7 @@
         });
       }
     } catch (e) {}
+    out.push("Kisi bhi 3 books chuno to 10% off milta hai (ye offer doosre offers ke saath nahi judta).");
     if (!out.length) out.push("Abhi koi alag offer live nahi hai. Books \u20B9" + minPrice() + " se shuru hoti hain.");
     return out.join("\n") + "\n\nSabhi deals Offers section mein dikhte hain. Koi book chahiye to naam likho.";
   }
