@@ -1987,6 +1987,22 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       </div>
     </section>
 
+    <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals">
+      <div class="ce-oe-card">
+        <p class="ce-oe-kick">Refer a friend</p>
+        <h2 class="ce-oe-h">Send a friend, both save Rs 10</h2>
+        <p class="ce-oe-p">Tell a friend about Crazy E-Book. You and your friend each get Rs 10 off one book. Free books are not included. Send a request and the team will apply it for you both.</p>
+        <button id="ceReferBtn" type="button" class="ce-oe-btn">Claim the refer offer</button>
+      </div>
+      <div class="ce-oe-card">
+        <p class="ce-oe-kick">Combo deals</p>
+        <h2 class="ce-oe-h">Buy together, save more</h2>
+        <p class="ce-oe-p">Add the comic edition with its 30-day plan and the saving is applied at checkout.</p>
+        <div id="ceComboList" class="ce-oc-list"></div>
+        <button id="ceComboMore" type="button" class="ce-oe-more" hidden>Show all combos</button>
+      </div>
+    </section>
+
     <!-- OFFERS CAROUSEL: new Self Improvement books + store promos -->
     <section id="deepOffer" class="deep-promo promo-carousel" aria-label="Offers and new books" aria-roledescription="carousel">
       <div class="promo-viewport" id="promoViewport">
@@ -6425,13 +6441,13 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
            carousel, the pick-3 bundle and the Reviews section move to the Offers window; the
            book grid lives in Books/Search only. */
       var HOME_SECTIONS = ["heroSection", "ceDeskTrust", "featuredBook", "siteFooter"];
-      var MANAGED = HOME_SECTIONS.concat(["deepOffer", "bundleSection", "books", "collections", "authors", "cartWin", "libraryWin", "settingsWin"]);
+      var MANAGED = HOME_SECTIONS.concat(["deepOffer", "bundleSection", "ceOffersExtra", "books", "collections", "authors", "cartWin", "libraryWin", "settingsWin"]);
       var WINDOWS = {
         home: HOME_SECTIONS,
         search: ["books"],
         books: ["books"],
         collections: ["collections"],
-        offers: ["deepOffer", "bundleSection", "authors"],
+        offers: ["deepOffer", "bundleSection", "ceOffersExtra", "authors"],
         cart: ["cartWin"],
         library: ["libraryWin"],
         settings: ["settingsWin"]
@@ -6938,7 +6954,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       paintText(); paintCorner(); paintSnow();
     })();
   </script>
-  <script src="chatbot.js?v=21" defer></script>
+  <script src="chatbot.js?v=22" defer></script>
 
   <style id="ce-dec1-css">
     /* Ask slide: full width, centred, with the bot image */
@@ -8394,6 +8410,68 @@ html[data-theme="dark"] #ceAeCancel{background:#1e293b;color:#e2e8f0}
 .book-card-cover > span.absolute.rounded-full{display:none !important}
 .ce-ae-fields label:has(input[name="tag"]),.ce-ae-fields label:has(input[name="coverClass"]),.ce-ae-fields label:has(input[name="coverLabel"]){display:none !important}
 </style>
+
+<style id="ce-offers-v202">
+/* v202 (Akki): Offers window gets the refer offer and the combo deals list */
+#ceOffersExtra{display:none}
+html[data-ce-view="offers"] #ceOffersExtra{display:block}
+.ce-oe-card{margin-top:14px;border:1.5px solid rgba(var(--ac-rgb,31,165,179),.35);border-radius:22px;padding:16px;background:var(--store-card,rgba(255,255,255,.6))}
+.ce-oe-kick{font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin:0}
+.ce-oe-h{margin:4px 0 0;font-size:18px;font-weight:900;letter-spacing:-.01em}
+.ce-oe-p{margin:6px 0 0;font-size:13px;line-height:1.5;opacity:.8}
+.ce-oe-btn{margin-top:12px;width:100%;min-height:44px;border-radius:14px;border:2px solid #0E1B3D;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%);color:#06262B;font-weight:900;font-size:14px;cursor:pointer}
+html[data-theme="dark"] .ce-oe-btn{border-color:#fff}
+.ce-oc-list{margin-top:12px;display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.ce-oc-list{grid-template-columns:1fr 1fr}}
+.ce-oc{display:flex;align-items:center;gap:10px;border:1.5px solid rgba(148,163,184,.4);border-radius:16px;padding:10px 12px}
+.ce-oc-t{flex:1;min-width:0;font-size:12.5px;line-height:1.35;font-weight:700}
+.ce-oc-t small{display:block;font-size:11px;font-weight:600;opacity:.7;margin-top:2px}
+.ce-oc-save{flex:none;font-size:12px;font-weight:900;color:#0b2a29;background:#7ff3e4;border-radius:999px;padding:4px 10px}
+.ce-oc-open{flex:none;border:0;border-radius:999px;background:#0E1B3D;color:#fff;font-weight:800;font-size:12px;padding:8px 14px;cursor:pointer}
+.ce-oe-more{margin-top:10px;border:0;background:none;font-weight:900;font-size:13px;text-decoration:underline;cursor:pointer;color:inherit}
+</style>
+<script id="ce-offers-v202-js">
+(function(){
+  var SHOW=6, expanded=false, rendered=false;
+  function pairs(){
+    var out=[],seen={};
+    try{
+      bookPairs.forEach(function(p){
+        var m=bookById(p.main),b=bookById(p.bolt);
+        if(!m||!b||seen[p.bolt]||m.status==='inactive'||b.status==='inactive'||Number(b.price)<=0) return;
+        if(m.editionGroup&&m.editionGroup===b.editionGroup) return;
+        var save=Math.min(Number(p.discount)||0,Number(b.price)||0); if(save<=0) return;
+        seen[p.bolt]=1; out.push({m:m,b:b,save:save});
+      });
+    }catch(e){}
+    return out;
+  }
+  function render(){
+    var box=document.getElementById('ceComboList'); if(!box) return false;
+    var list=pairs(); if(!list.length) return false;
+    box.textContent='';
+    list.forEach(function(x,i){
+      var row=document.createElement('div'); row.className='ce-oc'; if(!expanded&&i>=SHOW) row.hidden=true;
+      var t=document.createElement('div'); t.className='ce-oc-t';
+      t.appendChild(document.createTextNode(x.m.title));
+      var s=document.createElement('small'); s.textContent='+ '+x.b.title; t.appendChild(s);
+      var sv=document.createElement('span'); sv.className='ce-oc-save'; sv.textContent='Save Rs '+x.save;
+      var bt=document.createElement('button'); bt.type='button'; bt.className='ce-oc-open'; bt.textContent='View'; bt.setAttribute('data-ce-oc-open',String(x.m.id));
+      row.appendChild(t); row.appendChild(sv); row.appendChild(bt); box.appendChild(row);
+    });
+    var more=document.getElementById('ceComboMore');
+    if(more){ more.hidden=list.length<=SHOW; more.textContent=expanded?'Show fewer':'Show all '+list.length+' combos'; }
+    rendered=true; return true;
+  }
+  document.addEventListener('click',function(e){
+    var o=e.target.closest&&e.target.closest('[data-ce-oc-open]');
+    if(o){ try{ openBookDetails(o.getAttribute('data-ce-oc-open')); }catch(x){} return; }
+    if(e.target.closest&&e.target.closest('#ceComboMore')){ expanded=!expanded; render(); return; }
+    if(e.target.closest&&e.target.closest('#ceReferBtn')){ if(typeof window.ceBotAsk==='function') window.ceBotAsk('Refer offer claim karna hai'); }
+  });
+  var tries=0, iv=setInterval(function(){ tries++; if(render()||tries>40) clearInterval(iv); },1000);
+})();
+</script>
 </body>
 </html>
 
