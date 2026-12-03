@@ -1817,7 +1817,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
           <div class="ce-banner-tag">Ebooks for Students - from just &#8377;9</div>
           <div id="siteCreators" class="ce-banner-sub">by Akki</div>
           <div class="ce-banner-sub ce-banner-wide">Programming &bull; Self-Improvement &bull; Comics</div>
-          <div class="ce-banner-sub ce-banner-wide">crazyebooks.official &bull; t.me/crazyebookofficial</div>
+          <div class="ce-banner-sub ce-banner-wide">crazyebooks.official &bull; Instagram DM</div>
         </div>
       </div>
     </div>
@@ -1869,7 +1869,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         <div class="ce-dt-card"><b>Free sample PDF</b><span>Read a sample of every book before you buy.</span></div>
         <div class="ce-dt-card"><b>Instant download</b><span>Your book link arrives right after payment.</span></div>
         <div class="ce-dt-card"><b>From just &#8377;9</b><span>Student-friendly prices, Winter Sale 20% off.</span></div>
-        <a class="ce-dt-card" href="https://t.me/crazyebookofficial" target="_blank" rel="noopener"><b>Need help? Telegram</b><span>Message us at t.me/crazyebookofficial.</span></a>
+        <a class="ce-dt-card" href="https://ig.me/m/crazyebooks.official" target="_blank" rel="noopener"><b>Need help? Instagram</b><span>Message us @crazyebooks.official.</span></a>
       </div>
     </section>
     <section id="featuredBook" class="mx-auto max-w-7xl px-4 pb-2 pt-2 sm:px-6 lg:px-8" aria-label="Featured book">
@@ -2702,7 +2702,6 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         <div>
           <h3 class="font-black text-white">Contact</h3>
           <div class="mt-2 flex flex-wrap items-center gap-5 text-sm">
-            <a id="footerTelegram" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 py-1 transition hover:text-white"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#29A9EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Telegram Support</a>
             <a id="footerInstagram" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 py-1 transition hover:text-white"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E1306C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="#E1306C"/></svg>Instagram</a>
             <a id="footerYouTube" href="https://www.youtube.com/@crazyebook.official" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 py-1 transition hover:text-white"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF0000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="#FF0000"/></svg> YouTube</a>
             <a id="footerEmail" href="#" class="inline-flex items-center gap-1.5 py-1 transition hover:text-white"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EA4335" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span id="footerEmailText">Support Email</span></a>
@@ -3566,7 +3565,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       document.getElementById("siteCreators").textContent = `by ${STORE.creators || "Akki"}`;
       var promoTg = document.getElementById("promoTelegramLink"); if (promoTg) promoTg.href = safeUrl(STORE.telegramLink);
       var navTg = document.getElementById("navTelegram"); if (navTg) navTg.href = safeUrl(STORE.telegramLink);
-      document.getElementById("footerTelegram").href = safeUrl(STORE.telegramLink);
+      var ftg = document.getElementById("footerTelegram"); if (ftg) ftg.href = safeUrl(STORE.telegramLink);
       document.getElementById("footerInstagram").href = safeUrl(STORE.instagramLink);
 
       const email = document.getElementById("footerEmail");
@@ -4545,12 +4544,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         if (ps === "Paid" && ["Approved", "Paid"].includes(os)) return { label: "Paid \u00b7 being prepared", cls: "background:#e0e7ff;color:#4338ca", step: 2 };
         return { label: "Payment pending", cls: "background:#D9EAEC;color:#2C6D74", step: 1 };
       };
-      const tgBase = safeUrl(STORE.telegramLink);
       const trackLink = item => {
-        if (tgBase === "#") return "";
-        const msg = `Hi, I want to ask about my order ${item.__pid} (${item.book_title}).`;
-        const href = `${tgBase}${STORE.telegramLink.includes("?") ? "&" : "?"}text=${encodeURIComponent(msg)}`;
-        return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700">Ask on Telegram</a>`;
+        return `<a href="https://ig.me/m/crazyebooks.official" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700">Ask on Instagram</a>`;
       };
       const stepPills = step => ["Ordered", "Paid", "Delivered"].map((lab, i) => `<span class="rounded-full px-2 py-1 text-[10px] font-black ${i < step ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-400"}">${lab}</span>`).join("");
       const items = libraryTabData[libraryActiveTab] || [];
@@ -4937,8 +4932,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       if (isFree) {
         const sample = bookSampleHref(selectedBook);
         const freeLink = document.getElementById("freeAccessLink");
-        freeLink.textContent = sample ? "Open Free Book" : "Contact on Telegram";
-        freeLink.href = sample || safeUrl(STORE.telegramLink);
+        freeLink.textContent = sample ? "Open Free Book" : "Message on Instagram";
+        freeLink.href = sample || "https://ig.me/m/crazyebooks.official";
         freeLink.classList.remove("hidden");
       } else {
         verify.textContent = "Verify on Telegram";
@@ -6954,7 +6949,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       paintText(); paintCorner(); paintSnow();
     })();
   </script>
-  <script src="chatbot.js?v=22" defer></script>
+  <script src="chatbot.js?v=23" defer></script>
 
   <style id="ce-dec1-css">
     /* Ask slide: full width, centred, with the bot image */
@@ -7067,7 +7062,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     var b=$('ceRsBtn');b.disabled=true;msg('Checking\u2026',true);
     try{
       var r=await supabase.rpc('restore_my_purchase',{p_purchase_id:id,p_phone:ph});
-      if(r.error){ if(/rate_limited/.test(r.error.message||'')) msg('Too many tries. Please wait an hour or message us on Telegram.',false); else msg('Could not restore right now. Try again in a minute.',false); return; }
+      if(r.error){ if(/rate_limited/.test(r.error.message||'')) msg('Too many tries. Please wait an hour or message us on Instagram.',false); else msg('Could not restore right now. Try again in a minute.',false); return; }
       var row=Array.isArray(r.data)?r.data[0]:r.data;
       if(!row||!row.access_token){msg('No order found with that ID and number. Check both and try again.',false);return;}
       rememberPurchaseReference(row.purchase_id,row.access_token);
