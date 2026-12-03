@@ -8945,6 +8945,13 @@ html.ce-thanks-gate #customerPurchaseStatusCard,html.ce-thanks-gate #customerOrd
   });
 })();
 </script>
+<style id="ce-offers-fix-v218">
+/* v218: combo / refer cards had a light translucent fill that turned flat grey on the dark theme */
+html[data-theme="dark"] .ce-oe-card{background:linear-gradient(160deg,#10224a,#0b1736);border-color:rgba(127,243,228,.38);color:#e8f4f6}
+html[data-theme="dark"] .ce-oe-p,html[data-theme="dark"] .ce-oc-t{color:#e8f4f6;opacity:1}
+html[data-theme="dark"] .ce-oc-t small{color:#b9cbd0;opacity:1}
+html[data-theme="dark"] .ce-oe-more{color:#7ff3e4}
+</style>
 <script id="ce-seo-v208">
 (function(){
   var tries=0;
