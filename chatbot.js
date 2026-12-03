@@ -257,8 +257,8 @@
   .cecb-typing i{width:6px;height:6px;border-radius:50%;background:#9ca3af;animation:cecb-b 1s infinite}
   .cecb-typing i:nth-child(2){animation-delay:.15s}.cecb-typing i:nth-child(3){animation-delay:.3s}
   @keyframes cecb-b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
-  .cecb-chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 8px;flex:none;background:#000;border-top:1px solid rgba(255,255,255,.08)}
-  .cecb-chip{border:0;background:${ORANGE};color:#06262b;border-radius:14px;padding:9px 16px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+  .cecb-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:104px;overflow-y:auto;padding:8px 12px 6px;flex:none;background:#000;border-top:1px solid rgba(255,255,255,.08)}
+  .cecb-chip{border:0;background:${ORANGE};color:#06262b;border-radius:14px;padding:7px 12px;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer}
   .cecb-chip:active{transform:scale(.94)}
   .cecb-note{align-self:center;max-width:92%;text-align:center;font-size:11px;line-height:1.45;color:#9ca3af;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;margin:2px 0 4px}
   .cecb-privacy{flex:none;text-align:center;font-size:10.5px;line-height:1.4;color:#6b7280;background:#000;padding:6px 14px 4px}
@@ -280,111 +280,303 @@
     return wrap;
   }
 
-  /* ---------- knowledge: answers from live store ---------- */
+  /* ---------- knowledge: answers from the live store + fixed site info ----------
+     v201 (Akki): FAQ + policy + Hinglish understanding + recommender + search.
+     No outside AI. Never prints Drive/file links; "Free sample" and "Buy" buttons
+     reuse the site's own sample link and buy flow. Prices/sale come from STORE and SALE. */
+  var ctx = { flow: null, course: "" };
+  var CAT_BCA = "BCA & College Subjects";
+  function saleInfo() {
+    try {
+      if (typeof SALE !== "undefined" && SALE && SALE.pct) {
+        var mo = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var f = function (ms) { var d = new Date(ms + 5.5 * 3600000); return d.getUTCDate() + " " + mo[d.getUTCMonth()]; };
+        var last = f(Number(SALE.end) - 1000);
+        var now = Date.now();
+        return { pct: SALE.pct, from: f(SALE.start), to: last, on: now >= SALE.start && now < SALE.end };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function saleLine() {
+    var s = saleInfo();
+    if (!s) return "";
+    return s.on ? "Winter Sale: har book par " + s.pct + "% off (" + s.from + " se " + s.to + " tak), checkout par apne aap lagta hai."
+                : "Winter Sale " + s.from + " se " + s.to + " tak hai (" + s.pct + "% off).";
+  }
+  function canon(s) {
+    var t = " " + norm(s).replace(/[^a-z0-9\u20B9&+\s]/g, " ").replace(/\s+/g, " ") + " ";
+    [[/\b(kese|kaisey|kesey|kaisay)\b/g, "kaise"], [/\b(kru|krun|karun|karu|krna|karna|krte|karte|karein|krein|kre)\b/g, "kar"],
+     [/\b(nhi|nahin|nhin|nai|nahii|nhi)\b/g, "nahi"], [/\b(rhi|rha|rhe|rahi|rahe)\b/g, "raha"], [/\b(khulti|khulta|khulna|khol|kholo|khul)\b/g, "khul"],
+     [/\b(sasti|sasta|sastha|saste|sastey)\b/g, "sasta"], [/\b(kimat|keemat|kemat|rate|cost|daam|dam)\b/g, "price"], [/\b(kitne|kitni|kitna|ktna|kitnaa)\b/g, "kitna"],
+     [/\b(payement|paymnt|pemnt|paymt|paise|paisa|rupay|rupaye|rupees)\b/g, "payment"], [/\b(kharidna|kharidu|kharide|kharid|khareed|buy)\b/g, "kharid"],
+     [/\b(milegi|milega|milenge|aayegi|ayegi|aayega|ayega|aati)\b/g, "milega"], [/\b(kab|kb)\b/g, "kab"], [/\b(kahan|kaha|kahaan|kidhar)\b/g, "kahan"],
+     [/\b(hindi|hindhi)\b/g, "hindi"], [/\b(ebook|e book|e-book|kitab|kitaab|books|book)\b/g, "book"], [/\b(wapas|vapas|vapis|wapis)\b/g, "wapas"],
+     [/\b(bhejo|bhejna|bhej do|bhejde|send)\b/g, "bhej"], [/\b(dikhao|dikha|dikhado|batao|bata|btao|show)\b/g, "dikhao"]
+    ].forEach(function (p) { t = t.replace(p[0], p[1]); });
+    return t.replace(/\s+/g, " ").trim();
+  }
+  function has(q, re) { return re.test(q); }
+  function shortTitle(b, n) {
+    var t = String(b.editionTitle || b.title || "").replace(/\s*\((English|Hindi)\)\s*$/i, "");
+    return t.length > n ? t.slice(0, n - 1).trim() + "..." : t;
+  }
+  function pricePart(b) {
+    var p = Number(b.price) || 0, m = Number(b.mrp) || 0;
+    return p === 0 ? "Free" : fmtPrice(p) + (m > p ? " (MRP " + fmtPrice(m) + ")" : "");
+  }
   function bookLine(b) {
-    var s = b.title;
-    if (b.editionTitle) s += " (" + b.editionTitle + ")";
-    var p = Number(b.price) || 0;
-    var m = Number(b.mrp) || 0;
-    s += " - " + (p === 0 ? "Free" : fmtPrice(p) + (m > p ? " (MRP " + fmtPrice(m) + ")" : ""));
+    var s = shortTitle(b, 60) + " - " + pricePart(b);
+    var l = editionLangs(b);
+    if (l) s += " [" + l + "]";
     return s;
+  }
+  function editionLangs(b) {
+    var g = String(b.editionGroup || "");
+    if (!g) return "";
+    var langs = [];
+    activeBooks().forEach(function (x) { if (String(x.editionGroup || "") === g && x.editionLang && langs.indexOf(x.editionLang) < 0) langs.push(x.editionLang); });
+    return langs.length > 1 ? langs.join(" + ") : "";
+  }
+  function uniqEditions(list) {
+    var seen = {}, out = [];
+    list.forEach(function (b) {
+      var g = String(b.editionGroup || "");
+      if (g) { if (seen[g]) return; seen[g] = 1; }
+      out.push(b);
+    });
+    return out;
+  }
+  function bookActions(list, withDetails) {
+    var acts = [];
+    list.forEach(function (b, i) {
+      var nm = shortTitle(b, 20);
+      if (withDetails) acts.push({ label: "Details", id: b.id });
+      if (sampleHref(b)) acts.push({ label: "Free sample" + (list.length > 1 ? ": " + nm : ""), sample: b.id });
+      acts.push({ label: "Buy" + (list.length > 1 ? ": " + nm : " now"), buy: b.id });
+    });
+    return acts;
+  }
+  function sampleHref(b) {
+    try { if (typeof bookSampleHref === "function") return bookSampleHref(b); } catch (e) {}
+    return "";
+  }
+  function supportActions() {
+    var st = store() || {};
+    var a = [{ label: "Request a WhatsApp chat", wa: true }, { label: "Call request karein", call: true }];
+    if (st.telegramLink) a.push({ label: "Telegram", url: st.telegramLink });
+    return a;
   }
   function searchBooks(q) {
     var books = activeBooks();
-    var words = norm(q).split(" ").filter(function (w) { return w.length > 1 && !["book", "books", "kitab", "price", "kitne", "kitna", "hai", "ka", "ki", "ke", "kaisa", "batao", "dikhao", "chahiye", "the", "is", "of", "for", "kya"].includes(w); });
+    var stop = ["book", "price", "kitna", "hai", "ka", "ki", "ke", "kaisa", "dikhao", "chahiye", "the", "is", "of", "for", "kya", "me", "mein", "mujhe", "ek", "aur", "kar", "do", "ko", "se", "wali", "wala", "plan", "day", "free", "sample", "buy", "kharid", "link", "bhej", "payment", "i", "want", "need", "a", "to"];
+    var words = canon(q).split(" ").filter(function (w) { return w.length > 1 && stop.indexOf(w) < 0; });
     if (!words.length) return [];
     var scored = books.map(function (b) {
+      var title = norm(b.title + " " + (b.editionTitle || ""));
       var hay = norm([b.title, b.editionTitle, b.category, (b.subjects || []).join(" "), b.summary].join(" "));
-      var score = 0;
-      words.forEach(function (w) { if (hay.indexOf(w) !== -1) score += (norm(b.title).indexOf(w) !== -1 ? 3 : 1); });
-      return { b: b, s: score };
+      var score = 0, hit = 0;
+      words.forEach(function (w) {
+        if (title.indexOf(w) !== -1) { score += 3; hit++; }
+        else if (hay.indexOf(w) !== -1) { score += 1; hit++; }
+      });
+      if (hit === words.length) score += 2;
+      return { b: b, s: score, hit: hit };
     }).filter(function (x) { return x.s > 0; });
-    scored.sort(function (a, z) { return z.s - a.s; });
-    return scored.slice(0, 4).map(function (x) { return x.b; });
+    scored.sort(function (a, z) { return z.s - a.s || (Number(a.b.price) || 0) - (Number(z.b.price) || 0); });
+    var minHit = Math.max(1, Math.ceil(words.length / 2));
+    return uniqEditions(scored.filter(function (x) { return x.hit >= minHit; }).map(function (x) { return x.b; })).slice(0, 3);
   }
   function categoriesList() {
     var map = {};
     activeBooks().forEach(function (b) { var c = b.category || "Other"; map[c] = (map[c] || 0) + 1; });
     return Object.keys(map).map(function (c) { return c + " (" + map[c] + ")"; });
   }
+  function reply(text, acts) { return { text: text, actions: acts || [] }; }
+  function topicActions() {
+    return [{ label: "Suggest a book", say: "Mere liye book suggest karo" }, { label: "Under Rs 49", say: "Under 49" }, { label: "Offers", say: "Offers" }];
+  }
+  function showBooks(head, list, tail, extraActs) {
+    var acts = bookActions(list, list.length === 1);
+    return reply(head + "\n" + list.map(bookLine).join("\n") + (tail ? "\n\n" + tail : ""), acts.concat(extraActs || []));
+  }
+
+  /* ----- fixed FAQ answers ----- */
+  function howToBuy() {
+    return "Kharidna easy hai:\n1. Book kholo aur Buy Now dabao\n2. UPI se payment karo (QR scan ya UPI ID)\n3. Payment ke baad hum order approve karte hain\n4. Approve hote hi book My Library mein khul jaati hai\n" + saleLine() + "\n\nKaunsi book kharidni hai? Naam likho, main buy button de dunga.";
+  }
+  function whenWhere() {
+    return "Book payment approve hone ke baad My Library mein milti hai (neeche bottom bar mein Library). Wahan order ke paas 'Open Ebook' dabao. Approval mein thoda time lag sakta hai.\n\nLibrary khaali ho ya order Pending ho to thoda wait karo. Phir bhi na dikhe to request bhej do.";
+  }
+  function linkProblem() {
+    return "Link ya PDF na khule to ye try karo:\n1. Order approve hua ya nahi, My Library mein check karo\n2. Library mein 'Open Ebook' dabao\n3. Phone mein na khule to Chrome mein kholo ya PDF viewer app use karo\n\nPhir bhi problem ho to replacement mil jaata hai. Request bhej do, hum check karke naya link denge.";
+  }
+  function policyText() {
+    return "Ye digital product hai, isliye payment ke baad refund nahi hota. Kharidne se pehle har book ka Free Sample dekh sakte ho. Agar book ke link ya file mein koi problem ho to replacement diya jaata hai.\n\nFree sample dekhna hai?";
+  }
+  function languageText() {
+    var n = {}, both = 0;
+    activeBooks().forEach(function (b) { if (b.editionGroup) n[b.editionGroup] = 1; });
+    both = Object.keys(n).length;
+    return "Kai books Hindi aur English dono mein hain (" + both + " books ke dono editions). Book card par language chunne ka option aata hai, aur har language ka alag Free Sample hota hai.\n\nKis book ka Hindi ya English chahiye? Naam likho.";
+  }
   function offersText() {
-    var out = ["Abhi ye offers chal rahe hain:"];
+    var out = [];
+    var sl = saleLine();
+    if (sl) out.push(sl);
     try {
       if (typeof bookPairs !== "undefined" && Array.isArray(bookPairs) && typeof bookById === "function") {
-        var seen = {};
+        var seen = {}, k = 0;
         bookPairs.forEach(function (p) {
           var main = bookById(p.main), bolt = bookById(p.bolt);
-          if (main && bolt && !seen[p.bolt]) {
+          if (main && bolt && !seen[p.bolt] && k < 3) {
             seen[p.bolt] = 1;
             var save = Math.min(Number(p.discount) || 0, Number(bolt.price) || 0);
-            if (save > 0) out.push("\u2022 " + main.title + " ke saath " + bolt.title + " par \u20B9" + save + " off (combo).");
+            if (save > 0) { out.push("Combo: " + shortTitle(main, 44) + " + " + shortTitle(bolt, 44) + " par \u20B9" + save + " off."); k++; }
           }
         });
       }
     } catch (e) {}
-    out.push("Offers section mein saare deals dikhenge - neeche Books tab ke paas Offers hai.");
-    return out.join("\n");
+    if (!out.length) out.push("Abhi koi alag offer live nahi hai. Books \u20B9" + minPrice() + " se shuru hoti hain.");
+    return out.join("\n") + "\n\nSabhi deals Offers section mein dikhte hain. Koi book chahiye to naam likho.";
   }
-  function howToBuy() {
-    return "Kharidna super easy hai:\n1. Book kholo aur Buy Now dabao\n2. UPI se payment karo (QR scan ya UPI ID)\n3. Payment ke baad order humein milta hai, hum approve karte hain\n4. Approve hote hi book aapki My Library mein khul jaati hai\n\nLibrary neeche bottom nav mein hai. Koi dikkat ho to Support pe message kar do.";
+  function minPrice() {
+    var m = Infinity;
+    activeBooks().forEach(function (b) { var p = Number(b.price) || 0; if (p > 0 && p < m) m = p; });
+    return isFinite(m) ? m : 9;
   }
-  function downloadText() {
-    return "Download/Access aise milta hai:\n1. Payment approve hote hi book My Library mein khulti hai\n2. Library mein apni order ke paas 'Open Ebook' dabao\n3. PDF wahin khul jaati hai - padh lo ya save kar lo\n\nAgar Library khaali dikhe ya order Pending ho, to thoda wait karo - hum approve kar rahe honge. Zyada der ho to Support pe bata do.";
+
+  /* ----- recommender ----- */
+  var NEED_CATS = {
+    coding: ["Programming language", "Web and App Development"],
+    comics: ["Programming Comic's"],
+    self: ["Self Improvement", "Career and Placement"],
+    notes: []
+  };
+  function courseCats(course) {
+    var c = course;
+    if (/bca|bsc|college|semester|sem|viva|practical/.test(c)) return [CAT_BCA];
+    if (/mca|nimcet|entrance/.test(c)) return [CAT_BCA];
+    if (/cuet/.test(c)) return ["CUET Preparation"];
+    return ["Computer Basics and Office"];
   }
-  function supportText() {
-    var st = store() || {};
-    var lines = ["Hum yahin hain help ke liye:"];
-    if (st.supportEmail) lines.push("\u2022 Email: " + st.supportEmail);
-    if (st.telegramLink) lines.push("\u2022 Telegram: " + st.telegramLink);
-    if (st.instagramLink) lines.push("\u2022 Instagram: " + st.instagramLink);
-    lines.push("Site ke footer mein bhi ye links milte hain.");
-    return lines.join("\n");
+  function recommend(course, need) {
+    var cats = need === "notes" ? courseCats(course) : NEED_CATS[need] || [];
+    var words = canon(course).split(" ").filter(function (w) { return w.length > 2 && ["bca", "the", "sem", "semester", "course", "mein", "main", "hoon", "hu"].indexOf(w) < 0; });
+    var pool = activeBooks().filter(function (b) { return cats.indexOf(b.category) !== -1; });
+    pool = pool.map(function (b) {
+      var hay = norm(b.title + " " + (b.subjects || []).join(" "));
+      var s = 0; words.forEach(function (w) { if (hay.indexOf(w) !== -1) s += 2; });
+      if (/english/i.test(b.editionLang || "")) s += 1;
+      return { b: b, s: s };
+    });
+    pool.sort(function (a, z) { return z.s - a.s || (Number(a.b.price) || 0) - (Number(z.b.price) || 0); });
+    return uniqEditions(pool.map(function (x) { return x.b; })).slice(0, 3);
+  }
+  function startRecommend() {
+    ctx.flow = { step: "course" };
+    return reply("Zaroor! Pehle bata do, aap kis course ya semester mein ho?",
+      [{ label: "BCA", say: "BCA" }, { label: "MCA / NIMCET", say: "MCA NIMCET" }, { label: "CUET", say: "CUET" }, { label: "Self learning", say: "Self learning" }]);
+  }
+  function askNeed() {
+    ctx.flow = { step: "need" };
+    return reply("Theek hai. Aapko kya chahiye?",
+      [{ label: "Notes / exam prep", say: "Notes" }, { label: "Coding", say: "Coding" }, { label: "Comics", say: "Comics" }, { label: "Self improvement", say: "Self improvement" }]);
+  }
+  function needFrom(q) {
+    if (/note|exam|viva|practical|paper|prep|syllabus|semester/.test(q)) return "notes";
+    if (/cod|program|python|java|web|app|dev/.test(q)) return "coding";
+    if (/comic|story|bolt/.test(q)) return "comics";
+    if (/self|improv|motiv|habit|focus|confidence|career/.test(q)) return "self";
+    return "";
+  }
+  function flowStep(q) {
+    var f = ctx.flow;
+    if (!f) return null;
+    if (f.step === "course") {
+      if (q.length > 40 || /payment|refund|offer|support|sample|link|kaise/.test(q)) { ctx.flow = null; return null; }
+      ctx.course = q;
+      var n = needFrom(q);
+      if (n && /note|exam|coding|comic|self/.test(q)) return finishRecommend(n);
+      return askNeed();
+    }
+    if (f.step === "need") {
+      var nd = needFrom(q);
+      if (!nd) { if (/payment|refund|offer|support|link/.test(q)) { ctx.flow = null; return null; } return reply("Bas ek option chun lo: notes, coding, comics ya self improvement.",
+        [{ label: "Notes / exam prep", say: "Notes" }, { label: "Coding", say: "Coding" }, { label: "Comics", say: "Comics" }, { label: "Self improvement", say: "Self improvement" }]); }
+      return finishRecommend(nd);
+    }
+    return null;
+  }
+  function finishRecommend(need) {
+    ctx.flow = null;
+    var list = recommend(ctx.course, need);
+    if (!list.length) return reply("Is combination ki book mujhe abhi nahi mili. Doosra option try karo ya request bhej do.", supportActions());
+    return showBooks("Aapke liye ye " + list.length + " books sahi rahengi:", list, "Free sample dekhna hai ya buy link bhejun?");
   }
 
   /* ---------- intent engine ---------- */
   function answer(raw) {
-    var q = norm(raw);
-    var acts = [];
-    function withActs(text, a) { return { text: text, actions: a || acts }; }
+    var q = canon(raw);
+    if (!q) return reply("Kuch likho to sahi, phir batata hoon.");
+    var fl = flowStep(q);
+    if (fl) return fl;
 
-    if (!q) return withActs("Kuch likho to sahi, phir batata hoon!");
-    if (/^(hi+|hello+|hey+|namaste|hola|yo|hii+)\b/.test(q))
-      return withActs("Hello! Main " + CONFIG.botName + " hoon. Books, prices, offers, payment ya download - kuch bhi pooch lo.");
-    if (/thank|shukriya|dhanyavad/.test(q))
-      return withActs("Arre koi baat nahi! Aur kuch poochna ho to main yahin hoon.");
-    if (/(kaun ho|who are you|tum kya|what are you)/.test(q))
-      return withActs("Main " + CONFIG.botName + " hoon - Crazy E-Book ka chhota sa helper. Books, prices, offers aur site use karne mein help karta hoon.");
+    if (/^(hi+|hello+|hey+|namaste|hola|yo|hii+|helo)\b/.test(q))
+      return reply("Hello! Main " + CONFIG.botName + " hoon. Books, price, offers, payment ya download, kuch bhi pooch lo. Book chunne mein help chahiye?", topicActions());
+    if (/thank|shukriya|dhanyavad|thanks|thx/.test(q))
+      return reply("Koi baat nahi! Kuch aur chahiye to bol do. Free sample dekhna hai?", topicActions());
+    if (/(kaun ho|who are you|tum kya|what are you|kya ho tum)/.test(q))
+      return reply("Main " + CONFIG.botName + " hoon, Crazy E-Book ka helper. Books, price, offers aur site use karne mein help karta hoon. Book suggest karun?", topicActions());
 
-    if (/(offer|discount|coupon|code|deal|sale|combo)/.test(q)) return withActs(offersText());
-    if (/(payment|pay|paisa|paise|upi|qr|kaise kharide|kaise kharidu|how to buy|buy kaise|purchase|order kaise|price kaise)/.test(q)) return withActs(howToBuy());
-    if (/(download|access|open ebook|pdf kaise|library|deliver|delivery|kab milegi|kab milega|approve|order status|pending)/.test(q)) return withActs(downloadText());
-    if (/(sample|free sample|preview|try)/.test(q))
-      return withActs("Har book ke card par 'Free Sample' button hai - usse sample PDF free mein dekh sakte ho, bina kharide.");
-    if (/(support|contact|help|email|telegram|instagram|baat karni|call|phone|refund|problem|issue|dikkat|complaint)/.test(q))
-      return withActs(supportText(), CONFIG.supportContacts.slice());
-    if (/(kitni book|how many books|total books|catalog)/.test(q))
-      return withActs("Abhi " + activeBooks().length + " books live hain. Categories: " + categoriesList().join(", ") + ". Kis topic ki book chahiye?");
-
-    if (/(sab book|all books|saari book|dikhao|list|category|categories|kya kya hai|collection)/.test(q)) {
-      var cats = categoriesList();
-      return withActs("Ye categories available hain: " + cats.join(", ") + ".\nKisi topic ka naam likho (jaise 'python' ya 'comic') to main uski books bata doon.");
+    if (/(refund|wapas|money back|return|cancel|replace|replacement|badal)/.test(q)) return reply(policyText(), [{ label: "Free samples", say: "Show free sample" }].concat(supportActions().slice(0, 1)));
+    if (/(link|pdf|file|book|order|library).*(nahi khul|nahi raha khul|khul nahi|not open|error|kharab|corrupt|nahi aa|nahi mil|nahi dikh|download nahi|problem|issue)|(nahi|not|cant|cannot).*(khul|open|download|mil|dikh)|\b(khul)\b.*\bnahi\b/.test(q)) return reply(linkProblem(), supportActions());
+    if (/(offer|discount|coupon|code|deal|sale|combo|bundle)/.test(q) && !/bca/.test(q)) return reply(offersText(), topicActions().slice(0, 2));
+    if (/(payment|pay|upi|qr|kaise kharid|kharid kaise|order kaise|how to buy|purchase)/.test(q) && !/nahi|failed|fail|deducted|kat/.test(q)) return reply(howToBuy(), topicActions().slice(0, 2));
+    if (/(payment|pay).*(nahi|failed|fail|deducted|kat|pending|atka)/.test(q)) return reply("Payment ke baad order Pending dikhe to approval ka wait karo, hum check karke approve karte hain. Paise kat gaye ho aur order na dikhe to request bhej do, saath mein payment ka screenshot ready rakho.", supportActions());
+    if (/(language|bhasha|hindi|english)/.test(q)) {
+      var lf = searchBooks(q.replace(/hindi|english|language|bhasha/g, " "));
+      if (lf.length) return showBooks("Ye books mili:", lf, "Hindi ya English, book card par language chun sakte ho. Free sample dekhna hai?");
+      return reply(languageText());
     }
-    if (/(sasti|cheapest|sasta|cheap|free book|muft)/.test(q)) {
-      var sorted = activeBooks().slice().sort(function (a, b) { return (Number(a.price) || 0) - (Number(b.price) || 0); }).slice(0, 3);
-      if (sorted.length) {
-        acts = sorted.map(function (b) { return { label: b.title, id: b.id }; });
-        return withActs("Sabse budget-friendly books:\n" + sorted.map(bookLine).join("\n"), acts);
-      }
+    if (/(milega|kab|kahan|delivery|deliver|download|access|library|open ebook|approve|order status|pending|where)/.test(q) && !/sample/.test(q)) return reply(whenWhere(), supportActions().slice(0, 1));
+    var um = q.match(/(?:under|below|upto|tak|se kam|kam se kam|within)\s*(?:rs|\u20B9)?\s*(\d{1,4})|(?:rs|\u20B9)\s*(\d{1,4})\s*(?:se kam|tak|ke andar|under)|(\d{1,4})\s*(?:se kam|tak|ke andar|ke neeche)/);
+    if (um || /(sasta|cheap|budget|muft|free book)/.test(q)) {
+      var lim = um ? Number(um[1] || um[2] || um[3]) : 49;
+      var pool = activeBooks().filter(function (b) { var p = Number(b.price) || 0; return p > 0 && p <= lim; });
+      if (/(free book|muft)/.test(q)) pool = activeBooks().filter(function (b) { return !(Number(b.price) > 0); });
+      if (!pool.length) return reply("\u20B9" + lim + " ke andar koi book nahi mili. Sabse sasti book \u20B9" + minPrice() + " se shuru hoti hai. Kis topic ki chahiye?", topicActions());
+      var byCat = {}, pick = [];
+      pool.sort(function (a, z) { return (Number(a.price) || 0) - (Number(z.price) || 0); });
+      uniqEditions(pool).forEach(function (b) { if (pick.length < 3 && !byCat[b.category]) { byCat[b.category] = 1; pick.push(b); } });
+      return showBooks(pool.length + " books \u20B9" + lim + " ke andar hain. Kuch examples:", pick, "Kisi topic ka naam likho, main uski sasti books dikha dunga. Free sample dekhna hai?");
     }
+    if (/(bca|college|semester|sem\b|viva|practical)/.test(q) && !/suggest|recommend/.test(q)) {
+      var bca = uniqEditions(activeBooks().filter(function (b) { return b.category === CAT_BCA; })).sort(function (a, z) { return (Number(a.price) || 0) - (Number(z.price) || 0); });
+      if (bca.length) return showBooks("BCA aur college ki " + bca.length + " books hain. Ye 3 sabse pehle:", bca.slice(0, 3), "Kaunsa semester ya subject chahiye? Naam likho, main exact book dikha dunga.");
+    }
+    if (/(suggest|recommend|konsi|kaunsi|which book|kya padh|choose|help me|mujhe book chahiye|book chahiye|guide)/.test(q) && !searchBooks(q).length) return startRecommend();
+    if (/(suggest|recommend|konsi|kaunsi|which book|kya padh|choose)/.test(q)) return startRecommend();
+    if (/(sample|preview|try)/.test(q)) {
+      var sf = searchBooks(q);
+      if (sf.length) return showBooks("Ye books ka free sample mil jayega:", sf, "Buy link bhejun?");
+      var withSample = activeBooks().filter(function (b) { return sampleHref(b); });
+      var top = uniqEditions(withSample).slice(0, 3);
+      if (/show|dikhao/.test(q) && top.length) return showBooks("Har book ka Free Sample hota hai, bina kharide dekh sakte ho. Kuch examples:", top, "Kaunsi book ka sample chahiye? Naam likho.");
+      return reply("Har book ke card par 'Free Sample' button hai. Usse sample PDF bina kharide dekh sakte ho. Kaunsi book ka sample chahiye? Naam likho.", [{ label: "Show free sample", say: "Show free sample" }]);
+    }
+    if (/(support|contact|help|human|team|baat|call|phone|number|whatsapp|complaint|dikkat)/.test(q)) return reply("Hum yahin hain help ke liye. Neeche se request bhej do, team aapse WhatsApp par baat karegi.", supportActions());
+    if (/(kitni book|how many|total book|catalog|catalogue)/.test(q))
+      return reply("Abhi " + activeBooks().length + " books live hain. Categories: " + categoriesList().join(", ") + ".\n\nKis topic ki book chahiye?", topicActions());
+    if (/(category|categories|kya kya|collection|sab book|all book|saari book|list)/.test(q))
+      return reply("Ye categories hain: " + categoriesList().join(", ") + ".\n\nKisi topic ka naam likho, jaise python ya comics, main books dikha dunga.", topicActions());
+    if (/\bprice\b|kitna/.test(q) && !searchBooks(q).length)
+      return reply("Books \u20B9" + minPrice() + " se shuru hoti hain, zyada tar 30-day plans \u20B949 mein hain. " + saleLine() + "\n\nKis book ka price chahiye? Naam likho.", topicActions());
 
     var found = searchBooks(q);
-    if (found.length) {
-      acts = found.map(function (b) { return { label: b.title, id: b.id }; });
-      var head = found.length === 1 ? "Ye mili:" : "Ye books mili:";
-      return withActs(head + "\n" + found.map(bookLine).join("\n") + "\n\nDetails dekhni ho to neeche tap karo.", acts);
-    }
+    if (found.length) return showBooks(found.length === 1 ? "Ye book mili:" : "Ye books mili:", found, "Free sample dekhna hai ya buy link bhejun?");
 
-    return withActs("Hmm, ye mujhe samajh nahi aaya \u{1F605} Main books, prices, offers, payment, download aur support mein help kar sakta hoon. Neeche diye topics se bhi shuru kar sakte ho, ya call request kar do - team aapko khud call karegi.", CONFIG.supportContacts.slice());
+    return reply("Is sawaal ka mujhe pakka jawab nahi pata, isliye andaza nahi lagaunga. Neeche 'Request a WhatsApp chat' dabao, team aapse WhatsApp par baat karegi.", supportActions());
   }
 
   /* ---------- call request flow ----------
@@ -393,6 +585,7 @@
      the Supabase call_requests table and, like the rest of the chat,
      relayed to the team's disclosed Telegram channel. */
   var callAwaiting = false;
+  var callMode = "call";
   var callSaving = false;
   var lastCallNumber = null;
   var botSay = null; /* assigned inside init(), where addMsg lives */
@@ -435,7 +628,7 @@
   function handleCallNumber(t) {
     if (/^(cancel|band karo|rehne do|rehne\s*do|nahi|nope)$/i.test(t.trim())) {
       callAwaiting = false;
-      botSay("Theek hai, call request cancel kar di \u{1F60A} Kuch aur poochna ho to main yahin hoon.");
+      botSay("Theek hai, request cancel kar di. Kuch aur poochna ho to main yahin hoon.");
       return;
     }
     var digits = normalizeIndianMobile(t);
@@ -449,7 +642,7 @@
     }
     callAwaiting = false;
     if (digits === lastCallNumber) {
-      botSay("Ye number to already save hai \u2705 Team jald hi +91 " + digits + " par call karegi!");
+      botSay("Ye number to already save hai. Team jald hi +91 " + digits + " par " + (callMode === "whatsapp" ? "WhatsApp message" : "call") + " karegi.");
       return;
     }
     callSaving = true;
@@ -461,8 +654,8 @@
         return;
       }
       lastCallNumber = digits;
-      relay("user", "CALL REQUEST: +91 " + digits);
-      botSay("Ho gaya! \u2705 Aapka number +91 " + digits + " save ho gaya hai. Team jald hi aapko isi number par call karegi.");
+      relay("user", (callMode === "whatsapp" ? "WHATSAPP CHAT REQUEST: +91 " : "CALL REQUEST: +91 ") + digits);
+      botSay("Ho gaya! Aapka number +91 " + digits + " save ho gaya hai. Team jald hi aapko isi number par " + (callMode === "whatsapp" ? "WhatsApp par message karegi." : "call karegi.") + "\nKuch aur help chahiye?");
     });
   }
 
@@ -491,7 +684,7 @@
     var msgs = el("div", "cecb-msgs"); msgs.id = "cecbMsgs";
 
     var chips = el("div", "cecb-chips");
-    [["Books", "Saari books"], ["Payment", "Payment kaise karein?"], ["Download", "Download kaise karein?"], ["Offers", "Offers"], ["Free Samples", "Free samples"], ["Support", "Support"]].forEach(function (c) {
+    [["Suggest a book", "Mere liye book suggest karo"], ["Under Rs 49", "Under 49"], ["BCA bundle", "BCA books dikhao"], ["Show free sample", "Show free sample"], ["Payment", "Payment kaise karein?"], ["Offers", "Offers"], ["Download", "Download kaise karein?"], ["Support", "Support"]].forEach(function (c) {
       var chip = el("button", "cecb-chip", c[0]); chip.type = "button";
       chip.addEventListener("click", function () { send(c[1]); });
       chips.appendChild(chip);
@@ -523,7 +716,17 @@
           var btn = el("button", "cecb-act", a.label); btn.type = "button";
           btn.addEventListener("click", function () {
             if (a.url) { window.open(a.url, "_blank", "noopener"); return; }
-            if (a.call) { startCallRequest(); return; }
+            if (a.call) { startCallRequest("call"); return; }
+            if (a.wa) { startCallRequest("whatsapp"); return; }
+            if (a.say) { send(a.say); return; }
+            if (a.sample) {
+              try { var sb = store().books.find(function (x) { return Number(x.id) === Number(a.sample); }); var sh = sb ? sampleHref(sb) : ""; if (sh) { window.open(sh, "_blank", "noopener"); return; } } catch (e) {}
+              return;
+            }
+            if (a.buy) {
+              try { if (typeof buyNow === "function") { buyNow(String(a.buy)); return; } if (typeof openBuyModal === "function") { openBuyModal(String(a.buy)); return; } } catch (e) {}
+              return;
+            }
             try {
               if (typeof openBookDetails === "function") { openBookDetails(String(a.id)); return; }
             } catch (e) {}
@@ -547,11 +750,14 @@
         relayStarted = true;
         afterLookup(function () { relay("start", ""); startFlushed = true; });
       }
-      startCallRequest();
+      startCallRequest("call");
     });
-    function startCallRequest() {
+    function startCallRequest(mode) {
+      callMode = mode === "whatsapp" ? "whatsapp" : "call";
       callAwaiting = true;
-      botSay("Bilkul! Apna 10-digit mobile number yahan type karke bhej do - team ussi number par aapko jald call karegi.\n(Cancel karna ho to 'cancel' likh do.)");
+      botSay(callMode === "whatsapp"
+        ? "Bilkul! Apna 10-digit WhatsApp number yahan type karke bhej do. Team usi number par WhatsApp message karegi.\n(Cancel karna ho to 'cancel' likh do.)"
+        : "Bilkul! Apna 10-digit mobile number yahan type karke bhej do - team ussi number par aapko jald call karegi.\n(Cancel karna ho to 'cancel' likh do.)");
     }
     function botReply(userText) {
       var row = el("div", "cecb-row");
@@ -598,7 +804,7 @@
         greeted = true;
         addDayDivider();
         addMsg("Hello! My name is " + CONFIG.botName + ", and I'm here to help answer your questions!", false);
-        setTimeout(function () { addMsg("What can I help you with? Neeche topics se choose karo ya apna sawaal type karo.", false); }, 450);
+        setTimeout(function () { addMsg("What can I help you with? Pick a topic below or type your question. Hinglish bhi chalegi.", false); }, 450);
       }
       // Auto-focus only where there is no on-screen keyboard (mouse/trackpad).
       // On touch devices the keyboard opens only when the visitor taps the input.
