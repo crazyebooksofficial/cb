@@ -1853,7 +1853,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         <div class="hero-intro reveal">
           <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Original ebooks by Akki</p>
           <h1 class="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Ebooks made for students.</h1>
-          <p class="mt-2 max-w-xl text-sm font-semibold opacity-70">Coding guides, comics and self-improvement books in Hindi &amp; English - from just &#8377;9. Read a free sample before you buy.</p>
+          <p class="mt-2 max-w-xl text-sm font-semibold opacity-70">Coding guides, comics and self-improvement books in Hindi &amp; English - from just <span class="ce-glow9">&#8377;9</span>. Read a free sample before you buy.</p>
           <a href="#books" class="mt-4 inline-block rounded-xl bg-amber-400 px-6 py-3 text-sm font-extrabold text-slate-950">Browse books</a>
         </div>
         <div id="ceHeroArt" aria-hidden="true"></div>
@@ -1865,6 +1865,11 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     
         <section id="ceDeskTrust" class="mx-auto max-w-7xl px-4 pb-2 pt-4 sm:px-6 lg:px-8" aria-label="Why Crazy E-Book">
       <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Why Crazy E-Book</p>
+      <div class="ce-stats" aria-label="Store numbers">
+        <div class="ce-stat"><b><span data-ce-count="269" data-ce-from="0">269</span></b><span>ebooks</span></div>
+        <div class="ce-stat"><b>&#8377;<span data-ce-count="9" data-ce-from="0">9</span></b><span>starting price</span></div>
+        <div class="ce-stat"><b>&#8377;<span data-ce-count="0" data-ce-from="9">0</span></b><span>free sample PDF</span></div>
+      </div>
       <div class="ce-dt-grid">
         <div class="ce-dt-card"><b>Free sample PDF</b><span>Read a sample of every book before you buy.</span></div>
         <div class="ce-dt-card"><b>Instant download</b><span>Your book link arrives right after payment.</span></div>
@@ -1991,7 +1996,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       <div class="ce-oe-card">
         <p class="ce-oe-kick">Refer a friend</p>
         <h2 class="ce-oe-h">Send a friend, both save Rs 10</h2>
-        <p class="ce-oe-p">Tell a friend about Crazy E-Book. You and your friend each get Rs 10 off one book. Free books are not included. Send a request and the team will apply it for you both.</p>
+        <p class="ce-oe-p">Tell a friend about Crazy E-Book. You and your friend each get Rs 10 off one book. Send a request and the team will apply it for you both.</p>
         <button id="ceReferBtn" type="button" class="ce-oe-btn">Claim the refer offer</button>
       </div>
       <div class="ce-oe-card">
@@ -6595,7 +6600,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       function byId2(id) { return document.getElementById(id); }
       function colMeta(k) { return COL_META[k] || { n: k, s: "Handpicked for you" }; }
       function colBooks(k) {
-        return STORE.books.filter(function (b) { return b.status !== "inactive" && b.category === k; });
+        return STORE.books.filter(function (b) { return b.status !== "inactive" && b.category === k && !isHiddenEdition(b); });
       }
       function colCover(b) { return coverUrl(String(b.coverImage || "")); }
       var ICO_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -6631,7 +6636,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
           var c = colCover(b);
           return '<button type="button" class="bk" data-colbook="' + escapeHtml(b.id) + '">'
             + (c ? '<img loading="lazy" decoding="async" alt="' + escapeHtml(b.title) + ' cover" src="' + escapeHtml(c) + '">' : '')
-            + '<b>' + escapeHtml(b.title) + '</b><small>' + escapeHtml(money(b.price)) + '</small></button>';
+            + '<b>' + escapeHtml(editionSiblings(b).length && b.editionTitle ? b.editionTitle : b.title) + '</b><small>' + escapeHtml(money(b.price)) + '</small></button>';
         }).join("") || '<div class="ce-col-empty">No books found</div>';
       }
       function openCollection(k) { if (window.ceOpenCollection) window.ceOpenCollection(k); }
@@ -6949,7 +6954,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       paintText(); paintCorner(); paintSnow();
     })();
   </script>
-  <script src="chatbot.js?v=23" defer></script>
+  <script src="chatbot.js?v=24" defer></script>
 
   <style id="ce-dec1-css">
     /* Ask slide: full width, centred, with the bot image */
@@ -8107,13 +8112,13 @@ html[data-theme="dark"] #ceColSheet .ce-col-grab{background:#0f1633 !important}
   function $(id){return document.getElementById(id);}
   function list(k,q){
     q=(q||'').toLowerCase();
-    return STORE.books.filter(function(b){return b.status!=='inactive'&&b.category===k&&(!q||(b.title||'').toLowerCase().indexOf(q)>-1);});
+    return STORE.books.filter(function(b){return b.status!=='inactive'&&b.category===k&&!isHiddenEdition(b)&&(!q||((b.editionTitle||'')+' '+(b.title||'')).toLowerCase().indexOf(q)>-1);});
   }
   function fill(k,q){
     var sg=$('ceColSg'); if(!sg) return;
     sg.innerHTML=list(k,q).map(function(b){
       var c=coverUrl(String(b.coverImage||''));
-      return '<button type="button" class="bk" data-colbook="'+escapeHtml(b.id)+'">'+(c?'<img loading="lazy" decoding="async" alt="'+escapeHtml(b.title)+' cover" src="'+escapeHtml(c)+'">':'')+'<b>'+escapeHtml(b.title)+'</b><small>'+escapeHtml(money(b.price))+'</small></button>';
+      return '<button type="button" class="bk" data-colbook="'+escapeHtml(b.id)+'">'+(c?'<img loading="lazy" decoding="async" alt="'+escapeHtml(b.title)+' cover" src="'+escapeHtml(c)+'">':'')+'<b>'+escapeHtml(editionSiblings(b).length&&b.editionTitle?b.editionTitle:b.title)+'</b><small>'+escapeHtml(money(b.price))+'</small></button>';
     }).join('')||'<div class="ce-col-empty">No books found</div>';
   }
   window.ceOpenCollection=function(k){
@@ -8467,6 +8472,80 @@ html[data-theme="dark"] .ce-oe-btn{border-color:#fff}
   var tries=0, iv=setInterval(function(){ tries++; if(render()||tries>40) clearInterval(iv); },1000);
 })();
 </script>
+
+<style id="ce-anim-v203">
+/* v203 (Akki): Home animation pass. Light, transform/opacity only, off for reduced-motion. The card fan is not touched. */
+.ce-oc[hidden]{display:none}
+.ce-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.ce-stat{border:1.5px solid rgba(var(--ac-rgb,31,165,179),.35);border-radius:16px;padding:10px 8px;text-align:center;background:var(--store-card,rgba(255,255,255,.5))}
+.ce-stat b{display:block;font-size:24px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;min-width:3ch}
+.ce-stat span:last-child{display:block;margin-top:2px;font-size:11px;font-weight:700;opacity:.7}
+.ce-glow9{font-weight:900;color:var(--ac-lt,#4CC6D2);text-shadow:0 0 10px rgba(var(--ac-rgb,31,165,179),.8)}
+@media (prefers-reduced-motion:no-preference){
+  .ce-hw{display:inline-block;opacity:0;translate:0 .5em}
+  .ce-hw-go .ce-hw{animation:ce-hw-in .55s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*90ms)}
+  @keyframes ce-hw-in{to{opacity:1;translate:0 0}}
+  .ce-glow9{animation:ce-glow9 2.6s ease-in-out 1.2s infinite}
+  @keyframes ce-glow9{50%{text-shadow:0 0 18px rgba(var(--ac-rgb,31,165,179),1),0 0 4px rgba(var(--ac-rgb,31,165,179),.9)}}
+  #ceHeroArt{transform:perspective(700px) rotateX(var(--ce-rx,0deg)) rotateY(var(--ce-ry,0deg)) translate3d(0,var(--ce-ty,0px),0);transition:transform .25s ease-out;will-change:transform}
+  #ceHeroArt img{animation:ce-float 5.5s ease-in-out infinite}
+  #ceHeroArt img:nth-child(2){animation-delay:-1.4s}
+  #ceHeroArt img:nth-child(3){animation-delay:-2.8s}
+  #ceHeroArt img:nth-child(4){animation-delay:-4.1s}
+  @keyframes ce-float{50%{translate:0 -6px}}
+  .ce-sl{opacity:0;translate:0 22px;transition:opacity .6s ease,translate .6s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*80ms)}
+  .ce-sl.ce-sl-in{opacity:1;translate:0 0}
+}
+</style>
+<script id="ce-anim-v203-js">
+(function(){
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 1. headline words */
+  var h=document.querySelector('#heroSection h1');
+  if(h&&!rm&&!h.querySelector('.ce-hw')){
+    var words=h.textContent.trim().split(/\s+/); h.setAttribute('aria-label',h.textContent.trim()); h.textContent='';
+    words.forEach(function(w,i){var s=document.createElement('span');s.className='ce-hw';s.setAttribute('aria-hidden','true');s.style.setProperty('--i',i);s.textContent=w;h.appendChild(s);if(i<words.length-1)h.appendChild(document.createTextNode(' '));});
+    setTimeout(function(){h.classList.add('ce-hw-go');},120);
+  }
+  if(rm) return;
+  /* 2. hero covers tilt on pointer/touch and drift on scroll */
+  var art=document.getElementById('ceHeroArt'),tick=false,rx=0,ry=0;
+  function paint(){tick=false;var y=Math.min(window.scrollY||0,400);if(art){art.style.setProperty('--ce-rx',rx.toFixed(1)+'deg');art.style.setProperty('--ce-ry',ry.toFixed(1)+'deg');art.style.setProperty('--ce-ty',(-y*.06).toFixed(1)+'px');}}
+  function req(){if(!tick){tick=true;requestAnimationFrame(paint);}}
+  if(art){
+    window.addEventListener('pointermove',function(e){var w=window.innerWidth||1,hh=window.innerHeight||1;ry=((e.clientX/w)-.5)*10;rx=-((e.clientY/hh)-.5)*8;req();},{passive:true});
+    window.addEventListener('scroll',req,{passive:true});
+  }
+  /* 3. slide-in sections (not the fan section) + 4. count-up */
+  if(!('IntersectionObserver' in window)) return;
+  function run(el){
+    var to=+el.getAttribute('data-ce-count'),from=+(el.getAttribute('data-ce-from')||0),t0=null,d=1100;
+    function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(step);else el.textContent=to;}
+    el.textContent=from; requestAnimationFrame(step);
+  }
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;io.unobserve(en.target);
+    if(en.target.classList.contains('ce-sl')) en.target.classList.add('ce-sl-in');
+    en.target.querySelectorAll&&en.target.querySelectorAll('[data-ce-count]').forEach(run);
+  });},{threshold:.15});
+  var targets=[].slice.call(document.querySelectorAll('#ceDeskTrust .ce-stat, #ceDeskTrust .ce-dt-card, #siteFooter'));
+  targets.forEach(function(el,i){el.classList.add('ce-sl');el.style.setProperty('--i',i%4);io.observe(el);});
+  document.querySelectorAll('#ceDeskTrust .ce-stat').forEach(function(s){ /* count starts with the tile */ });
+  var cio=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){cio.unobserve(en.target);run(en.target);}});},{threshold:.5});
+  document.querySelectorAll('[data-ce-count]').forEach(function(el){cio.observe(el);});
+  /* safety: never leave content hidden */
+  setTimeout(function(){document.querySelectorAll('.ce-sl:not(.ce-sl-in)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)el.classList.add('ce-sl-in');});},2500);
+})();
+</script>
+<style id="ce-darkpat-v204">
+/* v204 (Akki): background patterns are much softer in dark mode. Light mode unchanged. */
+html[data-theme="dark"][data-pattern="cross"]:not(#ceZ) body{background-image:repeating-linear-gradient(45deg,rgba(var(--ac-rgb),0.042) 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,rgba(var(--ac-rgb),0.042) 0 1px,transparent 1px 12px) !important;background-repeat:repeat !important}
+html[data-theme="dark"][data-pattern="waves"]:not(#ceZ) body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cpath d='M0 10 Q10 0 20 10 T40 10' fill='none' stroke='%2314b8a6' stroke-opacity='0.105' stroke-width='1.4'/%3E%3C/svg%3E") !important;background-size:40px 20px !important;background-repeat:repeat !important}
+html[data-theme="dark"][data-pattern="hex"]:not(#ceZ) body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='32'%3E%3Cpath d='M14 2 L26 9 L26 23 L14 30 L2 23 L2 9 Z' fill='none' stroke='%2314b8a6' stroke-opacity='0.105' stroke-width='1.2'/%3E%3C/svg%3E") !important;background-size:28px 32px !important;background-repeat:repeat !important}
+html[data-theme="dark"][data-pattern="stars"]:not(#ceZ) body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M15 3 L17.6 11 L26 11 L19.2 16 L21.8 24 L15 19 L8.2 24 L10.8 16 L4 11 L12.4 11 Z' fill='%2314b8a6' fill-opacity='0.045'/%3E%3C/svg%3E") !important;background-size:44px 44px !important;background-repeat:repeat !important}
+html[data-theme="dark"][data-pattern="noise"]:not(#ceZ) body{background-image:radial-gradient(rgba(var(--ac-rgb),0.105) 1px,transparent 1.3px),radial-gradient(rgba(var(--ac-rgb),0.077) 1px,transparent 1.3px),radial-gradient(rgba(255,255,255,0.042) 1px,transparent 1.3px) !important;background-size:7px 7px,11px 11px,17px 17px !important;background-position:0 0,3px 5px,8px 2px !important;background-repeat:repeat !important}
+html[data-theme="dark"][data-pattern="circles"]:not(#ceZ) body{background-image:radial-gradient(circle,transparent 8px,rgba(var(--ac-rgb),0.077) 9px,transparent 10px),radial-gradient(circle,transparent 3px,rgba(var(--ac-rgb),0.063) 4px,transparent 5px) !important;background-size:36px 36px,36px 36px !important;background-position:0 0,18px 18px !important;background-repeat:repeat !important}
+html[data-theme="dark"][data-pattern="zigzag"]:not(#ceZ) body{background-image:linear-gradient(135deg,rgba(var(--ac-rgb),0.07) 25%,transparent 25%),linear-gradient(225deg,rgba(var(--ac-rgb),0.07) 25%,transparent 25%) !important;background-size:20px 20px !important;background-repeat:repeat !important}
+</style>
 </body>
 </html>
 
