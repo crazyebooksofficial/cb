@@ -6651,7 +6651,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         sh.addEventListener("touchend", en);
       })();
       /* close the sheet if the window changes underneath */
-      new MutationObserver(function () { closeCollection(); })
+      var __colView = document.documentElement.getAttribute("data-ce-view");
+      new MutationObserver(function () { var nv = document.documentElement.getAttribute("data-ce-view"); if (nv === __colView) return; __colView = nv; closeCollection(); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ["data-ce-view"] });
       /* keep collections in sync with catalogue (re)loads and admin edits */
       try {
@@ -8079,8 +8080,11 @@ html body #filterPills .category-btn{display:flex;align-items:center;justify-con
 .ce-col-sheet .ce-col-sg{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:16px}
 @media (min-width:900px){.ce-col-sheet .ce-col-sg{max-width:620px;margin:0 auto}}
 .ce-col-sheet .ce-col-shelf,.ce-col-sheet .ce-col-sec{display:none !important}
-#ceColSheet .ce-col-x{position:fixed !important;top:10px !important;right:14px !important;z-index:5}
-#ceColSheet .ce-col-body{padding-top:58px !important}
+#ceColSheet .ce-col-grab{width:100% !important;height:58px !important;margin:0 !important;border-radius:0 !important;background:#F8FBFC !important;border-bottom:1px solid rgba(148,163,184,.35);position:relative;flex:none;z-index:5;box-shadow:0 4px 10px rgba(15,23,42,.06)}
+html[data-theme="dark"] #ceColSheet .ce-col-grab{background:#0f1633 !important}
+#ceColSheet .ce-col-grab::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:5px;background:rgba(120,140,145,.55)}
+#ceColSheet .ce-col-x{position:absolute !important;top:12px !important;right:14px !important;z-index:6}
+#ceColSheet .ce-col-body{padding-top:14px !important;min-height:0}
 </style>
 <script id="ce-colpop-v194-js">/* v194 (Akki): tapping a collection opens the collection window (overlay). The Books page and the route stay untouched. */
 (function(){
@@ -8114,7 +8118,16 @@ html body #filterPills .category-btn{display:flex;align-items:center;justify-con
     void sh.offsetWidth;
     sc.classList.add('on'); sh.classList.add('on');
     document.body.style.overflow='hidden';
+    try{ if(!(history.state&&history.state.ceCol)) history.pushState(Object.assign({},history.state||{},{ceCol:1}),'',location.href); }catch(e){}
   };
+  /* phone Back / browser Back closes only the collection window and stays on the Collections page */
+  window.addEventListener('popstate',function(){
+    var sh=$('ceColSheet'); if(sh&&!sh.hidden&&!(history.state&&history.state.ceCol)){ var g=$('ceColGrab'); if(g) g.click(); }
+  });
+  /* closing with the Close button or handle also removes the extra history entry */
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('#ceColGrab')) setTimeout(function(){ try{ if(history.state&&history.state.ceCol) history.back(); }catch(x){} },0);
+  });
 })();
 </script>
 <style id="ce-admin-edit-v191">/* v191 (Akki): inline admin Edit on the public site - admin session only, no emoji. Editor sheet: fixed footer, matched buttons */
