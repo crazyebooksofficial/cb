@@ -3260,8 +3260,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     STORE.reviews = [];
     let activeCategory = "All";
     let bookSort = "featured";
-    const BOOK_VIEW_KEY = "crazyebook-book-view-v2";
-    let bookView = (window.matchMedia && window.matchMedia("(max-width: 899px)").matches) ? "slider" : "grid";
+    const BOOK_VIEW_KEY = "crazyebook-book-view-v3";
+    let bookView = "grid";
     try { const savedBookView = localStorage.getItem(BOOK_VIEW_KEY); if (savedBookView === "grid" || savedBookView === "slider") bookView = savedBookView; } catch {}
     let selectedBook = null;
     let editingBookId = null;
@@ -8377,8 +8377,12 @@ html[data-theme="dark"] #ceAeCancel{background:#1e293b;color:#e2e8f0}
   #bookGrid .book-card .book-price-line{margin-top:4px !important;gap:2px 6px !important}
   #bookGrid .book-card .ce-sale-chip,#bookGrid .book-card [class*="sale-chip"]{margin:6px 0 0 !important;padding:5px 8px !important;min-height:0 !important;font-size:11px !important;line-height:1.2 !important}
   #bookGrid .book-card .book-actions{margin-top:6px !important;gap:6px !important;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) !important}
-  #bookGrid .book-card .book-actions button,#bookGrid .book-card .book-actions a,#bookGrid .book-card .book-actions .sample-btn,#bookGrid .book-card .book-actions .add-cart-btn{min-height:32px !important;height:32px !important;padding:2px 4px !important;font-size:10px !important;line-height:1.1 !important;white-space:nowrap !important;display:flex !important;align-items:center;justify-content:center;border-radius:10px !important}
-  #bookGrid .book-card .book-actions br{display:none !important}
+  #bookGrid .book-card .book-actions button,#bookGrid .book-card .book-actions a,#bookGrid .book-card .book-actions .sample-btn,#bookGrid .book-card .book-actions .add-cart-btn{min-height:34px !important;height:auto !important;padding:3px 4px !important;font-size:10px !important;line-height:1.15 !important;white-space:normal !important;display:flex !important;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:10px !important;overflow:hidden}
+  #bookGrid .book-card .add-cart-btn{white-space:nowrap !important}
+  #bookGrid .book-card .book-actions > [data-edition-sample]:has(> .grid){grid-column:1 / -1}
+  #bookGrid .book-card .book-actions > [data-edition-sample] > .grid{grid-template-columns:1fr 1fr !important;gap:6px !important}
+  #bookGrid .book-card .book-actions:has([data-edition-sample] > .grid) .add-cart-btn{grid-column:1 / -1}
+  #bookGrid .category-book-row{row-gap:12px !important;align-items:start !important;align-content:start !important}
   #bookGrid .book-card .buy-btn{min-height:36px !important;padding:6px 10px !important;margin-top:6px !important;font-size:12px !important}
 }
 </style>
