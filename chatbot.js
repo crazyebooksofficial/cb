@@ -257,8 +257,8 @@
   .cecb-typing i{width:6px;height:6px;border-radius:50%;background:#9ca3af;animation:cecb-b 1s infinite}
   .cecb-typing i:nth-child(2){animation-delay:.15s}.cecb-typing i:nth-child(3){animation-delay:.3s}
   @keyframes cecb-b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
-  .cecb-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:104px;overflow-y:auto;padding:8px 12px 6px;flex:none;background:#000;border-top:1px solid rgba(255,255,255,.08)}
-  .cecb-chip{border:0;background:${ORANGE};color:#06262b;border-radius:14px;padding:7px 12px;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+  .cecb-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow-y:auto;padding:8px 12px 6px;flex:none;background:#000;border-top:1px solid rgba(255,255,255,.08)}
+  .cecb-chip{flex:1 1 auto;text-align:center;border:0;background:${ORANGE};color:#06262b;border-radius:14px;padding:7px 12px;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer}
   .cecb-chip:active{transform:scale(.94)}
   .cecb-note{align-self:center;max-width:92%;text-align:center;font-size:11px;line-height:1.45;color:#9ca3af;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;margin:2px 0 4px}
   .cecb-privacy{flex:none;text-align:center;font-size:10.5px;line-height:1.4;color:#6b7280;background:#000;padding:6px 14px 4px}
@@ -517,6 +517,25 @@
     return showBooks("Aapke liye ye " + list.length + " books sahi rahengi:", list, "Free sample dekhna hai ya buy link bhejun?");
   }
 
+  /* ---------- small talk ---------- */
+  function smallTalk(q) {
+    var t = q.replace(/\b(please|plz|pls|ji|bhai|yaar|bro|sir|mam|madam)\b/g, " ").replace(/\s+/g, " ").trim();
+    var nudge = " Book chahiye to neeche se chuno ya naam likho.";
+    if (/^(good|great|nice|cool|awesome|wow|super|badhiya|mast|accha|acha|achha|theek|thik|theek hai|thik hai|sahi|perfect|best|fine|shandar|bahut accha|very good|good job|well done|lovely|amazing)$/.test(t)) return reply("Great, khushi hui! Kuch aur jaanna ho to bol do." + nudge, topicActions());
+    if (/^(ok|okay|okk+|k|kk|hmm+|hm+|ohh?|oh ok|alright|got it|samajh gaya|samjha|samajh gayi|done|ha ok|haan ok)$/.test(t)) return reply("Theek hai! Aur kuch madad chahiye to bataiye." + nudge, topicActions());
+    if (/^(yes|yeah|yep|yup|ya|yaa|haan|han|ha|hanji|haa|sure|of course|bilkul|y)$/.test(t)) return reply("Zaroor! Neeche se ek option chuno, ya apna sawaal likh do.", topicActions());
+    if (/^(no|nope|nah|na|nahi|nahi chahiye|no thanks|not now|abhi nahi|mat)$/.test(t)) return reply("Koi baat nahi! Jab zaroorat ho tab pooch lena." + nudge, topicActions());
+    if (/^(bye|goodbye|good bye|byee+|tata|alvida|see you|cya|ok bye|chalo bye|chalta hu|chalta hoon|good night|gn|shubh ratri|take care)$/.test(t)) return reply("Bye! Phir milte hain. Happy reading!", []);
+    if (/^(good morning|gm|good afternoon|good evening|suprabhat|namaskar|salam|assalamualaikum|ram ram|jai shree ram|sat sri akal|radhe radhe)$/.test(t)) return reply("Namaste! Main " + CONFIG.botName + " hoon. Books, price, offers ya payment, kuch bhi pooch lo.", topicActions());
+    if (/(kaise ho|kaisa hai|kaisi ho|how are you|how r u|hows it going|kya haal|kya hal|sab theek|whats up|wassup|kya chal raha)/.test(t)) return reply("Main badhiya hoon, shukriya! Aap bataiye, kaise help karun?" + nudge, topicActions());
+    if (/(what can you do|kya kar sakte|kya kar skte|tum kya kar|aap kya kar|tumse kya|help me|madad|help karo|help chahiye|kya kya)/.test(t) && !/support/.test(t)) return reply("Main books suggest karta hoon, price aur offers batata hoon, free sample dikhata hoon, payment aur download mein help karta hoon. Kuch bhi pooch lo.", topicActions());
+    if (/^(sorry|maaf|my bad|oops|galti)$/.test(t)) return reply("Koi baat nahi! Bataiye, kya chahiye?", topicActions());
+    if (/^(lol|haha+|hehe+|hihi|lmao|funny|mazak|mazaak)$/.test(t)) return reply("Haha! Chalo, ab koi achhi book dhundte hain?", topicActions());
+    if (/^(test|testing|check|ping|\?+|\.+|!+)$/.test(t)) return reply("Main yahin hoon! Neeche se topic chuno ya sawaal likho.", topicActions());
+    if (/(i love|love you|love it|pyar|like you|you are good|tum acche|tum achhe)/.test(t) && t.split(" ").length <= 4) return reply("Shukriya, ye sunke accha laga! Aur kya madad karun?" + nudge, topicActions());
+    return null;
+  }
+
   /* ---------- intent engine ---------- */
   function answer(raw) {
     var q = canon(raw);
@@ -524,6 +543,7 @@
     var fl = flowStep(q);
     if (fl) return fl;
 
+    var st = smallTalk(q); if (st) return st;
     if (/^(hi+|hello+|hey+|namaste|hola|yo|hii+|helo)\b/.test(q))
       return reply("Hello! Main " + CONFIG.botName + " hoon. Books, price, offers, payment ya download, kuch bhi pooch lo. Book chunne mein help chahiye?", topicActions());
     if (/thank|shukriya|dhanyavad|thanks|thx/.test(q))
@@ -579,6 +599,7 @@
     var found = searchBooks(q);
     if (found.length) return showBooks(found.length === 1 ? "Ye book mili:" : "Ye books mili:", found, "Free sample dekhna hai ya buy link bhejun?");
 
+    if (q.split(" ").length <= 2 && q.length <= 14) return reply("Main samajh nahi paya. Neeche se ek topic chuno, ya poora sawaal likho, jaise 'python book' ya 'payment kaise karein'.", topicActions());
     return reply("Is sawaal ka mujhe pakka jawab nahi pata, isliye andaza nahi lagaunga. Neeche 'Request a WhatsApp chat' dabao, team aapse WhatsApp par baat karegi.", supportActions());
   }
 
@@ -687,7 +708,7 @@
     var msgs = el("div", "cecb-msgs"); msgs.id = "cecbMsgs";
 
     var chips = el("div", "cecb-chips");
-    [["Suggest a book", "Mere liye book suggest karo"], ["Under Rs 49", "Under 49"], ["BCA bundle", "BCA books dikhao"], ["Show free sample", "Show free sample"], ["Payment", "Payment kaise karein?"], ["Offers", "Offers"], ["Download", "Download kaise karein?"], ["Support", "Support"]].forEach(function (c) {
+    [["Suggest a book", "Mere liye book suggest karo"], ["Under Rs 49", "Under 49"], ["BCA bundle", "BCA books dikhao"], ["Show free sample", "Show free sample"], ["Payment", "Payment kaise karein?"], ["Offers", "Offers"], ["Refer a friend", "Refer offer claim karna hai"], ["Combos", "Combo offers dikhao"], ["Download", "Download kaise karein?"], ["Support", "Support"]].forEach(function (c) {
       var chip = el("button", "cecb-chip", c[0]); chip.type = "button";
       chip.addEventListener("click", function () { send(c[1]); });
       chips.appendChild(chip);
