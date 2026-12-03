@@ -429,7 +429,7 @@
         var seen = {}, k = 0;
         bookPairs.forEach(function (p) {
           var main = bookById(p.main), bolt = bookById(p.bolt);
-          if (main && bolt && !seen[p.bolt] && k < 3) {
+          if (main && bolt && !seen[p.bolt] && k < 3 && !(main.editionGroup && main.editionGroup === bolt.editionGroup)) {
             seen[p.bolt] = 1;
             var save = Math.min(Number(p.discount) || 0, Number(bolt.price) || 0);
             if (save > 0) { out.push("Combo: " + shortTitle(main, 44) + " + " + shortTitle(bolt, 44) + " par \u20B9" + save + " off."); k++; }
@@ -544,6 +544,9 @@
     if (fl) return fl;
 
     var st = smallTalk(q); if (st) return st;
+    if (/\b(print|printout|prints|printed)\b/.test(q)) return reply("Haan, apni personal padhai ke liye print kar sakte ho (jab tak us book ke terms allow karein). Bechna, share karna ya upload karna allowed nahi hai.", topicActions());
+    if (/(phone|mobile|laptop|computer|pc|device|android|iphone|tablet).*(chal|work|khul|support|open|read|padh)/.test(q) && !/nahi/.test(q)) return reply("Haan, ebooks aam PDF readers par phone aur computer dono mein khulte hain.", topicActions());
+    if (/(file format|kis format|format kya|which format|kaunsa format|kaun sa format|pdf format)/.test(q)) return reply("Ebooks PDF file ke roop mein milte hain.", topicActions());
     if (/^(hi+|hello+|hey+|namaste|hola|yo|hii+|helo)\b/.test(q))
       return reply("Hello! Main " + CONFIG.botName + " hoon. Books, price, offers, payment ya download, kuch bhi pooch lo. Book chunne mein help chahiye?", topicActions());
     if (/thank|shukriya|dhanyavad|thanks|thx/.test(q))
