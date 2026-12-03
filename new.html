@@ -8070,7 +8070,8 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
 </style>
 <style id="ce-phone-slider-v191">/* v191 (Akki): on phone the swipe slider shows books in a double layer (two rows) and the sides fade softly instead of cutting off */
 @media (max-width:899px){
-.category-book-row{grid-template-rows:repeat(2,auto);grid-auto-columns:47%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent)}
+#bookGrid .category-book-row{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - .75rem)/2);-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent)}
+#bookGrid .category-book-row > .book-card{flex:none;width:100%;max-width:none;min-width:0}
 }
 </style>
 <script id="ce-gridforce-v191">/* v191 (Akki): opening a collection always shows the vertical grid only, no horizontal list on top, on any width; the user's saved Slider/Grid choice is left untouched */
