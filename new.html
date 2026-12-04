@@ -9200,7 +9200,7 @@ html[data-theme="dark"] #ceShareFb .rm-copy{background:#16262f;border-color:#244
 html[data-theme="dark"] #ceShareFb .rm-row a,html[data-theme="dark"] #ceShareFb .rm-row button{background:#16262f;border-color:#24404b;color:#e5f3f6}
 </style>
 <div id="ceReferModal" role="dialog" aria-modal="true" aria-labelledby="ceReferTitle"><div class="rm-card"><div class="rm-head"><h2 id="ceReferTitle">Refer a friend</h2><div class="ce-xwrap"><button id="ceReferClose" type="button" class="ce-xbtn" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div></div><p>Share the store with a friend who would like these ebooks.</p><div class="rm-link" id="ceReferUrl">https://crazyebooksofficial.github.io/cb/</div><div class="rm-row"><button type="button" class="rm-share" id="ceReferShare">Share</button><button type="button" class="rm-copy" id="ceReferCopy">Copy link</button></div></div></div>
-<div id="ceShareFb" role="dialog" aria-modal="true" aria-labelledby="ceShareFbT"><div class="rm-card"><div class="rm-head"><h2 id="ceShareFbT">Share</h2><div class="ce-xwrap"><button id="ceShareFbClose" type="button" class="ce-xbtn" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div></div><p>Pick where to send this link.</p><div class="rm-link" id="ceShareFbUrl"></div><div class="rm-row"><a id="ceShareWa" target="_blank" rel="noopener">WhatsApp</a><a id="ceShareTg" target="_blank" rel="noopener">Telegram</a><button type="button" id="ceShareCp">Copy link</button></div></div></div>
+<div id="ceShareFb" role="dialog" aria-modal="true" aria-labelledby="ceShareFbT"><div class="rm-card"><div class="rm-head"><h2 id="ceShareFbT">Share</h2><div class="ce-xwrap"><button id="ceShareFbClose" type="button" class="ce-xbtn" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div></div><p>Pick where to send this link.</p><p id="ceShareFbWhy" style="margin-top:4px;font-size:11px;opacity:.7"></p><div class="rm-link" id="ceShareFbUrl"></div><div class="rm-row"><a id="ceShareWa" target="_blank" rel="noopener">WhatsApp</a><a id="ceShareTg" target="_blank" rel="noopener">Telegram</a><button type="button" id="ceShareCp">Copy link</button></div></div></div>
 <script id="ce-share-store">(function(){var URL_="https://crazyebooksofficial.github.io/cb/";var TXT="Crazy E-Book has original ebooks for students from just Rs 9, with a free sample before you buy. Take a look:";
 var m=document.getElementById('ceReferModal'),sh=document.getElementById('ceReferShare'),cp=document.getElementById('ceReferCopy');
 function note(btn,msg){if(!btn)return;var o=btn.getAttribute('data-o')||btn.textContent;btn.setAttribute('data-o',o);btn.textContent=msg;setTimeout(function(){btn.textContent=o;},2000);}
@@ -9210,13 +9210,13 @@ function close(){m.classList.remove('on');}
 window.ceReferOpen=function(){m.classList.add('on');};
 var sf=document.getElementById('ceShareFb'),cur={t:'',x:'',u:''};
 function sfClose(){sf.classList.remove('on');}
-function sfOpen(t,x,u){cur={t:t,x:x,u:u};document.getElementById('ceShareFbUrl').textContent=u;var q=encodeURIComponent(x+' '+u);document.getElementById('ceShareWa').href='https://wa.me/?text='+q;document.getElementById('ceShareTg').href='https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(x);sf.classList.add('on');}
+function sfOpen(t,x,u,why){cur={t:t,x:x,u:u};var nt=document.getElementById('ceShareFbWhy');if(nt)nt.textContent=why||'';document.getElementById('ceShareFbUrl').textContent=u;var q=encodeURIComponent(x+' '+u);document.getElementById('ceShareWa').href='https://wa.me/?text='+q;document.getElementById('ceShareTg').href='https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(x);sf.classList.add('on');}
 function cpText(btn){var t=cur.x+' '+cur.u;function fb2(){try{var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();note(btn,'Link copied');}catch(e){note(btn,'Copy failed');}}
 if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){note(btn,'Link copied');},fb2);}else fb2();}
 /* v258: one share path for every Share button. navigator.share is called directly inside the tap; if the browser has none, or it fails, a share popup (WhatsApp, Telegram, Copy link) opens instead of silently copying. */
 window.ceShareSheet=function(title,text,url){var data={title:title,text:text,url:url};
- try{ if(typeof navigator.share==='function' && !(navigator.canShare && !navigator.canShare(data))){ navigator.share(data).catch(function(err){ if(err&&err.name==='AbortError')return; sfOpen(title,text,url); }); return; } }catch(e){}
- sfOpen(title,text,url);};
+ try{ if(typeof navigator.share==='function'){ navigator.share(data).catch(function(err){ if(err&&err.name==='AbortError')return; sfOpen(title,text,url,'Phone share failed ('+((err&&err.name)||'error')+')'); }); return; } }catch(e){ sfOpen(title,text,url,'Phone share error ('+((e&&e.name)||'error')+')'); return; }
+ sfOpen(title,text,url,'This browser has no phone share ('+(window.isSecureContext?'secure page':'not secure')+')');};
 window.ceShareStore=function(){window.ceShareSheet("Crazy E-Book",TXT,URL_);};
 document.getElementById('ceShareFbClose').addEventListener('click',sfClose);
 sf.addEventListener('click',function(e){if(e.target===sf)sfClose();});
@@ -9228,23 +9228,23 @@ document.getElementById('ceReferClose').addEventListener('click',close);
 m.addEventListener('click',function(e){if(e.target===m)close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();</script>
-<style id="ceCartBoxCss">/* v258: stylish Cart total box. Same info and buttons, styling only. */
-html:not([data-ui-theme="brutal"]) #cartTopBar{padding:16px 16px 18px !important;border-radius:24px !important;border:1px solid rgba(31,165,179,.35) !important;background:linear-gradient(145deg,#F2FCFD 0%,#D8F4F8 55%,#BFEBF3 100%) !important;box-shadow:0 14px 30px rgba(31,165,179,.20),inset 0 1px 0 rgba(255,255,255,.85) !important}
-html:not([data-ui-theme="brutal"]) #cartTopBar > div:first-of-type{}
-#cartTopBar #ceCartSave.on{display:inline-flex !important;align-items:center;margin:0 0 10px;padding:5px 12px;border-radius:9999px;background:rgba(14,124,138,.12);color:#0a6f7a;font-size:12px;font-weight:800}
-#cartTopBar .flex.justify-between{align-items:flex-end}
-#cartTopBar .flex.justify-between > span:first-child{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#0a7d74;padding-bottom:6px}
-#cartTopBar #cartTotal{font-size:2rem;line-height:1.1;font-weight:900;text-align:right;color:#0F2A30}
-#cartTopBar #cartTotal del{font-size:.8rem;font-weight:700;opacity:.55}
-#cartTopBar #cartTotal .block{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:9999px;background:rgba(14,124,138,.12);color:#0a6f7a !important;font-size:11px}
-html:not([data-ui-theme="brutal"]) #cartTopBar .grid{gap:10px}
-html:not([data-ui-theme="brutal"]) #cartTopBar #continueShopping{min-height:54px;border-radius:9999px !important;border:1.5px solid rgba(14,124,138,.45) !important;background:#fff !important;color:#0F2A30 !important;font-weight:800;box-shadow:0 6px 14px rgba(15,23,42,.08)}
-html:not([data-ui-theme="brutal"]) #cartTopBar #cartCheckout{min-height:54px;border-radius:9999px !important;border:0 !important;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%) !important;color:#06262B !important;font-weight:900;box-shadow:0 10px 22px rgba(31,165,179,.40),inset 0 1px 0 rgba(255,255,255,.4)}
+<style id="ceCartBoxCss">/* v259: compact Cart total box. Rounded rectangles, light teal tint. Same info and buttons. */
+html:not([data-ui-theme="brutal"]) #cartTopBar{padding:12px 14px 14px !important;border-radius:14px !important;border:1px solid rgba(31,165,179,.30) !important;background:linear-gradient(160deg,#F6FDFE 0%,#E3F7FA 100%) !important;box-shadow:0 6px 16px rgba(31,165,179,.14) !important}
+#cartTopBar #ceCartSave.on{display:inline-block !important;margin:0 0 6px;padding:3px 9px;border-radius:8px;background:rgba(14,124,138,.10);color:#0a6f7a;font-size:12px;font-weight:800}
+#cartTopBar .flex.justify-between{align-items:center}
+#cartTopBar .flex.justify-between > span:first-child{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#0a7d74}
+#cartTopBar #cartTotal{font-size:1.4rem;line-height:1.15;font-weight:900;text-align:right;color:#0F2A30}
+#cartTopBar #cartTotal del{font-size:.75rem;font-weight:700;opacity:.55}
+#cartTopBar #cartTotal .block{display:block;margin-top:2px;padding:0;background:none;color:#0a6f7a !important;font-size:11px}
+html:not([data-ui-theme="brutal"]) #cartTopBar .grid{gap:8px;margin-top:10px}
+html:not([data-ui-theme="brutal"]) #cartTopBar #continueShopping{min-height:44px;padding:8px 10px !important;border-radius:12px !important;border:1.5px solid rgba(14,124,138,.40) !important;background:#fff !important;color:#0F2A30 !important;font-weight:800;font-size:14px;line-height:1.15;box-shadow:0 2px 6px rgba(15,23,42,.06)}
+html:not([data-ui-theme="brutal"]) #cartTopBar #cartCheckout{min-height:44px;padding:8px 10px !important;border-radius:12px !important;border:0 !important;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%) !important;color:#06262B !important;font-weight:900;font-size:14px;box-shadow:0 4px 10px rgba(31,165,179,.30)}
 html:not([data-ui-theme="brutal"]) #cartTopBar #cartCheckout:disabled{opacity:.5;box-shadow:none}
-html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar{background:linear-gradient(145deg,#142B3A 0%,#0F2230 55%,#0B1824 100%) !important;border-color:rgba(127,227,238,.30) !important;box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06) !important}
+html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar{background:linear-gradient(160deg,#142B3A 0%,#0F2230 100%) !important;border-color:rgba(127,227,238,.28) !important;box-shadow:0 6px 16px rgba(0,0,0,.4) !important}
 html[data-theme="dark"] #cartTopBar #cartTotal{color:#7FE3EE}
 html[data-theme="dark"] #cartTopBar .flex.justify-between > span:first-child{color:#9FD9E0}
-html[data-theme="dark"] #cartTopBar #ceCartSave.on,html[data-theme="dark"] #cartTopBar #cartTotal .block{background:rgba(127,227,238,.14);color:#7FE3EE !important}
+html[data-theme="dark"] #cartTopBar #ceCartSave.on{background:rgba(127,227,238,.14);color:#7FE3EE}
+html[data-theme="dark"] #cartTopBar #cartTotal .block{color:#7FE3EE !important}
 html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopping{background:rgba(255,255,255,.06) !important;border-color:rgba(127,227,238,.40) !important;color:#E5F3F6 !important;box-shadow:none}
 </style>
 </body>
