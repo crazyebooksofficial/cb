@@ -9302,6 +9302,12 @@ html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopp
   fan.addEventListener('pointercancel',function(){down=false;},{passive:true});
 })();
 </script>
+<style id="ceRingHero">/* v261 (Akki): ring on the Home hero Browse books (an older rule cancelled it) and on the book detail Buy Now button */
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-anim="off"]) #heroSection .hero-intro > a[href="#books"]{animation:ce-ring 2.8s ease-out infinite !important}
+  #detailsBuy{animation:ce-ring-s 2.8s ease-out infinite}
+}
+</style>
 </body>
 </html>
 
