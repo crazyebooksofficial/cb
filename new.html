@@ -1900,8 +1900,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     <button type="button" class="cs-cta" id="csCta">Browse all books</button>
   </div>
 </div>
-<div id="ceReferHome" aria-label="Refer a friend">
-  <div class="rh-kicker">Refer a friend</div>
+<div id="ceReferHome" class="ce-refer-plain"><button type="button" class="ce-refer-link" id="ceReferHomeBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>Refer a friend</span></button></div>
   <h2 class="rh-title">Refer a friend and get Rs 10 off</h2>
   <p class="rh-sub">Your friend gets Rs 10 off too. Send a request and the team applies it for you both.</p>
   <button type="button" class="rh-cta" id="ceReferHomeBtn">Claim the refer offer</button>
@@ -2014,12 +2013,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     </section>
 
     <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals">
-      <div class="ce-oe-card">
-        <p class="ce-oe-kick">Refer a friend</p>
-        <h2 class="ce-oe-h">Send a friend, both save Rs 10</h2>
-        <p class="ce-oe-p">Tell a friend about Crazy E-Book. You and your friend each get Rs 10 off one book. Send a request and the team will apply it for you both.</p>
-        <button id="ceReferBtn" type="button" class="ce-oe-btn">Claim the refer offer</button>
-      </div>
+      <div class="ce-refer-plain"><button id="ceReferBtn" type="button" class="ce-refer-link"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>Refer a friend</span></button></div>
       <div class="ce-oe-card">
         <p class="ce-oe-kick">Combo deals</p>
         <h2 class="ce-oe-h">Buy together, save more</h2>
@@ -8534,7 +8528,7 @@ html[data-theme="dark"] .ce-oe-btn{border-color:#fff}
     var o=e.target.closest&&e.target.closest('[data-ce-oc-open]');
     if(o){ try{ openBookDetails(o.getAttribute('data-ce-oc-open')); }catch(x){} return; }
     if(e.target.closest&&e.target.closest('#ceComboMore')){ expanded=!expanded; render(); return; }
-    if(e.target.closest&&e.target.closest('#ceReferBtn,#ceReferHomeBtn')){ if(typeof window.ceBotAsk==='function') window.ceBotAsk('I want to claim the refer offer'); }
+    if(e.target.closest&&e.target.closest('#ceReferBtn,#ceReferHomeBtn')){ if(window.ceShareStore) window.ceShareStore(e.target.closest('#ceReferBtn,#ceReferHomeBtn')); }
   });
   var tries=0, iv=setInterval(function(){ tries++; if(render()||tries>40) clearInterval(iv); },1000);
 })();
@@ -9150,19 +9144,6 @@ html body #cartWin #cartTopBar,html body #libraryWin .ce-lib-tabs{margin-top:0 !
 html body #bundleSection > div{border:0 !important;background:transparent !important;box-shadow:none !important;border-radius:0 !important;padding:0 !important}
 html body #bundleRow{padding:2px 14px 8px !important;scroll-padding:0 14px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)}
 </style>
-<style id="ceReferHomeCss">/* v249: Refer a friend box on Home, same mint card style as the collection shelf */
-#ceReferHome{margin:0 0 18px;border-radius:26px;padding:18px 16px 20px;overflow:hidden;position:relative;text-align:center;border:1px solid rgba(var(--ac-rgb),.4);background:radial-gradient(120% 70% at 50% 0%,rgba(20,216,196,.22),transparent 65%),linear-gradient(180deg,#E8F6F8,#D2ECF0);box-shadow:0 10px 26px rgba(44,109,116,.16);max-width:100%}
-html[data-theme="dark"] #ceReferHome{background:radial-gradient(120% 70% at 50% 0%,rgba(31,165,179,.30),transparent 65%),linear-gradient(180deg,#141B45,#0C1230);border-color:rgba(255,255,255,.14);box-shadow:0 10px 28px rgba(0,0,0,.45)}
-#ceReferHome .rh-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#0a7d74}
-html[data-theme="dark"] #ceReferHome .rh-kicker{color:#7FE3EE}
-#ceReferHome .rh-title{margin:2px 0 0;font-size:1.25rem;line-height:1.2;font-weight:900;color:#0F2A30}
-html[data-theme="dark"] #ceReferHome .rh-title{color:#F1F7F8}
-#ceReferHome .rh-sub{margin:4px auto 12px;max-width:34ch;font-size:.82rem;line-height:1.35;color:#3B5359}
-html[data-theme="dark"] #ceReferHome .rh-sub{color:#BFD0D2}
-#ceReferHome .rh-cta{min-height:44px;padding:8px 20px;border-radius:14px;border:2px solid #0E1B3D;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%);color:#06262B;font-weight:900;font-size:.9rem;cursor:pointer}
-html[data-theme="dark"] #ceReferHome .rh-cta{border-color:#fff}
-@media (min-width:640px){#ceReferHome .rh-title{font-size:1.9rem}#ceReferHome .rh-sub{font-size:1rem;max-width:48ch}}
-</style>
 <style id="ceSolidRows">/* v250: cart rows and library cards are solid, separate cards */
 html body #cartItems > div{background:#ffffff !important;border:1px solid rgba(15,23,42,.14) !important;box-shadow:0 6px 16px rgba(15,23,42,.10) !important;border-radius:16px !important}
 html body #cartItems > div [data-cart-remove]{background:#ffffff !important;border:1px solid rgba(15,23,42,.28) !important;color:#0F2A30 !important;font-weight:800 !important;opacity:1 !important}
@@ -9170,6 +9151,18 @@ html body #libraryItems .ce-lc{background:#ffffff !important;border:1px solid rg
 html[data-theme="dark"] body #cartItems > div,html[data-theme="dark"] body #libraryItems .ce-lc{background:#171F46 !important;border-color:rgba(var(--ac-rgb),.3) !important;box-shadow:0 6px 16px rgba(0,0,0,.45) !important}
 html[data-theme="dark"] body #cartItems > div [data-cart-remove]{background:#22305f !important;border-color:rgba(255,255,255,.35) !important;color:#ffffff !important}
 </style>
+<style id="ceReferPlainCss">/* v251: plain Refer a friend line, no card */
+.ce-refer-plain{margin:0 0 14px;padding:0 4px;text-align:left;background:none;border:0;box-shadow:none}
+#ceOffersExtra > .ce-refer-plain{margin:0 0 6px}
+.ce-refer-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 2px;background:none;border:0;box-shadow:none;color:#0a7d74;font-weight:900;font-size:1rem;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+html[data-theme="dark"] .ce-refer-link{color:#7FE3EE}
+.ce-refer-link svg{flex:none}
+</style>
+<script id="ce-share-store">(function(){var URL_="https://crazyebooksofficial.github.io/cb/";var TXT="Crazy E-Book has original ebooks for students from just Rs 9, with a free sample before you buy. Take a look:";
+window.ceShareStore=function(btn){var span=btn&&btn.querySelector('span');function note(m){if(!span)return;var o=span.getAttribute('data-o')||span.textContent;span.setAttribute('data-o',o);span.textContent=m;setTimeout(function(){span.textContent=o;},2200);}
+function copy(){var t=TXT+" "+URL_;function fb(){try{var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();note('Link copied');}catch(e){note(URL_);}}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){note('Link copied');},fb);}else fb();}
+if(navigator.share){navigator.share({title:"Crazy E-Book",text:TXT,url:URL_}).catch(function(err){if(err&&err.name==='AbortError')return;copy();});}else copy();};})();</script>
 </body>
 </html>
 
