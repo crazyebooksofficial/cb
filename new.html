@@ -3822,6 +3822,11 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       });
       if (bookSort === 'price-low') filtered.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
       if (bookSort === 'price-high') filtered.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+      if (bookSort === 'featured') { /* Akki: Python 30-Day Plan sits right before C-Programming 30-day plan in Featured order */
+        const pi = filtered.findIndex(x => String(x.bookCode || '').toUpperCase() === 'PYTHON00123');
+        const ci = filtered.findIndex(x => String(x.bookCode || '').toUpperCase() === 'C_PROGRAMMING-30-DAY-PLAN');
+        if (pi > ci && ci >= 0) { const pb = filtered.splice(pi, 1)[0]; filtered.splice(ci, 0, pb); }
+      }
       const grid = document.getElementById('bookGrid');
       const empty = document.getElementById('emptyBooks');
       if (!catalogueReady) {
