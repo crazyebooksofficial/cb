@@ -4637,6 +4637,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       document.getElementById("cartCount").textContent = String(items.length);
       const ceSearchCartCount = document.getElementById("ceSearchCartCount");
       if (ceSearchCartCount) { ceSearchCartCount.textContent = String(items.length); ceSearchCartCount.hidden = items.length === 0; }
+      { const cb = document.getElementById("ceSearchCartBtn"); if (cb) cb.classList.toggle("is-on", items.length > 0); }
       const ceSearchCartBtn2 = document.getElementById("ceSearchCartBtn");
       if (ceSearchCartBtn2) ceSearchCartBtn2.setAttribute("aria-label", `Open cart, ${items.length} item${items.length === 1 ? "" : "s"}`);
       if (items.length !== oldCount) { const count = document.getElementById("cartCount"); count.classList.remove("bump"); void count.offsetWidth; count.classList.add("bump"); }
@@ -6624,6 +6625,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         }
         window.ceBackSkip = false;
         var name = st.ceWin || HASH[location.hash] || "home";
+        /* closing a book page (X or Back) returns to the same section without jumping to the top */
+        if (name === current && document.documentElement.getAttribute("data-ce-view") === name) return;
         ceShowWindow(name, { push: false });
       });
 
@@ -9012,10 +9015,10 @@ html[data-theme="dark"] </style>
 .ce-wish-price{font-size:13px;font-weight:700;margin-top:2px;opacity:.85}
 .ce-wish-actions{display:flex;gap:8px;margin-top:8px}
 .ce-wish-actions button{min-height:34px;padding:6px 14px;border-radius:999px;border:1.5px solid currentColor;font-size:12px;font-weight:800;background:transparent;color:inherit;cursor:pointer;font-family:inherit}
-html body #ceSearchWishBtn{width:40px !important;height:40px !important;min-width:40px !important;border-radius:12px !important}
-html body #ceSearchWishBtn svg{width:19px !important;height:19px !important}
-#ceSearchWishBtn.is-on{color:#C23A55;border-color:#C23A55}
-#ceSearchWishBtn.is-on svg{fill:#C23A55}
+@media (max-width:820px){html body #ceSearchWishBtn{width:40px !important;height:40px !important;min-width:40px !important;border-radius:12px !important}
+html body #ceSearchWishBtn svg{width:19px !important;height:19px !important}}
+#ceSearchWishBtn.is-on,#ceSearchCartBtn.is-on{color:#C23A55;border-color:#C23A55;background:rgba(194,58,85,.10)}
+#ceSearchWishBtn.is-on svg,#ceSearchCartBtn.is-on svg{fill:#C23A55}
 #ceSearchWishCount{background:#C23A55}
 .ce-wish-empty{padding:18px 6px;font-size:14px;opacity:.8}
 </style>
@@ -9053,7 +9056,7 @@ html body #ceSearchWishBtn svg{width:19px !important;height:19px !important}
     else{a.push(k);write(a);showToast("Saved to your wishlist");}
     sync();render();
   }
-  function link(b){return new URL("new.html",location.href).origin+new URL("new.html",location.href).pathname+"?book="+encodeURIComponent(bk(b));}
+  function link(b){return new URL("share/"+encodeURIComponent(bk(b))+".html",location.href).href;}
   function copy(t){
     try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);}catch(e){}
     return new Promise(function(res,rej){try{var x=document.createElement("textarea");x.value=t;x.setAttribute("readonly","");x.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(x);x.select();var ok=document.execCommand("copy");x.remove();ok?res():rej();}catch(e){rej(e);}});
@@ -9079,7 +9082,7 @@ html body #ceSearchWishBtn svg{width:19px !important;height:19px !important}
   bar();
   var tries=0,iv=setInterval(function(){
     tries++; render();
-    if(want){var b=byKey(want); if(b){clearInterval(iv); if(!location.hash||location.hash==="#home")try{window.ceShowWindow("home",{push:false});}catch(e){} openBookDetails(b.id);} }
+    if(want){var b=byKey(want); if(b){clearInterval(iv); if(!location.hash||location.hash==="#home")try{window.ceShowWindow("books");}catch(e){} openBookDetails(b.id);} }
     else if(tries>6)clearInterval(iv);
     if(tries>40)clearInterval(iv);
   },400);
