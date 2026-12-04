@@ -3580,7 +3580,11 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 
     function bookSampleHref(book) {
       // Older catalog records may still carry the retired previewLink field; keep those URLs available as samples.
-      return safeHrefOrBlank(book?.sampleLink || book?.previewLink);
+      // Drive samples open in the in-site viewer (sample.html); the viewer falls back to the Drive link if pages are not hosted yet.
+      const raw = safeHrefOrBlank(book?.sampleLink || book?.previewLink);
+      const dm = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+      if (dm) return "sample.html?id=" + dm[1] + "&n=" + encodeURIComponent(String(book?.title || "").slice(0, 120));
+      return raw;
     }
 
     function publicBookTag(book) {
