@@ -16,14 +16,14 @@
   .btn { display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(255,255,255,.18); background:transparent; color:var(--ink); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:800; text-decoration:none; cursor:pointer; }
   .btn.pri { background:var(--ac); border-color:var(--ac); color:#07203a; }
   .btn svg { width:16px; height:16px; }
-  main { width:min(100%, 640px); margin:0 auto; padding:0 0 28px; }
+  main { width:100%; max-width:1000px; margin:0 auto; padding:0 0 28px; }
   .pg { display:block; width:100%; height:auto; background:#fff; margin:0; }
   .pg + .pg { margin-top:0; }
   .msg { padding:42px 20px; text-align:center; color:var(--mut); font-size:14px; line-height:1.6; }
   .spin { width:28px; height:28px; margin:0 auto 14px; border-radius:50%; border:3px solid rgba(255,255,255,.18); border-top-color:var(--ac); animation:sp .8s linear infinite; }
   @keyframes sp { to { transform:rotate(360deg); } }
   .end { padding:22px 18px 6px; text-align:center; color:var(--mut); font-size:13px; }
-  @media (min-width:700px) { main { box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 20px 60px rgba(0,0,0,.45); } body { padding:0; } }
+  @media (min-width:1001px) { main { box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 20px 60px rgba(0,0,0,.45); } }
   @media (prefers-reduced-motion:reduce) { .spin { animation:none; } }
 </style>
 </head>
@@ -77,7 +77,7 @@
   .then(function (buf) { return pdfjsLib.getDocument({ data: buf }).promise; })
   .then(function (pdf) {
     st.remove();
-    var w = Math.min(m.clientWidth || window.innerWidth, 640);
+    var w = Math.min(m.clientWidth || window.innerWidth, 1000);
     var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     var chain = Promise.resolve();
     for (var n = 1; n <= pdf.numPages; n++) (function (n) {
