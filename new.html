@@ -9247,6 +9247,61 @@ html[data-theme="dark"] #cartTopBar #ceCartSave.on{background:rgba(127,227,238,.
 html[data-theme="dark"] #cartTopBar #cartTotal .block{color:#7FE3EE !important}
 html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopping{background:rgba(255,255,255,.06) !important;border-color:rgba(127,227,238,.40) !important;color:#E5F3F6 !important;box-shadow:none}
 </style>
+<style id="ceRingMore">/* v260 (Akki): reuse the Home Browse books amber ring on the other browse buttons, Refer a friend, and Checkout when the cart has books */
+@media (prefers-reduced-motion:no-preference){
+  #ceSeries .cs-cta, .deep-promo-btn, #ceReferBtn, #cartCheckout:not(:disabled){animation:ce-ring 2.8s ease-out infinite}
+  #cartCheckout:not(:disabled){animation-name:ce-ring-s}
+  @keyframes ce-ring-s{0%{outline:2px solid rgba(251,191,36,.75);outline-offset:0}70%,100%{outline:2px solid rgba(251,191,36,0);outline-offset:7px}}
+}
+</style>
+<script id="ce-card-sound">
+(function(){
+  /* v260 (Akki): soft card riffle sound on the Home card fan. Synthesised with Web Audio (filtered noise ticks), no samples.
+     Plays only from the visitor's own touch, swipe or tap on the fan. Honours the Settings sound toggle and volume. */
+  var fan=document.getElementById('csFan'); if(!fan) return;
+  var ctx=null,buf=null,last=0,down=false,sx=0,lx=0,pt=0,px=0,pv=0,t0=0;
+  function enabled(){try{return localStorage.getItem('ce-sound-v1')!=='0';}catch(e){return true;}}
+  function vol(){try{return Math.max(0,Math.min(100,parseInt(localStorage.getItem('ce-sound-vol-v1')||'45',10)||0))/100;}catch(e){return .45;}}
+  function init(){
+    if(ctx) { if(ctx.state==='suspended'){try{ctx.resume();}catch(e){}} return true; }
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
+    try{ctx=new AC();}catch(e){return false;}
+    var n=Math.floor(ctx.sampleRate*0.03); buf=ctx.createBuffer(1,n,ctx.sampleRate);
+    var d=buf.getChannelData(0); for(var i=0;i<n;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2);}
+    return true;
+  }
+  function flick(at,amp){
+    var src=ctx.createBufferSource(); src.buffer=buf; src.playbackRate.value=0.85+Math.random()*0.5;
+    var f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=2200+Math.random()*2200; f.Q.value=0.9;
+    var g=ctx.createGain(); var p=Math.max(0.004,0.22*vol()*amp);
+    g.gain.setValueAtTime(0.0001,at); g.gain.linearRampToValueAtTime(p,at+0.003); g.gain.exponentialRampToValueAtTime(0.0001,at+0.03);
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(at); src.stop(at+0.035);
+  }
+  function riffle(n,amp){
+    if(!enabled()||vol()<=0) return;
+    var now=Date.now(); if(now-last<110) return; last=now;
+    if(!init()) return;
+    var t=ctx.currentTime+0.005; n=Math.max(1,Math.min(10,n));
+    for(var i=0;i<n;i++){ flick(t,amp*(0.75+Math.random()*0.35)); t+=0.032+Math.random()*0.022+i*0.002; }
+  }
+  fan.addEventListener('pointerdown',function(e){
+    down=true; sx=lx=px=e.clientX; pt=t0=performance.now(); pv=0;
+    if(enabled()) init(); /* unlock audio inside the user's own gesture */
+    riffle(2,0.7);
+  },{passive:true});
+  fan.addEventListener('pointermove',function(e){
+    if(!down) return;
+    var nt=performance.now(); if(nt>pt){pv=pv*0.5+((e.clientX-px)/(nt-pt))*0.5;} px=e.clientX; pt=nt;
+    if(Math.abs(e.clientX-lx)>=42){ lx=e.clientX; riffle(4,0.9); }
+  },{passive:true});
+  function up(e){
+    if(!down) return; down=false;
+    if(Math.abs(pv)>0.8 && performance.now()-pt<120){ riffle(Math.min(10,Math.round(Math.abs(pv)*4)+3),1); }
+  }
+  fan.addEventListener('pointerup',up,{passive:true});
+  fan.addEventListener('pointercancel',function(){down=false;},{passive:true});
+})();
+</script>
 </body>
 </html>
 
