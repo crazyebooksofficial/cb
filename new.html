@@ -1896,7 +1896,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   <div class="cs-copy">
     <div class="cs-kicker" id="csKicker">The full shelf</div>
     <h2 class="cs-title" id="csTitle">Every collection, in one hand</h2>
-    <p class="cs-sub" id="csSub">One book from each collection. Tap a card to browse it.</p>
+    <p class="cs-sub" id="csSub">One book from each collection. Tap the front card to open that book.</p>
     <button type="button" class="cs-cta" id="csCta">Browse all books</button>
   </div>
 </div>
@@ -1908,7 +1908,19 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   function goCategory(cat){ if(window.ceOpenCollection) window.ceOpenCollection(cat); else if (typeof scrollToCatalogue==='function'){ scrollToCatalogue(); } }
   function bind(){
     fan.querySelectorAll('.cs-card').forEach(function(c){
-      c.addEventListener('click',function(){ goCategory(c.getAttribute('data-cs-cat')); });
+      c.addEventListener('click',function(){
+        var all=[].slice.call(fan.querySelectorAll('.cs-card')), top=-1e9;
+        all.forEach(function(x){ var z=parseInt(x.style.zIndex,10)||0; if(z>top) top=z; });
+        var isFront=(parseInt(c.style.zIndex,10)||0)===top;
+        var id=c.getAttribute('data-cs-book');
+        if(!id && typeof STORE!=='undefined' && STORE && Array.isArray(STORE.books)){
+          var im=c.querySelector('img'), t=im?String(im.getAttribute('alt')||'').replace(/\s+cover$/i,'').trim().toLowerCase():'';
+          var m=STORE.books.filter(function(b){ return b && String(b.title||'').trim().toLowerCase()===t; })[0];
+          if(m) id=String(m.id);
+        }
+        if(isFront && id && typeof openBookDetails==='function'){ try{ openBookDetails(id); return; }catch(e){} }
+        goCategory(c.getAttribute('data-cs-cat'));
+      });
     });
   }
   bind();
@@ -1940,7 +1952,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       var inner = img
         ? '<img src="'+esc(img)+'" alt="'+esc(p.book.title)+' cover" loading="lazy">'
         : '<div class="'+esc(p.book.coverClass||'bg-slate-950 text-white')+'" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:10px;font-weight:800">'+esc(p.book.title)+'</div>';
-      html+='<button type="button" class="cs-card'+(off===0?' cs-mid':'')+'" data-cs-cat="'+esc(p.cat)+'" style="transform:'+tr+';z-index:'+z+';bottom:'+bottom+'%">'+inner+'</button>';
+      html+='<button type="button" class="cs-card'+(off===0?' cs-mid':'')+'" data-cs-cat="'+esc(p.cat)+'" data-cs-book="'+esc(p.book.id)+'" style="transform:'+tr+';z-index:'+z+';bottom:'+bottom+'%">'+inner+'</button>';
     });
     fan.innerHTML=html;
     bind();
