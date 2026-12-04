@@ -9185,6 +9185,16 @@ document.getElementById('ceReferClose').addEventListener('click',close);
 m.addEventListener('click',function(e){if(e.target===m)close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();</script>
+<style id="ceNoReveal">/* v255 (Akki): everything visible instantly, no reveal/fade-in/lazy-appear; tight even Home footer spacing */
+.reveal,.reveal.visible,.ce-sl,.ce-sl.ce-sl-in{opacity:1 !important;transform:none !important;translate:none !important;transition:none !important}
+html:not([data-anim="off"]) :is(.book-card,.ce-tile,.deep-promo-card,.promo-si-card,.ce-col-card,#ceSeries,.ce-col-sec,.ce-col-sheet-ttl,#heroSection .reveal,#settingsWin .border-b,#libraryItems > *,#cartItems > *){animation:none !important}
+.book-card.ce-card-in{animation:none !important}
+#heroSection .hero-intro > *{animation:none !important}
+html[data-ce-view="home"] #featuredBook{padding-bottom:0 !important}
+html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12px !important}
+#siteFooter > div{padding-top:8px !important;padding-bottom:20px !important}
+#siteFooter .grid{gap:14px !important}
+</style>
 </body>
 </html>
 
