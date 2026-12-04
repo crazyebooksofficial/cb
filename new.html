@@ -1900,7 +1900,6 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     <button type="button" class="cs-cta" id="csCta">Browse all books</button>
   </div>
 </div>
-<div id="ceReferHome" class="ce-refer-plain"><button type="button" class="ce-refer-link" id="ceReferHomeBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>Refer a friend</span></button></div>
 <script>
 (function(){
   var root=document.getElementById('ceSeries'); if(!root) return;
@@ -2009,7 +2008,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     </section>
 
     <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals">
-      <div class="ce-refer-plain"><button id="ceReferBtn" type="button" class="ce-refer-link"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>Refer a friend</span></button></div>
+
       <div class="ce-oe-card">
         <p class="ce-oe-kick">Combo deals</p>
         <h2 class="ce-oe-h">Buy together, save more</h2>
@@ -2017,6 +2016,10 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         <div id="ceComboList" class="ce-oc-list"></div>
         <button id="ceComboMore" type="button" class="ce-oe-more" hidden>Show all combos</button>
       </div>
+    </section>
+
+    <section id="ceReferTop" class="mx-auto max-w-7xl px-4 pt-2 sm:px-6 lg:px-8" aria-label="Refer a friend">
+      <button id="ceReferBtn" type="button" class="ce-refer-box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>Refer a friend</span></button>
     </section>
 
     <!-- OFFERS CAROUSEL: new Self Improvement books + store promos -->
@@ -3612,7 +3615,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     }
 
     function renderHero() {
-      document.querySelector("#home h1").textContent = STORE.heroTitle;
+      { const h1El = document.querySelector("#home h1"); if (h1El && h1El.textContent !== STORE.heroTitle) h1El.textContent = STORE.heroTitle; }
 
       if (!catalogueReady) return;
       const sceneCard = document.querySelector("#heroScene .hero-scene-card");
@@ -6496,13 +6499,13 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
            carousel, the pick-3 bundle and the Reviews section move to the Offers window; the
            book grid lives in Books/Search only. */
       var HOME_SECTIONS = ["heroSection", "ceDeskTrust", "featuredBook", "siteFooter"];
-      var MANAGED = HOME_SECTIONS.concat(["deepOffer", "bundleSection", "ceOffersExtra", "books", "collections", "authors", "cartWin", "libraryWin", "wishWin", "settingsWin"]);
+      var MANAGED = HOME_SECTIONS.concat(["ceReferTop", "deepOffer", "bundleSection", "ceOffersExtra", "books", "collections", "authors", "cartWin", "libraryWin", "wishWin", "settingsWin"]);
       var WINDOWS = {
         home: HOME_SECTIONS,
         search: ["books"],
         books: ["books"],
         collections: ["collections"],
-        offers: ["deepOffer", "bundleSection", "ceOffersExtra", "authors"],
+        offers: ["ceReferTop", "deepOffer", "bundleSection", "ceOffersExtra", "authors"],
         cart: ["cartWin"],
         library: ["libraryWin"],
         wishlist: ["wishWin"],
@@ -8470,8 +8473,8 @@ html[data-theme="dark"] #ceAeCancel{background:#1e293b;color:#e2e8f0}
 
 <style id="ce-offers-v202">
 /* v202 (Akki): Offers window gets the refer offer and the combo deals list */
-#ceOffersExtra{display:none}
-html[data-ce-view="offers"] #ceOffersExtra{display:block}
+#ceOffersExtra,#ceReferTop{display:none}
+html[data-ce-view="offers"] #ceOffersExtra,html[data-ce-view="offers"] #ceReferTop{display:block}
 .ce-oe-card{margin-top:14px;border:1.5px solid rgba(var(--ac-rgb,31,165,179),.35);border-radius:22px;padding:16px;background:var(--store-card,rgba(255,255,255,.6))}
 .ce-oe-kick{font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin:0}
 .ce-oe-h{margin:4px 0 0;font-size:18px;font-weight:900;letter-spacing:-.01em}
@@ -8524,7 +8527,7 @@ html[data-theme="dark"] .ce-oe-btn{border-color:#fff}
     var o=e.target.closest&&e.target.closest('[data-ce-oc-open]');
     if(o){ try{ openBookDetails(o.getAttribute('data-ce-oc-open')); }catch(x){} return; }
     if(e.target.closest&&e.target.closest('#ceComboMore')){ expanded=!expanded; render(); return; }
-    if(e.target.closest&&e.target.closest('#ceReferBtn,#ceReferHomeBtn')){ if(window.ceShareStore) window.ceShareStore(e.target.closest('#ceReferBtn,#ceReferHomeBtn')); }
+    if(e.target.closest&&e.target.closest('#ceReferBtn')){ if(window.ceReferOpen) window.ceReferOpen(); }
   });
   var tries=0, iv=setInterval(function(){ tries++; if(render()||tries>40) clearInterval(iv); },1000);
 })();
@@ -8655,7 +8658,7 @@ html[data-theme="light"] .ce-type{color:#0E7C8A}
   var live=tag&&tag.querySelector('.ce-type-live'), ghost=tag&&tag.querySelector('.ce-type-ghost');
   function caret(el){ var c=document.createElement('span'); c.className='ce-caret'; c.setAttribute('aria-hidden','true'); el.appendChild(c); }
   if(live&&ghost){ live.textContent=ghost.textContent; }
-  if(!rm && h1 && tag && para){
+  if(false && !rm && h1 && tag && para){ /* v253: static headline, no typing, no flicker */
     var jobs=[{el:h1,txt:h1.textContent.trim(),ms:34},{el:tag,txt:ghost.textContent,ms:26},{el:para,txt:para.textContent.trim().replace(/\s+/g,' '),ms:18}];
     var overlays=[];
     jobs.forEach(function(j){
@@ -9147,18 +9150,41 @@ html body #libraryItems .ce-lc{background:#ffffff !important;border:1px solid rg
 html[data-theme="dark"] body #cartItems > div,html[data-theme="dark"] body #libraryItems .ce-lc{background:#171F46 !important;border-color:rgba(var(--ac-rgb),.3) !important;box-shadow:0 6px 16px rgba(0,0,0,.45) !important}
 html[data-theme="dark"] body #cartItems > div [data-cart-remove]{background:#22305f !important;border-color:rgba(255,255,255,.35) !important;color:#ffffff !important}
 </style>
-<style id="ceReferPlainCss">/* v251: plain Refer a friend line, no card */
-.ce-refer-plain{margin:0 0 14px;padding:0 4px;text-align:left;background:none;border:0;box-shadow:none}
-#ceOffersExtra > .ce-refer-plain{margin:0 0 6px}
-.ce-refer-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 2px;background:none;border:0;box-shadow:none;color:#0a7d74;font-weight:900;font-size:1rem;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-html[data-theme="dark"] .ce-refer-link{color:#7FE3EE}
-.ce-refer-link svg{flex:none}
+<style id="ceReferPlainCss">/* v253: Refer a friend, full-width teal button on Offers + popup */
+.ce-refer-box{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0 0 12px;padding:12px 18px;border:0;border-radius:9999px;cursor:pointer;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%);color:#06262B;font:800 15px/1 Inter,system-ui,sans-serif;box-shadow:0 10px 26px rgba(31,165,179,.35),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease}
+.ce-refer-box:active{transform:scale(.98)}
+.ce-refer-box svg{flex:none}
+#ceReferModal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.6);backdrop-filter:blur(4px)}
+#ceReferModal.on{display:flex}
+#ceReferModal .rm-card{width:100%;max-width:380px;border-radius:24px;background:#fff;color:#0f172a;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#ceReferModal .rm-head{display:flex;align-items:center;gap:12px}
+#ceReferModal h2{margin:0;font-size:1.15rem;font-weight:900}
+#ceReferModal p{margin:12px 0 0;font-size:.9rem;font-weight:600;line-height:1.5;color:#475569}
+#ceReferModal .rm-link{margin-top:12px;padding:11px 12px;border-radius:12px;background:#f1f5f9;border:1px solid #e2e8f0;font-size:.82rem;font-weight:800;color:#0a7d74;word-break:break-all;user-select:all}
+#ceReferModal .rm-row{display:flex;gap:10px;margin-top:16px}
+#ceReferModal .rm-row button{flex:1;min-height:46px;border-radius:14px;font:800 14px Inter,system-ui,sans-serif;cursor:pointer}
+#ceReferModal .rm-share{border:0;background:linear-gradient(135deg,#4FC3D8,#A8E6EF);color:#06262B}
+#ceReferModal .rm-copy{border:1px solid #cbd5e1;background:#fff;color:#0f172a}
+html[data-theme="dark"] #ceReferModal .rm-card{background:#0f1b24;color:#e5f3f6}
+html[data-theme="dark"] #ceReferModal p{color:#9fb3bb}
+html[data-theme="dark"] #ceReferModal .rm-link{background:#16262f;border-color:#24404b;color:#7FE3EE}
+html[data-theme="dark"] #ceReferModal .rm-copy{background:#16262f;border-color:#24404b;color:#e5f3f6}
 </style>
+<div id="ceReferModal" role="dialog" aria-modal="true" aria-labelledby="ceReferTitle"><div class="rm-card"><div class="rm-head"><div class="ce-traffic"><button id="ceReferClose" type="button" class="ce-tl ce-tl-r" aria-label="Close"></button></div><h2 id="ceReferTitle">Refer a friend</h2></div><p>Share the store with a friend who would like these ebooks.</p><div class="rm-link" id="ceReferUrl">https://crazyebooksofficial.github.io/cb/</div><div class="rm-row"><button type="button" class="rm-share" id="ceReferShare">Share</button><button type="button" class="rm-copy" id="ceReferCopy">Copy link</button></div></div></div>
 <script id="ce-share-store">(function(){var URL_="https://crazyebooksofficial.github.io/cb/";var TXT="Crazy E-Book has original ebooks for students from just Rs 9, with a free sample before you buy. Take a look:";
-window.ceShareStore=function(btn){var span=btn&&btn.querySelector('span');function note(m){if(!span)return;var o=span.getAttribute('data-o')||span.textContent;span.setAttribute('data-o',o);span.textContent=m;setTimeout(function(){span.textContent=o;},2200);}
-function copy(){var t=TXT+" "+URL_;function fb(){try{var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();note('Link copied');}catch(e){note(URL_);}}
-if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){note('Link copied');},fb);}else fb();}
-if(navigator.share){navigator.share({title:"Crazy E-Book",text:TXT,url:URL_}).catch(function(err){if(err&&err.name==='AbortError')return;copy();});}else copy();};})();</script>
+var m=document.getElementById('ceReferModal'),sh=document.getElementById('ceReferShare'),cp=document.getElementById('ceReferCopy');
+function note(btn,msg){if(!btn)return;var o=btn.getAttribute('data-o')||btn.textContent;btn.setAttribute('data-o',o);btn.textContent=msg;setTimeout(function(){btn.textContent=o;},2000);}
+function copy(btn){var t=TXT+" "+URL_;function fb(){try{var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();note(btn,'Link copied');}catch(e){note(btn,'Copy failed');}}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){note(btn,'Link copied');},fb);}else fb();}
+function close(){m.classList.remove('on');}
+window.ceReferOpen=function(){m.classList.add('on');};
+window.ceShareStore=function(btn){if(navigator.share){navigator.share({title:"Crazy E-Book",text:TXT,url:URL_}).catch(function(err){if(err&&err.name==='AbortError')return;copy(btn);});}else copy(btn);};
+sh.addEventListener('click',function(){window.ceShareStore(sh);});
+cp.addEventListener('click',function(){copy(cp);});
+document.getElementById('ceReferClose').addEventListener('click',close);
+m.addEventListener('click',function(e){if(e.target===m)close();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();</script>
 </body>
 </html>
 
