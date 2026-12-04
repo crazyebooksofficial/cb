@@ -5570,8 +5570,9 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     async function deleteBook(id) {
       const book = STORE.books.find(item => Number(item.id) === id);
       if (!book) return;
-      if (!window.confirm(`Delete "${book.title}"?`)) return;
+      if (!await ceConfirmDeleteBook(book.title)) return;
 
+      const ceUndoIndex = STORE.books.findIndex(item => Number(item.id) === id), ceUndoFeatured = STORE.featuredBookId;
       STORE.books = STORE.books.filter(item => Number(item.id) !== id);
       if (Number(STORE.featuredBookId) === id) {
         STORE.featuredBookId = STORE.books[0]?.id || null;
@@ -5584,6 +5585,51 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       loadShowcaseForm();
       resetBookForm();
       showAdminToast("Book deleted");
+      ceShowUndoDelete(book.title, async () => {
+        if (STORE.books.some(item => Number(item.id) === id)) return true;
+        STORE.books.splice(Math.min(ceUndoIndex, STORE.books.length), 0, book);
+        if (ceUndoFeatured) STORE.featuredBookId = ceUndoFeatured;
+        if (!await saveStore()) { STORE.books = STORE.books.filter(item => Number(item.id) !== id); return false; }
+        setupLinks(); renderFilters(); renderBooks(); renderAdminBooks(); loadShowcaseForm(); resetBookForm();
+        showAdminToast("Book restored");
+        return true;
+      });
+    }
+
+    /* v274 (Akki): delete needs a confirm step and offers Undo. Full-window confirm, Cancel is the default. */
+    function ceConfirmDeleteBook(title) {
+      return new Promise(resolve => {
+        const wrap = document.createElement("div");
+        wrap.id = "ceDelConfirm";
+        wrap.setAttribute("role", "alertdialog"); wrap.setAttribute("aria-modal", "true");
+        wrap.style.cssText = "position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(7,22,28,.72);padding:20px;";
+        const card = document.createElement("div");
+        card.style.cssText = "width:min(420px,100%);background:#fff;color:#0D1F21;border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.35);";
+        const h = document.createElement("h3"); h.textContent = "Delete this book?"; h.style.cssText = "font-size:20px;font-weight:900;margin:0 0 8px;";
+        const p = document.createElement("p"); p.style.cssText = "font-size:14px;line-height:1.5;color:#475569;margin:0 0 20px;";
+        p.textContent = "\u201C" + title + "\u201D will be removed from the store. You can undo it right after.";
+        const row = document.createElement("div"); row.style.cssText = "display:flex;gap:10px;justify-content:flex-end;";
+        const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
+        cancel.style.cssText = "padding:12px 20px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font-weight:800;font-size:14px;";
+        const del = document.createElement("button"); del.type = "button"; del.textContent = "Delete";
+        del.style.cssText = "padding:12px 20px;border-radius:12px;border:0;background:#e11d48;color:#fff;font-weight:800;font-size:14px;opacity:.45;";
+        del.disabled = true; setTimeout(() => { del.disabled = false; del.style.opacity = "1"; }, 900);
+        const done = v => { wrap.remove(); resolve(v); };
+        cancel.addEventListener("click", () => done(false)); del.addEventListener("click", () => done(true));
+        wrap.addEventListener("click", e => { if (e.target === wrap) done(false); });
+        row.append(cancel, del); card.append(h, p, row); wrap.append(card); document.body.append(wrap); cancel.focus();
+      });
+    }
+    function ceShowUndoDelete(title, undo) {
+      document.getElementById("ceUndoBar")?.remove();
+      const bar = document.createElement("div"); bar.id = "ceUndoBar";
+      bar.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:14px;background:#0D1F21;color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:calc(100% - 24px);";
+      const t = document.createElement("span"); t.textContent = "Deleted \u201C" + title + "\u201D";
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "Undo";
+      b.style.cssText = "background:#5ee0e0;color:#0D1F21;border:0;border-radius:10px;padding:8px 14px;font-weight:900;";
+      let timer = setTimeout(() => bar.remove(), 20000);
+      b.addEventListener("click", async () => { clearTimeout(timer); b.disabled = true; b.textContent = "Restoring"; const ok = await undo(); if (ok) bar.remove(); else { b.disabled = false; b.textContent = "Undo"; timer = setTimeout(() => bar.remove(), 8000); } });
+      bar.append(t, b); document.body.append(bar);
     }
 
     async function makeFeatured(id) {
