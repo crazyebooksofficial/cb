@@ -9354,6 +9354,17 @@ html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopp
 <style id="ceHeroArtFit">/* v264 (Akki): desktop hero card fan was cut at the top by the hero box. Move it down so the raised card and its float fit. */
 @media (min-width:1024px){#ceHeroArt{top:26px !important}}
 </style>
+<style id="ceHeroArtPhone">/* v266 (Akki, approved preview): phone Home gets the same 4-card hero fan as PC, scaled to fit */
+@media (max-width:1023px){
+#ceHeroArt{display:block;position:relative;right:auto;top:auto;left:auto;width:430px;height:200px;zoom:.74;margin:20px auto 6px;pointer-events:none}
+#ceHeroArt img{position:absolute;bottom:0;width:112px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 14px 30px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);opacity:0;transition:opacity .6s ease}
+#ceHeroArt img.in{opacity:1}
+#ceHeroArt img:nth-child(1){left:10px;transform:rotate(-9deg);bottom:6px}
+#ceHeroArt img:nth-child(2){left:105px;transform:rotate(-3deg);z-index:2;bottom:14px;width:124px}
+#ceHeroArt img:nth-child(3){left:215px;transform:rotate(4deg);z-index:1;bottom:8px}
+#ceHeroArt img:nth-child(4){left:305px;transform:rotate(10deg);bottom:2px}
+}
+</style>
 </body>
 </html>
 
