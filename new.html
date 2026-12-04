@@ -8922,6 +8922,26 @@ html[data-theme="dark"] </style>
 /* v225 (Akki): Browse books button and the sale pill share one height and sit on one centred line */
 #heroSection a[href="#books"].inline-block{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:44px;padding-top:0;padding-bottom:0;margin-top:1rem;vertical-align:middle}
 #heroSection .ce-cd{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:44px;padding-top:0;padding-bottom:0;margin-top:1rem;vertical-align:middle;line-height:1}
+
+    /* v230 (Akki): level book cards everywhere. Equal height per row, fixed 2-line category pill and title, price and sale rows on one line, buttons pinned to the bottom. Cover sizes unchanged. */
+    html body .book-card, html body #bookGrid .book-card { height:100% !important;align-self:stretch !important;display:flex !important;flex-direction:column !important }
+    html body .book-card .book-card-content, html body #bookGrid .book-card .book-card-content { flex:1 1 auto !important;display:flex !important;flex-direction:column !important;min-height:0 }
+    html body .book-card .book-card-content .book-category, html body #bookGrid .book-card .book-card-content .book-category { box-sizing:border-box !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center !important;width:fit-content !important;max-width:100% !important;min-height:calc(2.5 * 9px + .4rem) !important;line-height:1.25 !important }
+    html body .book-card .book-card-content h3, html body #bookGrid .book-card .book-card-content h3 { line-height:1.25 !important;min-height:2.5em !important;display:-webkit-box !important;-webkit-box-orient:vertical !important;-webkit-line-clamp:2 !important;line-clamp:2 !important;overflow:hidden !important }
+    html body .book-card .book-card-content .book-price-line, html body #bookGrid .book-card .book-card-content .book-price-line { min-height:35px !important;align-items:center !important }
+    html body .book-card .book-card-content .ce-sale-chip, html body #bookGrid .book-card .book-card-content .ce-sale-chip { min-height:23px !important;box-sizing:border-box !important }
+    html body .book-card .book-card-content .book-actions, html body #bookGrid .book-card .book-card-content .book-actions { margin-top:auto !important;padding-top:6px }
+    html body #bookGrid, html body .catalog-grid { align-items:stretch !important; }
+    html body #bookGrid .category-book-row, html body .category-book-row { align-items:stretch !important; }
+    /* v230: Collections shelf tiles and Offers bundle tiles level too */
+    html body #ceColSheet .ce-col-sg { align-items:stretch !important; }
+    html body #ceColSheet .ce-col-sg > .bk { display:flex !important; flex-direction:column !important; height:100% !important; }
+    html body #ceColSheet .ce-col-sg > .bk > b { display:-webkit-box !important; -webkit-box-orient:vertical !important; -webkit-line-clamp:2 !important; line-clamp:2 !important; overflow:hidden !important; line-height:1.25 !important; min-height:2.5em !important; }
+    html body #ceColSheet .ce-col-sg > .bk > small { margin-top:auto !important; padding-top:2px; }
+    html body #bundleRow { align-items:stretch !important; }
+    html body #bundleRow > button { display:flex !important; flex-direction:column !important; }
+    html body #bundleRow > button > span:nth-of-type(1) { display:-webkit-box !important; -webkit-box-orient:vertical !important; -webkit-line-clamp:3 !important; line-clamp:3 !important; overflow:hidden !important; min-height:calc(3 * .75rem) !important; line-height:.75rem !important; }
+    html body #bundleRow > button > span:nth-of-type(2) { margin-top:auto !important; padding-top:2px; }
 </style>
 <script id="ce-seo-v208">
 (function(){
