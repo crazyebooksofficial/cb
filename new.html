@@ -9121,7 +9121,7 @@ html body #ceSearchWishBtn svg{width:19px !important;height:19px !important}}
 </style>
 <script>/* tap size setting removed: any saved value silently falls back to standard */try{localStorage.removeItem("ce-tap-v1");delete document.documentElement.dataset.tap;}catch(e){}</script>
 <style id="ceHeadFix">/* v244: one consistent, styled main page heading on all seven pages */
-html .ce-win-titlebar{position:relative !important;z-index:3;padding-top:14px !important;padding-bottom:20px !important;min-height:0 !important;text-align:left !important}
+html .ce-win-titlebar{position:relative !important;z-index:3;padding-top:14px !important;padding-bottom:14px !important;min-height:0 !important;text-align:left !important}
 html #ceWinTitle.ce-win-title{font-family:Georgia,"Times New Roman",serif !important;font-weight:800 !important;font-size:clamp(32px,8vw,44px) !important;line-height:1.12 !important;letter-spacing:-.015em !important;margin:0 !important;padding:0 0 10px !important;text-align:left !important;position:relative;display:inline-block}
 html #ceWinTitle.ce-win-title::after{content:"";position:absolute;left:2px;bottom:0;width:56px;height:5px;border-radius:5px;background:linear-gradient(90deg,rgb(var(--ac-sp,45 190 180)),rgb(var(--ac-sp,45 190 180)/.35))}
 </style>
@@ -9130,6 +9130,11 @@ html body #bundleRow > button{width:160px !important;min-width:160px !important;
 html body #bundleRow > button > img,html body #bundleRow > button > div:first-child{height:auto !important;width:100% !important;aspect-ratio:2/3 !important;object-fit:contain !important;border-radius:10px !important}
 html body #bundleRow > button > span:nth-of-type(1){font-size:12px !important;line-height:16px !important}
 html body #bundleRow > button > span:nth-of-type(2){font-size:12px !important}
+</style>
+<style id="ceHeadGap">/* v247: tight, even gap under the page heading (accent line kept) */
+html[data-ce-view="books"] #books,html[data-ce-view="search"] #books{padding-top:0 !important}
+html[data-ce-view="collections"] #collections{padding-top:0 !important}
+html[data-ce-view="offers"] #bundleSection{padding-top:0 !important}
 </style>
 </body>
 </html>
