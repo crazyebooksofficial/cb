@@ -2356,6 +2356,13 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       </div>
     </section>
 
+    <section id="wishWin" class="ce-win hidden" aria-labelledby="wishTitle">
+      <div class="ce-pane-card bg-white shadow-2xl">
+        <div class="flex items-center gap-3"><div class="ce-xwrap"><button id="closeWish" type="button" class="ce-xbtn" aria-label="Back to previous window"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div><h2 id="wishTitle" class="text-xl font-black">Saved Books</h2></div>
+        <div id="wishItems" class="mt-4 space-y-3"></div>
+      </div>
+    </section>
+
     <section id="libraryWin" class="ce-win hidden" aria-labelledby="libraryTitle">
       <div class="ce-pane-card bg-white shadow-2xl">
         <div class="flex items-center gap-3"><div class="ce-xwrap"><button id="closeLibrary" type="button" class="ce-xbtn" aria-label="Back to previous window"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div><div><h2 id="libraryTitle" class="text-xl font-black">My Library</h2><p class="mt-1 text-xs text-slate-500">Only approved purchases can be opened.</p></div></div>
@@ -2793,7 +2800,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       <div class="ce-detail-scroll">
         <div class="ce-detail-hero">
           <div class="ce-detail-cover"><img id="detailsCover" alt="Book cover"></div>
-          <div class="ce-detail-heading"><p id="detailsCategory"></p><h2 id="bookDetailsTitle"></h2><p id="detailsRating" class="hidden"></p><p id="detailsPrice"></p><span class="ce-detail-format">PDF EBOOK</span></div>
+          <div class="ce-detail-heading"><p id="detailsCategory"></p><h2 id="bookDetailsTitle"></h2><p id="detailsRating" class="hidden"></p><p id="detailsPrice"></p><span class="ce-detail-format">PDF EBOOK</span><div class="ce-dt-tools"><button id="detailsShare" type="button" class="ce-dt-btn" aria-label="Share this book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button><button id="detailsWish" type="button" class="ce-dt-btn" aria-pressed="false" aria-label="Save this book to your wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></svg><span>Save</span></button></div><button id="detailsWishView" type="button" class="ce-dt-link hidden">View saved books</button></div>
         </div>
         <div id="detailsEditionPicker"></div>
         <p id="detailsDescription"></p>
@@ -6483,12 +6490,12 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       // v54/v55: MyJio-style full-window navigation. Home keeps every section exactly
       // as before; Search, Books, Offers, Cart, Library and Settings are full-page
       // windows (no popups). Tapping a nav item switches the window with a slide.
-      var ORDER = ["home", "search", "books", "collections", "offers", "cart", "library", "settings"];
+      var ORDER = ["home", "search", "books", "collections", "offers", "cart", "library", "wishlist", "settings"];
       /* v65 (Akki): Home = hero + categories + featured + footer only. The Diwali offers
            carousel, the pick-3 bundle and the Reviews section move to the Offers window; the
            book grid lives in Books/Search only. */
       var HOME_SECTIONS = ["heroSection", "ceDeskTrust", "featuredBook", "siteFooter"];
-      var MANAGED = HOME_SECTIONS.concat(["deepOffer", "bundleSection", "ceOffersExtra", "books", "collections", "authors", "cartWin", "libraryWin", "settingsWin"]);
+      var MANAGED = HOME_SECTIONS.concat(["deepOffer", "bundleSection", "ceOffersExtra", "books", "collections", "authors", "cartWin", "libraryWin", "wishWin", "settingsWin"]);
       var WINDOWS = {
         home: HOME_SECTIONS,
         search: ["books"],
@@ -6497,6 +6504,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         offers: ["deepOffer", "bundleSection", "ceOffersExtra", "authors"],
         cart: ["cartWin"],
         library: ["libraryWin"],
+        wishlist: ["wishWin"],
         settings: ["settingsWin"]
       };
       var NAV = {
@@ -6508,8 +6516,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         library: '#openLibraryBtn',
         settings: '#ceSettingsBtn'
       };
-      var TITLES = { home: "Home", search: "Search", books: "Books", collections: "Collections", offers: "Offers", cart: "Cart", library: "Library", settings: "Settings" };
-      var HASH = { "#home": "home", "#search": "books", "#books": "books", "#collections": "collections", "#offers": "offers", "#deepOffer": "offers", "#cart": "cart", "#library": "library", "#settings": "settings" };
+      var TITLES = { home: "Home", search: "Search", books: "Books", collections: "Collections", offers: "Offers", cart: "Cart", library: "Library", wishlist: "Saved Books", settings: "Settings" };
+      var HASH = { "#home": "home", "#search": "books", "#books": "books", "#collections": "collections", "#offers": "offers", "#deepOffer": "offers", "#cart": "cart", "#library": "library", "#wishlist": "wishlist", "#settings": "settings" };
       var current = "home";
       var lastWin = "home";
 
@@ -8984,6 +8992,80 @@ html[data-theme="dark"] </style>
     }catch(e){}
   }
   setTimeout(build,1500);
+})();
+</script>
+<style id="ce-wish-css">
+#bookDetailsModal .ce-dt-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#bookDetailsModal .ce-dt-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:1.5px solid var(--detail-ink);border-radius:999px;background:var(--detail-soft);color:var(--detail-ink);font-size:12px;font-weight:800;line-height:1;cursor:pointer;font-family:inherit}
+#bookDetailsModal .ce-dt-btn svg{width:16px;height:16px;flex:none}
+#bookDetailsModal .ce-dt-btn[aria-pressed="true"]{background:#FBE9ED;border-color:#C23A55;color:#A12E47}
+#bookDetailsModal .ce-dt-btn[aria-pressed="true"] svg{fill:#C23A55;stroke:#C23A55}
+#bookDetailsModal .ce-dt-link{display:inline-block;margin-top:8px;padding:2px 0;border:0;background:none;color:var(--detail-ink);font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit}
+.ce-wish-row{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid rgba(100,130,140,.35);border-radius:14px}
+.ce-wish-row img{width:52px;height:78px;object-fit:contain;border-radius:6px;background:#e6eef0;flex:none}
+.ce-wish-info{flex:1;min-width:0}
+.ce-wish-title{font-weight:900;font-size:14px;line-height:1.3}
+.ce-wish-price{font-size:13px;font-weight:700;margin-top:2px;opacity:.85}
+.ce-wish-actions{display:flex;gap:8px;margin-top:8px}
+.ce-wish-actions button{min-height:34px;padding:6px 14px;border-radius:999px;border:1.5px solid currentColor;font-size:12px;font-weight:800;background:transparent;color:inherit;cursor:pointer;font-family:inherit}
+.ce-wish-empty{padding:18px 6px;font-size:14px;opacity:.8}
+</style>
+<script>
+(function(){
+  var KEY="ce-wishlist-v1";
+  function bk(b){return String(b&&b.bookCode||"").toUpperCase()||("ID"+b.id);}
+  function read(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+  function write(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){}}
+  function byKey(k){return STORE.books.find(function(b){return bk(b)===String(k).toUpperCase();});}
+  function cur(){return STORE.books.find(function(b){return String(b.id)===String(detailsBookId);});}
+  function sync(){
+    var b=cur(),btn=document.getElementById("detailsWish"),vw=document.getElementById("detailsWishView");
+    if(!btn)return; var on=!!b&&read().indexOf(bk(b))>-1;
+    btn.setAttribute("aria-pressed",String(on)); btn.querySelector("span").textContent=on?"Saved":"Save";
+    btn.setAttribute("aria-label",on?"Remove this book from your wishlist":"Save this book to your wishlist");
+    if(vw){var n=read().filter(byKey).length; vw.classList.toggle("hidden",n<1); vw.textContent="View saved books ("+n+")";}
+  }
+  function render(){
+    var box=document.getElementById("wishItems"); if(!box)return;
+    var books=read().map(byKey).filter(Boolean);
+    if(!books.length){box.innerHTML='<p class="ce-wish-empty">No saved books yet. Tap Save on any book to keep it here.</p>';return;}
+    box.innerHTML=books.map(function(b){var c=coverUrl(safeHrefOrBlank(b.coverImage));
+      return '<div class="ce-wish-row"><img src="'+escapeHtml(c||"")+'" alt="'+escapeHtml(b.title)+' cover" loading="lazy"><div class="ce-wish-info"><div class="ce-wish-title">'+escapeHtml(b.title)+'</div><div class="ce-wish-price">'+money(b.price)+'</div><div class="ce-wish-actions"><button type="button" data-wv="'+escapeHtml(bk(b))+'">View</button><button type="button" data-wr="'+escapeHtml(bk(b))+'">Remove</button></div></div></div>';}).join("");
+  }
+  function toggle(){
+    var b=cur(); if(!b)return; var k=bk(b),a=read(),i=a.indexOf(k);
+    if(i>-1){a.splice(i,1);write(a);showToast("Removed from saved books");}
+    else{a.push(k);write(a);showToast("Saved to your wishlist");}
+    sync();render();
+  }
+  function link(b){return new URL("new.html",location.href).origin+new URL("new.html",location.href).pathname+"?book="+encodeURIComponent(bk(b));}
+  function copy(t){
+    try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);}catch(e){}
+    return new Promise(function(res,rej){try{var x=document.createElement("textarea");x.value=t;x.setAttribute("readonly","");x.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(x);x.select();var ok=document.execCommand("copy");x.remove();ok?res():rej();}catch(e){rej(e);}});
+  }
+  function share(){
+    var b=cur(); if(!b)return; var u=link(b),t=(b.title||"Ebook")+" on Crazy E-Book";
+    if(navigator.share){navigator.share({title:t,text:"Check out "+t,url:u}).catch(function(e){if(e&&e.name==="AbortError")return;copy(u).then(function(){showToast("Link copied");},function(){showToast("Could not copy. Link: "+u,5000);});});return;}
+    copy(u).then(function(){showToast("Link copied");},function(){showToast("Could not copy. Link: "+u,5000);});
+  }
+  function go(){closeTransientOverlay("details");setTimeout(function(){render();window.ceShowWindow("wishlist");},320);}
+  var orig=window.openBookDetails;
+  window.openBookDetails=function(id){var r=orig.apply(this,arguments);sync();return r;};
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("#detailsShare,#detailsWish,#detailsWishView,#closeWish,[data-wv],[data-wr]"); if(!t)return;
+    if(t.id==="detailsShare")share(); else if(t.id==="detailsWish")toggle(); else if(t.id==="detailsWishView")go();
+    else if(t.id==="closeWish")window.ceWinBack();
+    else if(t.hasAttribute("data-wr")){var a=read().filter(function(x){return x!==t.getAttribute("data-wr");});write(a);render();}
+    else if(t.hasAttribute("data-wv")){var b=byKey(t.getAttribute("data-wv"));if(b)openBookDetails(b.id);}
+  });
+  /* open the exact book from a shared link: ?book=CODE */
+  var want=null;try{want=new URLSearchParams(location.search).get("book");}catch(e){}
+  var tries=0,iv=setInterval(function(){
+    tries++; render();
+    if(want){var b=byKey(want); if(b){clearInterval(iv); if(!location.hash||location.hash==="#home")try{window.ceShowWindow("home",{push:false});}catch(e){} openBookDetails(b.id);} }
+    else if(tries>3)clearInterval(iv);
+    if(tries>40)clearInterval(iv);
+  },400);
 })();
 </script>
 </body>
