@@ -9088,6 +9088,15 @@ html body #ceSearchWishBtn svg{width:19px !important;height:19px !important}}
   },400);
 })();
 </script>
+<style id="ce-cover-fit">
+/* covers are 2:3 images: show them whole in the fan, the Home strip and the Library */
+#ceSeries .cs-card{aspect-ratio:2/3}
+#ceSeries .cs-card img{object-fit:contain;object-position:50% 50%}
+@media (max-width:639px){#ceSeries .cs-card{width:30% !important}}
+@media (min-width:1024px){#ceSeries .cs-stage{aspect-ratio:3.2/1 !important}}
+.ce-mqb-track img{aspect-ratio:2/3;object-fit:contain}
+#libraryItems .ce-lc img,#libraryItems .ce-lc .ph{aspect-ratio:2/3;object-fit:contain}
+</style>
 </body>
 </html>
 
