@@ -2193,6 +2193,10 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
           <button id="ceSearchBack" type="button" class="ce-bar-btn" aria-label="Back">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
           </button>
+          <button id="ceSearchWishBtn" type="button" class="ce-bar-btn" aria-label="Open saved books">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></svg>
+            <span id="ceSearchWishCount" class="ce-bar-badge" hidden>0</span>
+          </button>
           <div class="relative flex-1 min-w-0">
           <label for="searchInput" class="sr-only">Search books</label>
           <input id="searchInput"
@@ -9008,6 +9012,11 @@ html[data-theme="dark"] </style>
 .ce-wish-price{font-size:13px;font-weight:700;margin-top:2px;opacity:.85}
 .ce-wish-actions{display:flex;gap:8px;margin-top:8px}
 .ce-wish-actions button{min-height:34px;padding:6px 14px;border-radius:999px;border:1.5px solid currentColor;font-size:12px;font-weight:800;background:transparent;color:inherit;cursor:pointer;font-family:inherit}
+html body #ceSearchWishBtn{width:40px !important;height:40px !important;min-width:40px !important;border-radius:12px !important}
+html body #ceSearchWishBtn svg{width:19px !important;height:19px !important}
+#ceSearchWishBtn.is-on{color:#C23A55;border-color:#C23A55}
+#ceSearchWishBtn.is-on svg{fill:#C23A55}
+#ceSearchWishCount{background:#C23A55}
 .ce-wish-empty{padding:18px 6px;font-size:14px;opacity:.8}
 </style>
 <script>
@@ -9026,11 +9035,17 @@ html[data-theme="dark"] </style>
     if(vw){var n=read().filter(byKey).length; vw.classList.toggle("hidden",n<1); vw.textContent="View saved books ("+n+")";}
   }
   function render(){
-    var box=document.getElementById("wishItems"); if(!box)return;
+    bar(); var box=document.getElementById("wishItems"); if(!box)return;
     var books=read().map(byKey).filter(Boolean);
     if(!books.length){box.innerHTML='<p class="ce-wish-empty">No saved books yet. Tap Save on any book to keep it here.</p>';return;}
     box.innerHTML=books.map(function(b){var c=coverUrl(safeHrefOrBlank(b.coverImage));
       return '<div class="ce-wish-row"><img src="'+escapeHtml(c||"")+'" alt="'+escapeHtml(b.title)+' cover" loading="lazy"><div class="ce-wish-info"><div class="ce-wish-title">'+escapeHtml(b.title)+'</div><div class="ce-wish-price">'+money(b.price)+'</div><div class="ce-wish-actions"><button type="button" data-wv="'+escapeHtml(bk(b))+'">View</button><button type="button" data-wr="'+escapeHtml(bk(b))+'">Remove</button></div></div></div>';}).join("");
+  }
+  function bar(){
+    var b=document.getElementById("ceSearchWishBtn"); if(!b)return;
+    var n=read().filter(byKey).length,c=document.getElementById("ceSearchWishCount");
+    b.classList.toggle("is-on",n>0); if(c){c.textContent=String(n);c.hidden=n<1;}
+    b.setAttribute("aria-label",n?"Open saved books, "+n+" saved":"Open saved books");
   }
   function toggle(){
     var b=cur(); if(!b)return; var k=bk(b),a=read(),i=a.indexOf(k);
@@ -9052,18 +9067,20 @@ html[data-theme="dark"] </style>
   var orig=window.openBookDetails;
   window.openBookDetails=function(id){var r=orig.apply(this,arguments);sync();return r;};
   document.addEventListener("click",function(e){
-    var t=e.target.closest("#detailsShare,#detailsWish,#detailsWishView,#closeWish,[data-wv],[data-wr]"); if(!t)return;
-    if(t.id==="detailsShare")share(); else if(t.id==="detailsWish")toggle(); else if(t.id==="detailsWishView")go();
+    var t=e.target.closest("#ceSearchWishBtn,#detailsShare,#detailsWish,#detailsWishView,#closeWish,[data-wv],[data-wr]"); if(!t)return;
+    if(t.id==="ceSearchWishBtn"){render();window.ceShowWindow("wishlist");}
+    else if(t.id==="detailsShare")share(); else if(t.id==="detailsWish")toggle(); else if(t.id==="detailsWishView")go();
     else if(t.id==="closeWish")window.ceWinBack();
     else if(t.hasAttribute("data-wr")){var a=read().filter(function(x){return x!==t.getAttribute("data-wr");});write(a);render();}
     else if(t.hasAttribute("data-wv")){var b=byKey(t.getAttribute("data-wv"));if(b)openBookDetails(b.id);}
   });
   /* open the exact book from a shared link: ?book=CODE */
   var want=null;try{want=new URLSearchParams(location.search).get("book");}catch(e){}
+  bar();
   var tries=0,iv=setInterval(function(){
     tries++; render();
     if(want){var b=byKey(want); if(b){clearInterval(iv); if(!location.hash||location.hash==="#home")try{window.ceShowWindow("home",{push:false});}catch(e){} openBookDetails(b.id);} }
-    else if(tries>3)clearInterval(iv);
+    else if(tries>6)clearInterval(iv);
     if(tries>40)clearInterval(iv);
   },400);
 })();
