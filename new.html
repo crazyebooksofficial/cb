@@ -9066,14 +9066,24 @@ html body #ceSearchWishBtn svg{width:19px !important;height:19px !important}}
     if(navigator.share){navigator.share({title:t,text:"Check out "+t,url:u}).catch(function(e){if(e&&e.name==="AbortError")return;copy(u).then(function(){showToast("Link copied");},function(){showToast("Could not copy. Link: "+u,5000);});});return;}
     copy(u).then(function(){showToast("Link copied");},function(){showToast("Could not copy. Link: "+u,5000);});
   }
-  function go(){closeTransientOverlay("details");setTimeout(function(){render();window.ceShowWindow("wishlist");},320);}
+  var wishPrev=null;
+  function showWish(){
+    var cv=document.documentElement.getAttribute("data-ce-view");
+    if(cv==="wishlist")return;
+    if(cv&&cv!=="home"){
+      /* keep the section he came from in history, so Back from Saved Books returns to it */
+      wishPrev=cv; try{history.pushState({ceWin:"wishlist"},"","#wishlist");}catch(e){}
+      window.ceShowWindow("wishlist",{push:false});
+    } else { wishPrev="home"; window.ceShowWindow("wishlist"); }
+  }
+  function go(){closeTransientOverlay("details");setTimeout(function(){render();showWish();},320);}
   var orig=window.openBookDetails;
   window.openBookDetails=function(id){var r=orig.apply(this,arguments);sync();return r;};
   document.addEventListener("click",function(e){
     var t=e.target.closest("#ceSearchWishBtn,#detailsShare,#detailsWish,#detailsWishView,#closeWish,[data-wv],[data-wr]"); if(!t)return;
-    if(t.id==="ceSearchWishBtn"){render();window.ceShowWindow("wishlist");}
+    if(t.id==="ceSearchWishBtn"){render();showWish();}
     else if(t.id==="detailsShare")share(); else if(t.id==="detailsWish")toggle(); else if(t.id==="detailsWishView")go();
-    else if(t.id==="closeWish")window.ceWinBack();
+    else if(t.id==="closeWish"){ if(wishPrev&&wishPrev!=="home"&&history.state&&history.state.ceWin==="wishlist")history.back(); else window.ceWinBack(); }
     else if(t.hasAttribute("data-wr")){var a=read().filter(function(x){return x!==t.getAttribute("data-wr");});write(a);render();}
     else if(t.hasAttribute("data-wv")){var b=byKey(t.getAttribute("data-wv"));if(b)openBookDetails(b.id);}
   });
