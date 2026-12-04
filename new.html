@@ -9318,34 +9318,37 @@ html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopp
 </style>
 <script id="ce-cursor-sparkle">
 (function(){
-  /* v263 (Akki): small sparkle trail behind the mouse cursor. Mouse only (no touch), off for reduced motion or Settings animations off.
-     One fixed pointer-events:none canvas; the animation loop runs only while sparkles are alive. */
-  if(!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  /* v268 (Akki): sparkle trail. Mouse trail on PC, light finger trail on phone. Bigger, longer, visible on light and dark. Off only for reduced motion or Settings animations off. */
   if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   var cv=document.createElement('canvas');cv.id='ceSparkCv';cv.setAttribute('aria-hidden','true');
   cv.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000';
   var ctx=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1),P=[],run=false,lx=-1,ly=-1,lt=0;
   function size(){cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
   size();addEventListener('resize',size);
-  function add(){if(document.body)document.body.appendChild(cv);}
+  function add(){if(document.body&&!cv.parentNode)document.body.appendChild(cv);}
   if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
-  var COL=['251,191,36','142,230,240','255,255,255'];
+  var COL=['245,158,11','31,165,179','236,72,153','250,204,21'];
   function off(){return document.documentElement.getAttribute('data-anim')==='off';}
   function star(x,y,r){ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill();}
   function frame(){
-    ctx.clearRect(0,0,innerWidth,innerHeight);
-    for(var i=P.length-1;i>=0;i--){var p=P[i];p.life-=0.045;if(p.life<=0){P.splice(i,1);continue;}
-      p.x+=p.vx;p.y+=p.vy;p.vy+=0.02;ctx.fillStyle='rgba('+p.c+','+(p.life*0.8).toFixed(2)+')';star(p.x,p.y,p.r*(0.4+p.life*0.6));}
+    add();ctx.clearRect(0,0,innerWidth,innerHeight);
+    for(var i=P.length-1;i>=0;i--){var p=P[i];p.life-=0.022;if(p.life<=0){P.splice(i,1);continue;}
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;ctx.fillStyle='rgba('+p.c+','+Math.min(1,p.life*1.2).toFixed(2)+')';ctx.shadowColor='rgba('+p.c+',.9)';ctx.shadowBlur=8;star(p.x,p.y,p.r*(0.5+p.life*0.5));}
+    ctx.shadowBlur=0;
     if(P.length){requestAnimationFrame(frame);}else{run=false;}
   }
-  addEventListener('pointermove',function(e){
-    if(e.pointerType!=='mouse'||off()||document.hidden) return;
-    var now=performance.now(); if(now-lt<28) return;
-    var dx=e.clientX-lx,dy=e.clientY-ly; if(lx>=0&&dx*dx+dy*dy<36) return;
-    lx=e.clientX;ly=e.clientY;lt=now;
-    if(P.length<28){P.push({x:lx+(Math.random()*6-3),y:ly+(Math.random()*6-3),vx:Math.random()*0.8-0.4,vy:Math.random()*0.6-0.2,r:2+Math.random()*3,life:1,c:COL[(Math.random()*COL.length)|0]});}
+  function emit(x,y,touch){
+    if(off()||document.hidden) return;
+    var now=performance.now(); if(now-lt<(touch?45:24)) return;
+    var dx=x-lx,dy=y-ly; if(lx>=0&&dx*dx+dy*dy<(touch?100:25)) return;
+    lx=x;ly=y;lt=now;
+    var n=touch?1:2;
+    for(var k=0;k<n&&P.length<(touch?20:48);k++){P.push({x:x+(Math.random()*8-4),y:y+(Math.random()*8-4),vx:Math.random()*1-0.5,vy:Math.random()*0.8-0.3,r:4+Math.random()*4,life:1,c:COL[(Math.random()*COL.length)|0]});}
     if(!run){run=true;requestAnimationFrame(frame);}
-  },{passive:true});
+  }
+  addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.pointerType==='pen')emit(e.clientX,e.clientY,false);},{passive:true});
+  addEventListener('mousemove',function(e){emit(e.clientX,e.clientY,false);},{passive:true});
+  addEventListener('touchmove',function(e){var t=e.touches&&e.touches[0];if(t)emit(t.clientX,t.clientY,true);},{passive:true});
 })();
 </script>
 <style id="ceHeroArtFit">/* v264 (Akki): desktop hero card fan was cut at the top by the hero box. Move it down so the raised card and its float fit. */
