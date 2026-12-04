@@ -9308,6 +9308,11 @@ html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopp
   #detailsBuy{animation:ce-ring-s 2.8s ease-out infinite}
 }
 </style>
+<style id="ceRingAll">/* v262 (Akki): amber ring on the important action buttons (same ring as Home Browse books). Small/secondary buttons are left alone. */
+@media (prefers-reduced-motion:no-preference){
+  #detailsCart, #checkoutNextBtn, #createPurchaseBtn, #payNowBtn, #submitCustomerReview, #bundleCheckout:not(:disabled), #ceReferModal .rm-share, #ceShareFb .rm-share{animation:ce-ring-s 2.8s ease-out infinite !important}
+}
+</style>
 </body>
 </html>
 
