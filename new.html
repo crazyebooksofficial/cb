@@ -9137,6 +9137,13 @@ html[data-ce-view="collections"] #collections{padding-top:0 !important}
 html[data-ce-view="offers"] #bundleSection{padding-top:0 !important}
 html[data-ce-view="home"] #heroSection > div.relative.mx-auto{padding-top:0 !important}
 </style>
+<style id="ceFlatPages">/* v248: Cart, Library and the bundle picker sit directly on the page (no outer card, no title row) */
+html body #cartWin > .ce-pane-card,html body #libraryWin > .ce-pane-card{background:transparent !important;box-shadow:none !important;border:0 !important;border-radius:0 !important;padding:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+html body #cartWin > .ce-pane-card > div:first-child,html body #libraryWin > .ce-pane-card > div:first-child{display:none !important}
+html body #cartWin #cartTopBar,html body #libraryWin .ce-lib-tabs{margin-top:0 !important}
+html body #bundleSection > div{border:0 !important;background:transparent !important;box-shadow:none !important;border-radius:0 !important;padding:0 !important}
+html body #bundleRow{padding:2px 14px 8px !important;scroll-padding:0 14px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)}
+</style>
 </body>
 </html>
 
