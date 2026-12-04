@@ -2030,11 +2030,11 @@
 
       <a id="verifyTelegram"
          href="#"
-         target="_blank"
-         rel="noopener noreferrer"
+         role="button"
          class="mt-5 flex w-full items-center justify-center rounded-xl bg-slate-950 px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-slate-800">
         Verify payment
       </a>
+      <p id="ceVerifyMsg" class="hidden mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900" role="status" aria-live="polite"></p>
       <button id="continueShoppingBtn" type="button" class="mt-3 w-full rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold">Continue shopping</button>
       </div>
     </div>
@@ -2705,14 +2705,7 @@
       return /^best\s*seller$/i.test(tag) ? "" : tag;
     }
 
-    function telegramPaymentLink(book, purchaseId = "") {
-      const amount = money(latestPurchasePrice ?? book.price);
-      const purchaseRef = purchaseId ? ` (Order ${purchaseId})` : "";
-      const message = `Hi, I paid ${amount} for ${book.title}${purchaseRef}. Screenshot attached.`;
-      const base = safeUrl(STORE.telegramLink);
-      if (base === "#") return "#";
-      return `${base}${STORE.telegramLink.includes("?") ? "&" : "?"}text=${encodeURIComponent(message)}`;
-    }
+    function telegramPaymentLink(book, purchaseId = "") { return "#"; }
 
     const categories = () => {
       const unique = [...new Set(STORE.books.filter(book => book.status !== "inactive").map(book => book.category).filter(Boolean))];
@@ -5581,6 +5574,9 @@
       });
     })();
   </script>
+<script>
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#verifyTelegram');if(!a)return;e.preventDefault();e.stopPropagation();var m=document.getElementById('ceVerifyMsg');if(m){m.textContent='Thank you. Your order is saved and waiting for approval. Once we confirm your payment, your book unlocks in the Library on this device, and we will also message you on the WhatsApp number you gave.';m.classList.remove('hidden');}a.setAttribute('aria-disabled','true');a.style.opacity='.6';a.textContent='Payment submitted';},true);
+</script>
 </body>
 </html>
 
