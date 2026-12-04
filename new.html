@@ -1878,20 +1878,6 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 
     
         <section id="ceDeskTrust" class="mx-auto max-w-7xl px-4 pb-2 pt-4 sm:px-6 lg:px-8" aria-label="Why Crazy E-Book">
-      <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Why Crazy E-Book</p>
-      <div class="ce-stats" aria-label="Store numbers">
-        <div class="ce-stat"><b><span id="ceEbookCount" data-ce-count="231" data-ce-from="0">231</span></b><span>ebooks</span></div>
-        <div class="ce-stat"><b>&#8377;<span data-ce-count="9" data-ce-from="0">9</span></b><span>starting price</span></div>
-        <div class="ce-stat"><b>&#8377;<span data-ce-count="0" data-ce-from="9">0</span></b><span>free sample PDF</span></div>
-      </div>
-      <div class="ce-dt-grid">
-        <div class="ce-dt-card"><b>Free sample PDF</b><span>Read a sample of every book before you buy.</span></div>
-        <div class="ce-dt-card"><b>Instant download</b><span>Your book link arrives right after payment.</span></div>
-        <div class="ce-dt-card"><b>From just &#8377;9</b><span>Student-friendly prices, Winter Sale 20% off.</span></div>
-        <a class="ce-dt-card" href="https://ig.me/m/crazyebooks.official" target="_blank" rel="noopener"><b>Need help? Instagram</b><span>Message us @crazyebooks.official.</span></a>
-      </div>
-    </section>
-    <section id="featuredBook" class="mx-auto max-w-7xl px-4 pb-2 pt-2 sm:px-6 lg:px-8" aria-label="Featured book">
 <div id="ceSeries" aria-label="One book from every collection">
   <div class="cs-stage">
     <div class="cs-set" id="csFan">
@@ -1911,6 +1897,20 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     <button type="button" class="cs-cta" id="csCta">Browse all books</button>
   </div>
 </div>
+      <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Why Crazy E-Book</p>
+      <div class="ce-stats" aria-label="Store numbers">
+        <div class="ce-stat"><b><span id="ceEbookCount" data-ce-count="231" data-ce-from="0">231</span></b><span>ebooks</span></div>
+        <div class="ce-stat"><b>&#8377;<span data-ce-count="9" data-ce-from="0">9</span></b><span>starting price</span></div>
+        <div class="ce-stat"><b>&#8377;<span data-ce-count="0" data-ce-from="9">0</span></b><span>free sample PDF</span></div>
+      </div>
+      <div class="ce-dt-grid">
+        <div class="ce-dt-card"><b>Free sample PDF</b><span>Read a sample of every book before you buy.</span></div>
+        <div class="ce-dt-card"><b>Instant download</b><span>Your book link arrives right after payment.</span></div>
+        <div class="ce-dt-card"><b>From just &#8377;9</b><span>Student-friendly prices, Winter Sale 20% off.</span></div>
+        <a class="ce-dt-card" href="https://ig.me/m/crazyebooks.official" target="_blank" rel="noopener"><b>Need help? Instagram</b><span>Message us @crazyebooks.official.</span></a>
+      </div>
+    </section>
+    <section id="featuredBook" class="mx-auto max-w-7xl px-4 pb-2 pt-2 sm:px-6 lg:px-8" aria-label="Featured book">
 <script>
 (function(){
   var root=document.getElementById('ceSeries'); if(!root) return;
@@ -9463,6 +9463,8 @@ html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopp
   #ceDeskTrust .ce-stat{padding:10px 4px}
   #ceDeskTrust .ce-stat b{font-size:22px}
   #ceDeskTrust .ce-dt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #ceDeskTrust .ce-dt-card{min-width:0;overflow:hidden}
+  #ceDeskTrust .ce-dt-card b,#ceDeskTrust .ce-dt-card span{overflow-wrap:anywhere;word-break:break-word}
   #ceDeskTrust .ce-dt-card{padding:.8rem .85rem;border-radius:14px}
   #ceDeskTrust .ce-dt-card b{font-size:.9rem}
   #ceDeskTrust .ce-dt-card span{font-size:.76rem}
