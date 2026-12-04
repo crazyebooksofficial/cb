@@ -37,6 +37,7 @@
 </header>
 <main id="m"><div class="msg" id="st"><div class="spin"></div>Loading sample</div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="spg/index.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
@@ -52,6 +53,19 @@
     st.innerHTML = 'The sample could not be shown here.' + (driveView ? '<br><br><a class="btn pri" href="' + driveView + '">Open the sample</a>' : '');
     if (!st.parentNode) m.appendChild(st);
   }
+  function showPages(pages) {
+    st.remove();
+    pages.forEach(function (b, i) {
+      var im = document.createElement("img");
+      im.className = "pg";
+      im.src = "data:image/webp;base64," + b;
+      im.alt = "Sample page " + (i + 1);
+      if (i > 0) im.loading = "lazy";
+      m.appendChild(im);
+    });
+    var e = document.createElement("div"); e.className = "end"; e.textContent = "End of the free sample."; m.appendChild(e);
+  }
+  function runPdf() {
   var src = id ? "https://drive.usercontent.google.com/download?id=" + id + "&export=download&confirm=t"
             : (/^samples\/[A-Za-z0-9_.\-]+\.pdf$/.test(rel) ? rel : "");
   if (!src || !window.pdfjsLib) { fail(); return; }
@@ -82,6 +96,19 @@
       var e = document.createElement("div"); e.className = "end"; e.textContent = "End of the free sample."; m.appendChild(e);
     });
   }).catch(function () { fail(); });
+  }
+  if (id && window.__SPGI && window.__SPGI[id]) {
+    var sc = document.createElement("script");
+    sc.src = "spg/" + window.__SPGI[id];
+    sc.onload = function () {
+      var pages = window.__SPG && window.__SPG[id];
+      if (pages && pages.length) { showPages(pages); } else { runPdf(); }
+    };
+    sc.onerror = function () { runPdf(); };
+    document.head.appendChild(sc);
+  } else {
+    runPdf();
+  }
 })();
 </script>
 </body>
