@@ -7292,7 +7292,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 <script>
 /* v142: accent color, button shape, card style, animations, background pattern, tap size */
 (function(){
-  var G=[['ceAccentOptions','acc','ce-accent-v1','accent'],['ceBtnOptions','btn','ce-btnshape-v1','btnShape'],['ceCardOptions','card','ce-cardstyle-v1','cardStyle'],['ceAnimOptions','anim','ce-anim-v1','anim'],['cePatOptions','pat','ce-pattern-v1','pattern'],['ceTapOptions','tap','ce-tap-v1','tap'],['ceDensityOptions','den','ce-density-v1','density'],['ceGlassOptions','gls','ce-glass-v1','glass'],['ceLineOptions','lin','ce-line-v1','line']];
+  var G=[['ceAccentOptions','acc','ce-accent-v1','accent'],['ceBtnOptions','btn','ce-btnshape-v1','btnShape'],['ceCardOptions','card','ce-cardstyle-v1','cardStyle'],['ceAnimOptions','anim','ce-anim-v1','anim'],['cePatOptions','pat','ce-pattern-v1','pattern'],['ceDensityOptions','den','ce-density-v1','density'],['ceGlassOptions','gls','ce-glass-v1','glass'],['ceLineOptions','lin','ce-line-v1','line']];
   function g(k){try{return localStorage.getItem(k)||'default';}catch(e){return 'default';}}
   G.forEach(function(r){
     var box=document.getElementById(r[0]); var ds=document.documentElement.dataset;
@@ -8048,8 +8048,7 @@ var GROUPS=[
  ['Sound and touch',[
   ['Tap sound','sw','ceSoundToggle',function(){var b=$('ceSoundToggle');return b&&b.getAttribute('aria-pressed')==='true';}],
   ['Sound style','snd','ceSoundStyles','data-snd'],
-  ['Volume','range','ceSoundVol','ceSoundVolVal'],
-  ['Tap size','tap','ceTapOptions','data-tap']]]
+  ['Volume','range','ceSoundVol','ceSoundVolVal']]]
 ];
 var PANELS=['ceUiPanel','ceColorsPanel','ceFontPanel','ceTextPanel','ceShapePanel','ceNavPanel','ceMotionPanel','ceSoundPanel','ceTouchPanel'];
 var list=null,sheet=null,rows=[];
@@ -9120,6 +9119,7 @@ html body #ceSearchWishBtn svg{width:19px !important;height:19px !important}}
 }
 @media (max-width:639.5px) and (prefers-reduced-motion:reduce){#bookDetailsModal .shop-modal-panel{animation:none}}
 </style>
+<script>/* tap size setting removed: any saved value silently falls back to standard */try{localStorage.removeItem("ce-tap-v1");delete document.documentElement.dataset.tap;}catch(e){}</script>
 </body>
 </html>
 
