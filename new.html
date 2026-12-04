@@ -7884,7 +7884,7 @@ html[data-line="relaxed"] body,html[data-line="relaxed"] p,html[data-line="relax
 #ceHeroArt img:nth-child(4){left:305px;transform:rotate(10deg);bottom:2px}
 }
 </style>
-<script id="ce-heroart-v180">(function(){var box=document.getElementById('ceHeroArt');if(!box)return;var n=0,t=setInterval(function(){n++;var src=[].slice.call(document.querySelectorAll('#csFan img')).map(function(i){return i.currentSrc||i.src;}).filter(Boolean);var seen={};src=src.filter(function(u){if(seen[u])return false;seen[u]=1;return true;});if(src.length>=8||n>40){clearInterval(t);if(src.length<4)return;[1,4,7,10].forEach(function(k){var u=src[Math.min(k,src.length-1)];var im=new Image();im.alt='';im.decoding='async';im.src=u;box.appendChild(im);im.onload=function(){im.classList.add('in');};});}},500);})();</script>
+<script id="ce-heroart-v180">(function(){var box=document.getElementById('ceHeroArt');if(!box)return;var n=0,t=setInterval(function(){n++;var src=[].slice.call(document.querySelectorAll('#csFan img')).map(function(i){return i.currentSrc||i.src;}).filter(Boolean);var seen={};src=src.filter(function(u){if(seen[u])return false;seen[u]=1;return true;});if(src.length>=8||n>40){clearInterval(t);if(src.length<4)return;var idx=src.map(function(_,i){return i;});for(var a=idx.length-1;a>0;a--){var b=Math.floor(Math.random()*(a+1));var tmp=idx[a];idx[a]=idx[b];idx[b]=tmp;}idx.slice(0,4).forEach(function(k){var u=src[k];var im=new Image();im.alt='';im.decoding='async';im.src=u;box.appendChild(im);im.onload=function(){im.classList.add('in');};});}},500);})();</script>
 <style id="ce-compact-v181">
 @media (max-width:639px){
 #ceSeries .cs-stage{aspect-ratio:1.6/1 !important}
@@ -9363,6 +9363,17 @@ html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopp
 #ceHeroArt img:nth-child(2){left:105px;transform:rotate(-3deg);z-index:2;bottom:14px;width:124px}
 #ceHeroArt img:nth-child(3){left:215px;transform:rotate(4deg);z-index:1;bottom:8px}
 #ceHeroArt img:nth-child(4){left:305px;transform:rotate(10deg);bottom:2px}
+}
+</style>
+<style id="ceTrustPhone">/* v267 (Akki): "Why Crazy E-Book" stat cards on phone Home too, same content as PC, adapted to phone width */
+@media (max-width:899px){
+  #ceDeskTrust:not(.hidden){display:block}
+  #ceDeskTrust .ce-stat{padding:10px 4px}
+  #ceDeskTrust .ce-stat b{font-size:22px}
+  #ceDeskTrust .ce-dt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #ceDeskTrust .ce-dt-card{padding:.8rem .85rem;border-radius:14px}
+  #ceDeskTrust .ce-dt-card b{font-size:.9rem}
+  #ceDeskTrust .ce-dt-card span{font-size:.76rem}
 }
 </style>
 </body>
