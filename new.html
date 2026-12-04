@@ -1900,6 +1900,12 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     <button type="button" class="cs-cta" id="csCta">Browse all books</button>
   </div>
 </div>
+<div id="ceReferHome" aria-label="Refer a friend">
+  <div class="rh-kicker">Refer a friend</div>
+  <h2 class="rh-title">Refer a friend and get Rs 10 off</h2>
+  <p class="rh-sub">Your friend gets Rs 10 off too. Send a request and the team applies it for you both.</p>
+  <button type="button" class="rh-cta" id="ceReferHomeBtn">Claim the refer offer</button>
+</div>
 <script>
 (function(){
   var root=document.getElementById('ceSeries'); if(!root) return;
@@ -8528,7 +8534,7 @@ html[data-theme="dark"] .ce-oe-btn{border-color:#fff}
     var o=e.target.closest&&e.target.closest('[data-ce-oc-open]');
     if(o){ try{ openBookDetails(o.getAttribute('data-ce-oc-open')); }catch(x){} return; }
     if(e.target.closest&&e.target.closest('#ceComboMore')){ expanded=!expanded; render(); return; }
-    if(e.target.closest&&e.target.closest('#ceReferBtn')){ if(typeof window.ceBotAsk==='function') window.ceBotAsk('I want to claim the refer offer'); }
+    if(e.target.closest&&e.target.closest('#ceReferBtn,#ceReferHomeBtn')){ if(typeof window.ceBotAsk==='function') window.ceBotAsk('I want to claim the refer offer'); }
   });
   var tries=0, iv=setInterval(function(){ tries++; if(render()||tries>40) clearInterval(iv); },1000);
 })();
@@ -9143,6 +9149,19 @@ html body #cartWin > .ce-pane-card > div:first-child,html body #libraryWin > .ce
 html body #cartWin #cartTopBar,html body #libraryWin .ce-lib-tabs{margin-top:0 !important}
 html body #bundleSection > div{border:0 !important;background:transparent !important;box-shadow:none !important;border-radius:0 !important;padding:0 !important}
 html body #bundleRow{padding:2px 14px 8px !important;scroll-padding:0 14px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)}
+</style>
+<style id="ceReferHomeCss">/* v249: Refer a friend box on Home, same mint card style as the collection shelf */
+#ceReferHome{margin:0 0 18px;border-radius:26px;padding:18px 16px 20px;overflow:hidden;position:relative;text-align:center;border:1px solid rgba(var(--ac-rgb),.4);background:radial-gradient(120% 70% at 50% 0%,rgba(20,216,196,.22),transparent 65%),linear-gradient(180deg,#E8F6F8,#D2ECF0);box-shadow:0 10px 26px rgba(44,109,116,.16);max-width:100%}
+html[data-theme="dark"] #ceReferHome{background:radial-gradient(120% 70% at 50% 0%,rgba(31,165,179,.30),transparent 65%),linear-gradient(180deg,#141B45,#0C1230);border-color:rgba(255,255,255,.14);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#ceReferHome .rh-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#0a7d74}
+html[data-theme="dark"] #ceReferHome .rh-kicker{color:#7FE3EE}
+#ceReferHome .rh-title{margin:2px 0 0;font-size:1.25rem;line-height:1.2;font-weight:900;color:#0F2A30}
+html[data-theme="dark"] #ceReferHome .rh-title{color:#F1F7F8}
+#ceReferHome .rh-sub{margin:4px auto 12px;max-width:34ch;font-size:.82rem;line-height:1.35;color:#3B5359}
+html[data-theme="dark"] #ceReferHome .rh-sub{color:#BFD0D2}
+#ceReferHome .rh-cta{min-height:44px;padding:8px 20px;border-radius:14px;border:2px solid #0E1B3D;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%);color:#06262B;font-weight:900;font-size:.9rem;cursor:pointer}
+html[data-theme="dark"] #ceReferHome .rh-cta{border-color:#fff}
+@media (min-width:640px){#ceReferHome .rh-title{font-size:1.9rem}#ceReferHome .rh-sub{font-size:1rem;max-width:48ch}}
 </style>
 </body>
 </html>
