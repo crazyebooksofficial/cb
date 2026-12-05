@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1226">
+<title>Read | Crazy E-Book</title>
+<style>
+:root{--bg:#0a1226;--bar:#101a35;--ink:#eaf1ff;--mut:#9fb0d0;--ac:#8fd3e8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bar);border-bottom:1px solid rgba(255,255,255,.08)}
+header .t{flex:1;min-width:0;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .t small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--ink);border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;min-height:40px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#07203a}
+iframe{flex:1;width:100%;border:0;background:#fff}
+.msg{padding:42px 20px;text-align:center;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<a class="btn" id="back" href="new.html" aria-label="Back to the store">Back</a>
+<div class="t"><span id="ttl">Your book</span><small>Crazy E-Book</small></div>
+<a class="btn pri" id="dl" href="#" target="_blank" rel="noopener noreferrer">Download</a>
+</header>
+<iframe id="f" title="Book" allow="autoplay" referrerpolicy="no-referrer"></iframe>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var id=(q.get("id")||"").replace(/[^A-Za-z0-9_-]/g,"");
+  var title=(q.get("n")||"").slice(0,120);
+  if(title){document.getElementById("ttl").textContent=title;document.title=title+" | Crazy E-Book";}
+  var f=document.getElementById("f"),dl=document.getElementById("dl");
+  if(!id){document.body.removeChild(f);dl.style.display="none";var m=document.createElement("div");m.className="msg";m.textContent="This book link is not valid. Please open it from My Library.";document.body.appendChild(m);}
+  else{f.src="https://drive.google.com/file/d/"+id+"/preview";dl.href="https://drive.google.com/uc?export=download&id="+id;}
+  document.getElementById("back").addEventListener("click",function(e){
+    if(window.opener){e.preventDefault();window.close();}
+    else if(history.length>1&&document.referrer&&document.referrer.indexOf(location.origin)===0){e.preventDefault();history.back();}
+  });
+})();
+</script>
+</body>
+</html>
