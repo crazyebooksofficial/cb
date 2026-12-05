@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1226">
+<title>Read | Crazy E-Book</title>
+<style>
+:root{--bg:#0a1226;--bar:#101a35;--ink:#eaf1ff;--mut:#9fb0d0;--ac:#8fd3e8}
+*{box-sizing:border-box}
+html{height:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100%}
+body.frame{height:100%;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bar);border-bottom:1px solid rgba(255,255,255,.08)}
+header .t{flex:1;min-width:0;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .t small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--ink);border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;min-height:40px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#07203a}
+iframe{flex:1;width:100%;border:0;background:#fff}
+body:not(.frame) iframe{display:none}
+main{width:100%;max-width:1000px;margin:0 auto;padding:0 0 28px}
+body.frame main{display:none}
+.pg{display:block;width:100%;background:#fff;aspect-ratio:3/4;position:relative}
+.pg canvas{display:block;width:100%;height:100%}
+.msg{padding:42px 20px;text-align:center;color:var(--mut);font-size:14px;line-height:1.6}
+.spin{width:28px;height:28px;margin:0 auto 14px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--ac);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (min-width:1001px){main{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 20px 60px rgba(0,0,0,.45)}}
+</style>
+</head>
+<body class="frame">
+<header>
+<a class="btn" id="back" href="new.html" aria-label="Back to the store">Back</a>
+<div class="t"><span id="ttl">Your book</span><small>Crazy E-Book</small></div>
+<a class="btn pri" id="dl" href="#" target="_blank" rel="noopener noreferrer">Download</a>
+</header>
+<iframe id="f" title="Book" allow="autoplay" referrerpolicy="no-referrer"></iframe>
+<main id="m"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="pdfedit.js"></script>
+<script>
+(function(){
+  /* Public Google Drive API key (restricted to this site and the Drive API). Empty = use Google's viewer. */
+  var KEY="AIzaSyCI-zsRP85UVOi0DjtiCwWBwQ1djDy741g";
+  var q=new URLSearchParams(location.search);
+  var id=(q.get("id")||"").replace(/[^A-Za-z0-9_-]/g,"");
+  var title=(q.get("n")||"").slice(0,120);
+  if(title){document.getElementById("ttl").textContent=title;document.title=title+" | Crazy E-Book";}
+  var f=document.getElementById("f"),dl=document.getElementById("dl"),m=document.getElementById("m");
+  document.getElementById("back").addEventListener("click",function(e){
+    if(window.opener){e.preventDefault();window.close();}
+    else if(history.length>1&&document.referrer&&document.referrer.indexOf(location.origin)===0){e.preventDefault();history.back();}
+  });
+  if(!id){document.body.removeChild(f);dl.style.display="none";document.body.classList.remove("frame");m.innerHTML='<div class="msg">This book link is not valid. Please open it from My Library.</div>';return;}
+  dl.href="https://drive.google.com/uc?export=download&id="+id;
+  function useFrame(){ document.body.classList.add("frame"); if(!f.src) f.src="https://drive.google.com/file/d/"+id+"/preview"; }
+  if(!KEY||!window.pdfjsLib){ useFrame(); return; }
+  document.body.classList.remove("frame");
+  m.innerHTML='<div class="msg" id="st"><div class="spin"></div>Opening your book</div>';
+  var workerUrl="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  fetch(workerUrl).then(function(r){return r.text();}).then(function(t){
+    pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"}));
+    return fetch("https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&key="+encodeURIComponent(KEY));
+  }).then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.arrayBuffer(); })
+  .then(function(buf){ return pdfjsLib.getDocument({data:buf}).promise; })
+  .then(function(pdf){
+    m.innerHTML="";
+    try{ if(window.CEEdit) CEEdit.init({root:m,key:"p:"+id}); }catch(e){}
+    return pdf.getPage(1).then(function(p1){
+      var vp1=p1.getViewport({scale:1}), ratio=vp1.width+"/"+vp1.height, divs=[], busy={};
+      var dpr=Math.min(window.devicePixelRatio||1,2);
+      function render(n,d){
+        if(busy[n]||d.__r) return; busy[n]=1;
+        pdf.getPage(n).then(function(page){
+          var v1=page.getViewport({scale:1}), w=d.clientWidth||m.clientWidth||window.innerWidth;
+          var vp=page.getViewport({scale:(w/v1.width)*dpr});
+          var c=document.createElement("canvas"); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+          d.style.aspectRatio=v1.width+"/"+v1.height;
+          return page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise.then(function(){
+            if(d.__gone){ return; }
+            d.insertBefore(c,d.firstChild); d.__r=c;
+          });
+        }).catch(function(){}).then(function(){ busy[n]=0; });
+      }
+      function drop(d){ if(d.__r){ d.removeChild(d.__r); d.__r=null; } }
+      var io=new IntersectionObserver(function(es){
+        es.forEach(function(e){ var d=e.target,n=+d.dataset.n; d.__gone=!e.isIntersecting; if(e.isIntersecting) render(n,d); else drop(d); });
+      },{rootMargin:"150% 0px 150% 0px"});
+      for(var n=1;n<=pdf.numPages;n++){
+        var d=document.createElement("div"); d.className="pg"; d.dataset.n=n; d.style.aspectRatio=ratio;
+        d.setAttribute("role","img"); d.setAttribute("aria-label","Page "+n);
+        m.appendChild(d); divs.push(d); io.observe(d);
+      }
+    });
+  }).catch(function(){ m.innerHTML=""; useFrame(); });
+})();
+</script>
+</body>
+</html>
