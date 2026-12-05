@@ -18,6 +18,14 @@ header .t{flex:1;min-width:0;font-size:14px;font-weight:800;white-space:nowrap;o
 header .t small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
 .btn{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--ink);border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;min-height:40px}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:#07203a}
+.brand{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
+.brand img{flex:0 0 auto;width:34px;height:34px;border-radius:50%;object-fit:cover}
+.bt{min-width:0;line-height:1.15;font-family:Georgia,"Times New Roman",serif}
+.bt b{display:block;font-size:15px;font-weight:800;letter-spacing:.02em;color:#fff;white-space:nowrap}
+.bt b i{font-style:normal;color:var(--ac)}
+.bt span{display:block;font-size:10px;font-weight:700;color:var(--ac)}
+.bt em{display:block;font-size:9.5px;font-style:normal;font-weight:700;color:#5f8f9c}
+@media (max-width:420px){.btn{padding:8px 11px;font-size:12px}.bt span{font-size:8.5px}.bt b{font-size:13px}.brand img{width:28px;height:28px}}
 iframe{flex:1;width:100%;border:0;background:#fff}
 body:not(.frame) iframe{display:none}
 main{width:100%;max-width:1000px;margin:0 auto;padding:0 0 28px}
@@ -33,13 +41,13 @@ body.frame main{display:none}
 <body class="frame">
 <header>
 <a class="btn" id="back" href="new.html" aria-label="Back to the store">Back</a>
-<div class="t"><span id="ttl">Your book</span><small>Crazy E-Book</small></div>
+<div class="brand" aria-label="Crazy E-Book"><img src="img/logo-crazy-badge.png" alt="" width="34" height="34"><div class="bt"><b>CRAZY <i>E-BOOK</i></b><span>Ebooks for Students - from just ₹9</span><em>by Akki &amp; Aadi</em></div></div><span id="ttl" hidden>Your book</span>
 <a class="btn pri" id="dl" href="#" target="_blank" rel="noopener noreferrer">Download</a>
 </header>
 <iframe id="f" title="Book" allow="autoplay" referrerpolicy="no-referrer"></iframe>
 <main id="m"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="pdfedit.js?v=1"></script>
+<script src="pdfedit.js?v=2"></script>
 <script>
 (function(){
   /* Public Google Drive API key (restricted to this site and the Drive API). Empty = use Google's viewer. */
