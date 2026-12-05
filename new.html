@@ -9541,6 +9541,38 @@ html[data-ui-theme="default"][data-ui-theme="default"][data-ui-theme="default"][
 <style id="ceQrRound">/* v272 (Akki): bigger round-dot UPI QR so it stays crisp and scannable on phone and PC */
 #upiQrDynamic{width:min(280px,100%) !important;min-height:0 !important;padding:0 !important;border:0 !important;background:transparent !important;display:block !important}
 </style>
+<script id="ceAdminBack">
+/* v296 (Akki): inside the admin portal, X / Cancel / Escape go back to the admin home (Books list), never to the public site. X on the admin home itself still closes the portal. */
+(function () {
+  function adminHome() {
+    var modal = document.getElementById("adminModal"), dash = document.getElementById("adminDashboardView");
+    if (!modal || !dash || modal.classList.contains("hidden") || dash.classList.contains("hidden")) return null;
+    return modal;
+  }
+  function scrollTop() { var m = document.getElementById("adminModal"); try { m.scrollTo({ top: 0 }); var p = m.querySelector(".admin-panel"); if (p) p.scrollTop = 0; document.getElementById("adminTabBooks").scrollIntoView({ block: "start" }); } catch (e) {} }
+  /* returns true when it stepped back inside the portal */
+  function stepBack() {
+    if (!adminHome()) return false;
+    var sheet = document.getElementById("adminMoreSheet");
+    if (sheet && !sheet.hidden) { sheet.hidden = true; var m = document.getElementById("adminModal"); m.classList.remove("ce-more-open"); return true; }
+    if (typeof activeAdminEditState !== "undefined" && activeAdminEditState !== null) { resetBookForm(); scrollTop(); return true; }
+    if (typeof activeAdminTab !== "undefined" && activeAdminTab !== "books") { switchAdminTab("books"); scrollTop(); return true; }
+    return false;
+  }
+  window.ceAdminStepBack = stepBack;
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("#closeAdminModal, #cancelBookEditBtn") : null;
+    if (!t) return;
+    if (t.id === "cancelBookEditBtn") { setTimeout(scrollTop, 0); return; }
+    if (stepBack()) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !adminHome()) return;
+    if (["reviewReadModal", "reviewSubmitModal", "buyModal"].some(function (id) { var el = document.getElementById(id); return el && !el.classList.contains("hidden"); })) return;
+    if (stepBack()) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+})();
+</script>
 </body>
 </html>
 
