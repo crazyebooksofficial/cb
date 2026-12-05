@@ -2981,10 +2981,10 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
               </table>
             </div>
 
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <div id="bookFormCard" class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
               <div class="flex items-center justify-between">
                 <h4 id="bookFormHeading" class="font-black">New Book</h4>
-                <button id="cancelBookEditBtn" type="button" class="hidden text-xs font-black text-slate-500 hover:text-slate-900">Cancel</button>
+                <span class="flex items-center gap-2"><button id="cancelBookEditBtn" type="button" class="hidden text-xs font-black text-slate-500 hover:text-slate-900">Cancel</button><button id="ceBookFormX" type="button" class="ce-bf-x" aria-label="Close">&times;</button></span>
               </div>
 
               <form id="bookForm" class="mt-5 space-y-3">
@@ -9572,6 +9572,36 @@ html[data-ui-theme="default"][data-ui-theme="default"][data-ui-theme="default"][
   #adminModal button[type="submit"]{min-height:52px;font-size:15px}
 }
 </style>
+
+<style id="ce-bookwin-css">
+/* Edit Book / New Book open in their own window on top of the admin portal */
+#adminTabBooks .xl\:grid-cols-\[1fr_360px\]{grid-template-columns:minmax(0,1fr) !important}
+#bookFormCard{display:none}
+#bookFormCard.ce-bf-open{display:block;position:fixed;z-index:120;top:3vh;left:50%;transform:translateX(-50%);width:min(680px,94vw);max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;box-shadow:0 0 0 100vmax rgba(8,14,30,.62),0 24px 60px rgba(0,0,0,.45)}
+#bookFormCard .ce-bf-x{display:none;width:40px;height:40px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:26px;line-height:1;font-weight:700;cursor:pointer;align-items:center;justify-content:center}
+#bookFormCard.ce-bf-open .ce-bf-x{display:inline-flex}
+#bookFormCard.ce-bf-open #cancelBookEditBtn{display:inline-block !important;min-height:40px}
+html[data-theme="dark"] #bookFormCard.ce-bf-open{background:#0f172a}
+</style>
+<script id="ce-bookwin-js">
+(function(){
+  function st(){ try{ return activeAdminEditState; }catch(e){ return null; } }
+  function sync(){
+    var c=document.getElementById('bookFormCard'); if(!c) return;
+    var open=st()!==null, was=c.classList.contains('ce-bf-open');
+    if(open===was) return;
+    c.classList.toggle('ce-bf-open',open);
+    if(open){ c.scrollTop=0; }
+  }
+  document.addEventListener('click',function(){ setTimeout(sync,0); setTimeout(sync,120); },true);
+  document.addEventListener('keydown',function(){ setTimeout(sync,0); },true);
+  document.addEventListener('click',function(e){
+    var x=e.target.closest&&e.target.closest('#ceBookFormX'); if(!x) return;
+    e.preventDefault(); try{ resetBookForm(); }catch(err){} sync();
+  });
+  setInterval(sync,250);
+})();
+</script>
 <script id="ceAdminBack">
 /* v296 (Akki): inside the admin portal, X / Cancel / Escape go back to the admin home (Books list), never to the public site. X on the admin home itself still closes the portal. */
 (function () {
