@@ -23,15 +23,27 @@
     ".ce-tick svg{display:block;width:100%;height:100%}" +
     ".ce-tx{transform:none;min-width:2ch;font:600 calc(var(--w,300px)*.026)/1.15 system-ui,sans-serif;white-space:pre-wrap;outline:1px dashed rgba(26,86,219,.55);padding:1px 3px;border-radius:3px;background:rgba(255,255,255,.35)}" +
     ".ce-tx:focus{outline:2px solid #1a56db;background:rgba(255,255,255,.7)}" +
-    "#ceEditBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:60;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:94vw;padding:8px;border-radius:20px;background:rgba(16,26,53,.96);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.4);line-height:1.2}" +
-    "#ceEditBar button{min-height:40px;min-width:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#eaf1ff;font:800 13px system-ui,sans-serif;cursor:pointer}" +
+    "#ceEditBar{position:fixed;left:0;right:0;bottom:0;transform:none;max-width:none;width:100%;z-index:60;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom));border-radius:14px 14px 0 0;background:rgba(16,26,53,.97);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -6px 20px rgba(0,0,0,.35);line-height:1.2;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}" +
+    "#ceEditBar::-webkit-scrollbar{display:none}" +
+    "#ceEditBar button{flex:0 0 auto;min-height:36px;min-width:36px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#eaf1ff;font:800 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
     "#ceEditBar button[aria-pressed=true]{background:#8fd3e8;border-color:#8fd3e8;color:#07203a}" +
-    "#ceEditBar .ce-dot{min-width:30px;width:30px;height:30px;min-height:30px;padding:0;border-width:3px}" +
+    "#ceEditBar .ce-dot{min-width:26px;width:26px;height:26px;min-height:26px;padding:0;border-width:3px}" +
     "#ceEditBar .ce-dot[aria-pressed=true]{border-color:#fff;background:currentColor}" +
     "#ceEditBar[data-open=false] .ce-tools{display:none}" +
-    "#ceEditBar .ce-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}" +
-    "#ceEditBar[data-open=false]{padding:6px}" +
-    "#ceEditBar[data-open=false] #ceEditToggle{background:#8fd3e8;border-color:#8fd3e8;color:#07203a}";
+    "#ceEditBar .ce-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}" +
+    "#ceEditBar[data-open=false] #ceEditToggle{background:#8fd3e8;border-color:#8fd3e8;color:#07203a}" +
+    "#ceGrip{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:28px;min-height:36px;color:#9fb0d0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}" +
+    "#ceEditBar[data-open=false][data-dock=bottom],#ceEditBar[data-open=false][data-dock=top]{justify-content:center}" +
+    "#ceEditBar[data-dock=top]{top:var(--hh,0px);bottom:auto;border-radius:0 0 14px 14px;border-top:0;border-bottom:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.35);padding-bottom:6px}" +
+    "#ceEditBar[data-dock=left],#ceEditBar[data-dock=right]{top:var(--hh,0px);bottom:0;width:76px;flex-direction:column;align-items:stretch;overflow-x:hidden;overflow-y:auto;padding:8px 6px;padding-bottom:8px;touch-action:pan-y}" +
+    "#ceEditBar[data-dock=right]{left:auto;right:0;border-radius:14px 0 0 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);box-shadow:-6px 0 20px rgba(0,0,0,.35)}" +
+    "#ceEditBar[data-dock=left]{right:auto;left:0;border-radius:0 14px 14px 0;border-top:0;border-right:1px solid rgba(255,255,255,.14);box-shadow:6px 0 20px rgba(0,0,0,.35)}" +
+    "#ceEditBar[data-dock=left] .ce-tools,#ceEditBar[data-dock=right] .ce-tools{flex-direction:column;align-items:stretch;width:100%}" +
+    "#ceEditBar[data-dock=left] button,#ceEditBar[data-dock=right] button{width:100%;padding:0 4px;font-size:11px}" +
+    "#ceEditBar[data-dock=left] .ce-dot,#ceEditBar[data-dock=right] .ce-dot{width:26px;align-self:center;padding:0}" +
+    "#ceEditBar[data-dock=left] #ceGrip,#ceEditBar[data-dock=right] #ceGrip{width:100%}" +
+    "#ceEditBar[data-open=false][data-dock=left],#ceEditBar[data-open=false][data-dock=right]{top:50%;bottom:auto;height:auto;transform:translateY(-50%);overflow:visible}" +
+    "#ceEditBar.ce-drag{left:var(--dx,0px);top:var(--dy,0px);right:auto;bottom:auto;width:auto;height:auto;transform:none;border-radius:14px;opacity:.92;border:1px solid rgba(255,255,255,.3)}";
   document.head.appendChild(css);
 
   var TICK = function (c) { return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.8l5.6 5.6L20.5 6.2"/></svg>'; };
@@ -201,7 +213,7 @@
 
   function buildBar() {
     bar = document.createElement("div"); bar.id = "ceEditBar"; bar.setAttribute("data-open", "false");
-    var h = '<button type="button" id="ceEditToggle" aria-expanded="false">Mark up</button><div class="ce-tools">' +
+    var h = '<span id="ceGrip" role="button" aria-label="Move toolbar" title="Drag to move"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></span><button type="button" id="ceEditToggle" aria-expanded="false">Mark up</button><div class="ce-tools">' +
       '<button type="button" data-tool="none" aria-pressed="true">Scroll</button>' +
       '<button type="button" data-tool="tick" aria-pressed="false">Tick</button>' +
       '<button type="button" data-tool="pen" aria-pressed="false">Pen</button>' +
@@ -217,7 +229,7 @@
       if (b.id === "ceEditToggle") {
         var open = bar.getAttribute("data-open") !== "true";
         bar.setAttribute("data-open", open ? "true" : "false"); b.setAttribute("aria-expanded", open ? "true" : "false");
-        b.textContent = open ? "Done" : "Mark up";
+        b.textContent = open ? "Done" : "Mark up"; setTimeout(function () { bar.scrollLeft = 0; bar.scrollTop = 0; }, 0);
         if (!open) setTool("none");
         return;
       }
@@ -226,7 +238,39 @@
       if (b.id === "ceUndo") undo();
       if (b.id === "ceClear") clearAll();
     });
-    var rootEl = document.querySelector("main"); if (rootEl) rootEl.style.paddingBottom = "90px";
+    var KEY_D = "ceBarDock", saved = null;
+    try { saved = localStorage.getItem(KEY_D); } catch (e) {}
+    if (!/^(left|right|top|bottom)$/.test(saved || "")) saved = null;
+    function defDock() { return window.innerWidth > window.innerHeight ? "right" : "bottom"; }
+    function setDock(d) {
+      bar.setAttribute("data-dock", d);
+      var hd = document.querySelector("header"); bar.style.setProperty("--hh", (hd ? hd.offsetHeight : 0) + "px");
+      var rt = document.querySelector("main");
+      if (rt) { rt.style.paddingBottom = d === "bottom" ? "64px" : "28px"; rt.style.paddingTop = d === "top" ? "56px" : "0"; rt.style.paddingLeft = d === "left" ? "84px" : "0"; rt.style.paddingRight = d === "right" ? "84px" : "0"; }
+    }
+    setDock(saved || defDock());
+    window.addEventListener("resize", function () { if (!saved) setDock(defDock()); });
+    var grip = document.getElementById("ceGrip"), drag = null;
+    grip.addEventListener("pointerdown", function (e) {
+      var r = bar.getBoundingClientRect(); drag = { ox: e.clientX - r.left, oy: e.clientY - r.top };
+      try { grip.setPointerCapture(e.pointerId); } catch (x) {}
+      bar.classList.add("ce-drag"); bar.style.setProperty("--dx", r.left + "px"); bar.style.setProperty("--dy", r.top + "px"); e.preventDefault();
+    });
+    grip.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      bar.style.setProperty("--dx", Math.max(0, Math.min(window.innerWidth - 40, e.clientX - drag.ox)) + "px");
+      bar.style.setProperty("--dy", Math.max(0, Math.min(window.innerHeight - 40, e.clientY - drag.oy)) + "px");
+    });
+    function endDrag(e) {
+      if (!drag) return; drag = null;
+      var W = window.innerWidth, H = window.innerHeight, x = e.clientX, y = e.clientY;
+      var dist = { left: x / W, right: (W - x) / W, top: y / H, bottom: (H - y) / H }, best = "bottom";
+      Object.keys(dist).forEach(function (k) { if (dist[k] < dist[best]) best = k; });
+      bar.classList.remove("ce-drag"); bar.style.removeProperty("--dx"); bar.style.removeProperty("--dy");
+      saved = best; try { localStorage.setItem(KEY_D, best); } catch (x2) {}
+      setDock(best);
+    }
+    grip.addEventListener("pointerup", endDrag); grip.addEventListener("pointercancel", endDrag);
   }
 
   CE.init = function (opts) {
