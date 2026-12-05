@@ -38,6 +38,7 @@
 <main id="m"><div class="msg" id="st"><div class="spin"></div>Loading sample</div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="spg/index.js"></script>
+<script src="pdfedit.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
@@ -45,6 +46,7 @@
   var rel = q.get("f") || "";
   var title = (q.get("n") || "").slice(0, 120);
   var m = document.getElementById("m"), st = document.getElementById("st");
+  try { if (window.CEEdit) CEEdit.init({ root: m, key: "s:" + (id || rel) }); } catch (e) {}
   if (title) { document.getElementById("ttl").textContent = title; document.title = title + " sample | Crazy E-Book"; }
   var back = document.getElementById("back");
   back.addEventListener("click", function (e) { if (history.length > 1 && document.referrer && document.referrer.indexOf(location.origin) === 0) { e.preventDefault(); history.back(); } else if (window.opener) { e.preventDefault(); window.close(); } });
