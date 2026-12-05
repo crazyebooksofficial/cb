@@ -2964,6 +2964,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
             <button id="newBookBtn" type="button" class="rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">+ New Book</button>
           </div>
 
+          <input id="bookSearchInput" type="search" placeholder="Search books by title, category, code or folder number" autocomplete="off" class="mt-5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base">
           <div class="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
             <div class="admin-table-wrap rounded-2xl border border-slate-200 bg-white">
               <table class="min-w-full text-left text-sm">
@@ -4436,6 +4437,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
     }
 
     document.getElementById("orderSearchInput").addEventListener("input", () => renderPurchases());
+    document.getElementById("bookSearchInput").addEventListener("input", () => renderAdminBooks());
 
     function resetReviewForm() { document.getElementById('reviewForm').reset(); document.getElementById('reviewId').value=''; document.getElementById('reviewVisible').checked=true; }
     async function renderAdminReviews() {
@@ -5493,7 +5495,13 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         return;
       }
 
-      table.innerHTML = STORE.books.map(book => `
+      const bookQ = ((document.getElementById("bookSearchInput") || {}).value || "").trim().toLowerCase();
+      const shownBooks = STORE.books.filter(book => !bookQ || [book.title, book.category, book.bookCode, CE_SERIALS[book.id], book.tag].some(v => String(v || "").toLowerCase().includes(bookQ)));
+      if (!shownBooks.length) {
+        table.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">No books match this search.</td></tr>`;
+        return;
+      }
+      table.innerHTML = shownBooks.map(book => `
         <tr class="border-t border-slate-200 align-top">
           <td class="px-4 py-4">
             <div class="flex min-w-[260px] items-center gap-3">
