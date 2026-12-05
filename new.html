@@ -9602,6 +9602,37 @@ html[data-theme="dark"] #bookFormCard.ce-bf-open{background:#0f172a}
   setInterval(sync,250);
 })();
 </script>
+<script id="ce-adminhist">
+/* Phone Back inside the admin portal: closes the open window/sheet/tab first, then returns to admin home, and only from admin home closes the portal. */
+(function(){
+  var d=0, ignore=0;
+  function el(i){ return document.getElementById(i); }
+  function level(){
+    var m=el('adminModal'); if(!m||m.classList.contains('hidden')) return 0;
+    var sub=false;
+    try{ if(typeof activeAdminEditState!=='undefined'&&activeAdminEditState!==null) sub=true; }catch(e){}
+    try{ if(typeof activeAdminTab!=='undefined'&&activeAdminTab!=='books') sub=true; }catch(e){}
+    var sh=el('adminMoreSheet'); if(sh&&!sh.hidden) sub=true;
+    return sub?2:1;
+  }
+  function sync(){
+    if(ignore) return;
+    var L=level();
+    while(d<L){ try{ history.pushState({ceAdmin:d+1},''); }catch(e){} d++; }
+    if(d>L){ var n=d-L; d=L; ignore=1; try{ history.go(-n); }catch(e){ ignore=0; } setTimeout(function(){ ignore=0; },400); }
+  }
+  window.addEventListener('popstate',function(){
+    if(ignore){ ignore=0; return; }
+    if(d<=0) return;
+    d--;
+    if(d>=1){ var ok=false; try{ ok=window.ceAdminStepBack&&window.ceAdminStepBack(); }catch(e){} if(!ok){ try{ switchAdminTab('books'); }catch(e){} } }
+    else { var x=el('closeAdminModal'); if(x) x.click(); }
+    setTimeout(sync,60);
+  });
+  document.addEventListener('click',function(){ setTimeout(sync,0); setTimeout(sync,150); },true);
+  setInterval(sync,300);
+})();
+</script>
 <script id="ceAdminBack">
 /* v296 (Akki): inside the admin portal, X / Cancel / Escape go back to the admin home (Books list), never to the public site. X on the admin home itself still closes the portal. */
 (function () {
