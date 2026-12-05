@@ -1,6 +1,6 @@
 # Crazy E-Book
 
-Static storefront for Crazy E-Book by Akki. It keeps the existing single-page catalogue, search, categories, previews, book upload, UPI QR, admin login, showcase settings, and private delivery-link storage.
+Static storefront for Crazy E-Book by Akki & Aadi. It keeps the existing single-page catalogue, search, categories, previews, book upload, UPI QR, admin login, showcase settings, and private delivery-link storage.
 
 ## Files
 
