@@ -2022,50 +2022,11 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       </div>
     </section>
 
-    <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals">
-
-      <div class="ce-oe-card">
-        <p class="ce-oe-kick">Combo deals</p>
-        <h2 class="ce-oe-h">Buy together, save more</h2>
-        <p class="ce-oe-p">Add the comic edition with its 30-day plan and the saving is applied at checkout.</p>
-        <div id="ceComboList" class="ce-oc-list"></div>
-        <button id="ceComboMore" type="button" class="ce-oe-more" hidden>Show all combos</button>
-      </div>
-    </section>
-
     <!-- OFFERS CAROUSEL: new Self Improvement books + store promos -->
     <section id="deepOffer" class="deep-promo promo-carousel" aria-label="Offers and new books" aria-roledescription="carousel">
       <div class="promo-viewport" id="promoViewport">
         <div class="promo-track" id="promoTrack">
-          <div class="promo-slide active" role="group" aria-roledescription="slide" aria-label="New self improvement books">
-            <div class="deep-promo-card promo-si-card">
-              <p class="deep-promo-kicker promo-si-kicker">2 new books · Self Improvement</p>
-              <div class="promo-si-books">
-                <article class="promo-si-book">
-                  <h3>Being Alone,<br>Connecting with Yourself</h3>
-                  <div class="promo-si-covers">
-                    <figure><img src="covers/motivational-hi-cover.webp" width="1200" height="1600" loading="lazy" alt="Being Alone, Hindi edition"><figcaption>Hindi</figcaption></figure>
-                    <figure><img src="covers/motivational-en-cover.webp" width="1200" height="1600" loading="lazy" alt="Being Alone, English edition"><figcaption>English</figcaption></figure>
-                  </div>
-                </article>
-                <article class="promo-si-book">
-                  <h3>Not Tomorrow,<br>Today</h3>
-                  <div class="promo-si-covers">
-                    <figure><img src="covers/self-improvement-hi-cover.webp" width="928" height="1238" loading="lazy" alt="Not Tomorrow Today, Hindi edition"><figcaption>Hindi</figcaption></figure>
-                    <figure><img src="covers/self-improvement-en-cover.webp" width="928" height="1238" loading="lazy" alt="Not Tomorrow Today, English edition"><figcaption>English</figcaption></figure>
-                  </div>
-                </article>
-              </div>
-              <div class="deep-promo-row">
-                <span class="promo-si-price">₹49 <small>per language</small></span>
-                <span class="promo-si-price"><del>₹98</del> ₹69 <small>Hindi + English</small></span>
-                <span class="promo-si-save">Save ₹29 per book</span>
-                <a class="deep-promo-btn" id="promoSiCta" href="#books">Explore new books</a>
-              </div>
-              <p class="deep-promo-note">₹69 = both languages of ONE book. Choose on the book card.</p>
-            </div>
-          </div>
-          <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="Free samples">
+          <div class="promo-slide active" role="group" aria-roledescription="slide" aria-label="Free samples">
             <div class="deep-promo-card promo-poster-card">
               <img src="img/promo-sample.webp" width="1080" height="1350" loading="lazy" alt="Poster: Read the book before you buy - free sample PDF with every book">
               <div class="promo-poster-text">
@@ -2113,10 +2074,9 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       <button type="button" class="promo-arrow prev" id="promoPrev" aria-label="Previous offer">‹</button>
       <button type="button" class="promo-arrow next" id="promoNext" aria-label="Next offer">›</button>
       <div class="promo-dots" role="tablist" aria-label="Choose offer slide">
-        <button type="button" class="promo-dot" id="promoDot0" aria-label="Slide 1: New self improvement books" aria-current="true"></button>
-        <button type="button" class="promo-dot" id="promoDot1" aria-label="Slide 2: Free samples" aria-current="false"></button>
-        <button type="button" class="promo-dot" id="promoDot2" aria-label="Slide 3: Hindi and English editions" aria-current="false"></button>
-        <button type="button" class="promo-dot" id="promoDot3" aria-label="Slide 4: Ask assistant help" aria-current="false"></button>
+        <button type="button" class="promo-dot" id="promoDot0" aria-label="Slide 1: Free samples" aria-current="true"></button>
+        <button type="button" class="promo-dot" id="promoDot1" aria-label="Slide 2: Hindi and English editions" aria-current="false"></button>
+        <button type="button" class="promo-dot" id="promoDot2" aria-label="Slide 3: Ask assistant help" aria-current="false"></button>
       </div>
     </section>
     <script>
@@ -2181,6 +2141,17 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         go(0); start();
       })();
     </script>
+
+    <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals">
+
+      <div class="ce-oe-card">
+        <p class="ce-oe-kick">Combo deals</p>
+        <h2 class="ce-oe-h">Buy together, save more</h2>
+        <p class="ce-oe-p">Add the comic edition with its 30-day plan and the saving is applied at checkout.</p>
+        <div id="ceComboList" class="ce-oc-list"></div>
+        <button id="ceComboMore" type="button" class="ce-oe-more" hidden>Show all combos</button>
+      </div>
+    </section>
 
     <!-- =========================================================
          BOOKS / FILTERS
