@@ -2022,7 +2022,18 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
       </div>
     </section>
 
-    <!-- OFFERS CAROUSEL: new Self Improvement books + store promos -->
+    <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals">
+
+      <div class="ce-oe-card">
+        <p class="ce-oe-kick">Combo deals</p>
+        <h2 class="ce-oe-h">Buy together, save more</h2>
+        <p class="ce-oe-p">Add the comic edition with its 30-day plan and the saving is applied at checkout.</p>
+        <div id="ceComboList" class="ce-oc-list"></div>
+        <button id="ceComboMore" type="button" class="ce-oe-more" hidden>Show all combos</button>
+      </div>
+    </section>
+
+    <!-- OFFERS CAROUSEL: store promos -->
     <section id="deepOffer" class="deep-promo promo-carousel" aria-label="Offers and new books" aria-roledescription="carousel">
       <div class="promo-viewport" id="promoViewport">
         <div class="promo-track" id="promoTrack">
@@ -2111,11 +2122,6 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         function stop() { if (timer) { clearInterval(timer); timer = null; } }
         function start() { if (timer || n < 2 || reduce.matches) return; timer = setInterval(function () { if (!document.hidden) go(i + 1); }, 5000); }
         function userGo(k) { stop(); go(k); start(); }
-        var siCta = document.getElementById("promoSiCta");
-        if (siCta) siCta.addEventListener("click", function () {
-          var pill = document.querySelector('.category-btn[data-category="Self Improvement"]');
-          if (pill) pill.click();
-        });
         var askCta = document.getElementById("promoAskCta");
         if (askCta) askCta.addEventListener("click", function () {
           var fab = document.getElementById("cecbFab");
@@ -2141,17 +2147,6 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
         go(0); start();
       })();
     </script>
-
-    <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals">
-
-      <div class="ce-oe-card">
-        <p class="ce-oe-kick">Combo deals</p>
-        <h2 class="ce-oe-h">Buy together, save more</h2>
-        <p class="ce-oe-p">Add the comic edition with its 30-day plan and the saving is applied at checkout.</p>
-        <div id="ceComboList" class="ce-oc-list"></div>
-        <button id="ceComboMore" type="button" class="ce-oe-more" hidden>Show all combos</button>
-      </div>
-    </section>
 
     <!-- =========================================================
          BOOKS / FILTERS
