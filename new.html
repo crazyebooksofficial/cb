@@ -3911,7 +3911,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       if (bookSort === 'featured') { /* Akki: Python 30-Day Plan sits right before C-Programming 30-day plan in Featured order */
         const pi = filtered.findIndex(x => String(x.bookCode || '').toUpperCase() === 'PYTHON00123');
         const ci = filtered.findIndex(x => String(x.bookCode || '').toUpperCase() === 'C_PROGRAMMING-30-DAY-PLAN');
-        if (pi > ci && ci >= 0) { const pb = filtered.splice(pi, 1)[0]; filtered.splice(ci, 0, pb); }
+        if (pi > 0) { const pb = filtered.splice(pi, 1)[0]; filtered.unshift(pb); }
       }
       const grid = document.getElementById('bookGrid');
       const empty = document.getElementById('emptyBooks');
