@@ -9904,6 +9904,101 @@ html[data-theme="dark"] #bookFormCard.ce-bf-open{background:#0f172a}
 }
 </style>
 
+<style id="ce-cardgap-v371">
+/* v371 (Akki, Dec 6): no empty gaps inside Books cards. The fixed two-line reservations on the
+   category pill, title, price row and sale chip are removed; the leveller script below re-adds
+   only the height each visual row actually needs, so cards in the same grid row still line up. */
+html body #bookGrid .book-card .book-card-content .book-category{min-height:0 !important}
+html body #bookGrid .book-card .book-card-content h3{min-height:0 !important}
+html body #bookGrid .book-card .book-card-content .book-price-line{min-height:0 !important}
+html body #bookGrid .book-card .book-card-content .ce-sale-chip{min-height:0 !important}
+</style>
+<script id="ce-cardgap-v371-js">
+/* v371 (Akki, Dec 6): per-row leveller for Books cards. Measures the natural height of the
+   category pill, title, price row and sale chip across the cards of each visual row and sets
+   each element's min-height to that row's maximum, so nothing reserves space it does not use.
+   Runs after every catalogue render, on resize, on theme/density/font switches and when the
+   Books grid becomes visible again. */
+(function () {
+  "use strict";
+  var PARTS = ['.book-category', 'h3', '.book-price-line', '.ce-sale-chip'];
+  var rafId = 0, timerId = 0;
+  function schedule() {
+    if (timerId) return;
+    timerId = setTimeout(function () {
+      timerId = 0;
+      if (rafId) return;
+      rafId = requestAnimationFrame(function () { rafId = 0; try { level(); } catch (e) {} });
+    }, 60);
+  }
+  function rowsOf(cards) {
+    var rows = [], cur = [], top = null, i, t;
+    for (i = 0; i < cards.length; i++) {
+      t = cards[i].offsetTop;
+      if (top === null || Math.abs(t - top) < 4) { cur.push(cards[i]); if (top === null) top = t; }
+      else { rows.push(cur); cur = [cards[i]]; top = t; }
+    }
+    if (cur.length) rows.push(cur);
+    return rows;
+  }
+  function level() {
+    var grid = document.getElementById('bookGrid');
+    if (!grid) return;
+    var scopes = [], i, j, k, c;
+    if (grid.classList.contains('catalog-grid')) scopes.push(grid);
+    else {
+      var rs = grid.querySelectorAll('.category-book-row');
+      for (i = 0; i < rs.length; i++) scopes.push(rs[i]);
+    }
+    var groups = [];
+    for (i = 0; i < scopes.length; i++) {
+      var all = scopes[i].querySelectorAll('.book-card'), cards = [];
+      for (j = 0; j < all.length; j++) if (all[j].parentElement === scopes[i]) cards.push(all[j]);
+      if (!cards.length) continue;
+      var rows = rowsOf(cards);
+      for (j = 0; j < rows.length; j++) {
+        for (k = 0; k < PARTS.length; k++) {
+          var set = [];
+          for (c = 0; c < rows[j].length; c++) {
+            var content = rows[j][c].querySelector('.book-card-content');
+            if (!content) continue;
+            var el = content.querySelector(PARTS[k]);
+            if (el) set.push(el);
+          }
+          if (set.length) groups.push(set);
+        }
+      }
+    }
+    for (i = 0; i < groups.length; i++) for (j = 0; j < groups[i].length; j++) groups[i][j].style.removeProperty('min-height');
+    var maxes = [], heights = [];
+    for (i = 0; i < groups.length; i++) {
+      var m = 0, hs = [];
+      for (j = 0; j < groups[i].length; j++) { var h = groups[i][j].offsetHeight; hs.push(h); if (h > m) m = h; }
+      maxes.push(m); heights.push(hs);
+    }
+    for (i = 0; i < groups.length; i++)
+      for (j = 0; j < groups[i].length; j++)
+        if (heights[i][j] < maxes[i]) groups[i][j].style.setProperty('min-height', maxes[i] + 'px', 'important');
+  }
+  var gridEl = document.getElementById('bookGrid');
+  if (window.MutationObserver && gridEl) {
+    new MutationObserver(schedule).observe(gridEl, { childList: true, subtree: true, characterData: true });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ui-theme', 'data-theme', 'data-font', 'data-density', 'data-site', 'class', 'style'] });
+  }
+  if (window.IntersectionObserver && gridEl) {
+    new IntersectionObserver(function (entries) { if (entries[0] && entries[0].isIntersecting) schedule(); }).observe(gridEl);
+  }
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', schedule);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  schedule();
+  setTimeout(schedule, 800);
+  setTimeout(schedule, 2500);
+})();
+</script>
+
 </body>
 </html>
 
