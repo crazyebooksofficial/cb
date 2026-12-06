@@ -35,6 +35,9 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
 (function(){try{var D={"crazyebook-theme-v1":"light","ce-ui-theme-v1":"sky","ce-accent-v1":"default","ce-font-v1":"serif","ce-nav-style-v1":"pill","ce-text-size-v1":"100","ce-line-v1":"default","ce-corner-v1":"leaf","ce-btnshape-v1":"default","ce-cardstyle-v1":"default","ce-pattern-v1":"zigzag","ce-density-v1":"default","ce-anim-v1":"default","ce-glass-v1":"default","ce-fx-parallax-v1":"1","ce-fx-hover-v1":"1","ce-snow-v1":"1","ce-sound-v1":"1","ce-sound-style-v1":"chime","ce-sound-vol-v1":"90","ce-tap-v1":"default"};
 for(var k in D){if(localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}}catch(e){}})();
 </script>
+<script>/* ce3d: Site 2 (3D book cards) trial - apply the saved Site 1/2 choice before paint. Remove this with the other ce3d blocks to revert. */
+(function(){try{if(localStorage.getItem('ce-site-v1')==='2')document.documentElement.setAttribute('data-site','2');}catch(e){}})();
+</script>
   <meta charset="UTF-8" />
   <meta name="google-site-verification" content="743FaD-BtFGXkc-E1JywPEG13s2vuS8ukwuX1tRU0Rk" />
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
@@ -2658,6 +2661,18 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
         </div>
       </div>
 
+      <!-- ce3d: Site 1 / Site 2 switch (trial). Remove this block with the other ce3d blocks to revert. -->
+      <div class="border-b border-slate-400/20">
+        <button type="button" class="ce-set-row" data-ce-acc="ceSitePanel" aria-expanded="false" aria-controls="ceSitePanel"><span class="ce-icrow"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Site version</span><span class="ce-set-pill" id="ceSiteState">Site 1</span></button>
+        <div id="ceSitePanel" class="ce-set-panel hidden">
+          <div class="mt-1 grid grid-cols-2 gap-2" id="ceSiteOptions">
+            <button type="button" data-site="1" class="ce-uit-opt" aria-pressed="true">Site 1 - Classic (default)</button>
+            <button type="button" data-site="2" class="ce-uit-opt" aria-pressed="false">Site 2 - 3D books</button>
+          </div>
+          <p class="mt-2 text-[11px] leading-4 opacity-60">Site 2 turns book covers into interactive 3D books: tap a book to open it, tap the page for details. Everything else stays the same. Remembered on this browser.</p>
+        </div>
+      </div>
+
       <div class="border-b border-slate-400/20">
         <button type="button" class="ce-set-row" data-ce-acc="ceSoundPanel" aria-expanded="false" aria-controls="ceSoundPanel">
           <span class="ce-icrow"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Sound on tap</span><span id="ceSoundState" class="ce-set-pill">On</span>
@@ -3824,14 +3839,31 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       const editionMode = editionSiblings(book).length > 0;
       const offText = editionMode ? editionOffText(book) : offPctText(book.mrp, book.price);
       const imageUrl = coverUrl(safeHrefOrBlank(book.coverImage));
+      /* ce3d: right-page data for Site 2 (3D books). Inert in Site 1. */
+      const ce3dSel = editionSelectedBooks(book);
+      const ce3dCur = ce3dSel[0] || book;
+      const ce3dTitle = editionMode && ce3dCur.editionTitle ? ce3dCur.editionTitle : ce3dCur.title;
+      const ce3dPick = editionMode ? String(editionPick[book.editionGroup] || editionSiblings(book)[0].id) : '';
       return `
         <article data-details="${escapeHtml(book.id)}" class="book-card group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
           <div class="book-card-cover relative mx-auto w-full max-w-[210px] pt-2">
+            <div class="ce3d"><div class="ce3d-body">
+              <div class="ce3d-page" data-ce3d-page="${escapeHtml(book.id)}">
+                <span class="ce3d-lang" data-ce3d-langbadge>${escapeHtml(ce3dCur.editionLang || 'English')}${editionMode ? ' &bull; 2 editions' : ''}</span>
+                <h3 class="ce3d-title" data-ce3d-title>${escapeHtml(ce3dTitle)}</h3>
+                <p class="ce3d-sum" data-ce3d-sum>${escapeHtml(ce3dCur.summary || book.summary || '')}</p>
+                ${editionMode ? `<div class="ce3d-tog">${editionSiblings(book).map(s => `<button type="button" data-ce3d-lang data-ce3d-group="${escapeHtml(book.editionGroup)}" data-ce3d-val="${escapeHtml(s.id)}" aria-pressed="${String(String(s.id) === ce3dPick)}">${escapeHtml(s.editionLang)}</button>`).join('')}</div>` : ''}
+                <div class="ce3d-price"><b ${editionMode ? `data-edition-price="${escapeHtml(book.id)}"` : ''}>${editionMode ? editionPriceText(book) : money(book.price)}</b>${editionMode ? `<s data-edition-mrp="${escapeHtml(book.id)}">${editionMrpText(book)}</s>` : (Number(book.mrp) > Number(book.price) && Number.isFinite(Number(book.mrp)) ? `<s>${money(book.mrp)}</s>` : '')}</div>
+                <div class="ce3d-tap">Tap page for Sample &amp; Buy &rarr;</div>
+              </div>
+              <div class="ce3d-cover"><div class="ce3d-front">
             <div class="cover-shadow relative aspect-[2/3] overflow-hidden rounded-xl" ${editionSiblings(book).length ? `data-edition-cover="${escapeHtml(book.id)}"` : ''}>
               ${editionSiblings(book).length ? editionCoverInner(book) : imageUrl
                 ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(book.title)} cover" loading="lazy" decoding="async" class="h-full w-full object-cover" />`
                 : `<div class="${escapeHtml(book.coverClass || 'bg-slate-950 text-white')} flex h-full flex-col justify-between p-5"><div class="text-[10px] font-black uppercase tracking-[0.25em] opacity-70">${escapeHtml(book.category)}</div><div><div class="text-3xl font-black tracking-tight">${escapeHtml(book.coverLabel || 'BOOK')}</div><div class="mt-2 max-w-[150px] text-xs font-semibold opacity-75">${escapeHtml(editionSiblings(book).length && book.editionTitle ? book.editionTitle : book.title)}</div></div></div>`}
             </div>
+                  </div><div class="ce3d-inside" aria-hidden="true"><img class="ce3d-logo" src="img/logo-crazy-badge.png" alt="" loading="lazy"><i>tap to close</i></div></div>
+            </div></div>
             ${publicBookTag(book) ? `<span class="absolute -right-1 top-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-black text-slate-700 shadow-md ring-1 ring-slate-200">${escapeHtml(publicBookTag(book))}</span>` : ''}
             <div class="book-detail-reveal"><button type="button" data-details-button="${escapeHtml(book.id)}">View details</button></div>
           </div>
@@ -3922,7 +3954,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       grid.querySelectorAll('.add-cart-btn').forEach(button => button.addEventListener('click', () => addToCart(button.dataset.addCart)));
       grid.querySelectorAll('[data-details-button]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); openBookDetails(button.dataset.detailsButton); }));
       grid.querySelectorAll('.book-card').forEach((card, index) => {
-        card.addEventListener('click', event => { if (!event.target.closest('button,a')) openBookDetails(card.dataset.details); });
+        card.addEventListener('click', event => { if (event.target.closest('button,a')) return; if (document.documentElement.getAttribute('data-site') === '2' && typeof window.ce3dCardTap === 'function') { window.ce3dCardTap(card, event); return; } openBookDetails(card.dataset.details); });
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof card.animate === 'function') card.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 300, delay: Math.min(index * 35, 175), easing: 'cubic-bezier(.2,.8,.2,1)' });
       });
       grid.querySelectorAll('[data-row-scroll]').forEach(button => button.addEventListener('click', () => {
@@ -9706,6 +9738,144 @@ html[data-theme="dark"] #bookFormCard.ce-bf-open{background:#0f172a}
     if (["reviewReadModal", "reviewSubmitModal", "buyModal"].some(function (id) { var el = document.getElementById(id); return el && !el.classList.contains("hidden"); })) return;
     if (stepBack()) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
+})();
+</script>
+
+<!-- ce3d: Site 2 - 3D book cards (trial for Aditya). Full removal: delete this style+script, the "Site version" settings row, the ce3d early-apply script, and the ce3d markup inside renderBookCard. -->
+<style id="ce3d-css">
+  /* Inert in Site 1: the 3D wrappers disappear from layout, card renders exactly as before */
+  html:not([data-site="2"]) .ce3d, html:not([data-site="2"]) .ce3d-body, html:not([data-site="2"]) .ce3d-cover, html:not([data-site="2"]) .ce3d-front { display:contents; }
+  html:not([data-site="2"]) .ce3d-page, html:not([data-site="2"]) .ce3d-inside { display:none !important; }
+
+  html[data-site="2"] #bookGrid .book-card, html[data-site="2"][data-theme] #bookGrid .book-card { position:relative; overflow:visible !important; background:none !important; background-color:transparent !important; border-color:transparent !important; box-shadow:none !important; transition:opacity .25s ease; }
+  html[data-site="2"] .book-card.ce3d-open { z-index:30; }
+  html[data-site="2"] .ce3d { position:relative; perspective:1200px; transition:transform .8s cubic-bezier(.4,0,.2,1); transform:translateX(var(--ce3d-shift,0px)); }
+  html[data-site="2"] .ce3d-body { position:relative; width:100%; aspect-ratio:2/3; transform-style:preserve-3d; }
+  html[data-site="2"] .ce3d-page { position:absolute; inset:0; border-radius:3px 8px 8px 3px; background:#fcf9f2; color:#2b2418; padding:14px 12px 12px 18px; display:flex; flex-direction:column; gap:6px; cursor:pointer; box-shadow:0 10px 24px rgba(15,23,42,.22); overflow:hidden; text-align:left; }
+  html[data-site="2"][data-theme="dark"] .ce3d-page { background:#1e242b; color:#eef2f6; }
+  html[data-site="2"] .ce3d-page::after { content:""; position:absolute; left:0; top:0; bottom:0; width:16px; background:linear-gradient(90deg,rgba(0,0,0,.20),rgba(0,0,0,0)); pointer-events:none; }
+  html[data-site="2"] .ce3d-body::before { content:""; position:absolute; top:3px; bottom:3px; right:-7px; width:9px; border-radius:0 4px 4px 0; background:repeating-linear-gradient(90deg,#fcf9f2 0 1px,rgba(0,0,0,.18) 1px 2px); box-shadow:1px 2px 5px rgba(0,0,0,.25); transform:translateZ(-2px); }
+  html[data-site="2"][data-theme="dark"] .ce3d-body::before { background:repeating-linear-gradient(90deg,#2b343e 0 1px,rgba(0,0,0,.5) 1px 2px); }
+  .ce3d-lang { align-self:flex-start; font-size:9px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; padding:3px 7px; border-radius:99px; background:#fbbf24; color:#3b2a00; }
+  .ce3d-title { font-size:13.5px; line-height:1.2; font-weight:900; margin:2px 0 0; overflow-wrap:anywhere; }
+  .ce3d-sum { font-size:10.5px; line-height:1.4; color:#7a6f5c; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; margin:0; }
+  html[data-site="2"][data-theme="dark"] .ce3d-sum { color:#9fb0c0; }
+  .ce3d-tog { display:flex; gap:4px; }
+  .ce3d-tog button { flex:1; border:1px solid currentColor; background:transparent; color:inherit; border-radius:99px; font-size:9.5px; font-weight:800; padding:4px 0; cursor:pointer; opacity:.75; }
+  .ce3d-tog button[aria-pressed="true"] { background:#fbbf24; border-color:#fbbf24; color:#3b2a00; opacity:1; }
+  .ce3d-price { margin-top:auto; display:flex; align-items:baseline; gap:6px; }
+  .ce3d-price b { font-size:20px; font-weight:900; }
+  .ce3d-price s { font-size:11px; opacity:.55; }
+  .ce3d-tap { font-size:9.5px; font-weight:800; color:#3b2a00; background:#fbbf24; border-radius:8px; padding:6px 8px; text-align:center; line-height:1.25; }
+  html[data-site="2"] .ce3d-cover { position:absolute; inset:0; transform-origin:left center; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.4,0,.2,1); border-radius:3px 8px 8px 3px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  html[data-site="2"] .book-card.ce3d-open .ce3d-cover { transform:rotateY(-160deg); }
+  html[data-site="2"] .ce3d-front, html[data-site="2"] .ce3d-inside { position:absolute; inset:0; border-radius:3px 8px 8px 3px; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; }
+  html[data-site="2"] .ce3d-front { box-shadow:0 12px 26px rgba(15,23,42,.28); }
+  html[data-site="2"] .ce3d-front .cover-shadow { height:100%; aspect-ratio:auto; border-radius:3px 8px 8px 3px; }
+  html[data-site="2"] .ce3d-front::after { content:""; position:absolute; left:0; top:0; bottom:0; width:15px; background:linear-gradient(90deg,rgba(0,0,0,.45) 0,rgba(0,0,0,.12) 40%,rgba(255,255,255,.14) 62%,rgba(0,0,0,.10) 78%,rgba(0,0,0,0) 100%); pointer-events:none; z-index:2; }
+  html[data-site="2"] .ce3d-inside { transform:rotateY(180deg); background:#fcf9f2; box-shadow:inset -10px 0 18px rgba(0,0,0,.10); }
+  html[data-site="2"][data-theme="dark"] .ce3d-inside { background:#1e242b; }
+  .ce3d-logo { position:absolute; left:50%; top:50%; width:64%; transform:translate(-50%,-50%); filter:drop-shadow(0 6px 16px rgba(0,0,0,.25)); }
+  html[data-site="2"] .ce3d-inside i { position:absolute; left:12px; right:12px; bottom:14px; text-align:center; font-style:normal; font-size:9px; font-weight:800; color:#7a6f5c; }
+  html[data-site="2"][data-theme="dark"] .ce3d-inside i { color:#9fb0c0; }
+  /* caption: title + price only, centered; the rest stays in the DOM (hidden) so the edition/cart logic keeps working */
+  html[data-site="2"] .book-card-content { margin-top:12px; text-align:center; transition:opacity .25s ease; }
+  html[data-site="2"] .book-card-content .book-category,
+  html[data-site="2"] .book-card-content .ce-sale-chip,
+  html[data-site="2"] .book-card-content .ce-edpick,
+  html[data-site="2"] .book-card-content .book-actions,
+  html[data-site="2"] .book-card-content .buy-btn { display:none !important; }
+  html[data-site="2"] .book-card-content h3 { font-size:14px; margin-top:0; }
+  html[data-site="2"] .book-card-content .book-price-line { display:flex; justify-content:center; align-items:baseline; gap:6px; }
+  html[data-site="2"] .book-detail-reveal { display:none !important; }
+  /* focus the open book: dim neighbours, hide captions */
+  html[data-site="2"][data-ce3d-hasopen="1"] .book-card:not(.ce3d-open) { opacity:.45 !important; }
+  html[data-site="2"][data-ce3d-hasopen="1"] .book-card-content { opacity:0 !important; }
+  /* site Motion & Effects setting drives the flip */
+  html[data-site="2"][data-anim="snappy"] .ce3d, html[data-site="2"][data-anim="snappy"] .ce3d-cover { transition-duration:.38s; transition-timing-function:cubic-bezier(.2,.9,.3,1); }
+  html[data-site="2"][data-anim="bouncy"] .ce3d, html[data-site="2"][data-anim="bouncy"] .ce3d-cover { transition-duration:.9s; transition-timing-function:cubic-bezier(.34,1.56,.64,1); }
+  html[data-site="2"][data-anim="slow"] .ce3d, html[data-site="2"][data-anim="slow"] .ce3d-cover { transition-duration:1.3s; }
+  html[data-site="2"][data-anim="off"] .ce3d, html[data-site="2"][data-anim="off"] .ce3d-cover { transition:none; }
+</style>
+<script id="ce3d-js">
+/* ce3d: Site 2 - 3D book cards (trial). */
+(function(){
+  var KEY='ce-site-v1';
+  var openCard=null;
+  function setHasOpen(on){ var h=document.documentElement; if(on) h.setAttribute('data-ce3d-hasopen','1'); else h.removeAttribute('data-ce3d-hasopen'); }
+  function closeAll(){ document.querySelectorAll('.book-card.ce3d-open').forEach(function(c){ c.classList.remove('ce3d-open'); c.style.removeProperty('--ce3d-shift'); }); openCard=null; setHasOpen(false); }
+  function reduced(){ return document.documentElement.getAttribute('data-anim')==='off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function center(card){
+    var body=card.querySelector('.ce3d-body'); if(!body) return;
+    card.style.setProperty('--ce3d-shift','0px');
+    var vw=document.documentElement.clientWidth, r=body.getBoundingClientRect(), w=r.width, pad=14;
+    var spreadL=r.left-w*1.1, spreadR=r.left+w;
+    var shift=vw/2-(spreadL+spreadR)/2;
+    if(vw>700) shift=Math.max(0,pad-spreadL);
+    shift=Math.min(shift,vw-pad-spreadR); shift=Math.max(shift,pad-spreadL);
+    if(vw>700&&spreadL>=pad) shift=0;
+    card.style.setProperty('--ce3d-shift',Math.round(shift)+'px');
+  }
+  function refreshPage(card){
+    var page=card.querySelector('[data-ce3d-page]'); if(!page) return;
+    var book=STORE.books.find(function(b){ return String(b.id)===String(page.getAttribute('data-ce3d-page')); }); if(!book) return;
+    var sel=(typeof editionSelectedBooks==='function'?editionSelectedBooks(book):[book]);
+    var cur=sel[0]||book;
+    var multi=(typeof editionSiblings==='function'?editionSiblings(book):[]).length>0;
+    var t=page.querySelector('[data-ce3d-title]'); if(t) t.textContent=(multi&&cur.editionTitle)?cur.editionTitle:cur.title;
+    var s=page.querySelector('[data-ce3d-sum]'); if(s) s.textContent=cur.summary||book.summary||'';
+    var l=page.querySelector('[data-ce3d-langbadge]'); if(l) l.textContent=(cur.editionLang||'English')+(multi?' • 2 editions':'');
+    page.querySelectorAll('[data-ce3d-lang]').forEach(function(b){
+      b.setAttribute('aria-pressed', String(sel.length===1 && String(sel[0].id)===String(b.getAttribute('data-ce3d-val'))));
+    });
+  }
+  function openBookCard(card){
+    closeAll();
+    card.classList.add('ce3d-open');
+    openCard=card; setHasOpen(true);
+    refreshPage(card);
+    center(card);
+  }
+  window.ce3dCardTap=function(card,event){
+    var id=card.getAttribute('data-details');
+    if(!card.classList.contains('ce3d-open')){
+      if(reduced()){ openBookDetails(id); return; }
+      openBookCard(card); return;
+    }
+    if(event.target.closest('.ce3d-page')){ openBookDetails(id); return; }
+    card.classList.remove('ce3d-open'); card.style.removeProperty('--ce3d-shift'); openCard=null; setHasOpen(false);
+  };
+  document.addEventListener('click',function(e){
+    var lang=e.target.closest?e.target.closest('[data-ce3d-lang]'):null;
+    if(lang){
+      e.stopPropagation();
+      if(typeof applyEditionPick==='function') applyEditionPick(lang.getAttribute('data-ce3d-group'),lang.getAttribute('data-ce3d-val'));
+      var c=lang.closest('.book-card'); if(c) refreshPage(c);
+      return;
+    }
+    if(e.target.closest && e.target.closest('.ce-edpick-opt')){
+      setTimeout(function(){ document.querySelectorAll('.book-card.ce3d-open').forEach(refreshPage); },0);
+    }
+    if(!openCard) return;
+    if(e.target.closest && e.target.closest('.book-card.ce3d-open')) return;
+    closeAll();
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeAll(); });
+  window.addEventListener('resize',function(){ if(openCard) center(openCard); });
+  /* Settings: Site 1 / Site 2 switch */
+  function paint(){
+    var on=false; try{ on=localStorage.getItem(KEY)==='2'; }catch(e){}
+    var h=document.documentElement;
+    if(on) h.setAttribute('data-site','2'); else h.removeAttribute('data-site');
+    var st=document.getElementById('ceSiteState'); if(st) st.textContent=on?'Site 2':'Site 1';
+    var box=document.getElementById('ceSiteOptions');
+    if(box) box.querySelectorAll('[data-site]').forEach(function(b){ b.setAttribute('aria-pressed', String((b.getAttribute('data-site')==='2')===on)); });
+  }
+  var box=document.getElementById('ceSiteOptions');
+  if(box) box.querySelectorAll('[data-site]').forEach(function(b){
+    b.addEventListener('click',function(){ closeAll(); try{ localStorage.setItem(KEY,b.getAttribute('data-site')); }catch(e){} paint(); });
+  });
+  paint();
 })();
 </script>
 </body>
