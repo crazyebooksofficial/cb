@@ -3862,7 +3862,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
                 ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(book.title)} cover" loading="lazy" decoding="async" class="h-full w-full object-cover" />`
                 : `<div class="${escapeHtml(book.coverClass || 'bg-slate-950 text-white')} flex h-full flex-col justify-between p-5"><div class="text-[10px] font-black uppercase tracking-[0.25em] opacity-70">${escapeHtml(book.category)}</div><div><div class="text-3xl font-black tracking-tight">${escapeHtml(book.coverLabel || 'BOOK')}</div><div class="mt-2 max-w-[150px] text-xs font-semibold opacity-75">${escapeHtml(editionSiblings(book).length && book.editionTitle ? book.editionTitle : book.title)}</div></div></div>`}
             </div>
-                  </div><div class="ce3d-inside" aria-hidden="true"><img class="ce3d-logo" src="img/logo-crazy-badge.png" alt="" loading="lazy"><i>tap to close</i></div></div>
+                  </div><div class="ce3d-inside" aria-hidden="true"><img class="ce3d-logo" src="img/logo-crazy-badge.png" alt=""><i>tap to close</i></div></div>
             </div></div>
             ${publicBookTag(book) ? `<span class="absolute -right-1 top-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-black text-slate-700 shadow-md ring-1 ring-slate-200">${escapeHtml(publicBookTag(book))}</span>` : ''}
             <div class="book-detail-reveal"><button type="button" data-details-button="${escapeHtml(book.id)}">View details</button></div>
@@ -9775,7 +9775,8 @@ html[data-theme="dark"] #bookFormCard.ce-bf-open{background:#0f172a}
   html[data-site="2"] .ce3d-front::after { content:""; position:absolute; left:0; top:0; bottom:0; width:15px; background:linear-gradient(90deg,rgba(0,0,0,.45) 0,rgba(0,0,0,.12) 40%,rgba(255,255,255,.14) 62%,rgba(0,0,0,.10) 78%,rgba(0,0,0,0) 100%); pointer-events:none; z-index:2; }
   html[data-site="2"] .ce3d-inside { transform:rotateY(180deg); background:#fcf9f2; box-shadow:inset -10px 0 18px rgba(0,0,0,.10); }
   html[data-site="2"][data-theme="dark"] .ce3d-inside { background:#1e242b; }
-  .ce3d-logo { position:absolute; left:50%; top:50%; width:64%; transform:translate(-50%,-50%); filter:drop-shadow(0 6px 16px rgba(0,0,0,.25)); }
+  html[data-site="2"] .ce3d-inside { display:flex !important; align-items:center; justify-content:center; }
+  html[data-site="2"] .ce3d-inside .ce3d-logo { position:static !important; transform:none !important; left:auto; top:auto; width:64%; max-width:64%; height:auto; aspect-ratio:1/1; object-fit:contain; flex:none; margin:0; filter:drop-shadow(0 6px 16px rgba(0,0,0,.25)); }
   html[data-site="2"] .ce3d-inside i { position:absolute; left:12px; right:12px; bottom:14px; text-align:center; font-style:normal; font-size:9px; font-weight:800; color:#7a6f5c; }
   html[data-site="2"][data-theme="dark"] .ce3d-inside i { color:#9fb0c0; }
   /* caption: title + price only, centered; the rest stays in the DOM (hidden) so the edition/cart logic keeps working */
