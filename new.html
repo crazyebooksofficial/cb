@@ -3873,7 +3873,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
             <div class="book-price-line mt-2">${offText ? `<span class="ce-off-pct"${editionMode ? ` data-edition-off="${escapeHtml(book.id)}"` : ''}>${offText}</span>` : (editionMode ? `<span class="ce-off-pct" data-edition-off="${escapeHtml(book.id)}" hidden></span>` : '')}<span class="ce-price-now"><span class="book-price text-xl font-black text-slate-950" ${editionSiblings(book).length ? `data-edition-price="${escapeHtml(book.id)}"` : ''}>${editionSiblings(book).length ? editionPriceText(book) : money(book.price)}</span>${editionSiblings(book).length ? `<span class="book-mrp" data-edition-mrp="${escapeHtml(book.id)}">${editionMrpText(book)}</span>` : (Number(book.mrp) > Number(book.price) && Number.isFinite(Number(book.mrp)) ? `<span class="book-mrp" aria-label="MRP ${money(book.mrp)}">${money(book.mrp)}</span>` : '')}</span></div>
             ${saleChipHtml(book)}${editionPickerHtml(book)}
             <div class="book-actions mt-3 grid grid-cols-2 gap-2">
-              ${editionSiblings(book).length ? `<div data-edition-sample="${escapeHtml(book.id)}">${editionSampleInner(book, false)}</div>` : sample ? `<a href="${escapeHtml(sample)}" target="_blank" rel="noopener noreferrer" class="sample-btn rounded-xl border border-amber-400 px-2 py-2.5 text-center text-xs font-extrabold leading-tight text-amber-700 transition hover:border-amber-500 hover:bg-amber-50">Free<br>Sample</a>` : `<button type="button" disabled title="Sample unavailable for this book" aria-label="Sample unavailable for ${escapeHtml(book.title)}" class="sample-btn cursor-not-allowed rounded-xl border border-slate-300 px-2 py-2.5 text-xs font-extrabold text-slate-400 opacity-60">No sample</button>`}
+              ${editionSiblings(book).length ? `<div data-edition-sample="${escapeHtml(book.id)}">${editionSampleInner(book, false)}</div>` : sample ? `<a href="${escapeHtml(sample)}" target="_blank" rel="noopener noreferrer" class="sample-btn rounded-xl border border-amber-400 px-2 py-2.5 text-center text-xs font-extrabold leading-tight text-amber-700 transition hover:border-amber-500 hover:bg-amber-50">Free <br>Sample</a>` : `<button type="button" disabled title="Sample unavailable for this book" aria-label="Sample unavailable for ${escapeHtml(book.title)}" class="sample-btn cursor-not-allowed rounded-xl border border-slate-300 px-2 py-2.5 text-xs font-extrabold text-slate-400 opacity-60">No sample</button>`}
               <button type="button" data-add-cart="${escapeHtml(book.id)}" aria-label="Add ${escapeHtml(book.title)} to cart" class="add-cart-btn rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-2.5 text-[10px] font-extrabold text-indigo-800">+ Add to Cart</button>
             </div>
             <button type="button" data-buy="${escapeHtml(book.id)}" class="buy-btn mt-2 w-full rounded-xl bg-amber-400 px-3 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300">${book.free ? 'Get Free' : 'Buy Now'}</button>
@@ -8717,6 +8717,21 @@ html[data-theme="dark"] #ceAeCancel{background:#1e293b;color:#e2e8f0}
   #bookGrid .book-card .book-actions:has([data-edition-sample] > .grid) .add-cart-btn{grid-column:1 / -1}
   #bookGrid .category-book-row{row-gap:12px !important;align-items:start !important;align-content:start !important}
   #bookGrid .book-card .buy-btn{min-height:36px !important;padding:6px 10px !important;margin-top:6px !important;font-size:12px !important}
+}
+</style>
+
+<style id="ce-mobgrid-v210">
+/* v210 (Aditya, Dec 6): mobile Books grid. Smaller gap between the two cards, wider white card, Free Sample / Add to Cart on one line.
+   To undo: delete this style block. */
+@media(max-width:640px){
+  #bookGrid.catalog-grid{column-gap:6px !important;margin-left:-8px !important;margin-right:-8px !important}
+  #bookGrid .book-card{padding:8px !important}
+  #bookGrid .book-card .book-actions > .sample-btn br{display:none}
+  #bookGrid .book-card .book-actions{gap:5px !important;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) !important}
+  #bookGrid .book-card .book-actions button,#bookGrid .book-card .book-actions a,#bookGrid .book-card .book-actions .sample-btn,#bookGrid .book-card .book-actions .add-cart-btn{white-space:nowrap !important;padding:3px 2px !important;font-size:10px !important;letter-spacing:0 !important}
+}
+@media(max-width:340px){
+  #bookGrid .book-card .book-actions button,#bookGrid .book-card .book-actions a,#bookGrid .book-card .book-actions .sample-btn,#bookGrid .book-card .book-actions .add-cart-btn{font-size:9px !important}
 }
 </style>
 
