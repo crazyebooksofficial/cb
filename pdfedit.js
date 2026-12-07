@@ -135,7 +135,7 @@
     tool = t;
     pages.forEach(function (p) {
       p.ov.classList.toggle("on", t !== "none");
-      p.ov.style.touchAction = (t === "pen" || t === "hl") ? "none" : "pan-y pinch-zoom";
+      p.ov.style.touchAction = "pan-y pinch-zoom";
     });
     if (bar) [].forEach.call(bar.querySelectorAll("[data-tool]"), function (b) { b.setAttribute("aria-pressed", b.dataset.tool === t ? "true" : "false"); });
   }
@@ -177,7 +177,9 @@
       items(p.n).push(s); hist.push({ n: p.n, it: s }); save(); redraw(p);
     }
     p.ov.addEventListener("pointerup", end);
-    p.ov.addEventListener("pointercancel", end);
+    p.ov.addEventListener("pointercancel", function () { if (cur) { cur = null; redraw(p); } });
+    p.ov.addEventListener("touchstart", function (e) { if (e.touches.length > 1 && cur) { cur = null; redraw(p); } }, { passive: true });
+    p.ov.addEventListener("touchmove", function (e) { if (cur && e.touches.length === 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 
     p.ov.addEventListener("click", function (e) {
       if (tool === "pen" || tool === "hl" || tool === "none") return;
@@ -291,6 +293,14 @@
       if (rt) { rt.style.paddingBottom = d === "bottom" ? "40px" : "28px"; rt.style.paddingTop = d === "top" ? "36px" : "0"; rt.style.paddingLeft = d === "left" ? "52px" : "0"; rt.style.paddingRight = d === "right" ? "52px" : "0"; }
     }
     setDock(saved || defDock());
+    try {
+      var tip = document.createElement("div"); tip.id = "ceTip"; tip.textContent = "Tip: markup toolbar is open. One finger draws, two fingers scroll or zoom.";
+      tip.style.cssText = "position:fixed;left:50%;top:calc(var(--hh,56px) + 8px);transform:translateX(-50%);max-width:80vw;padding:6px 10px;border-radius:10px;background:rgba(16,26,53,.92);color:#eaf1ff;font:600 11px/1.3 system-ui,sans-serif;z-index:70;pointer-events:none;opacity:0;transition:opacity .4s;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3)";
+      document.body.appendChild(tip);
+      setTimeout(function () { tip.style.opacity = "1"; }, 600);
+      setTimeout(function () { tip.style.opacity = "0"; }, 5600);
+      setTimeout(function () { tip.remove(); }, 6200);
+    } catch (e) {}
     window.addEventListener("resize", function () { if (!saved) setDock(defDock()); });
     var grip = document.getElementById("ceGrip"), drag = null;
     grip.addEventListener("pointerdown", function (e) {
