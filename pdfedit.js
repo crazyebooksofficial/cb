@@ -47,7 +47,19 @@
     "#ceEditBar[data-dock=left] .ce-dot,#ceEditBar[data-dock=right] .ce-dot{width:26px;align-self:center;padding:0}" +
     "#ceEditBar[data-dock=left] #ceGrip,#ceEditBar[data-dock=right] #ceGrip{width:100%}" +
     "#ceEditBar[data-open=false][data-dock=left],#ceEditBar[data-open=false][data-dock=right]{top:50%;bottom:auto;height:auto;transform:translateY(-50%);overflow:visible}" +
-    "#ceEditBar.ce-drag{left:var(--dx,0px);top:var(--dy,0px);right:auto;bottom:auto;width:auto;height:auto;transform:none;border-radius:14px;opacity:.92;border:1px solid rgba(255,255,255,.3)}";
+    "#ceEditBar.ce-drag{left:var(--dx,0px);top:var(--dy,0px);right:auto;bottom:auto;width:auto;height:auto;transform:none;border-radius:14px;opacity:.92;border:1px solid rgba(255,255,255,.3)}" +
+    "#ceEditBar button{min-height:24px;padding:0 6px;font-size:9px;font-weight:700;letter-spacing:0}" +
+    "#ceEditBar{gap:2px;padding:3px 4px}#ceEditBar .ce-tools{gap:3px;flex:0 1 auto;justify-content:center}" +
+    "#ceGrip{width:14px;min-height:22px}" +
+    "#ceSwatch{width:26px;min-height:24px}#ceSwatch i{width:14px;height:14px;border-width:2px}" +
+    "#ceEditBar[data-dock=bottom],#ceEditBar[data-dock=top]{left:50%;right:auto;width:auto;max-width:calc(100vw - 8px);transform:translateX(-50%);border-radius:12px 12px 0 0;padding-bottom:max(3px,env(safe-area-inset-bottom))}" +
+    "#ceEditBar[data-dock=top]{border-radius:0 0 12px 12px;padding-bottom:3px}" +
+    "#ceEditBar[data-dock=left],#ceEditBar[data-dock=right]{top:calc(var(--hh,0px) + 6px);bottom:auto;width:46px;max-height:calc(100vh - var(--hh,0px) - 12px);padding:3px;gap:2px;border-radius:0 10px 10px 0}" +
+    "#ceEditBar[data-dock=right]{border-radius:10px 0 0 10px}" +
+    "#ceEditBar[data-dock=left] .ce-tools,#ceEditBar[data-dock=right] .ce-tools{gap:3px}" +
+    "#ceEditBar[data-dock=left] button,#ceEditBar[data-dock=right] button{width:100%;min-height:22px;padding:0 2px;font-size:9px}" +
+    "#ceEditBar[data-dock=left] #ceSwatch,#ceEditBar[data-dock=right] #ceSwatch{width:100%}" +
+    "#ceEditBar.ce-drag{width:auto;transform:none}";
   document.head.appendChild(css);
 
   var TICK = function (c) { return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.8l5.6 5.6L20.5 6.2"/></svg>'; };
@@ -276,7 +288,7 @@
       bar.setAttribute("data-dock", d);
       var hd = document.querySelector("header"); bar.style.setProperty("--hh", (hd ? hd.offsetHeight : 0) + "px");
       var rt = document.querySelector("main");
-      if (rt) { rt.style.paddingBottom = d === "bottom" ? "64px" : "28px"; rt.style.paddingTop = d === "top" ? "56px" : "0"; rt.style.paddingLeft = d === "left" ? "84px" : "0"; rt.style.paddingRight = d === "right" ? "84px" : "0"; }
+      if (rt) { rt.style.paddingBottom = d === "bottom" ? "40px" : "28px"; rt.style.paddingTop = d === "top" ? "36px" : "0"; rt.style.paddingLeft = d === "left" ? "52px" : "0"; rt.style.paddingRight = d === "right" ? "52px" : "0"; }
     }
     setDock(saved || defDock());
     window.addEventListener("resize", function () { if (!saved) setDock(defDock()); });
