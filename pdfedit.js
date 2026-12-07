@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var CE = window.CEEdit = {};
-  var COLORS = ["#d93025", "#1a56db", "#111111"];
+  var COLORS = ["#d93025", "#f57c00", "#fbc02d", "#1e9e4a", "#1a56db", "#7b3fe4", "#e91e8c", "#111111", "#ffffff"];
   var HL = "rgba(255,214,0,.42)";
   var sizeK = 1; try { var _k = parseFloat(localStorage.getItem("ceSizeK")); if (_k >= 0.5 && _k <= 3) sizeK = _k; } catch (e) {}
   var tool = "none", color = COLORS[0], key = "", data = {}, hist = [], pages = [], root = null, bar = null, count = 0;
@@ -29,7 +29,7 @@
     "#ceEditBar button{flex:0 0 auto;min-height:30px;min-width:0;padding:0 4px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#eaf1ff;font:800 10px system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
     "#ceEditBar{gap:3px;padding:5px 4px;overflow:visible}#ceEditBar .ce-tools{gap:3px;flex:1 1 auto;min-width:0;justify-content:space-between}" +
     "#ceSwatch{flex:0 0 auto!important;width:30px;padding:0!important;display:flex;align-items:center;justify-content:center;-webkit-touch-callout:none}#ceSwatch i{display:block;width:18px;height:18px;border-radius:50%;background:currentColor;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}" +
-    "#cePop{position:absolute;bottom:calc(100% + 8px);right:8px;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(16,26,53,.98);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.4);color:#eaf1ff;font:700 12px system-ui,sans-serif;z-index:61}#cePop[hidden]{display:none}#cePop .ce-cs{display:flex;gap:10px}#cePop .ce-sz{display:flex;align-items:center;gap:10px}#cePop input{width:140px}" +
+    "#cePop{position:fixed;left:0;top:0;max-width:calc(100vw - 16px);display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(16,26,53,.98);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.4);color:#eaf1ff;font:700 12px system-ui,sans-serif;z-index:61}#cePop[hidden]{display:none}#cePop .ce-cs{display:flex;flex-wrap:wrap;gap:10px;max-width:210px}#cePop .ce-dot{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border-width:0!important;background:currentColor!important;box-shadow:0 0 0 1px rgba(128,128,128,.55);outline:0}#cePop .ce-dot[aria-pressed=true]{outline:3px solid #3aa0ff;outline-offset:2px}#cePop .ce-sz{display:flex;align-items:center;gap:10px}#cePop input{width:140px}" +
     "#ceEditBar button[aria-pressed=true]{background:#8fd3e8;border-color:#8fd3e8;color:#07203a}" +
     "#ceEditBar .ce-dot{min-width:26px;width:26px;height:26px;min-height:26px;padding:0;border-width:3px}" +
     "#ceEditBar .ce-dot[aria-pressed=true]{border-color:#fff;background:currentColor}" +
@@ -233,7 +233,18 @@
       rg.value = sizeK;
       COLORS.forEach(function (c, i) { var b = document.createElement("button"); b.type = "button"; b.className = "ce-dot"; b.setAttribute("data-color", c); b.setAttribute("aria-label", "Colour " + (i + 1)); b.setAttribute("aria-pressed", i === 0 ? "true" : "false"); b.style.color = c; b.style.borderColor = c; cs.appendChild(b); });
       function hide() { pop.hidden = true; shown = false; }
-      function show() { pop.hidden = false; shown = true; }
+      function place() {
+        var r = sw.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, dock = bar.getAttribute("data-dock");
+        pop.style.left = "0px"; pop.style.top = "0px"; pop.style.right = "auto"; pop.style.bottom = "auto";
+        var pw = pop.offsetWidth, ph = pop.offsetHeight, x, y;
+        if (dock === "left") { x = r.right + 10; y = r.top + r.height / 2 - ph / 2; }
+        else if (dock === "right") { x = r.left - pw - 10; y = r.top + r.height / 2 - ph / 2; }
+        else if (dock === "top") { x = r.left + r.width / 2 - pw / 2; y = r.bottom + 10; }
+        else { x = r.left + r.width / 2 - pw / 2; y = r.top - ph - 10; }
+        x = Math.max(8, Math.min(W - pw - 8, x)); y = Math.max(8, Math.min(H - ph - 8, y));
+        pop.style.left = x + "px"; pop.style.top = y + "px";
+      }
+      function show() { pop.hidden = false; shown = true; place(); }
       sw.addEventListener("pointerdown", function (e) { shown = shown; lp = setTimeout(function () { lp = 0; pop.hidden ? show() : hide(); sw.__lp = 1; }, 450); });
       function cancel() { if (lp) { clearTimeout(lp); lp = 0; } }
       sw.addEventListener("pointerup", cancel); sw.addEventListener("pointerleave", cancel); sw.addEventListener("pointercancel", cancel);
