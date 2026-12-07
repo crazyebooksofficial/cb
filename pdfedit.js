@@ -26,7 +26,7 @@
     ".ce-tx:focus{outline:2px solid #1a56db;background:rgba(255,255,255,.7)}" +
     "#ceEditBar{position:fixed;left:0;right:0;bottom:0;transform:none;max-width:none;width:100%;z-index:60;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom));border-radius:14px 14px 0 0;background:rgba(16,26,53,.97);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -6px 20px rgba(0,0,0,.35);line-height:1.2;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}" +
     "#ceEditBar::-webkit-scrollbar{display:none}" +
-    "#ceEditBar button{flex:0 0 auto;min-height:30px;min-width:0;padding:0 5px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#eaf1ff;font:800 10px system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
+    "#ceEditBar button{flex:0 0 auto;min-height:30px;min-width:0;padding:0 4px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#eaf1ff;font:800 10px system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
     "#ceEditBar{gap:3px;padding:5px 4px;overflow:visible}#ceEditBar .ce-tools{gap:3px;flex:1 1 auto;min-width:0;justify-content:space-between}" +
     "#ceSwatch{flex:0 0 auto!important;width:30px;padding:0!important;display:flex;align-items:center;justify-content:center;-webkit-touch-callout:none}#ceSwatch i{display:block;width:18px;height:18px;border-radius:50%;background:currentColor;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}" +
     "#cePop{position:absolute;bottom:calc(100% + 8px);right:8px;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(16,26,53,.98);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.4);color:#eaf1ff;font:700 12px system-ui,sans-serif;z-index:61}#cePop[hidden]{display:none}#cePop .ce-cs{display:flex;gap:10px}#cePop .ce-sz{display:flex;align-items:center;gap:10px}#cePop input{width:140px}" +
@@ -36,7 +36,7 @@
     "#ceEditBar[data-open=false] .ce-tools{display:none}" +
     "#ceEditBar .ce-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}" +
     "#ceEditBar[data-open=false] #ceEditToggle{background:#8fd3e8;border-color:#8fd3e8;color:#07203a}" +
-    "#ceGrip{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:20px;min-height:36px;color:#9fb0d0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}" +
+    "#ceGrip{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:16px;min-height:36px;color:#9fb0d0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}" +
     "#ceEditBar[data-open=false][data-dock=bottom],#ceEditBar[data-open=false][data-dock=top]{justify-content:center}" +
     "#ceEditBar[data-dock=top]{top:var(--hh,0px);bottom:auto;border-radius:0 0 14px 14px;border-top:0;border-bottom:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.35);padding-bottom:6px}" +
     "#ceEditBar[data-dock=left],#ceEditBar[data-dock=right]{top:var(--hh,0px);bottom:0;width:76px;flex-direction:column;align-items:stretch;overflow-x:hidden;overflow-y:auto;padding:8px 6px;padding-bottom:8px;touch-action:pan-y}" +
