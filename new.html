@@ -4187,6 +4187,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       if (!whatsapp && !telegram) { errorBox.textContent = "Please provide either your WhatsApp number or Telegram username."; errorBox.classList.remove("hidden"); return; }
       if (!STORE.upiId) { errorBox.textContent = "Saved payment details are unavailable. Please refresh or contact support."; errorBox.classList.remove("hidden"); return; }
       if ((Array.isArray(reviewKeys) && reviewKeys.length > 300) || (Array.isArray(checkoutCartKeys) && checkoutCartKeys.length > 300)) { errorBox.textContent = "Max 300 books per order. Please split into two orders."; errorBox.classList.remove("hidden"); return; }
+      if (document.getElementById("createPurchaseBtn").disabled || (Date.now() - (window.__ceLastSubmit || 0)) < 2500) return; window.__ceLastSubmit = Date.now();
       const button = document.getElementById("createPurchaseBtn"); button.disabled = true; button.textContent = "Creating order…";
       let purchaseSaved = false;
       let couponPriceMismatch = false;
