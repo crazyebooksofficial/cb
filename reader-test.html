@@ -45,6 +45,15 @@ html,body,header,header *,#ceEditBar,#ceEditBar *{-webkit-tap-highlight-color:tr
 #sl .th{position:absolute;right:8px;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:var(--bar);border:1px solid var(--bl);box-shadow:0 2px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;cursor:grab}
 #sl .th svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #sl .pl{position:absolute;right:56px;margin-top:-16px;height:32px;padding:0 14px;border-radius:999px;background:var(--pill);color:var(--ink);border:1px solid var(--bl);font-size:13px;font-weight:800;display:flex;align-items:center;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+html[data-theme=light] #ceEditBar{background:rgba(255,255,255,.98);border-top-color:var(--ln);box-shadow:0 -6px 20px rgba(10,18,38,.14)}
+html[data-theme=light] #ceEditBar button{border-color:var(--bl);color:var(--ink)}
+html[data-theme=light] #ceEditBar button[aria-pressed=true],html[data-theme=light] #ceEditBar[data-open=false] #ceEditToggle{background:var(--ac);border-color:var(--ac);color:#fff}
+html[data-theme=light] #ceEditBar .ce-dot[aria-pressed=true]{border-color:#14203d;background:currentColor}
+html[data-theme=light] #ceGrip{color:var(--mut)}
+html[data-theme=light] #ceEditBar[data-dock=top]{border-bottom-color:var(--ln);box-shadow:0 6px 20px rgba(10,18,38,.14)}
+html[data-theme=light] #ceEditBar[data-dock=right]{border-left-color:var(--ln);box-shadow:-6px 0 20px rgba(10,18,38,.14)}
+html[data-theme=light] #ceEditBar[data-dock=left]{border-right-color:var(--ln);box-shadow:6px 0 20px rgba(10,18,38,.14)}
+html[data-theme=light] #ceEditBar.ce-drag{border-color:var(--bl)}
 </style>
 </head>
 <body class="frame">
