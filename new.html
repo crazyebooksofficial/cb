@@ -43,6 +43,7 @@ for(var k in D){if(localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description" content="Original student ebooks by Akki &amp; Aadi: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
   <meta property="og:title" content="Crazy E-Book | Student ebooks from ₹9: coding, comics and self-improvement" />
   <meta property="og:description" content="Original student ebooks by Akki &amp; Aadi: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
@@ -3398,7 +3399,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 
     async function initializeSupabase() {
       if (SUPABASE_URL.includes("YOUR_PROJECT_REF") || SUPABASE_ANON_KEY.includes("YOUR_SUPABASE") || ADMIN_EMAIL.includes("YOUR_OWNER_EMAIL")) return;
-      const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+      const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.120.0");
       supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
       supabaseReady = true;
       const { data: sessionData } = await supabase.auth.getSession();
