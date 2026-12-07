@@ -5,6 +5,7 @@
   var CE = window.CEEdit = {};
   var COLORS = ["#d93025", "#1a56db", "#111111"];
   var HL = "rgba(255,214,0,.42)";
+  var sizeK = 1; try { var _k = parseFloat(localStorage.getItem("ceSizeK")); if (_k >= 0.5 && _k <= 3) sizeK = _k; } catch (e) {}
   var tool = "none", color = COLORS[0], key = "", data = {}, hist = [], pages = [], root = null, bar = null, count = 0;
 
   function load() { try { data = JSON.parse(localStorage.getItem("ceedit:" + key) || "{}") || {}; } catch (e) { data = {}; } }
@@ -25,7 +26,10 @@
     ".ce-tx:focus{outline:2px solid #1a56db;background:rgba(255,255,255,.7)}" +
     "#ceEditBar{position:fixed;left:0;right:0;bottom:0;transform:none;max-width:none;width:100%;z-index:60;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom));border-radius:14px 14px 0 0;background:rgba(16,26,53,.97);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -6px 20px rgba(0,0,0,.35);line-height:1.2;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}" +
     "#ceEditBar::-webkit-scrollbar{display:none}" +
-    "#ceEditBar button{flex:0 0 auto;min-height:36px;min-width:36px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#eaf1ff;font:800 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
+    "#ceEditBar button{flex:0 1 auto;min-height:32px;min-width:0;padding:0 7px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#eaf1ff;font:800 11px system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
+    "#ceEditBar{gap:4px;padding:5px 6px;overflow:visible}#ceEditBar .ce-tools{gap:4px;flex:1 1 auto;min-width:0;justify-content:space-between}" +
+    "#ceSwatch{flex:0 0 auto!important;width:32px;padding:0!important;display:flex;align-items:center;justify-content:center;-webkit-touch-callout:none}#ceSwatch i{display:block;width:18px;height:18px;border-radius:50%;background:currentColor;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}" +
+    "#cePop{position:absolute;bottom:calc(100% + 8px);right:8px;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(16,26,53,.98);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.4);color:#eaf1ff;font:700 12px system-ui,sans-serif;z-index:61}#cePop[hidden]{display:none}#cePop .ce-cs{display:flex;gap:10px}#cePop .ce-sz{display:flex;align-items:center;gap:10px}#cePop input{width:140px}" +
     "#ceEditBar button[aria-pressed=true]{background:#8fd3e8;border-color:#8fd3e8;color:#07203a}" +
     "#ceEditBar .ce-dot{min-width:26px;width:26px;height:26px;min-height:26px;padding:0;border-width:3px}" +
     "#ceEditBar .ce-dot[aria-pressed=true]{border-color:#fff;background:currentColor}" +
@@ -54,8 +58,8 @@
     var pts = s.p; if (!pts || !pts.length) return;
     ctx.save();
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    if (s.t === "hl") { ctx.strokeStyle = HL; ctx.lineWidth = W * 0.026; ctx.globalCompositeOperation = "multiply"; }
-    else { ctx.strokeStyle = s.c; ctx.lineWidth = Math.max(1.5, W * 0.0042); }
+    if (s.t === "hl") { ctx.strokeStyle = HL; ctx.lineWidth = W * 0.026 * (s.k || 1); ctx.globalCompositeOperation = "multiply"; }
+    else { ctx.strokeStyle = s.c; ctx.lineWidth = Math.max(1.5, W * 0.0042 * (s.k || 1)); }
     ctx.beginPath();
     ctx.moveTo(pts[0][0] * W, pts[0][1] * H);
     if (pts.length === 1) ctx.lineTo(pts[0][0] * W + 0.1, pts[0][1] * H + 0.1);
@@ -98,7 +102,7 @@
   function textNode(p, it, idx) {
     var d = document.createElement("div");
     d.className = "ce-it ce-tx"; d.dataset.i = idx; d.contentEditable = "true"; d.spellcheck = false;
-    d.style.left = it.x * 100 + "%"; d.style.top = it.y * 100 + "%"; d.style.color = it.c || "#111";
+    d.style.left = it.x * 100 + "%"; d.style.top = it.y * 100 + "%"; d.style.color = it.c || "#111"; if (it.k) d.style.fontSize = "calc(var(--w,300px)*.026*" + it.k + ")";
     d.textContent = it.s || "";
     d.addEventListener("input", function () { it.s = d.textContent; save(); });
     d.addEventListener("blur", function () {
@@ -146,7 +150,7 @@
       if (tool !== "pen" && tool !== "hl") return;
       e.preventDefault();
       try { p.ov.setPointerCapture(e.pointerId); } catch (x) {}
-      cur = { t: tool, c: color, p: [pos(p, e)] };
+      cur = { t: tool, c: color, k: sizeK, p: [pos(p, e)] };
     });
     p.ov.addEventListener("pointermove", function (e) {
       if (!cur) return;
@@ -185,7 +189,7 @@
       }
       if (tool === "text") {
         if (hit) return;
-        var tx = { t: "text", x: q[0], y: q[1], s: "", c: color }; list.push(tx); hist.push({ n: p.n, it: tx });
+        var tx = { t: "text", x: q[0], y: q[1], s: "", c: color, k: sizeK }; list.push(tx); hist.push({ n: p.n, it: tx });
         renderDom(p);
         var nodes = p.ov.querySelectorAll(".ce-tx"), node = nodes[nodes.length - 1];
         if (node) setTimeout(function () { node.focus(); }, 0);
@@ -212,18 +216,33 @@
   }
 
   function buildBar() {
-    bar = document.createElement("div"); bar.id = "ceEditBar"; bar.setAttribute("data-open", "false");
-    var h = '<span id="ceGrip" role="button" aria-label="Move toolbar" title="Drag to move"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></span><button type="button" id="ceEditToggle" aria-expanded="false">Mark up</button><div class="ce-tools">' +
+    bar = document.createElement("div"); bar.id = "ceEditBar"; bar.setAttribute("data-open", "true");
+    var h = '<span id="ceGrip" role="button" aria-label="Move toolbar" title="Drag to move"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg></span><div class="ce-tools">' +
       '<button type="button" data-tool="none" aria-pressed="true">Scroll</button>' +
       '<button type="button" data-tool="tick" aria-pressed="false">Tick</button>' +
       '<button type="button" data-tool="pen" aria-pressed="false">Pen</button>' +
       '<button type="button" data-tool="hl" aria-pressed="false">Highlight</button>' +
       '<button type="button" data-tool="text" aria-pressed="false">Text</button>' +
       '<button type="button" data-tool="erase" aria-pressed="false">Erase</button>';
-    COLORS.forEach(function (c, i) { h += '<button type="button" class="ce-dot" data-color="' + c + '" aria-label="Colour ' + (i + 1) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '" style="color:' + c + ';border-color:' + c + '"></button>'; });
-    h += '<button type="button" id="ceUndo">Undo</button><button type="button" id="ceClear">Clear all</button></div>';
+    h += '<button type="button" id="ceSwatch" aria-label="Colour and size (hold to change)" style="color:' + color + '"><i></i></button>';
+    h += '<button type="button" id="ceUndo">Undo</button><button type="button" id="ceClear">Clear</button></div><div id="cePop" hidden><div class="ce-cs"></div><label class="ce-sz">Size<input type="range" id="ceSize" min="0.5" max="3" step="0.1"></label></div>';
     bar.innerHTML = h;
     document.body.appendChild(bar);
+    (function () {
+      var sw = bar.querySelector("#ceSwatch"), pop = bar.querySelector("#cePop"), cs = pop.querySelector(".ce-cs"), rg = pop.querySelector("#ceSize"), lp = 0, shown = false;
+      rg.value = sizeK;
+      COLORS.forEach(function (c, i) { var b = document.createElement("button"); b.type = "button"; b.className = "ce-dot"; b.setAttribute("data-color", c); b.setAttribute("aria-label", "Colour " + (i + 1)); b.setAttribute("aria-pressed", i === 0 ? "true" : "false"); b.style.color = c; b.style.borderColor = c; cs.appendChild(b); });
+      function hide() { pop.hidden = true; shown = false; }
+      function show() { pop.hidden = false; shown = true; }
+      sw.addEventListener("pointerdown", function (e) { shown = shown; lp = setTimeout(function () { lp = 0; pop.hidden ? show() : hide(); sw.__lp = 1; }, 450); });
+      function cancel() { if (lp) { clearTimeout(lp); lp = 0; } }
+      sw.addEventListener("pointerup", cancel); sw.addEventListener("pointerleave", cancel); sw.addEventListener("pointercancel", cancel);
+      sw.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      sw.addEventListener("click", function (e) { e.stopPropagation(); if (sw.__lp) { sw.__lp = 0; return; } if (!pop.hidden) hide(); });
+      rg.addEventListener("input", function () { sizeK = parseFloat(rg.value) || 1; try { localStorage.setItem("ceSizeK", sizeK); } catch (e) {} });
+      pop.addEventListener("click", function (e) { var b = e.target.closest("[data-color]"); if (b) { sw.style.color = b.dataset.color; } });
+      document.addEventListener("pointerdown", function (e) { if (!pop.hidden && !pop.contains(e.target) && e.target !== sw && !sw.contains(e.target)) hide(); }, true);
+    })();
     bar.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       if (b.id === "ceEditToggle") {
