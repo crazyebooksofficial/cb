@@ -54,6 +54,7 @@ html[data-theme=light] #ceEditBar[data-dock=top]{border-bottom-color:var(--ln);b
 html[data-theme=light] #ceEditBar[data-dock=right]{border-left-color:var(--ln);box-shadow:-6px 0 20px rgba(10,18,38,.14)}
 html[data-theme=light] #ceEditBar[data-dock=left]{border-right-color:var(--ln);box-shadow:6px 0 20px rgba(10,18,38,.14)}
 html[data-theme=light] #ceEditBar.ce-drag{border-color:var(--bl)}
+html[data-theme=light] #cePop{background:#fff;border-color:var(--bl);color:var(--ink);box-shadow:0 8px 24px rgba(10,18,38,.2)}
 </style>
 </head>
 <body class="frame">
@@ -65,7 +66,7 @@ html[data-theme=light] #ceEditBar.ce-drag{border-color:var(--bl)}
 <iframe id="f" title="Book" allow="autoplay" referrerpolicy="no-referrer"></iframe>
 <main id="m"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="pdfedit.js?v=2"></script>
+<script src="pdfedit.js?v=3"></script>
 <script>
 function initSlider(divs){
   var N=divs.length; if(N<2) return;
