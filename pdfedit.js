@@ -24,11 +24,19 @@
     ".ce-tick svg{display:block;width:100%;height:100%}" +
     ".ce-tx{transform:none;min-width:2ch;font:600 calc(var(--w,300px)*.026)/1.15 system-ui,sans-serif;white-space:pre-wrap;outline:1px dashed rgba(26,86,219,.55);padding:1px 3px;border-radius:3px;background:rgba(255,255,255,.35)}" +
     ".ce-tx:focus{outline:2px solid #1a56db;background:rgba(255,255,255,.7)}" +
-    "#ceEditBar{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 8px);z-index:60;display:flex;align-items:center;gap:1px;padding:5px 6px;border-radius:22px;background:rgba(16,26,53,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.4);line-height:1;touch-action:manipulation}" +
-    "#ceEditBar button{position:relative;flex:0 0 auto;width:32px;height:34px;padding:0;border:0;border-radius:12px;background:transparent;color:#eaf1ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;-webkit-touch-callout:none}" +
-    "#ceEditBar button svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    "#ceEditBar{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100vw - 20px);max-width:372px;box-sizing:border-box;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:0;padding:5px 6px;border-radius:22px;background:rgba(16,26,53,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.4);line-height:1;touch-action:manipulation}" +
+    "#ceEditBar button{position:relative;flex:1 1 0;min-width:0;max-width:36px;width:32px;height:36px;padding:0;border:0;border-radius:12px;background:transparent;color:#eaf1ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;-webkit-touch-callout:none}" +
+    "#ceEditBar button svg{width:20px;height:20px;display:block;fill:none;stroke:var(--ic,currentColor);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
+    "#ceEditBar .ce-sep{flex:0 0 1px}" +
+    "#ceEditBar svg{overflow:visible}" +
     "#ceEditBar button .ce-cb{display:block;width:16px;height:3px;border-radius:2px;background:currentColor}" +
     "#ceEditBar button[aria-pressed=true]{background:rgba(143,211,232,.22)}" +
+
+    "#ceEditBar [data-ic=none]{--ic:#94a3b8}#ceEditBar [data-ic=pen]{--ic:#fb7185}#ceEditBar [data-ic=hl]{--ic:#fbbf24}#ceEditBar [data-ic=erase]{--ic:#e879f9}#ceEditBar [data-ic=text]{--ic:#60a5fa}#ceEditBar [data-ic=tick]{--ic:#4ade80}#ceEditBar [data-ic=undo],#ceEditBar [data-ic=redo]{--ic:#2dd4bf}#ceEditBar [data-ic=clear]{--ic:#f87171}#ceEditBar [data-ic=eye]{--ic:#a5b4fc}" +
+    "html[data-theme=light] #ceEditBar [data-ic=none]{--ic:#475569}html[data-theme=light] #ceEditBar [data-ic=pen]{--ic:#e11d48}html[data-theme=light] #ceEditBar [data-ic=hl]{--ic:#d97706}html[data-theme=light] #ceEditBar [data-ic=erase]{--ic:#c026d3}html[data-theme=light] #ceEditBar [data-ic=text]{--ic:#2563eb}html[data-theme=light] #ceEditBar [data-ic=tick]{--ic:#16a34a}html[data-theme=light] #ceEditBar [data-ic=undo],html[data-theme=light] #ceEditBar [data-ic=redo]{--ic:#0d9488}html[data-theme=light] #ceEditBar [data-ic=clear]{--ic:#dc2626}html[data-theme=light] #ceEditBar [data-ic=eye]{--ic:#4f46e5}" +
+    "#ceEditBar [data-ic=pen] svg path:first-child,#ceEditBar [data-ic=hl] svg path:first-child,#ceEditBar [data-ic=erase] svg path,#ceEditBar [data-ic=tick] svg rect,#ceEditBar [data-ic=clear] svg path:last-child,#ceEditBar [data-ic=eye] svg circle{fill:var(--ic);fill-opacity:.28}" +
+    "html[data-theme] #ceEditBar button[aria-pressed=true]:not(.zz){background:color-mix(in srgb,var(--ic) 24%,transparent);box-shadow:inset 0 0 0 1.5px var(--ic);color:inherit}" +
+    "html[data-theme] #ceEditBar button:not(.zz):active{transform:scale(.92)}" +
     "#ceEditBar[data-hidden=true] .ce-hidable{display:none}" +
     "#ceEditBar .ce-sep{width:1px;height:20px;background:rgba(255,255,255,.18);margin:0 2px}" +
     "#cePop{position:fixed;left:0;top:0;max-width:calc(100vw - 16px);display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:18px;background:rgba(16,26,53,.98);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.4);color:#eaf1ff;font:700 12px system-ui,sans-serif;z-index:61}#cePop[hidden]{display:none}" +
@@ -230,11 +238,11 @@
     var h = "";
     ["none", "pen", "hl", "erase", "text", "tick"].forEach(function (t, i) {
       var cb = TS[t] ? '<i class="ce-cb" style="background:' + TS[t].c + '"></i>' : "";
-      h += '<button type="button" class="ce-hidable" data-tool="' + t + '" aria-label="' + LBL[t] + '" aria-pressed="' + (t === "none" ? "true" : "false") + '">' + IC[t] + cb + '</button>';
+      h += '<button type="button" class="ce-hidable" data-ic="' + t + '" data-tool="' + t + '" aria-label="' + LBL[t] + '" aria-pressed="' + (t === "none" ? "true" : "false") + '">' + IC[t] + cb + '</button>';
     });
     h += '<span class="ce-sep ce-hidable"></span>';
-    h += '<button type="button" class="ce-hidable" id="ceUndo" aria-label="Undo">' + IC.undo + '</button><button type="button" class="ce-hidable" id="ceRedo" aria-label="Redo">' + IC.redo + '</button><button type="button" class="ce-hidable" id="ceClear" aria-label="Clear all">' + IC.clear + '</button>';
-    h += '<button type="button" id="ceEye" aria-label="Hide toolbar">' + IC.eye + '</button>';
+    h += '<button type="button" class="ce-hidable" data-ic="undo" id="ceUndo" aria-label="Undo">' + IC.undo + '</button><button type="button" class="ce-hidable" data-ic="redo" id="ceRedo" aria-label="Redo">' + IC.redo + '</button><button type="button" class="ce-hidable" data-ic="clear" id="ceClear" aria-label="Clear all">' + IC.clear + '</button>';
+    h += '<button type="button" data-ic="eye" id="ceEye" aria-label="Hide toolbar">' + IC.eye + '</button>';
     h += '<div id="cePop" hidden><div class="ce-cs"></div><label class="ce-sz"><span>Size</span><input type="range" id="ceSize" min="0.5" max="3" step="0.1"><span class="ce-sv"></span></label></div>';
     bar.innerHTML = h;
     document.body.appendChild(bar);
