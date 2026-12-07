@@ -238,7 +238,7 @@
     h += '<div id="cePop" hidden><div class="ce-cs"></div><label class="ce-sz"><span>Size</span><input type="range" id="ceSize" min="0.5" max="3" step="0.1"><span class="ce-sv"></span></label></div>';
     bar.innerHTML = h;
     document.body.appendChild(bar);
-    var pop = bar.querySelector("#cePop"), cs = pop.querySelector(".ce-cs"), rg = pop.querySelector("#ceSize"), sv = pop.querySelector(".ce-sv"), ptool = "pen", lp = 0, lpHit = 0;
+    var pop = bar.querySelector("#cePop"); document.body.appendChild(pop); var cs = pop.querySelector(".ce-cs"), rg = pop.querySelector("#ceSize"), sv = pop.querySelector(".ce-sv"), ptool = "pen", lp = 0, lpHit = 0;
     COLORS.forEach(function (c, i) { var b = document.createElement("button"); b.type = "button"; b.className = "ce-dot"; b.setAttribute("data-color", c); b.setAttribute("aria-label", "Colour " + (i + 1)); b.style.color = c; cs.appendChild(b); });
     var plus = document.createElement("label"); plus.className = "ce-plus"; plus.setAttribute("aria-label", "More colours"); plus.innerHTML = '+<input type="color" value="#ff5722">'; cs.appendChild(plus);
     function paint() {
