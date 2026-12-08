@@ -6362,6 +6362,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       catalogueReady = true;
       setupLinks(); renderFilters(); renderHero(); renderBooks(); renderBundle(); renderReviews(); refreshAdminView();
       if (typeof window.ceRenderCollectionFan === "function") window.ceRenderCollectionFan();
+      if (typeof window.renderCollections === "function") window.renderCollections();
       try { try{localStorage.removeItem("ce-store-cache");}catch(_e){} localStorage.setItem("ce-store-cache-v2", JSON.stringify({ t: Date.now(), books: STORE.books })); } catch (e) {}
       recordWebsiteVisit();
       notifyBuyerVisit();
@@ -6383,6 +6384,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       const eb = document.getElementById('emptyBooks');
       if (eb && !STORE.books.length) { eb.querySelector('h3').textContent = 'Could not load the bookstore'; eb.querySelector('p').textContent = 'Check your internet connection and refresh the page.'; document.getElementById('emptyBookSuggestions').replaceChildren(); }
       renderBooks(); renderBundle();
+      if (typeof window.renderCollections === "function") window.renderCollections();
       if (STORE.books.length) renderHero();
       else document.getElementById("featuredBook")?.classList.add("hidden");
       document.getElementById("adminLoginError").textContent = "Could not connect to Supabase. Check your project configuration and SQL setup.";
