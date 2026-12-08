@@ -3381,6 +3381,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
     }
 
     let STORE = loadStore();
+    try { const __bootCache = JSON.parse(localStorage.getItem("ce-store-cache-v2") || "null"); if (!STORE.books.length && __bootCache && (Date.now() - (__bootCache.t||0)) < 21600000 && Array.isArray(__bootCache.books) && __bootCache.books.length) STORE = mergeStore({ books: __bootCache.books }); } catch (e) {}
     STORE.reviews = [];
     let activeCategory = "All";
     let bookSort = "featured";
@@ -6376,7 +6377,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
         } catch (e) {}
       }
       if (retriesLeft > 0) {
-        if (STORE.books.length) { renderBooks(); renderBundle(); renderHero(); }
+        if (STORE.books.length) { renderBooks(); renderBundle(); renderHero(); if (typeof window.renderCollections === "function") window.renderCollections(); }
         setTimeout(() => { Promise.race([initializeSupabase(), catalogueTimeout()]).then(onCatalogueReady).catch(e2 => onCatalogueError(e2, retriesLeft - 1)); }, 4000);
         return;
       }
