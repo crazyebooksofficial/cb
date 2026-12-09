@@ -3874,11 +3874,11 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
             <h3 class="mt-2 break-words text-base font-black tracking-tight sm:text-lg">${escapeHtml(editionSiblings(book).length && book.editionTitle ? book.editionTitle : book.title)}</h3>
             <div class="book-price-line mt-2">${offText ? `<span class="ce-off-pct"${editionMode ? ` data-edition-off="${escapeHtml(book.id)}"` : ''}>${offText}</span>` : (editionMode ? `<span class="ce-off-pct" data-edition-off="${escapeHtml(book.id)}" hidden></span>` : '')}<span class="ce-price-now"><span class="book-price text-xl font-black text-slate-950" ${editionSiblings(book).length ? `data-edition-price="${escapeHtml(book.id)}"` : ''}>${editionSiblings(book).length ? editionPriceText(book) : money(book.price)}</span>${editionSiblings(book).length ? `<span class="book-mrp" data-edition-mrp="${escapeHtml(book.id)}">${editionMrpText(book)}</span>` : (Number(book.mrp) > Number(book.price) && Number.isFinite(Number(book.mrp)) ? `<span class="book-mrp" aria-label="MRP ${money(book.mrp)}">${money(book.mrp)}</span>` : '')}</span></div>
             ${saleChipHtml(book)}${editionPickerHtml(book)}
-            <div class="book-actions mt-3 grid grid-cols-2 gap-2">
+            ${book.comingSoon ? `<div class="mt-3 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 px-3 py-3 text-center text-xs font-extrabold text-amber-700">Coming soon</div>` : `<div class="book-actions mt-3 grid grid-cols-2 gap-2">
               ${editionSiblings(book).length ? `<div data-edition-sample="${escapeHtml(book.id)}">${editionSampleInner(book, false)}</div>` : sample ? `<a href="${escapeHtml(sample)}" target="_blank" rel="noopener noreferrer" class="sample-btn rounded-xl border border-amber-400 px-2 py-2.5 text-center text-xs font-extrabold leading-tight text-amber-700 transition hover:border-amber-500 hover:bg-amber-50">Free <br>Sample</a>` : `<button type="button" disabled title="Sample unavailable for this book" aria-label="Sample unavailable for ${escapeHtml(book.title)}" class="sample-btn cursor-not-allowed rounded-xl border border-slate-300 px-2 py-2.5 text-xs font-extrabold text-slate-400 opacity-60">No sample</button>`}
               <button type="button" data-add-cart="${escapeHtml(book.id)}" aria-label="Add ${escapeHtml(book.title)} to cart" class="add-cart-btn rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-2.5 text-[10px] font-extrabold text-indigo-800">+ Add to Cart</button>
             </div>
-            <button type="button" data-buy="${escapeHtml(book.id)}" class="buy-btn mt-2 w-full rounded-xl bg-amber-400 px-3 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300">${book.free ? 'Get Free' : 'Buy Now'}</button>
+            <button type="button" data-buy="${escapeHtml(book.id)}" class="buy-btn mt-2 w-full rounded-xl bg-amber-400 px-3 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300">${book.free ? 'Get Free' : 'Buy Now'}</button>`}
           </div>
         </article>`;
     }
@@ -4939,6 +4939,8 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       });
     }
     function buyNow(bookId) {
+      const csBook = STORE.books.find(item => String(item.id) === String(bookId));
+      if (csBook && csBook.comingSoon) { showToast("Coming soon"); return; }
       const ids = editionSelectedIds(bookId);
       if (ids.length > 1) openBuyModal(ids[0], ids.map(String)); else openBuyModal(ids.length ? ids[0] : bookId);
     }
@@ -4962,6 +4964,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
     function addToCart(bookId) {
       const book = STORE.books.find(item => String(item.id) === String(bookId));
       if (!book || book.free || Number(book.price) === 0) return;
+      if (book.comingSoon) { showToast("Coming soon"); return; }
       if (isBookInCart(bookId)) { syncCartFeedback(); showToast("Already in your cart"); return; }
       const targets = editionSelectedBooks(book).filter(b => !b.free && Number(b.price) > 0);
       (targets.length ? targets : [book]).forEach(b => { if (!cartItems.some(id => String(id) === String(b.id))) cartItems.push(b.id); });
@@ -4971,7 +4974,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 
     function relatedBooksFor(book, excludeIds, limit) {
       const excl = new Set((excludeIds || []).map(String)); excl.add(String(book.id));
-      const ok = b => !excl.has(String(b.id)) && b.status !== "inactive" && !b.free && Number(b.price) > 0 && !isHiddenEdition(b);
+      const ok = b => !excl.has(String(b.id)) && b.status !== "inactive" && !b.free && Number(b.price) > 0 && !b.comingSoon && !isHiddenEdition(b);
       const sameCat = STORE.books.filter(b => ok(b) && b.category && book.category && b.category === book.category);
       const others = STORE.books.filter(b => ok(b) && !(b.category && book.category && b.category === book.category));
       return sameCat.concat(others).slice(0, limit || 4);
@@ -4991,7 +4994,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
     function renderBundle() {
       const row = document.getElementById("bundleRow");
       if (!row) return;
-      const books = STORE.books.filter(b => b.status !== "inactive" && !b.free && Number(b.price) > 0 && !isHiddenEdition(b));
+      const books = STORE.books.filter(b => b.status !== "inactive" && !b.free && Number(b.price) > 0 && !b.comingSoon && !isHiddenEdition(b));
       row.innerHTML = books.map(b => {
         const picked = bundlePicks.some(id => String(id) === String(b.id));
         const cover = coverUrl(safeHrefOrBlank(b.coverImage));
@@ -5015,7 +5018,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       btn.textContent = picks.length === 3 ? `Add 3 books and check out · ${money2(discounted)}` : "Add 3 books and check out";
     }
     document.getElementById("bundleCheckout").addEventListener("click", () => {
-      const keys = bundlePicks.map(String).filter(key => STORE.books.some(b => String(b.id) === key && b.status !== "inactive" && !b.free && Number(b.price) > 0));
+      const keys = bundlePicks.map(String).filter(key => STORE.books.some(b => String(b.id) === key && b.status !== "inactive" && !b.free && Number(b.price) > 0 && !b.comingSoon));
       if (keys.length !== 3) return;
       bundleCartKeys = keys.slice();
       try { localStorage.setItem('ce-bundle-cart-v1', JSON.stringify(bundleCartKeys)); } catch (e) {}
@@ -5089,7 +5092,9 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
         ((subjects.length || language || tags.length) ? `<section><h3 class="ce-detail-label">Topics & tags</h3><div class="ce-detail-tags">${[...new Set([...subjects, language, ...tags].filter(Boolean))].map(value => `<span>${escapeHtml(value)}</span>`).join("")}</div></section>` : "");
       document.querySelector("#bookDetailsModal .ce-detail-scroll").scrollTop = 0;
       renderRelatedBooks(book);
-      document.getElementById("detailsCart").classList.toggle("hidden", !!book.free || Number(book.price) === 0);
+      const comingSoon = !!book.comingSoon;
+      document.getElementById("detailsCart").classList.toggle("hidden", comingSoon || !!book.free || Number(book.price) === 0);
+      document.getElementById("detailsBuy").classList.toggle("hidden", comingSoon);
       syncCartFeedback();
       openTransientOverlay("details");
     }
@@ -5097,6 +5102,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 
       selectedBook = STORE.books.find(book => Number(book.id) === Number(bookId));
       if (!selectedBook) return;
+      if (selectedBook.comingSoon && !cartBookKeys) { showToast("Coming soon"); return; }
       rememberOverlay("buy");
       hideOtherOverlays("buy");
       checkoutCartKeys = Array.isArray(cartBookKeys) ? cartBookKeys.map(String) : [];
@@ -6150,7 +6156,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
     document.getElementById("closeCart").addEventListener("click", () => window.ceWinBack());
     document.getElementById("continueShopping").addEventListener("click", () => { scrollToCatalogue(); });
     document.getElementById("cartCheckout").addEventListener("click", () => {
-      const keys = cartItems.map(String).filter(key => STORE.books.some(book => String(book.id) === key && book.status !== "inactive" && !book.free && Number(book.price) > 0));
+      const keys = cartItems.map(String).filter(key => STORE.books.some(book => String(book.id) === key && book.status !== "inactive" && !book.free && Number(book.price) > 0 && !book.comingSoon));
       if (!keys.length) { showToast("Your cart is empty."); return; }
       const first = STORE.books.find(book => String(book.id) === keys[0]); openBuyModal(first.id, keys);
     });
@@ -7893,7 +7899,7 @@ html[data-theme="dark"] .ce-setbtn{border-color:#fff}
 (function(){
   var COL_META2={"Programming language":"Programming Languages","Programming Comic's":"Comics","Self Improvement":"Self Improvement"};
   function setBooks(k){
-    return STORE.books.filter(function(b){ return b.category===k && b.status!=='inactive' && !b.free && Number(b.price)>0 && !isHiddenEdition(b); });
+    return STORE.books.filter(function(b){ return b.category===k && b.status!=='inactive' && !b.free && Number(b.price)>0 && !b.comingSoon && !isHiddenEdition(b); });
   }
   function setTotal(bs){ return bs.reduce(function(s,b){ return s+(Number(b.price)||0); },0); }
   function addSet(k){
