@@ -14,27 +14,41 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
 
 <script>/* registered first so it can claim Back for the admin More sheet before the page handlers run */window.addEventListener("popstate",function(e){if(window.__cePopGuard)window.__cePopGuard(e);},true);</script>
   <script>
-    /* v146 (Akki): site-wide defaults, applied once per browser. Sound: Click, Taskbar: Floating pill, Background: Diagonal lines, Winter snow: Off.
-       Earlier saved choices for these four are reset one time; after that every visitor can change them again and the choice is kept. */
+    /* v470: unified modern default preset, applied once per browser; every visitor can customize any setting afterwards. */
     (function () {
       try {
-        if (localStorage.getItem('ce-defaults-v2')) return;
-        localStorage.setItem('ce-sound-style-v1', 'toy');
-        localStorage.setItem('ce-nav-style-v1', 'pill');
-        localStorage.setItem('ce-pattern-v1', 'lines');
-        localStorage.setItem('ce-snow-v1', '0');
+        if (localStorage.getItem('ce-defaults-v470')) return;
+        var D = {
+          "crazyebook-theme-v1": "light",
+          "ce-ui-theme-v1": "default",
+          "ce-bg-tone-v1": "ice",
+          "ce-accent-v1": "default",
+          "ce-font-v1": "default",
+          "ce-nav-style-v1": "pill",
+          "ce-text-size-v1": "100",
+          "ce-line-v1": "default",
+          "ce-corner-v1": "round",
+          "ce-btnshape-v1": "round",
+          "ce-cardstyle-v1": "default",
+          "ce-pattern-v1": "default",
+          "ce-density-v1": "default",
+          "ce-anim-v1": "default",
+          "ce-glass-v1": "default",
+          "ce-fx-parallax-v1": "1",
+          "ce-fx-hover-v1": "1",
+          "ce-snow-v1": "0",
+          "ce-cursor-v1": "0",
+          "ce-sound-v1": "1",
+          "ce-sound-style-v1": "chime",
+          "ce-sound-vol-v1": "55"
+        };
+        for (var k in D) { localStorage.setItem(k, D[k]); }
         localStorage.setItem('ce-defaults-v2', '1');
+        localStorage.setItem('ce-defaults-v189', '1');
+        localStorage.setItem('ce-defaults-v470', '1');
       } catch (e) {}
     })();
   </script>
-
-<script>/* v189 (Akki): new default look for everyone, applied once per browser. After this one reset, later choices are kept. */
-(function(){try{if(localStorage.getItem('ce-defaults-v189'))return;var M={"crazyebook-theme-v1":"light","ce-ui-theme-v1":"sky","ce-accent-v1":"default","ce-font-v1":"serif","ce-nav-style-v1":"pill","ce-text-size-v1":"100","ce-line-v1":"default","ce-corner-v1":"leaf","ce-btnshape-v1":"default","ce-cardstyle-v1":"default","ce-pattern-v1":"zigzag","ce-density-v1":"default","ce-anim-v1":"default","ce-glass-v1":"default","ce-fx-parallax-v1":"1","ce-fx-hover-v1":"1","ce-snow-v1":"1","ce-sound-v1":"1","ce-sound-style-v1":"chime","ce-sound-vol-v1":"90","ce-tap-v1":"default"};for(var k in M){localStorage.setItem(k,M[k]);}localStorage.setItem('ce-defaults-v189','1');}catch(e){}})();
-</script>
-<script>/* v177 (Akki): new-visitor defaults. Only keys that are not set yet, so returning visitors keep their own choices. */
-(function(){try{var D={"crazyebook-theme-v1":"light","ce-ui-theme-v1":"sky","ce-accent-v1":"default","ce-font-v1":"serif","ce-nav-style-v1":"pill","ce-text-size-v1":"100","ce-line-v1":"default","ce-corner-v1":"leaf","ce-btnshape-v1":"default","ce-cardstyle-v1":"default","ce-pattern-v1":"zigzag","ce-density-v1":"default","ce-anim-v1":"default","ce-glass-v1":"default","ce-fx-parallax-v1":"1","ce-fx-hover-v1":"1","ce-snow-v1":"1","ce-sound-v1":"1","ce-sound-style-v1":"chime","ce-sound-vol-v1":"90","ce-tap-v1":"default"};
-for(var k in D){if(localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}}catch(e){}})();
-</script>
 <script>/* ce3d: Site 2 (3D book cards) trial - apply the saved Site 1/2 choice before paint. Remove this with the other ce3d blocks to revert. */
 (function(){try{if(localStorage.getItem('ce-site-v1')==='2')document.documentElement.setAttribute('data-site','2');}catch(e){}})();
 </script>
@@ -67,7 +81,7 @@ for(var k in D){if(localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}
   <meta name="apple-mobile-web-app-title" content="Crazy E-Book" />
   <script>try { var __ceTheme = localStorage.getItem("crazyebook-theme-v1"); if (__ceTheme !== "dark" && __ceTheme !== "light") { var __ceCfg = null; try { __ceCfg = JSON.parse(localStorage.getItem("crazyebook-site-config-v1") || "null"); } catch (e2) {} __ceTheme = (__ceCfg && __ceCfg.defaultTheme === "dark") ? "dark" : "light"; } document.documentElement.dataset.theme = __ceTheme; } catch (e) { document.documentElement.dataset.theme = "light"; }</script>
   <script>try{localStorage.removeItem("ce-site")}catch(e){}</script>
-<script>try { var de = document.documentElement; de.dataset.uiTheme = localStorage.getItem("ce-ui-theme-v1") || "brutal"; /* v61b: Neo-Brutalism is the default UI theme for fresh/unset visitors (Akki) */ de.dataset.fxParallax = localStorage.getItem("ce-fx-parallax-v1") !== "0" ? "1" : "0"; de.dataset.fxHover = localStorage.getItem("ce-fx-hover-v1") !== "0" ? "1" : "0"; } catch (e) {}</script>
+<script>try { var de = document.documentElement; de.dataset.uiTheme = localStorage.getItem("ce-ui-theme-v1") || "default"; de.dataset.bgTone = localStorage.getItem("ce-bg-tone-v1") || "ice"; de.dataset.fxParallax = localStorage.getItem("ce-fx-parallax-v1") !== "0" ? "1" : "0"; de.dataset.fxHover = localStorage.getItem("ce-fx-hover-v1") !== "0" ? "1" : "0"; } catch (e) {}</script>
   <link rel="manifest" href="manifest.json?v=55" />
 <link rel="icon" href="favicon.ico?v=2" sizes="any" />
   <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=2" />
@@ -79,8 +93,8 @@ for(var k in D){if(localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&family=Poppins:wght@400;600;700;800&family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&family=Merriweather:wght@400;700;900&family=Caveat:wght@600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&family=Poppins:wght@400;600;700;800&family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&family=Merriweather:wght@400;700;900&family=Caveat:wght@600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" /></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:wght@700;800;900&family=Poppins:wght@400;600;700;800&family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&family=Merriweather:wght@400;700;900&family=Caveat:wght@600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:wght@700;800;900&family=Poppins:wght@400;600;700;800&family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&family=Merriweather:wght@400;700;900&family=Caveat:wght@600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" /></noscript>
   <title>Crazy E-Book | Student ebooks from ₹9: coding, comics and self-improvement</title>
 
   <!-- Tailwind CSS CDN -->
@@ -1937,7 +1951,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
         <div class="ce-dt-card"><b>Free sample PDF</b><span>Read a sample of every book before you buy.</span></div>
         <div class="ce-dt-card"><b>Instant download</b><span>Your book link arrives right after payment.</span></div>
         <div class="ce-dt-card"><b>From just &#8377;9</b><span>Student-friendly prices, Winter Sale 20% off.</span></div>
-        <a class="ce-dt-card" href="https://ig.me/m/crazyebooks.official" target="_blank" rel="noopener"><b>Need help? Instagram</b><span>Message us @crazyebooks.official.</span></a>
+        <a class="ce-dt-card" href="https://ig.me/m/crazyebooks.official" target="_blank" rel="noopener"><b>Need help? Instagram</b><span>Message us<br><span class="ce-ig-handle">@crazyebooks.official</span></span></a>
       </div>
     </section>
     <section id="featuredBook" class="mx-auto max-w-7xl px-4 pb-2 pt-2 sm:px-6 lg:px-8" aria-label="Featured book">
@@ -2214,7 +2228,14 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
         });
         document.getElementById("promoPrev").addEventListener("click", function () { userGo(i - 1); });
         document.getElementById("promoNext").addEventListener("click", function () { userGo(i + 1); });
-        dots.forEach(function (d, j) { if (d) d.addEventListener("click", function () { userGo(j); }); });
+        var dotsBox = document.querySelector(".promo-dots");
+        if (dotsBox) dotsBox.addEventListener("click", function (e) {
+          var dot = e.target.closest && e.target.closest(".promo-dot");
+          if (!dot) return;
+          var list = Array.prototype.slice.call(document.querySelectorAll(".promo-dot"));
+          var idx = list.indexOf(dot);
+          if (idx >= 0) userGo(idx);
+        });
         viewport.addEventListener("pointerenter", stop);
         viewport.addEventListener("pointerleave", function () { touchX = null; start(); });
         viewport.addEventListener("focusin", stop);
@@ -2243,7 +2264,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
     <section id="books" class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8">
       <div id="booksIntro" class="reveal flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Library</p>
+          <p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Catalogue</p>
           <h2 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Pick your next read.</h2>
         </div>
 
@@ -2496,6 +2517,17 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       <div class="border-b border-slate-400/20">
         <button type="button" class="ce-set-row" data-ce-acc="ceColorsPanel" aria-expanded="true" aria-controls="ceColorsPanel"><span class="ce-icrow">Colors</span></button>
         <div id="ceColorsPanel" class="ce-set-panel">
+          <p class="mt-3 text-[11px] font-bold opacity-60">Background color</p>
+          <div class="mt-1 grid grid-cols-3 gap-2" id="ceBgOptions">
+            <button type="button" data-bgt="default" class="ce-uit-opt" aria-pressed="false">Clean white</button>
+            <button type="button" data-bgt="ice" class="ce-uit-opt" aria-pressed="true">Ice mint (default)</button>
+            <button type="button" data-bgt="paper" class="ce-uit-opt" aria-pressed="false">Warm paper</button>
+            <button type="button" data-bgt="lavender" class="ce-uit-opt" aria-pressed="false">Soft lavender</button>
+            <button type="button" data-bgt="rose" class="ce-uit-opt" aria-pressed="false">Rose mist</button>
+            <button type="button" data-bgt="sage" class="ce-uit-opt" aria-pressed="false">Calm sage</button>
+            <button type="button" data-bgt="sky" class="ce-uit-opt" aria-pressed="false">Daylight sky</button>
+            <button type="button" data-bgt="slate" class="ce-uit-opt" aria-pressed="false">Cool slate</button>
+          </div>
           <p class="mt-3 text-[11px] font-bold opacity-60">Accent color</p>
           <div class="mt-1 grid grid-cols-3 gap-2" id="ceAccentOptions">
             <button type="button" data-acc="default" class="ce-uit-opt" aria-pressed="true">Teal (default)</button>
@@ -2656,7 +2688,10 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
             <button type="button" data-gls="clear" class="ce-uit-opt" aria-pressed="false">Clear glass</button>
           </div>
           <button type="button" id="ceSnowRow" class="ce-set-row" style="padding:8px 2px;">
-            <span class="ce-icrow"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>Winter snow</span><span id="ceSnowState" class="ce-set-pill">On</span>
+            <span class="ce-icrow"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>Winter snow</span><span id="ceSnowState" class="ce-set-pill">Off</span>
+          </button>
+          <button type="button" id="ceCursorRow" class="ce-set-row" style="padding:8px 2px;">
+            <span class="ce-icrow"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>Book cursor (desktop)</span><span id="ceCursorState" class="ce-set-pill">Off</span>
           </button>
           <p class="mt-2 text-[11px] leading-4 opacity-60">Applies across the whole site and is remembered on this browser.</p>
         </div>
@@ -3381,7 +3416,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
     }
 
     let STORE = loadStore();
-    try { const __bootCache = JSON.parse(localStorage.getItem("ce-store-cache-v3") || "null"); if (!STORE.books.length && __bootCache && (Date.now() - (__bootCache.t||0)) < 21600000 && Array.isArray(__bootCache.books) && __bootCache.books.length) STORE = mergeStore({ books: __bootCache.books }); } catch (e) {}
+    try { const __bootCache = JSON.parse(localStorage.getItem("ce-store-cache-v2") || "null"); if (!STORE.books.length && __bootCache && (Date.now() - (__bootCache.t||0)) < 21600000 && Array.isArray(__bootCache.books) && __bootCache.books.length) STORE = mergeStore({ books: __bootCache.books }); } catch (e) {}
     STORE.reviews = [];
     let activeCategory = "All";
     let bookSort = "featured";
@@ -3875,7 +3910,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
             <div class="book-price-line mt-2">${offText ? `<span class="ce-off-pct"${editionMode ? ` data-edition-off="${escapeHtml(book.id)}"` : ''}>${offText}</span>` : (editionMode ? `<span class="ce-off-pct" data-edition-off="${escapeHtml(book.id)}" hidden></span>` : '')}<span class="ce-price-now"><span class="book-price text-xl font-black text-slate-950" ${editionSiblings(book).length ? `data-edition-price="${escapeHtml(book.id)}"` : ''}>${editionSiblings(book).length ? editionPriceText(book) : money(book.price)}</span>${editionSiblings(book).length ? `<span class="book-mrp" data-edition-mrp="${escapeHtml(book.id)}">${editionMrpText(book)}</span>` : (Number(book.mrp) > Number(book.price) && Number.isFinite(Number(book.mrp)) ? `<span class="book-mrp" aria-label="MRP ${money(book.mrp)}">${money(book.mrp)}</span>` : '')}</span></div>
             ${saleChipHtml(book)}${editionPickerHtml(book)}
             ${book.comingSoon ? `<div class="mt-3 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 px-3 py-3 text-center text-xs font-extrabold text-amber-700">Coming soon</div>` : `<div class="book-actions mt-3 grid grid-cols-2 gap-2">
-              ${editionSiblings(book).length ? `<div data-edition-sample="${escapeHtml(book.id)}">${editionSampleInner(book, false)}</div>` : sample ? `<a href="${escapeHtml(sample)}" target="_blank" rel="noopener noreferrer" class="sample-btn rounded-xl border border-amber-400 px-2 py-2.5 text-center text-xs font-extrabold leading-tight text-amber-700 transition hover:border-amber-500 hover:bg-amber-50">Free <br>Sample</a>` : `<button type="button" disabled title="Sample unavailable for this book" aria-label="Sample unavailable for ${escapeHtml(book.title)}" class="sample-btn cursor-not-allowed rounded-xl border border-slate-300 px-2 py-2.5 text-xs font-extrabold text-slate-400 opacity-60">No sample</button>`}
+              ${editionSiblings(book).length ? `<div data-edition-sample="${escapeHtml(book.id)}">${editionSampleInner(book, false)}</div>` : sample ? `<a href="${escapeHtml(sample)}" target="_blank" rel="noopener noreferrer" class="sample-btn rounded-xl border border-amber-400 px-2 py-2.5 text-center text-xs font-extrabold leading-tight text-amber-700 transition hover:border-amber-500 hover:bg-amber-50">Free Sample</a>` : `<button type="button" disabled title="Sample unavailable for this book" aria-label="Sample unavailable for ${escapeHtml(book.title)}" class="sample-btn cursor-not-allowed rounded-xl border border-slate-300 px-2 py-2.5 text-xs font-extrabold text-slate-400 opacity-60">No sample</button>`}
               <button type="button" data-add-cart="${escapeHtml(book.id)}" aria-label="Add ${escapeHtml(book.title)} to cart" class="add-cart-btn rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-2.5 text-[10px] font-extrabold text-indigo-800">+ Add to Cart</button>
             </div>
             <button type="button" data-buy="${escapeHtml(book.id)}" class="buy-btn mt-2 w-full rounded-xl bg-amber-400 px-3 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300">${book.free ? 'Get Free' : 'Buy Now'}</button>`}
@@ -4637,7 +4672,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       slide.innerHTML = '<div class="deep-promo-card promo-ask-card promo-sale-card"><div class="promo-poster-text"><p class="deep-promo-kicker">Winter sale \u00b7 1 Dec to 28 Feb</p><h2 class="deep-promo-title">20% off every book</h2><p class="deep-promo-text">Programming guides, comics and self-improvement books. The discount is applied automatically at checkout, no code needed.</p><div class="deep-promo-row"><a class="deep-promo-btn" href="#books">Shop the sale</a></div><p class="deep-promo-note">Sale price replaces other offers (3-book bundle, combo): the better one for you is used. Ends 28 February.</p></div></div>';
       track.insertBefore(slide, track.firstChild);
       const dotsBox = document.querySelector('.promo-dots');
-      if (dotsBox) { const d = document.createElement('button'); d.type = 'button'; d.className = 'promo-dot'; d.setAttribute('aria-label', 'Winter sale'); d.setAttribute('aria-current', 'false'); d.addEventListener('click', () => window.cePromoGo && window.cePromoGo(0)); dotsBox.insertBefore(d, dotsBox.firstChild); }
+      if (dotsBox) { const d = document.createElement('button'); d.type = 'button'; d.className = 'promo-dot'; d.setAttribute('aria-label', 'Winter sale'); d.setAttribute('aria-current', 'false'); dotsBox.insertBefore(d, dotsBox.firstChild); }
       track.querySelectorAll('.promo-slide').forEach(() => {});
       if (window.cePromoGo) window.cePromoGo(0);
     }
@@ -6370,7 +6405,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       setupLinks(); renderFilters(); renderHero(); renderBooks(); renderBundle(); renderReviews(); refreshAdminView();
       if (typeof window.ceRenderCollectionFan === "function") window.ceRenderCollectionFan();
       if (typeof window.renderCollections === "function") window.renderCollections();
-      try { try{localStorage.removeItem("ce-store-cache");}catch(_e){} localStorage.setItem("ce-store-cache-v3", JSON.stringify({ t: Date.now(), books: STORE.books })); } catch (e) {}
+      try { try{localStorage.removeItem("ce-store-cache");}catch(_e){} localStorage.setItem("ce-store-cache-v2", JSON.stringify({ t: Date.now(), books: STORE.books })); } catch (e) {}
       recordWebsiteVisit();
       notifyBuyerVisit();
     };
@@ -6378,7 +6413,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       console.error("Supabase initialization failed:", error);
       if (!STORE.books.length) {
         try {
-          const cache = JSON.parse(localStorage.getItem("ce-store-cache-v3") || "null");
+          const cache = JSON.parse(localStorage.getItem("ce-store-cache-v2") || "null");
           if (cache && (Date.now() - (cache.t||0)) < 21600000 && Array.isArray(cache.books) && cache.books.length) STORE = mergeStore({ books: cache.books });
         } catch (e) {}
       }
@@ -6558,16 +6593,16 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
         /* v138: 10 gentle styles. Each is a list of tones:
            [delay, wave, freqFrom, freqTo, attack, length, volumeScale] - all soft sine/triangle, calm attack, quick smooth decay. */
         var TONES = {
-          pop:    [[0, 'sine', 340, 190, 0, 0.13, 1]],
-          click:  [[0, 'square', 1150, 1150, 0, 0.06, 0.45]],
-          drop:   [[0, 'sine', 680, 280, 0.02, 0.22, 1]],
-          chime:  [[0, 'sine', 520, 660, 0.018, 0.22, 1]],
-          bell:   [[0, 'sine', 880, 874, 0.012, 0.4, 0.8]],
-          bubble: [[0, 'sine', 300, 620, 0.02, 0.14, 0.9]],
-          wood:   [[0, 'triangle', 220, 180, 0.004, 0.08, 0.7]],
-          star:   [[0, 'sine', 660, 660, 0.012, 0.12, 0.7], [0.09, 'sine', 990, 990, 0.012, 0.16, 0.6]],
-          calm:   [[0, 'sine', 520, 520, 0.015, 0.14, 0.7], [0.1, 'sine', 392, 392, 0.015, 0.2, 0.6]],
-          toy:    [[0, 'square', 520, 500, 0.006, 0.09, 0.28]]
+          pop:    [[0, 'sine', 380, 190, 0.004, 0.11, 0.85]],
+          click:  [[0, 'triangle', 1200, 650, 0.002, 0.04, 0.65]],
+          drop:   [[0, 'sine', 640, 320, 0.012, 0.19, 0.9], [0.02, 'triangle', 960, 480, 0.01, 0.12, 0.3]],
+          chime:  [[0, 'sine', 523.25, 523.25, 0.01, 0.18, 0.75], [0.065, 'sine', 659.25, 659.25, 0.01, 0.22, 0.65]],
+          bell:   [[0, 'sine', 880, 876, 0.008, 0.34, 0.7], [0, 'sine', 1318.5, 1314, 0.008, 0.22, 0.25]],
+          bubble: [[0, 'sine', 320, 680, 0.015, 0.13, 0.85]],
+          wood:   [[0, 'triangle', 290, 195, 0.003, 0.075, 0.8]],
+          star:   [[0, 'sine', 659.25, 659.25, 0.01, 0.11, 0.65], [0.075, 'sine', 987.77, 987.77, 0.01, 0.16, 0.6]],
+          calm:   [[0, 'sine', 440, 440, 0.018, 0.16, 0.6], [0.09, 'sine', 554.37, 554.37, 0.018, 0.22, 0.5]],
+          toy:    [[0, 'triangle', 587.33, 659.25, 0.005, 0.09, 0.55]]
         };
         var notes = TONES[soundStyle] || TONES.chime;
         notes.forEach(function (n) {
@@ -6682,9 +6717,23 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
   (function () {
     var fine = matchMedia('(hover:hover) and (pointer:fine)'), root = document.documentElement;
     var cursor = document.getElementById('ceBookCursor');
+    function enabled() { try { return localStorage.getItem('ce-cursor-v1') === '1'; } catch (e) { return false; } }
     function hide() { root.classList.remove('ce-book-cursor'); }
+    function syncState() {
+      var on = enabled();
+      var st = document.getElementById('ceCursorState');
+      if (st) st.textContent = on ? 'On' : 'Off';
+      if (!on) hide();
+    }
+    var row = document.getElementById('ceCursorRow');
+    if (row) row.addEventListener('click', function () {
+      var next = enabled() ? '0' : '1';
+      try { localStorage.setItem('ce-cursor-v1', next); } catch (e) {}
+      syncState();
+    });
+    syncState();
     document.addEventListener('pointermove', function (e) {
-      if (!fine.matches || e.pointerType !== 'mouse' || e.target.closest('input,textarea,[contenteditable="true"]')) { hide(); return; }
+      if (!enabled() || !fine.matches || e.pointerType !== 'mouse' || e.target.closest('input,textarea,[contenteditable="true"]')) { hide(); return; }
       // The little gold bookmark tip is the click point.
       cursor.style.transform = 'translate(' + (e.clientX - 26) + 'px,' + (e.clientY - 33) + 'px)';
       root.classList.add('ce-book-cursor');
@@ -6935,7 +6984,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
           var meta = colMeta(k);
           var mn = Math.min.apply(0, bs.map(function (b) { return Number(b.price) || 0; }));
           var fan = bs.filter(function (b) { return colCover(b); }).slice(0, 3)
-            .map(function (b) { return '<img loading="lazy" decoding="async" alt="" src="' + escapeHtml(colCover(b)) + '">'; }).join("");
+            .map(function (b) { return '<img decoding="async" alt="" src="' + escapeHtml(colCover(b)) + '">'; }).join("");
           return '<button type="button" class="ce-col-card" data-col="' + escapeHtml(k) + '">'
             + '<div class="ce-col-meta"><span>' + ICO_CLOCK + 'From ' + escapeHtml(money(mn)) + '</span><span>' + ICO_BOOK + bs.length + ' ' + (bs.length === 1 ? 'book' : 'books') + '</span></div>'
             + '<h3>' + escapeHtml(meta.n) + '</h3><p>' + escapeHtml(meta.s) + '</p>'
@@ -7549,7 +7598,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 <script>
 /* v142: accent color, button shape, card style, animations, background pattern, tap size */
 (function(){
-  var G=[['ceAccentOptions','acc','ce-accent-v1','accent'],['ceBtnOptions','btn','ce-btnshape-v1','btnShape'],['ceCardOptions','card','ce-cardstyle-v1','cardStyle'],['ceAnimOptions','anim','ce-anim-v1','anim'],['cePatOptions','pat','ce-pattern-v1','pattern'],['ceDensityOptions','den','ce-density-v1','density'],['ceGlassOptions','gls','ce-glass-v1','glass'],['ceLineOptions','lin','ce-line-v1','line']];
+  var G=[['ceBgOptions','bgt','ce-bg-tone-v1','bgTone'],['ceAccentOptions','acc','ce-accent-v1','accent'],['ceBtnOptions','btn','ce-btnshape-v1','btnShape'],['ceCardOptions','card','ce-cardstyle-v1','cardStyle'],['ceAnimOptions','anim','ce-anim-v1','anim'],['cePatOptions','pat','ce-pattern-v1','pattern'],['ceDensityOptions','den','ce-density-v1','density'],['ceGlassOptions','gls','ce-glass-v1','glass'],['ceLineOptions','lin','ce-line-v1','line']];
   function g(k){try{return localStorage.getItem(k)||'default';}catch(e){return 'default';}}
   G.forEach(function(r){
     var box=document.getElementById(r[0]); var ds=document.documentElement.dataset;
@@ -7991,7 +8040,8 @@ html[data-theme="dark"] .ce-setbtn{border-color:#fff}
 (function(){
   function go(){
     var dot=document.getElementById('ceWinMax');
-    if(dot&&!dot.classList.contains('ce-corner')){document.body.appendChild(dot);dot.classList.add('ce-corner');}
+    var bhost=document.querySelector('#ceBanner .ce-banner-inner')||document.body;
+    if(dot&&!dot.classList.contains('ce-corner')){bhost.appendChild(dot);dot.classList.add('ce-corner');}
     var nav=document.querySelector('.ce-bottom-nav');
     if(nav&&!document.getElementById('ceAskNav')){
       var b=document.createElement('button');b.type='button';b.id='ceAskNav';b.className='ce-bn-item ce-bn-ask';b.setAttribute('aria-label','Ask the Crazy E-Book assistant');
@@ -8271,8 +8321,9 @@ var win=document.getElementById('settingsWin');if(!win)return;
 var $=function(id){return document.getElementById(id);};
 var CHEV='<svg class="ce-ps-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
 var CK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 12 10 18 20 6"/></svg>';
+var BG={default:'#ffffff',ice:'#d8f1f5',paper:'#f5efe4',lavender:'#ebe7fc',rose:'#fbe8ef',sage:'#e2f0e6',sky:'#cde7fa',slate:'#e2e8f0'};
 var ACC={default:'#14b8a6',blue:'#3b82f6',violet:'#8b5cf6',pink:'#ec4899',orange:'#f59e0b',green:'#22c55e',red:'#ef4444',indigo:'#6366f1',cyan:'#06b6d4',lime:'#84cc16',rose:'#f43f5e',gold:'#eab308'};
-var FONT={default:'inherit',serif:'Georgia,"Times New Roman",serif',rounded:'"Comic Sans MS","Comic Neue","Trebuchet MS",sans-serif',mono:'ui-monospace,Menlo,Consolas,monospace',poppins:'Poppins,sans-serif',nunito:'Nunito,sans-serif',quicksand:'Quicksand,sans-serif',merri:'Merriweather,Georgia,serif',playfair:'"Playfair Display",Georgia,serif',caveat:'Caveat,"Segoe Script",cursive'};
+var FONT={default:'"Plus Jakarta Sans",Inter,system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',rounded:'"Comic Sans MS","Comic Neue","Trebuchet MS",sans-serif',mono:'ui-monospace,Menlo,Consolas,monospace',poppins:'Poppins,sans-serif',nunito:'Nunito,sans-serif',quicksand:'Quicksand,sans-serif',merri:'Merriweather,Georgia,serif',playfair:'"Playfair Display",Georgia,serif',caveat:'Caveat,"Segoe Script",cursive'};
 var UIP={default:'background:linear-gradient(135deg,#2dd4bf,#0e1b3d)',matte:'background:#1e293b',neu:'background:#2a3042;box-shadow:inset 2px 2px 4px rgba(0,0,0,.5),inset -2px -2px 4px rgba(255,255,255,.12)',clay:'background:#7dd3c8;border-radius:10px',aurora:'background:linear-gradient(120deg,#22d3ee,#a78bfa,#f472b6)',brutal:'background:#fde047;border:2px solid #000;box-shadow:2px 2px 0 #000',bento:'background:linear-gradient(90deg,#334155 48%,#0f172a 48% 52%,#475569 52%)',outline:'background:transparent;border:2px solid #14b8a6',contrast:'background:linear-gradient(90deg,#000 50%,#fff 50%)',minimal:'background:#f1f5f9',sky:'background:linear-gradient(135deg,#bae6fd,#38bdf8)'};
 var COR={soft:'border-radius:8px',round:'border-radius:14px',sharp:'border-radius:1px',tight:'border-radius:4px',squircle:'border-radius:11px',pill:'border-radius:999px',leaf:'border-radius:12px 2px 12px 2px'};
 var BTN={default:'border-radius:7px',pill:'border-radius:999px',square:'border-radius:1px',round:'border-radius:10px',leaf:'border-radius:10px 2px 10px 2px',tab:'border-radius:8px 8px 2px 2px',blob:'border-radius:12px 4px 12px 4px'};
@@ -8280,6 +8331,7 @@ var CARD={default:'box-shadow:0 3px 8px rgba(0,0,0,.4)',flat:'box-shadow:none',o
 var PAT={cross:'background:repeating-linear-gradient(45deg,#14b8a6 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#14b8a6 0 1px,transparent 1px 6px)',waves:'background:radial-gradient(circle at 50% 0,transparent 4px,#14b8a6 5px,transparent 6px) 0 0/10px 8px',hex:'background:linear-gradient(60deg,#14b8a6 1px,transparent 1px) 0 0/9px 9px,linear-gradient(120deg,#14b8a6 1px,transparent 1px) 0 0/9px 9px',stars:'background:radial-gradient(#14b8a6 1.5px,transparent 2px) 0 0/8px 8px,radial-gradient(#14b8a6 .8px,transparent 1.2px) 4px 4px/8px 8px',noise:'background:repeating-conic-gradient(#14b8a6 0 8deg,transparent 8deg 30deg) 0 0/6px 6px',circles:'background:radial-gradient(circle,transparent 3px,#14b8a6 3.5px,transparent 4.5px) 0 0/10px 10px',zigzag:'background:linear-gradient(135deg,#14b8a6 25%,transparent 25%) 0 0/8px 8px,linear-gradient(225deg,#14b8a6 25%,transparent 25%) 0 0/8px 8px',default:'',dots:'background:radial-gradient(#14b8a6 1.5px,transparent 2px) 0 0/7px 7px',grid:'background:linear-gradient(#14b8a6 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,#14b8a6 1px,transparent 1px) 0 0/7px 7px',lines:'background:repeating-linear-gradient(45deg,#14b8a6 0 1px,transparent 1px 6px)'};
 function lbl(b){return (b.textContent||'').replace(/\s+/g,' ').trim();}
 function deco(kind,key){
+  if(kind==='bgt')return '<span class="ce-ps-dot" style="background:'+(BG[key]||'#d8f1f5')+'"></span>';
   if(kind==='acc')return '<span class="ce-ps-dot" style="background:'+(ACC[key]||'#14b8a6')+'"></span>';
   if(kind==='uit')return '<span class="ce-ps-prev" style="'+(UIP[key]||'')+'"></span>';
   if(kind==='cor')return '<span class="ce-ps-prev" style="background:#14b8a6;'+(COR[key]||'')+'"></span>';
@@ -8293,6 +8345,7 @@ var GROUPS=[
  ['Appearance',[
   ['Dark mode','sw','themeToggleBtn',function(){var b=$('themeToggleBtn');return b&&b.getAttribute('aria-pressed')==='true';}],
   ['UI theme','uit','ceUiOptions','data-uit'],
+  ['Background color','bgt','ceBgOptions','data-bgt'],
   ['Accent color','acc','ceAccentOptions','data-acc'],
   ['Font','font','ceFontOptions','data-font'],
   ['Navigation style','nav','ceNavOptions','data-navs']]],
@@ -8309,7 +8362,8 @@ var GROUPS=[
   ['Glass effect','gls','ceGlassOptions','data-gls'],
   ['Parallax scrolling','sw','ceFxParallaxRow',function(){var s=$('ceFxParallaxState');return s&&/on/i.test(s.textContent);}],
   ['Hover effects','sw','ceFxHoverRow',function(){var s=$('ceFxHoverState');return s&&/on/i.test(s.textContent);}],
-  ['Falling snow','sw','ceSnowRow',function(){var s=$('ceSnowState');return s&&/on/i.test(s.textContent);}]]],
+  ['Falling snow','sw','ceSnowRow',function(){var s=$('ceSnowState');return s&&/on/i.test(s.textContent);}],
+  ['Book cursor','sw','ceCursorRow',function(){var s=$('ceCursorState');return s&&/on/i.test(s.textContent);}]]],
  ['Sound and touch',[
   ['Tap sound','sw','ceSoundToggle',function(){var b=$('ceSoundToggle');return b&&b.getAttribute('aria-pressed')==='true';}],
   ['Sound style','snd','ceSoundStyles','data-snd'],
@@ -8976,7 +9030,7 @@ html[data-theme="light"] .ce-type{color:#0E7C8A}
         var step=Math.max(1,Math.floor(list.length/20)),pick=[];
         for(var k=0;k<list.length&&pick.length<20;k+=step) pick.push(list[k]);
         if(pick.length<6){ mq.style.display='none'; return; }
-        var html=''; for(var r=0;r<2;r++) pick.forEach(function(b){ var u=typeof coverUrl==='function'?coverUrl(String(b.coverImage)):String(b.coverImage); html+='<img src="'+u.replace(/"/g,'')+'" data-book="'+String(b.id).replace(/"/g,'')+'" alt="'+String(b.title||'').replace(/[&<>"]/g,'')+'" role="button" width="90" height="120" loading="eager" decoding="async">'; });
+        var html=''; for(var r=0;r<2;r++) pick.forEach(function(b){ var u=typeof coverUrl==='function'?coverUrl(String(b.coverImage)):String(b.coverImage); html+='<img src="'+u.replace(/"/g,'')+'" data-book="'+String(b.id).replace(/"/g,'')+'" alt="'+String(b.title||'').replace(/[&<>"]/g,'')+'" role="button" width="82" height="123" loading="eager" decoding="async" onerror="this.remove()">'; });
         track.style.opacity='0'; track.style.transition='opacity .5s ease';
         track.innerHTML=html;
         var imgs=[].slice.call(track.querySelectorAll('img')),ld=0,shown=false;
@@ -9227,7 +9281,7 @@ html[data-theme="dark"] #libraryItems .ce-lc h3,html[data-theme="dark"] #library
 html[data-theme="dark"] #libraryItems .ce-lc small{opacity:.75}
 html[data-theme="dark"] #libraryItems .ce-lc .ph{background:#1b2d5c}
 html[data-theme="dark"] #libraryItems .ce-lc .ce-pill{background:#17335f;color:#8EE6F0}
-html[data-theme="dark"] </style>
+</style>
 <style id="ce-herobtn-v225">
 /* v225 (Akki): Browse books button and the sale pill share one height and sit on one centred line */
 #heroSection a[href="#books"].inline-block{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:44px;padding-top:0;padding-bottom:0;margin-top:1rem;vertical-align:middle}
@@ -10018,6 +10072,503 @@ html body #bookGrid .book-card .book-card-content .book-price-line .ce-price-now
 html body #bookGrid .book-card .book-card-content .book-price-line .ce-price-now>*{line-height:1 !important;margin:0 !important}
 html body #bookGrid .book-card .book-card-content .ce-sale-chip{margin-top:4px !important}
 </style>
+
+<style id="ce-v470-upgrade">
+/* =========================================================
+   CRAZY E-BOOK v470 DESIGN & LAYOUT UPGRADE
+   ========================================================= */
+
+/* 1. Sleek modern scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(var(--ac-rgb, 20,184,166), .42) transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(var(--ac-rgb, 20,184,166), .38); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(var(--ac-rgb, 20,184,166), .65); }
+
+/* 2. Default modern geometric sans typography (while keeping Playfair/Georgia display headings & all 10 Font settings) */
+html:not([data-font]) body,
+html:not([data-font]) button,
+html:not([data-font]) input,
+html:not([data-font]) select,
+html:not([data-font]) textarea,
+html:not([data-font]) a { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif; }
+html:not([data-font]) #heroSection h1,
+html:not([data-font]) #ceWinTitle,
+html:not([data-font]) #ceSeries .cs-title,
+html:not([data-font]) .deep-promo-title { font-family: 'Playfair Display', Georgia, serif; }
+
+/* 3. Refined Accent Token Defaults & Full-UI Accent Propagation */
+:root {
+  --ac: #0EA5B7;
+  --ac-rgb: 14,165,183;
+  --ac-sp: 14 165 183;
+  --ac-lt: #67E8F9;
+  --ac-lt-rgb: 103,232,249;
+  --ac-lt-sp: 103 232 249;
+  --ce-acc-a: #0EA5B7;
+  --ce-acc-b: #5EEAD4;
+  --ce-teal-grad: linear-gradient(135deg, var(--ac) 0%, var(--ac-lt) 100%);
+}
+html[data-theme="dark"] {
+  --ac: #22D3EE;
+  --ac-rgb: 34,211,238;
+  --ac-sp: 34 211 238;
+  --ac-lt: #67E8F9;
+  --ac-lt-rgb: 103,232,249;
+  --ac-lt-sp: 103 232 249;
+  --ce-acc-a: #06B6D4;
+  --ce-acc-b: #67E8F9;
+}
+
+/* Primary action buttons consistently follow the chosen accent color */
+html[data-theme]:not([data-ui-theme="aurora"]) #heroSection a[href="#books"],
+html[data-theme]:not([data-ui-theme="aurora"]) #ceSeries .cs-cta,
+html[data-theme]:not([data-ui-theme="aurora"]) #checkoutNextBtn,
+html[data-theme]:not([data-ui-theme="aurora"]) #createPurchaseBtn,
+html[data-theme]:not([data-ui-theme="aurora"]) #cartCheckout:not(:disabled),
+html[data-theme]:not([data-ui-theme="aurora"]) #bundleCheckout:not(:disabled),
+html[data-theme]:not([data-ui-theme="aurora"]) .ce-refer-box,
+html[data-theme]:not([data-ui-theme="aurora"]) #ceAskNav,
+html[data-theme]:not([data-ui-theme="aurora"]) .cecb-fab,
+html[data-theme]:not([data-ui-theme="aurora"]) #libraryItems .ce-dl:not(.ce-dn),
+html[data-theme]:not([data-ui-theme="aurora"]) #payNowBtn,
+html[data-theme]:not([data-ui-theme="aurora"]) .deep-promo-btn,
+html[data-theme]:not([data-ui-theme="aurora"]) .ce-setbtn,
+html[data-theme]:not([data-ui-theme="aurora"]) .ce-rs-btn,
+html[data-theme]:not([data-ui-theme="aurora"]) .ce-sv-btn {
+  background: linear-gradient(135deg, var(--ce-acc-a, var(--ac)) 0%, var(--ce-acc-b, var(--ac-lt)) 100%) !important;
+  color: #062229 !important;
+  border: 1.5px solid rgba(6, 34, 41, .16) !important;
+  box-shadow: 0 8px 20px rgba(var(--ac-rgb), .26), inset 0 1px 0 rgba(255,255,255,.35) !important;
+}
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) #heroSection a[href="#books"],
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) #ceSeries .cs-cta,
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) #checkoutNextBtn,
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) #createPurchaseBtn,
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) #cartCheckout:not(:disabled),
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) #bundleCheckout:not(:disabled),
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) .ce-refer-box,
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) #ceAskNav,
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) .cecb-fab,
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) #libraryItems .ce-dl:not(.ce-dn),
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) #payNowBtn,
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) .deep-promo-btn,
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) .ce-setbtn,
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) .ce-rs-btn,
+html[data-theme="dark"]:not([data-ui-theme="aurora"]) .ce-sv-btn {
+  border-color: rgba(255,255,255,.22) !important;
+}
+
+/* Fix disabled button contrast in Cart and Offers Bundle */
+html[data-theme][data-theme]:not(#ceZ) body #cartTopBar #cartCheckout:disabled,
+html[data-theme][data-theme]:not(#ceZ) body #bundleSection #bundleCheckout:disabled {
+  background: rgba(148, 163, 184, .26) !important;
+  color: #475569 !important;
+  border: 1.5px solid rgba(100, 116, 139, .32) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  animation: none !important;
+  cursor: not-allowed !important;
+}
+html[data-theme="dark"][data-theme="dark"]:not(#ceZ) body #cartTopBar #cartCheckout:disabled,
+html[data-theme="dark"][data-theme="dark"]:not(#ceZ) body #bundleSection #bundleCheckout:disabled {
+  background: rgba(148, 163, 184, .16) !important;
+  color: #cbd5e1 !important;
+  border-color: rgba(148, 163, 184, .28) !important;
+}
+
+/* 4. Background Color Presets (html carries background color/gradient; body carries optional pattern transparently) */
+html[data-theme="light"] {
+  min-height: 100%;
+  background-color: #EEF7F9 !important;
+  background-attachment: fixed !important;
+}
+html[data-theme="dark"] {
+  min-height: 100%;
+  background-color: #091022 !important;
+  background-attachment: fixed !important;
+}
+html[data-theme="light"] body,
+html[data-theme="dark"] body {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+/* Background tone presets - Light */
+html[data-theme="light"][data-bg-tone="default"] { background: #FFFFFF !important; }
+html[data-theme="light"][data-bg-tone="ice"],
+html[data-theme="light"]:not([data-bg-tone]) {
+  background: radial-gradient(70% 45% at 12% 0%, rgba(var(--ac-rgb), .14), transparent 60%),
+              radial-gradient(60% 45% at 88% 8%, rgba(99, 102, 241, .09), transparent 58%),
+              linear-gradient(180deg, #F5FBFC 0%, #E7F4F6 55%, #EFF8FA 100%) !important;
+}
+html[data-theme="light"][data-bg-tone="paper"] {
+  background: radial-gradient(65% 45% at 85% 5%, rgba(245, 158, 11, .08), transparent 60%),
+              linear-gradient(180deg, #FCF9F3 0%, #F4EDE1 100%) !important;
+}
+html[data-theme="light"][data-bg-tone="lavender"] {
+  background: radial-gradient(65% 45% at 15% 5%, rgba(139, 92, 246, .12), transparent 60%),
+              linear-gradient(180deg, #F8F6FF 0%, #ECE8FA 100%) !important;
+}
+html[data-theme="light"][data-bg-tone="rose"] {
+  background: radial-gradient(65% 45% at 85% 5%, rgba(244, 63, 94, .10), transparent 60%),
+              linear-gradient(180deg, #FFF7F9 0%, #FCEBF0 100%) !important;
+}
+html[data-theme="light"][data-bg-tone="sage"] {
+  background: radial-gradient(65% 45% at 15% 5%, rgba(34, 197, 94, .10), transparent 60%),
+              linear-gradient(180deg, #F5FAF6 0%, #E5F2E8 100%) !important;
+}
+html[data-theme="light"][data-bg-tone="sky"] {
+  background: radial-gradient(65% 45% at 85% 5%, rgba(59, 130, 246, .13), transparent 60%),
+              linear-gradient(180deg, #F2F8FE 0%, #DFEEFC 100%) !important;
+}
+html[data-theme="light"][data-bg-tone="slate"] {
+  background: linear-gradient(180deg, #F8FAFC 0%, #E8EEF5 100%) !important;
+}
+/* Background tone presets - Dark */
+html[data-theme="dark"][data-bg-tone="default"] { background: #070B16 !important; }
+html[data-theme="dark"][data-bg-tone="ice"],
+html[data-theme="dark"]:not([data-bg-tone]) {
+  background: radial-gradient(70% 45% at 15% 0%, rgba(var(--ac-rgb), .16), transparent 60%),
+              radial-gradient(60% 45% at 85% 12%, rgba(99, 102, 241, .14), transparent 58%),
+              linear-gradient(180deg, #070D1D 0%, #0B142B 55%, #0D1833 100%) !important;
+}
+html[data-theme="dark"][data-bg-tone="paper"] {
+  background: radial-gradient(60% 40% at 80% 10%, rgba(245, 158, 11, .08), transparent 60%),
+              linear-gradient(180deg, #161412 0%, #1E1B18 100%) !important;
+}
+html[data-theme="dark"][data-bg-tone="lavender"] {
+  background: radial-gradient(60% 45% at 20% 10%, rgba(139, 92, 246, .18), transparent 60%),
+              linear-gradient(180deg, #0F0B1E 0%, #171230 100%) !important;
+}
+html[data-theme="dark"][data-bg-tone="rose"] {
+  background: radial-gradient(60% 45% at 80% 10%, rgba(244, 63, 94, .14), transparent 60%),
+              linear-gradient(180deg, #190C14 0%, #24111C 100%) !important;
+}
+html[data-theme="dark"][data-bg-tone="sage"] {
+  background: radial-gradient(60% 45% at 20% 10%, rgba(34, 197, 94, .12), transparent 60%),
+              linear-gradient(180deg, #091510 0%, #0E2119 100%) !important;
+}
+html[data-theme="dark"][data-bg-tone="sky"] {
+  background: radial-gradient(60% 45% at 80% 10%, rgba(59, 130, 246, .18), transparent 60%),
+              linear-gradient(180deg, #081226 0%, #0D1D3B 100%) !important;
+}
+html[data-theme="dark"][data-bg-tone="slate"] {
+  background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%) !important;
+}
+/* Respect Aurora & Neu/Bento special backgrounds when selected */
+html[data-ui-theme="aurora"][data-theme="dark"] body { background-color: transparent !important; }
+html[data-ui-theme="aurora"][data-theme="light"] body { background-color: transparent !important; }
+
+/* Softer background patterns in light mode so text stays crisp */
+html[data-theme="light"][data-pattern="dots"]:not(#ceZ) body { background-image: radial-gradient(rgba(var(--ac-rgb), .24) 1.3px, transparent 1.6px) !important; background-size: 20px 20px !important; background-repeat: repeat !important; }
+html[data-theme="light"][data-pattern="grid"]:not(#ceZ) body { background-image: linear-gradient(rgba(var(--ac-rgb), .12) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--ac-rgb), .12) 1px, transparent 1px) !important; background-size: 24px 24px !important; background-repeat: repeat !important; }
+html[data-theme="light"][data-pattern="lines"]:not(#ceZ) body { background-image: repeating-linear-gradient(45deg, rgba(var(--ac-rgb), .08) 0 1px, transparent 1px 14px) !important; background-repeat: repeat !important; }
+html[data-theme="light"][data-pattern="zigzag"]:not(#ceZ) body { background-image: linear-gradient(135deg, rgba(var(--ac-rgb), .09) 25%, transparent 25%), linear-gradient(225deg, rgba(var(--ac-rgb), .09) 25%, transparent 25%) !important; background-size: 20px 20px !important; background-repeat: repeat !important; }
+
+/* Snow behind cards & modals when enabled */
+#ceSnow { z-index: 1 !important; opacity: .7; }
+#home, #siteFooter, .ce-win, header, nav, .cecb-fab { position: relative; }
+
+/* 5. Elevated Glossy Default UI Theme Surfaces */
+html[data-ui-theme="default"][data-theme="light"] .ce-glass,
+html[data-ui-theme="default"][data-theme="light"] .ce-pane-card,
+html[data-ui-theme="default"][data-theme="light"] .book-card,
+html[data-ui-theme="default"][data-theme="light"] .ce-stat,
+html[data-ui-theme="default"][data-theme="light"] .ce-dt-card,
+html[data-ui-theme="default"][data-theme="light"] .ce-col-card,
+html[data-ui-theme="default"][data-theme="light"] .ce-oe-card {
+  background: rgba(255, 255, 255, .82) !important;
+  border: 1px solid rgba(15, 23, 42, .09) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .06), inset 0 1px 0 rgba(255, 255, 255, .9) !important;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+html[data-ui-theme="default"][data-theme="dark"] .ce-glass,
+html[data-ui-theme="default"][data-theme="dark"] .ce-pane-card,
+html[data-ui-theme="default"][data-theme="dark"] .book-card,
+html[data-ui-theme="default"][data-theme="dark"] .ce-stat,
+html[data-ui-theme="default"][data-theme="dark"] .ce-dt-card,
+html[data-ui-theme="default"][data-theme="dark"] .ce-col-card,
+html[data-ui-theme="default"][data-theme="dark"] .ce-oe-card {
+  background: rgba(19, 30, 58, .82) !important;
+  border: 1px solid rgba(148, 163, 184, .18) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .07) !important;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* 6. Header Banner, Sale Strip & Desktop Fullscreen Pill */
+html[data-theme="light"][data-theme="light"][data-theme="light"] header.ce-glass-bar.ce-banner {
+  background: linear-gradient(120deg, rgba(255,255,255,.94), rgba(226,246,249,.92)) !important;
+  border-bottom: 1px solid rgba(var(--ac-rgb), .24) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, .06) !important;
+}
+html[data-theme="light"][data-theme="light"][data-theme="light"] header.ce-glass-bar.ce-banner #siteBrand,
+html[data-theme="light"][data-theme="light"][data-theme="light"] header.ce-glass-bar.ce-banner #siteBrand .ce-b-white { color: #0F2A30 !important; text-shadow: none !important; }
+html[data-theme="light"][data-theme="light"][data-theme="light"] header.ce-glass-bar.ce-banner #siteBrand .ce-b-gold { color: #0A7D8C !important; }
+html[data-theme="light"][data-theme="light"][data-theme="light"] header.ce-glass-bar.ce-banner .ce-banner-tag { color: #0E7C8A !important; font-weight: 800; }
+html[data-theme="light"][data-theme="light"][data-theme="light"] header.ce-glass-bar.ce-banner #siteCreators.ce-banner-sub,
+html[data-theme="light"][data-theme="light"][data-theme="light"] header.ce-glass-bar.ce-banner .ce-banner-sub { color: #334E54 !important; opacity: 1 !important; }
+
+html[data-theme="dark"][data-theme="dark"][data-theme="dark"] header.ce-glass-bar.ce-banner {
+  background: linear-gradient(120deg, rgba(11,19,40,.94), rgba(18,32,64,.92)) !important;
+  border-bottom: 1px solid rgba(var(--ac-rgb), .24) !important;
+}
+html[data-theme="dark"][data-theme="dark"][data-theme="dark"] header.ce-glass-bar.ce-banner #siteBrand .ce-b-white { color: #FFFFFF !important; }
+html[data-theme="dark"][data-theme="dark"][data-theme="dark"] header.ce-glass-bar.ce-banner #siteBrand .ce-b-gold { color: var(--ac-lt) !important; }
+html[data-theme="dark"][data-theme="dark"][data-theme="dark"] header.ce-glass-bar.ce-banner #siteCreators.ce-banner-sub { color: #CBE4EA !important; }
+
+/* Sale Strip: clean vertical spacing & never clipped on 360px */
+#ceSaleStrip { padding: 0 !important; overflow: hidden; }
+#ceSaleStrip .ce-sale-in { padding: .45rem 0 !important; line-height: 1.35 !important; }
+#ceSaleStrip .ce-mq-grp { align-items: center; padding-right: 2.5rem; }
+#ceSaleStrip .ce-mq-grp a { padding: .2rem .65rem !important; font-size: .68rem !important; line-height: 1.2 !important; }
+
+/* Desktop fullscreen control: docked cleanly inside banner flex row so it never overlaps text or modal Close buttons */
+@media (min-width: 1024px) {
+  #ceWinMax.ce-corner {
+    position: static !important; top: auto !important; right: auto !important;
+    flex: 0 0 auto; margin-left: 14px; z-index: 2;
+    width: 36px; height: 36px; border-radius: 9999px;
+    border: 1px solid rgba(15, 23, 42, .14);
+    background-color: rgba(255, 255, 255, .86);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 3 21 3 21 9'/><polyline points='9 21 3 21 3 15'/><line x1='21' y1='3' x2='14' y2='10'/><line x1='3' y1='21' x2='10' y2='14'/></svg>");
+    background-size: 16px 16px; background-position: center; background-repeat: no-repeat;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .08);
+    transition: transform .15s ease, background-color .15s ease;
+  }
+  #ceWinMax.ce-corner:hover { transform: scale(1.06); background-color: #fff; }
+  html[data-theme="dark"] #ceWinMax.ce-corner {
+    background-color: rgba(255, 255, 255, .10);
+    border-color: rgba(255, 255, 255, .20);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 3 21 3 21 9'/><polyline points='9 21 3 21 3 15'/><line x1='21' y1='3' x2='14' y2='10'/><line x1='3' y1='21' x2='10' y2='14'/></svg>");
+  }
+}
+
+/* 7. Bottom Navigation Bar & Active Tab Pill Highlight */
+.ce-bottom-nav {
+  position: fixed !important;
+  backdrop-filter: blur(18px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6) !important;
+}
+html[data-theme="light"] .ce-bottom-nav {
+  background: rgba(255, 255, 255, .90) !important;
+  border-color: rgba(15, 23, 42, .11) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .12), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+html[data-theme="dark"] .ce-bottom-nav {
+  background: rgba(14, 23, 48, .92) !important;
+  border-color: rgba(255, 255, 255, .14) !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+.ce-bottom-nav .ce-bn-item {
+  border-radius: 14px;
+  transition: background-color .18s ease, color .18s ease, transform .16s ease;
+}
+.ce-bottom-nav .ce-bn-item.is-active {
+  background: rgba(var(--ac-rgb), .16);
+  color: #0B5D69;
+}
+html[data-theme="dark"] .ce-bottom-nav .ce-bn-item.is-active {
+  background: rgba(var(--ac-rgb), .20);
+  color: var(--ac-lt);
+}
+.ce-bottom-nav .ce-bn-item.is-active .ce-bn-ico svg { transform: translateY(-1px); }
+
+/* 8. Home Layout Pacing & Marquee Fix */
+html[data-ce-view="home"] #heroSection > div.relative.mx-auto { padding-bottom: 12px !important; }
+html[data-ce-view="home"] #ceDeskTrust { padding-top: 8px !important; }
+html[data-ce-view="home"] #featuredBook { padding-top: 12px !important; }
+#ceMarquee .ce-mqb-track img {
+  width: 82px !important;
+  height: 123px !important;
+  aspect-ratio: 2 / 3 !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, .18);
+  flex: none;
+}
+
+/* 9. Collections Fix: Never hide or stall fan cover images */
+.ce-col-fan img {
+  opacity: 1 !important;
+  animation: none !important;
+}
+
+/* 10. Desktop & Mobile Books Page Polish */
+@media (min-width: 1024px) {
+  #books:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 540px) 1fr;
+    column-gap: 18px;
+    align-items: center;
+  }
+  #books > #booksIntro { grid-column: 1 / -1; grid-row: 1; }
+  #books > .ce-searchbar { grid-column: 1; grid-row: 2; width: 100% !important; max-width: 540px !important; margin-top: 16px !important; }
+  #books > #ceSortViewBar { grid-column: 2; grid-row: 2; justify-self: end; width: auto !important; max-width: none !important; margin-top: 16px !important; }
+  #books > #filterPills { grid-column: 1 / -1; grid-row: 3; margin-top: 14px !important; }
+  #books > #ceSetBar { grid-column: 1 / -1; grid-row: 4; }
+  #books > #bookGrid, #books > #emptyBooks { grid-column: 1 / -1; grid-row: 5; }
+}
+@media (max-width: 640px) {
+  /* Crisp 360px book card buttons */
+  #bookGrid .book-card .book-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) !important;
+    gap: 5px !important;
+  }
+  #bookGrid .book-card .book-actions .sample-btn,
+  #bookGrid .book-card .book-actions .add-cart-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    padding: 6px 4px !important;
+    min-height: 36px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #bookGrid .book-card .book-actions > div { min-width: 0; }
+  /* Clean mobile filter pills without harsh clipping */
+  html body #filterPills {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%) !important;
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%) !important;
+  }
+}
+
+/* 11. Mobile 360px Cart Button Alignment, Settings Bottom Clearance, & Footer Clearance */
+@media (max-width: 640px) {
+  #cartTopBar .grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  #cartTopBar #continueShopping,
+  #cartTopBar #cartCheckout {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    font-size: 12px !important;
+    padding: 10px 6px !important;
+    min-height: 44px !important;
+    line-height: 1.1 !important;
+  }
+}
+
+/* Ensure bottom nav + Ask button never overlap footer, Settings rows, Library or Cart */
+.ce-win,
+#settingsWin,
+#cartWin,
+#libraryWin,
+#wishWin,
+#collections,
+#books,
+#authors {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
+}
+@media (max-width: 1023px) {
+  #siteFooter > div { padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+@media (min-width: 1024px) {
+  #siteFooter > div { padding-bottom: 100px !important; }
+}
+
+/* 12. Book Details Modal: fix double vertical scrollbar, Buy Modal Step 2, Mobile text wrap & Offers carousel */
+html.ce-modal-open, html:has(body.modal-open), html body.modal-open { overflow: hidden !important; }
+#bookDetailsModal { overflow: hidden !important; }
+#bookDetailsModal .ce-detail-panel { overflow: hidden !important; }
+#bookDetailsModal .ce-detail-scroll { overflow-y: auto !important; }
+#checkoutStepDetails.hidden, #checkoutStepReview.hidden { display: none !important; }
+@media (max-width: 899px) {
+  #ceDeskTrust .ce-dt-card b,
+  #ceDeskTrust .ce-dt-card span { overflow-wrap: normal !important; word-break: normal !important; }
+  #ceDeskTrust .ce-ig-handle { display: inline-block; font-size: 11px !important; white-space: nowrap; }
+}
+.promo-sale-card .promo-poster-text::before { content: none !important; display: none !important; }
+.promo-track.js-on .promo-slide { visibility: visible !important; }
+
+/* 13. Reset-to-default button in Settings */
+.ce-reset-wrap { margin-top: 14px; }
+.ce-reset-btn {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, .35);
+  background: rgba(148, 163, 184, .12);
+  color: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color .15s ease, transform .15s ease;
+}
+.ce-reset-btn:hover { background: rgba(148, 163, 184, .22); }
+.ce-reset-btn:active { transform: scale(.98); }
+</style>
+
+<script id="ce-v470-js">
+(function () {
+  var win = document.getElementById("settingsWin");
+  var list = document.getElementById("ceSetList");
+  if (win && list && !document.getElementById("ceResetDefaultsBtn")) {
+    var wrap = document.createElement("div");
+    wrap.className = "ce-reset-wrap";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "ceResetDefaultsBtn";
+    btn.className = "ce-reset-btn";
+    btn.textContent = "Reset appearance to default look";
+    btn.addEventListener("click", function () {
+      var D = {
+        "crazyebook-theme-v1": "light",
+        "ce-ui-theme-v1": "default",
+        "ce-bg-tone-v1": "ice",
+        "ce-accent-v1": "default",
+        "ce-font-v1": "default",
+        "ce-nav-style-v1": "pill",
+        "ce-text-size-v1": "100",
+        "ce-line-v1": "default",
+        "ce-corner-v1": "round",
+        "ce-btnshape-v1": "round",
+        "ce-cardstyle-v1": "default",
+        "ce-pattern-v1": "default",
+        "ce-density-v1": "default",
+        "ce-anim-v1": "default",
+        "ce-glass-v1": "default",
+        "ce-fx-parallax-v1": "1",
+        "ce-fx-hover-v1": "1",
+        "ce-snow-v1": "0",
+        "ce-cursor-v1": "0",
+        "ce-sound-v1": "1",
+        "ce-sound-style-v1": "chime",
+        "ce-sound-vol-v1": "55"
+      };
+      try {
+        for (var k in D) localStorage.setItem(k, D[k]);
+        localStorage.removeItem("ce-site-v1");
+      } catch (e) {}
+      location.reload();
+    });
+    wrap.appendChild(btn);
+    list.appendChild(wrap);
+  }
+  /* Move desktop fullscreen toggle inside banner inner row so it never overlaps banner text or sheets */
+  var dot = document.getElementById("ceWinMax");
+  var bannerIn = document.querySelector("#ceBanner .ce-banner-inner");
+  if (dot && bannerIn) bannerIn.appendChild(dot);
+  /* Sync html.ce-modal-open with body.modal-open to eliminate outer scrollbar behind modals */
+  function syncModalLock() {
+    document.documentElement.classList.toggle("ce-modal-open", document.body.classList.contains("modal-open"));
+  }
+  new MutationObserver(syncModalLock).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  syncModalLock();
+  /* Sync Offers carousel height whenever switching to Offers */
+  new MutationObserver(function () {
+    if (document.documentElement.getAttribute("data-ce-view") === "offers" && typeof window.cePromoGo === "function") {
+      setTimeout(function () { window.cePromoGo(0); }, 40);
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-ce-view"] });
+})();
+</script>
 </body>
 </html>
 

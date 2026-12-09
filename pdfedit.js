@@ -289,7 +289,7 @@
     var rt = document.querySelector("main"); if (rt) { rt.style.paddingBottom = "64px"; }
     try {
       var tip = document.createElement("div"); tip.id = "ceTip"; tip.textContent = "Tip: markup toolbar is open. One finger draws, two fingers scroll or zoom. Hold a tool for colour and size.";
-      tip.style.cssText = "position:fixed;left:50%;top:calc(var(--hh,56px) + 8px);transform:translateX(-50%);max-width:80vw;padding:6px 10px;border-radius:10px;background:rgba(16,26,53,.92);color:#eaf1ff;font:600 11px/1.3 system-ui,sans-serif;z-index:70;pointer-events:none;opacity:0;transition:opacity .4s;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3)";
+      tip.style.cssText = "position:fixed;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(360px,90vw);padding:8px 12px;border-radius:12px;background:rgba(16,26,53,.94);color:#eaf1ff;border:1px solid rgba(255,255,255,.16);font:600 11.5px/1.35 system-ui,sans-serif;z-index:70;pointer-events:none;opacity:0;transition:opacity .35s;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(10px)";
       document.body.appendChild(tip);
       setTimeout(function () { tip.style.opacity = "1"; }, 600);
       setTimeout(function () { tip.style.opacity = "0"; }, 5600);
