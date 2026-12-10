@@ -11086,6 +11086,87 @@ html[data-ui-theme="neon"] #siteFooter :is(a,button) {
 }
 </style>
 
+<style id="ce-neon-light">
+/* v493 (Akki): neon light palette + bottom-nav active shape restored from v490 */
+html[data-ui-theme="neon"][data-theme="light"] {
+  color-scheme: light;
+  --ne-base: #F1F6F9;
+  --ne-surface: #FFFFFF;
+  --ne-surface-alt: #F6FAFC;
+  --ne-elevated: #FFFFFF;
+  --ne-elevated-hi: #EEF4F8;
+  --ne-border: rgba(8,145,178,.26);
+  --ne-border-strong: rgba(8,145,178,.48);
+  --ne-border-subtle: rgba(71,85,105,.18);
+  --ne-border-amber: rgba(180,83,9,.40);
+  --ne-border-success: rgba(4,120,87,.40);
+  --ne-border-danger: rgba(185,28,28,.40);
+  --ne-text: #0B1B22;
+  --ne-muted: #46626E;
+  --ne-ink: #FFFFFF;
+  --ne-paper: #FFFFFF;
+  --ne-primary: #0E7490;
+  --ne-primary-dim: rgba(14,116,144,.10);
+  --ne-primary-mid: rgba(14,116,144,.20);
+  --ne-amber: #92400E;
+  --ne-amber-dim: rgba(180,83,9,.12);
+  --ne-success: #047857;
+  --ne-success-dim: rgba(4,120,87,.12);
+  --ne-danger: #B91C1C;
+  --ne-danger-dim: rgba(185,28,28,.10);
+  --ne-backdrop: rgba(15,23,42,.42);
+  --ne-shadow-sm: 0 1px 3px rgba(15,23,42,.10);
+  --ne-shadow-md: 0 6px 18px rgba(15,23,42,.12);
+  --ne-shadow-lg: 0 12px 28px rgba(15,23,42,.16);
+  --ne-shadow-amber: 0 6px 16px rgba(15,23,42,.12);
+  --ne-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--ne-primary);
+  --ce-teal-ink: #0A5F58;
+}
+html[data-ui-theme="neon"][data-theme="light"][data-theme][data-theme] :is(.text-amber-500,.text-amber-600,.text-amber-700,.text-amber-800,.text-amber-900,.catalog-category-heading h3,.ce-col-meta) {
+  color: #1F6A73 !important;
+}
+html[data-ui-theme="neon"][data-theme="light"][data-theme][data-theme] :is(.text-emerald-600,.text-emerald-700,.promo-si-save) {
+  color: #0F5F2E !important;
+}
+html[data-ui-theme="neon"][data-theme="light"][data-theme][data-theme] #booksIntro p.text-xs.font-black.uppercase,
+html[data-ui-theme="neon"][data-theme="light"][data-theme][data-theme] .cs-kicker {
+  color: #1F6A73 !important;
+}
+html[data-ui-theme="neon"][data-theme="light"][data-theme][data-theme] #ceCd {
+  color: #0B4F5A !important;
+}
+html[data-ui-theme="neon"] .book-mrp {
+  color: var(--ne-muted) !important;
+}
+html[data-ui-theme="neon"] #ceCd {
+  color: var(--ne-primary) !important;
+}
+html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item:hover {
+  color: var(--ne-primary) !important;
+  background: transparent !important;
+}
+html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item.is-active,
+html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item.active,
+html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item[aria-current="page"] {
+  color: var(--ne-primary) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+html[data-ui-theme="neon"] .ce-bn-glow {
+  background: var(--ne-primary-dim) !important;
+  box-shadow: inset 0 0 0 1px var(--ne-border) !important;
+  border-radius: var(--ne-r-md) !important;
+}
+html[data-ui-theme="neon"] .ce-bn-glow::after {
+  background: var(--ne-primary) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+/* amber-filled buttons turn neon cyan in dark mode; keep their label dark so it reads */
+html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] [class~="bg-amber-400"]{color:#070B12!important}
+html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] :is(#writeReviewBtn,#tyWriteReviewBtn,#heroBuyBtn,#bundleCheckout,#checkoutNextBtn,#createPurchaseBtn,#payNowBtn){color:#070B12!important}
+</style>
+
 <script id="ce-v470-js">
 (function () {
   var win = document.getElementById("settingsWin");
