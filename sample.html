@@ -4,29 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0a1226">
+<meta name="theme-color" content="#070B12">
 <title>Free sample | Crazy E-Book</title>
 <style>
-  :root { --bg:#091022; --bar:rgba(14,23,48,.88); --ink:#f1f7f8; --mut:#9fb4cc; --ac:#22d3ee; }
+  :root {
+    --ne-base: #070B12;
+    --ne-surface: #0E1622;
+    --ne-elevated: #131D2B;
+    --ne-border: rgba(34,211,238,.18);
+    --ne-border-strong: rgba(34,211,238,.44);
+    --ne-border-subtle: rgba(148,163,184,.18);
+    --ne-text: #E6EDF7;
+    --ne-muted: #94A3B8;
+    --ne-ink: #070B12;
+    --ne-paper: #FFFFFF;
+    --ne-primary: #22D3EE;
+    --ne-amber: #F59E0B;
+    --ne-r-md: 12px;
+    --ne-r-pill: 9999px;
+    --ne-sp-1: 4px;
+    --ne-sp-2: 8px;
+    --ne-sp-3: 12px;
+    --ne-sp-4: 16px;
+    --ne-sp-5: 20px;
+    --ne-sp-7: 28px;
+    --ne-shadow-sm: 0 2px 8px rgba(7,11,18,.55), 0 0 10px rgba(34,211,238,.08);
+    --ne-shadow-md: 0 8px 22px rgba(7,11,18,.65), 0 0 16px rgba(34,211,238,.14);
+    --ne-ring: 0 0 0 2px var(--ne-base), 0 0 0 4px var(--ne-primary);
+    --ne-tap: 44px;
+  }
   * { box-sizing:border-box; }
-  html,body { margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(34,211,238,.12),transparent 55%),var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100%; }
-  header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top)); background:var(--bar); backdrop-filter:blur(16px) saturate(1.5); -webkit-backdrop-filter:blur(16px) saturate(1.5); border-bottom:1px solid rgba(255,255,255,.1); }
-  header .t { flex:1; min-width:0; font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  header .t small { display:block; font-size:11px; font-weight:600; color:var(--mut); }
-  .btn { display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:var(--ink); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:800; text-decoration:none; cursor:pointer; min-height:38px; white-space:nowrap; transition:transform .15s ease, background-color .15s ease; }
-  .btn:hover { background:rgba(255,255,255,.12); }
+  html,body { margin:0; background:var(--ne-base); color:var(--ne-text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100%; overflow-x:hidden; }
+  :is(a,button,[tabindex]):focus-visible { outline:2px solid var(--ne-primary); outline-offset:2px; box-shadow:var(--ne-ring); }
+  header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:var(--ne-sp-2); padding:var(--ne-sp-2) var(--ne-sp-3); padding-top:max(var(--ne-sp-2), env(safe-area-inset-top)); background:var(--ne-surface); border-bottom:1px solid var(--ne-border-strong); box-shadow:var(--ne-shadow-sm); }
+  header .t { flex:1; min-width:0; font-size:14px; font-weight:800; color:var(--ne-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header .t small { display:block; font-size:11px; font-weight:600; color:var(--ne-muted); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--ne-border-strong); background:var(--ne-elevated); color:var(--ne-text); border-radius:var(--ne-r-pill); padding:var(--ne-sp-2) var(--ne-sp-4); font-size:13px; font-weight:800; text-decoration:none; cursor:pointer; min-height:var(--ne-tap); min-width:var(--ne-tap); white-space:nowrap; transition:transform .15s ease, border-color .15s ease, color .15s ease; }
+  .btn:hover { border-color:var(--ne-primary); color:var(--ne-primary); box-shadow:var(--ne-shadow-sm); }
   .btn:active { transform:scale(.96); }
-  .btn.pri { background:linear-gradient(135deg,#0ea5b7,#67e8f9); border-color:transparent; color:#062229; box-shadow:0 4px 14px rgba(34,211,238,.28); }
+  .btn.pri { background:var(--ne-primary); border-color:var(--ne-primary); color:var(--ne-ink); box-shadow:var(--ne-shadow-sm); }
+  .btn.pri:hover { color:var(--ne-ink); box-shadow:var(--ne-shadow-md); }
   .btn svg { width:16px; height:16px; }
-  main { width:100%; max-width:1000px; margin:0 auto; padding:0 0 28px; }
-  .pg { display:block; width:100%; height:auto; background:#fff; margin:0; }
+  main { width:100%; max-width:1000px; margin:0 auto; padding:0 0 var(--ne-sp-7); background:var(--ne-base); }
+  .pg { display:block; width:100%; height:auto; background:var(--ne-paper); margin:0; }
   .pg + .pg { margin-top:0; }
-  .msg { padding:48px 20px; text-align:center; color:var(--mut); font-size:14px; line-height:1.6; }
-  .spin { width:28px; height:28px; margin:0 auto 14px; border-radius:50%; border:3px solid rgba(255,255,255,.18); border-top-color:var(--ac); animation:sp .8s linear infinite; }
+  .msg { padding:48px var(--ne-sp-5); text-align:center; color:var(--ne-muted); font-size:14px; line-height:1.6; }
+  .spin { width:28px; height:28px; margin:0 auto 14px; border-radius:50%; border:3px solid var(--ne-border-subtle); border-top-color:var(--ne-primary); animation:sp .8s linear infinite; }
   @keyframes sp { to { transform:rotate(360deg); } }
-  .end { padding:22px 18px 6px; text-align:center; color:var(--mut); font-size:13px; }
-  @media (min-width:1001px) { main { box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 20px 60px rgba(0,0,0,.45); } }
-  @media (prefers-reduced-motion:reduce) { .spin { animation:none; } }
+  .end { padding:var(--ne-sp-5) var(--ne-sp-4) var(--ne-sp-2); text-align:center; color:var(--ne-muted); font-size:13px; }
+  @media (min-width:1001px) { main { border-left:1px solid var(--ne-border); border-right:1px solid var(--ne-border); box-shadow:var(--ne-shadow-md); } }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition-duration:0.01ms !important; } }
 </style>
 </head>
 <body>

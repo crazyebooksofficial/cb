@@ -14,14 +14,14 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
 
 <script>/* registered first so it can claim Back for the admin More sheet before the page handlers run */window.addEventListener("popstate",function(e){if(window.__cePopGuard)window.__cePopGuard(e);},true);</script>
   <script>
-    /* v470: unified modern default preset, applied once per browser; every visitor can customize any setting afterwards. */
+    /* v471: Neon UI theme default preset, applied once per browser; every visitor can customize any setting afterwards. */
     (function () {
       try {
-        if (localStorage.getItem('ce-defaults-v470')) return;
+        if (localStorage.getItem('ce-defaults-v471')) return;
         var D = {
-          "crazyebook-theme-v1": "light",
-          "ce-ui-theme-v1": "default",
-          "ce-bg-tone-v1": "ice",
+          "crazyebook-theme-v1": "dark",
+          "ce-ui-theme-v1": "neon",
+          "ce-bg-tone-v1": "default",
           "ce-accent-v1": "default",
           "ce-font-v1": "default",
           "ce-nav-style-v1": "pill",
@@ -33,7 +33,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
           "ce-pattern-v1": "default",
           "ce-density-v1": "default",
           "ce-anim-v1": "default",
-          "ce-glass-v1": "default",
+          "ce-glass-v1": "flat",
           "ce-fx-parallax-v1": "1",
           "ce-fx-hover-v1": "1",
           "ce-snow-v1": "0",
@@ -46,6 +46,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
         localStorage.setItem('ce-defaults-v2', '1');
         localStorage.setItem('ce-defaults-v189', '1');
         localStorage.setItem('ce-defaults-v470', '1');
+        localStorage.setItem('ce-defaults-v471', '1');
       } catch (e) {}
     })();
   </script>
@@ -74,14 +75,14 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="twitter:image" content="https://crazyebooksofficial.github.io/cb/assets/share-preview-akki-aadi.jpg?v=3" />
   <meta property="og:url" content="https://crazyebooksofficial.github.io/cb/new.html" />
   <link rel="canonical" href="https://crazyebooksofficial.github.io/cb/new.html" />
-  <meta name="theme-color" content="#303669" />
+  <meta name="theme-color" content="#070B12" />
   <meta name="application-name" content="Crazy E-Book" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Crazy E-Book" />
-  <script>try { var __ceTheme = localStorage.getItem("crazyebook-theme-v1"); if (__ceTheme !== "dark" && __ceTheme !== "light") { var __ceCfg = null; try { __ceCfg = JSON.parse(localStorage.getItem("crazyebook-site-config-v1") || "null"); } catch (e2) {} __ceTheme = (__ceCfg && __ceCfg.defaultTheme === "dark") ? "dark" : "light"; } document.documentElement.dataset.theme = __ceTheme; } catch (e) { document.documentElement.dataset.theme = "light"; }</script>
+  <script>try { var __ceTheme = localStorage.getItem("crazyebook-theme-v1"); if (__ceTheme !== "dark" && __ceTheme !== "light") { var __ceCfg = null; try { __ceCfg = JSON.parse(localStorage.getItem("crazyebook-site-config-v1") || "null"); } catch (e2) {} __ceTheme = (__ceCfg && __ceCfg.defaultTheme === "light") ? "light" : "dark"; } document.documentElement.dataset.theme = __ceTheme; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
   <script>try{localStorage.removeItem("ce-site")}catch(e){}</script>
-<script>try { var de = document.documentElement; de.dataset.uiTheme = localStorage.getItem("ce-ui-theme-v1") || "default"; de.dataset.bgTone = localStorage.getItem("ce-bg-tone-v1") || "ice"; de.dataset.fxParallax = localStorage.getItem("ce-fx-parallax-v1") !== "0" ? "1" : "0"; de.dataset.fxHover = localStorage.getItem("ce-fx-hover-v1") !== "0" ? "1" : "0"; } catch (e) {}</script>
+<script>try { var de = document.documentElement; de.dataset.uiTheme = localStorage.getItem("ce-ui-theme-v1") || "neon"; de.dataset.bgTone = localStorage.getItem("ce-bg-tone-v1") || "default"; de.dataset.fxParallax = localStorage.getItem("ce-fx-parallax-v1") !== "0" ? "1" : "0"; de.dataset.fxHover = localStorage.getItem("ce-fx-hover-v1") !== "0" ? "1" : "0"; } catch (e) {}</script>
   <link rel="manifest" href="manifest.json?v=55" />
 <link rel="icon" href="favicon.ico?v=2" sizes="any" />
   <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=2" />
@@ -1572,6 +1573,52 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 </style>
 <style id="cePcRedesign">@media (min-width:1024px){#cartWin,#libraryWin,#settingsWin{max-width:1120px;padding-left:40px;padding-right:40px}#settingsWin{max-width:1040px}.ce-win-title{font-size:44px}#libraryWin .ce-lib-tabs{max-width:520px;margin-left:0}html #libraryItems .ce-lg{grid-template-columns:repeat(auto-fill,minmax(215px,240px));gap:24px}html #libraryItems .ce-lc{padding:12px;border-radius:18px;box-shadow:0 8px 24px rgba(6,38,43,.08)}html #libraryItems .ce-lc h3{font-size:1rem;margin:12px 0 4px}html #libraryItems .ce-lc small{font-size:12px}html #libraryItems .ce-dl{padding:13px 8px;font-size:.92rem}#cartTopBar{padding:18px 22px;border-radius:20px}#cartTopBar #cartTotal{font-size:2.2rem}#cartTopBar button{padding-top:15px;padding-bottom:15px;font-size:1rem}#cartItems{margin-top:20px}#cartItems>*{padding:18px 22px !important;border-radius:20px !important;display:flex;align-items:center;gap:22px}#cartItems img.h-16{height:7rem;width:5.25rem;border-radius:.7rem}#cartItems div.h-16.w-12{height:7rem;width:5.25rem}#cartItems>* p,#cartItems>* h3,#cartItems>* .font-bold{font-size:1.15rem}#cartItems .text-slate-500{font-size:1.05rem}#cartItems button,#cartItems button.font-bold{padding:10px 22px;font-size:.95rem !important}#cartReco{margin-top:28px}#buyModal>div{padding-left:max(32px,calc((100vw - 1000px)/2));padding-right:max(32px,calc((100vw - 1000px)/2));padding-top:30px}#buyModalTitle{font-size:2.1rem}#purchaseForm{padding:30px 34px;border-radius:26px;box-shadow:0 14px 44px rgba(6,38,43,.09)}#checkoutStepDetails{display:grid;grid-template-columns:1fr 1fr;gap:20px 26px}#checkoutStepDetails>*{margin-top:0 !important}#checkoutStepDetails>p,#checkoutStepDetails>#checkoutNextBtn{grid-column:1/-1}#checkoutStepDetails input{padding:15px 18px;font-size:1rem;border-radius:14px}#checkoutStepDetails label{font-size:.9rem}#checkoutNextBtn,#createPurchaseBtn{padding-top:17px;padding-bottom:17px;font-size:1.05rem;border-radius:16px}#paymentCollectBox{display:grid;grid-template-columns:1fr 300px;column-gap:48px;align-items:start;text-align:left;padding:34px 40px;border-radius:26px}#paymentCollectBox>*{grid-column:1}#paymentCollectBox>div:nth-of-type(n+4),#paymentCollectBox>#upiQrDynamic,#paymentCollectBox>#qrFallback{grid-column:2}#paymentCollectBox #modalPrice{font-size:3.4rem}#paymentCollectBox .justify-center{justify-content:flex-start}#paymentCollectBox #payNowBtn{padding-top:18px;padding-bottom:18px;font-size:1.05rem;border-radius:16px}#paymentCollectBox>div:nth-of-type(4){grid-row:1;text-align:center}#paymentCollectBox #upiQrDynamic{grid-row:2 / span 4;margin:8px auto 0;width:260px;min-height:260px}#paymentCollectBox #qrFallback{grid-row:2}#settingsWin .ce-ps-row{min-height:60px;padding-left:22px;padding-right:22px}#settingsWin .ce-ps-lab{font-size:1.08rem}#settingsWin .ce-ps-row>*:last-child,#settingsWin .ce-ps-row span:not(.ce-ps-lab){font-size:1rem}#settingsWin .ce-ps-card{border-radius:20px}#settingsWin input[type=search],#settingsWin input[type=text]{font-size:1.05rem;padding-top:15px;padding-bottom:15px}}</style>
 <style id="cePcChips">@media (min-width:1024px){#books>.ce-searchbar{grid-row:2}html body #books>#filterPills{display:flex !important;grid-column:1/-1;grid-row:3;margin-top:16px;flex-wrap:wrap !important;overflow:visible !important;padding:4px 2px 8px;gap:10px}html body #books>#filterPills>*{flex:0 0 auto;white-space:nowrap;padding:9px 16px;font-size:14px;display:inline-flex;align-items:center;gap:8px}#books>#ceSortViewBar{grid-column:1/-1;grid-row:4;margin-top:6px;width:auto;max-width:340px}#books>#ceSetBar{grid-row:5}#filterPills .ce-cnt{display:inline-block;font-size:11px;font-weight:800;opacity:.7;background:rgba(6,38,43,.09);border-radius:999px;padding:2px 7px}}@media (max-width:1023px){#filterPills .ce-cnt{display:none}}</style>
+<style id="ce-neon-vars">
+:root {
+  --ne-base: #070B12;
+  --ne-surface: #0E1622;
+  --ne-surface-alt: #0B121C;
+  --ne-elevated: #131D2B;
+  --ne-elevated-hi: #182538;
+  --ne-border: rgba(34,211,238,.18);
+  --ne-border-strong: rgba(34,211,238,.44);
+  --ne-border-subtle: rgba(148,163,184,.18);
+  --ne-border-amber: rgba(245,158,11,.38);
+  --ne-border-success: rgba(52,211,153,.38);
+  --ne-border-danger: rgba(248,113,113,.4);
+  --ne-text: #E6EDF7;
+  --ne-muted: #94A3B8;
+  --ne-ink: #070B12;
+  --ne-paper: #FFFFFF;
+  --ne-primary: #22D3EE;
+  --ne-primary-dim: rgba(34,211,238,.12);
+  --ne-primary-mid: rgba(34,211,238,.22);
+  --ne-amber: #F59E0B;
+  --ne-amber-dim: rgba(245,158,11,.14);
+  --ne-success: #34D399;
+  --ne-success-dim: rgba(52,211,153,.14);
+  --ne-danger: #F87171;
+  --ne-danger-dim: rgba(248,113,113,.14);
+  --ne-backdrop: rgba(7,11,18,.84);
+  --ne-r-sm: 8px;
+  --ne-r-md: 12px;
+  --ne-r-lg: 16px;
+  --ne-r-xl: 20px;
+  --ne-r-pill: 9999px;
+  --ne-sp-1: 4px;
+  --ne-sp-2: 8px;
+  --ne-sp-3: 12px;
+  --ne-sp-4: 16px;
+  --ne-sp-5: 20px;
+  --ne-sp-6: 24px;
+  --ne-shadow-sm: 0 2px 8px rgba(7,11,18,.55), 0 0 10px rgba(34,211,238,.08);
+  --ne-shadow-md: 0 8px 22px rgba(7,11,18,.65), 0 0 16px rgba(34,211,238,.12);
+  --ne-shadow-lg: 0 14px 30px rgba(7,11,18,.75), 0 0 20px rgba(34,211,238,.16);
+  --ne-shadow-amber: 0 6px 18px rgba(7,11,18,.6), 0 0 14px rgba(245,158,11,.14);
+  --ne-ring: 0 0 0 2px var(--ne-base), 0 0 0 4px var(--ne-primary);
+  --ne-tap: 44px;
+}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -2491,7 +2538,8 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
         </button>
         <div id="ceUiPanel" class="ce-set-panel">
           <div class="grid grid-cols-2 gap-2" id="ceUiOptions">
-            <button type="button" data-uit="default" class="ce-uit-opt" aria-pressed="true">Site default (glossy)</button>
+            <button type="button" data-uit="neon" class="ce-uit-opt" aria-pressed="true">Neon (default)</button>
+            <button type="button" data-uit="default" class="ce-uit-opt" aria-pressed="false">Site default (glossy)</button>
             <button type="button" data-uit="matte" class="ce-uit-opt" aria-pressed="false">Matte (old look)</button>
             <button type="button" data-uit="neu" class="ce-uit-opt" aria-pressed="false">Neumorphism</button>
             <button type="button" data-uit="clay" class="ce-uit-opt" aria-pressed="false">Claymorphism</button>
@@ -6464,11 +6512,11 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 
       // UI theme picker (site-wide styles) + combinable effects
       var UIT_KEY = "ce-ui-theme-v1", FXP_KEY = "ce-fx-parallax-v1", FXH_KEY = "ce-fx-hover-v1";
-      var UIT_NAMES = { "default": "Glossy (default)", "matte": "Matte", "neu": "Neumorphism", "clay": "Claymorphism", "aurora": "Aurora gradients", "brutal": "Neo-Brutalism", "bento": "Bento grid", "outline": "Flat outline", "contrast": "High contrast", "minimal": "Minimal", "sky": "Sky blue (light mode)" };
+      var UIT_NAMES = { "neon": "Neon (default)", "default": "Glossy", "matte": "Matte", "neu": "Neumorphism", "clay": "Claymorphism", "aurora": "Aurora gradients", "brutal": "Neo-Brutalism", "bento": "Bento grid", "outline": "Flat outline", "contrast": "High contrast", "minimal": "Minimal", "sky": "Sky blue (light mode)" };
       var pxPairs = null, pxTick = false;
       function uitGet(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
       function paintUiTheme() {
-        var t = uitGet(UIT_KEY, "brutal"); if (!UIT_NAMES[t]) t = "brutal"; /* v61b */
+        var t = uitGet(UIT_KEY, "neon"); if (!UIT_NAMES[t]) t = "neon"; /* v471 */
         var p = uitGet(FXP_KEY, "1") === "1" ? "1" : "0", h = uitGet(FXH_KEY, "1") === "1" ? "1" : "0";
         var de = document.documentElement;
         de.dataset.uiTheme = t; de.dataset.fxParallax = p; de.dataset.fxHover = h;
@@ -7322,7 +7370,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       paintText(); paintCorner(); paintSnow();
     })();
   </script>
-  <script src="chatbot.js?v=27" defer></script>
+  <script src="chatbot.js?v=28" defer></script>
 
   <style id="ce-dec1-css">
     /* Ask slide: full width, centred, with the bot image */
@@ -8324,7 +8372,7 @@ var CK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 var BG={default:'#ffffff',ice:'#d8f1f5',paper:'#f5efe4',lavender:'#ebe7fc',rose:'#fbe8ef',sage:'#e2f0e6',sky:'#cde7fa',slate:'#e2e8f0'};
 var ACC={default:'#14b8a6',blue:'#3b82f6',violet:'#8b5cf6',pink:'#ec4899',orange:'#f59e0b',green:'#22c55e',red:'#ef4444',indigo:'#6366f1',cyan:'#06b6d4',lime:'#84cc16',rose:'#f43f5e',gold:'#eab308'};
 var FONT={default:'"Plus Jakarta Sans",Inter,system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',rounded:'"Comic Sans MS","Comic Neue","Trebuchet MS",sans-serif',mono:'ui-monospace,Menlo,Consolas,monospace',poppins:'Poppins,sans-serif',nunito:'Nunito,sans-serif',quicksand:'Quicksand,sans-serif',merri:'Merriweather,Georgia,serif',playfair:'"Playfair Display",Georgia,serif',caveat:'Caveat,"Segoe Script",cursive'};
-var UIP={default:'background:linear-gradient(135deg,#2dd4bf,#0e1b3d)',matte:'background:#1e293b',neu:'background:#2a3042;box-shadow:inset 2px 2px 4px rgba(0,0,0,.5),inset -2px -2px 4px rgba(255,255,255,.12)',clay:'background:#7dd3c8;border-radius:10px',aurora:'background:linear-gradient(120deg,#22d3ee,#a78bfa,#f472b6)',brutal:'background:#fde047;border:2px solid #000;box-shadow:2px 2px 0 #000',bento:'background:linear-gradient(90deg,#334155 48%,#0f172a 48% 52%,#475569 52%)',outline:'background:transparent;border:2px solid #14b8a6',contrast:'background:linear-gradient(90deg,#000 50%,#fff 50%)',minimal:'background:#f1f5f9',sky:'background:linear-gradient(135deg,#bae6fd,#38bdf8)'};
+var UIP={neon:'background:linear-gradient(135deg,#070B12 52%,#22D3EE);border:1px solid rgba(34,211,238,.55)',default:'background:linear-gradient(135deg,#2dd4bf,#0e1b3d)',matte:'background:#1e293b',neu:'background:#2a3042;box-shadow:inset 2px 2px 4px rgba(0,0,0,.5),inset -2px -2px 4px rgba(255,255,255,.12)',clay:'background:#7dd3c8;border-radius:10px',aurora:'background:linear-gradient(120deg,#22d3ee,#a78bfa,#f472b6)',brutal:'background:#fde047;border:2px solid #000;box-shadow:2px 2px 0 #000',bento:'background:linear-gradient(90deg,#334155 48%,#0f172a 48% 52%,#475569 52%)',outline:'background:transparent;border:2px solid #14b8a6',contrast:'background:linear-gradient(90deg,#000 50%,#fff 50%)',minimal:'background:#f1f5f9',sky:'background:linear-gradient(135deg,#bae6fd,#38bdf8)'};
 var COR={soft:'border-radius:8px',round:'border-radius:14px',sharp:'border-radius:1px',tight:'border-radius:4px',squircle:'border-radius:11px',pill:'border-radius:999px',leaf:'border-radius:12px 2px 12px 2px'};
 var BTN={default:'border-radius:7px',pill:'border-radius:999px',square:'border-radius:1px',round:'border-radius:10px',leaf:'border-radius:10px 2px 10px 2px',tab:'border-radius:8px 8px 2px 2px',blob:'border-radius:12px 4px 12px 4px'};
 var CARD={default:'box-shadow:0 3px 8px rgba(0,0,0,.4)',flat:'box-shadow:none',outlined:'box-shadow:none;border:2px solid #14b8a6',soft:'border-radius:10px',sharp:'border-radius:1px',glow:'box-shadow:0 0 8px #14b8a6',double:'border:3px double #14b8a6'};
@@ -10505,6 +10553,523 @@ html.ce-modal-open, html:has(body.modal-open), html body.modal-open { overflow: 
 .ce-reset-btn:active { transform: scale(.98); }
 </style>
 
+<style id="ce-neon-system">
+/* Unified Neon Design System: zero hardcoded hex inside rules, 1px accent borders, max 2-layer shadows, no blur filters, >=4.5:1 contrast */
+html[data-ui-theme="neon"] {
+  color-scheme: dark;
+}
+html[data-ui-theme="neon"] body,
+html[data-ui-theme="neon"][data-theme][data-theme] body {
+  background: var(--ne-base) !important;
+  color: var(--ne-text) !important;
+}
+html[data-ui-theme="neon"] .blur-3xl,
+html[data-ui-theme="neon"] .ce-bg-blob {
+  display: none !important;
+}
+html[data-ui-theme="neon"] .backdrop-blur-sm,
+html[data-ui-theme="neon"] .backdrop-blur,
+html[data-ui-theme="neon"] .backdrop-blur-md,
+html[data-ui-theme="neon"] .backdrop-blur-lg,
+html[data-ui-theme="neon"] .ce-glass-bar,
+html[data-ui-theme="neon"] .ce-glass,
+html[data-ui-theme="neon"] .ce-tile,
+html[data-ui-theme="neon"] .ce-search,
+html[data-ui-theme="neon"] .ce-bottom-nav,
+html[data-ui-theme="neon"] .hero-scene-card,
+html[data-ui-theme="neon"] .deep-promo-card,
+html[data-ui-theme="neon"] .modal-box {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-ui-theme="neon"] :is(h1,h2,h3,h4,.ce-banner-title,.ce-b-white,.ce-b-gold,.ce-win-title) {
+  background-image: none !important;
+  -webkit-text-fill-color: unset !important;
+  color: var(--ne-text) !important;
+}
+html[data-ui-theme="neon"] .ce-banner-title .ce-b-gold {
+  color: var(--ne-primary) !important;
+}
+html[data-ui-theme="neon"] :is(a,button,input,select,textarea,[role="button"],[tabindex]):focus-visible {
+  outline: 2px solid var(--ne-primary) !important;
+  outline-offset: 2px !important;
+  box-shadow: var(--ne-ring) !important;
+}
+
+/* Header + Sale Strip */
+html[data-ui-theme="neon"][data-theme][data-theme] header.ce-glass-bar.ce-banner,
+html[data-ui-theme="neon"] #ceBanner {
+  background: var(--ne-surface) !important;
+  border-bottom: 1px solid var(--ne-border-strong) !important;
+  box-shadow: var(--ne-shadow-md) !important;
+  color: var(--ne-text) !important;
+}
+html[data-ui-theme="neon"] .ce-banner-logo {
+  border-color: var(--ne-primary) !important;
+  box-shadow: var(--ne-shadow-sm) !important;
+  background: var(--ne-elevated) !important;
+}
+html[data-ui-theme="neon"] .ce-banner-logo img {
+  background: var(--ne-elevated) !important;
+}
+html[data-ui-theme="neon"] .ce-banner-tag {
+  color: var(--ne-primary) !important;
+}
+html[data-ui-theme="neon"][data-theme][data-theme] #siteCreators.ce-banner-sub,
+html[data-ui-theme="neon"] .ce-banner-sub {
+  color: var(--ne-muted) !important;
+  opacity: 1 !important;
+}
+html[data-ui-theme="neon"] #ceWinMax,
+html[data-ui-theme="neon"] #ceWinMax.ce-corner,
+html[data-ui-theme="neon"] #ceWinMax .ce-win {
+  min-width: var(--ne-tap) !important;
+  min-height: var(--ne-tap) !important;
+  width: var(--ne-tap) !important;
+  height: var(--ne-tap) !important;
+  border-radius: var(--ne-r-md) !important;
+  background: var(--ne-elevated) !important;
+  color: var(--ne-text) !important;
+  border: 1px solid var(--ne-border-strong) !important;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322D3EE' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 3 21 3 21 9'/><polyline points='9 21 3 21 3 15'/><line x1='21' y1='3' x2='14' y2='10'/><line x1='3' y1='21' x2='10' y2='14'/></svg>") !important;
+  background-size: 16px 16px !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+html[data-ui-theme="neon"] #ceWinMax:hover,
+html[data-ui-theme="neon"] #ceWinMax .ce-win:hover {
+  border-color: var(--ne-primary) !important;
+  color: var(--ne-primary) !important;
+}
+html[data-ui-theme="neon"] #cecbFab.cecb-fab,
+html[data-ui-theme="neon"] body .cecb-fab {
+  position: fixed !important;
+  left: auto !important;
+  right: 12px !important;
+  bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+  scale: 1 !important;
+  transform-origin: 100% 100% !important;
+  min-height: var(--ne-tap) !important;
+  z-index: 60 !important;
+}
+html[data-ui-theme="neon"] #ceSaleStrip {
+  background: var(--ne-surface-alt) !important;
+  border-bottom: 1px solid var(--ne-border) !important;
+  color: var(--ne-text) !important;
+}
+html[data-ui-theme="neon"] #ceSaleStrip :is(b,strong,.ce-sale-hi) {
+  color: var(--ne-amber) !important;
+}
+
+/* Floating Pill Navigation + Safe Area + 44px+ Tap Targets */
+html[data-ui-theme="neon"][data-theme][data-theme] #ceBottomNav.ce-bottom-nav,
+html[data-ui-theme="neon"] .ce-bottom-nav {
+  background: var(--ne-surface) !important;
+  border-top: 1px solid var(--ne-border-strong) !important;
+  box-shadow: var(--ne-shadow-lg) !important;
+  padding-top: var(--ne-sp-1) !important;
+  padding-bottom: max(var(--ne-sp-1), env(safe-area-inset-bottom)) !important;
+  padding-left: var(--ne-sp-2) !important;
+  padding-right: var(--ne-sp-2) !important;
+}
+@media (min-width: 1024px) {
+  html[data-ui-theme="neon"][data-theme][data-theme] #ceBottomNav.ce-bottom-nav,
+  html[data-ui-theme="neon"] .ce-bottom-nav {
+    border: 1px solid var(--ne-border-strong) !important;
+    border-radius: var(--ne-r-pill) !important;
+    padding: var(--ne-sp-1) var(--ne-sp-2) !important;
+    bottom: var(--ne-sp-3) !important;
+  }
+}
+html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item {
+  min-height: var(--ne-tap) !important;
+  min-width: var(--ne-tap) !important;
+  border-radius: var(--ne-r-pill) !important;
+  color: var(--ne-muted) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item:hover {
+  color: var(--ne-text) !important;
+  background: var(--ne-elevated) !important;
+}
+html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item.active,
+html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item[aria-current="page"],
+html[data-ui-theme="neon"][data-theme][data-theme] #ceAskNav.ce-bn-item {
+  color: var(--ne-primary) !important;
+  background: var(--ne-primary-dim) !important;
+  border-color: var(--ne-border-strong) !important;
+}
+html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-badge {
+  background: var(--ne-primary) !important;
+  color: var(--ne-ink) !important;
+  font-weight: 800 !important;
+}
+html[data-ui-theme="neon"] #cartCount,
+html[data-ui-theme="neon"] #libraryCount {
+  background: transparent !important;
+  color: var(--ne-primary) !important;
+  font-weight: 800 !important;
+}
+
+/* Surfaces & Cards */
+html[data-ui-theme="neon"][data-theme][data-theme] :is(.ce-glass,.ce-tile,.glass-card,.hero-scene-card,.deep-promo-card,.promo-si-card,.promo-poster-card,.promo-ask-card,.ce-col-card,#ceSeriesBox,#cartTopBar,#cartItems>*,.ce-lc,#purchaseForm,#paymentCollectBox,.ce-ps-card,.review-card) {
+  background: var(--ne-surface) !important;
+  border: 1px solid var(--ne-border) !important;
+  border-radius: var(--ne-r-lg) !important;
+  box-shadow: var(--ne-shadow-md) !important;
+  color: var(--ne-text) !important;
+}
+html[data-ui-theme="neon"] :is(.text-slate-500,.text-slate-600,.text-slate-400,.book-summary,.ce-col-card>p,.ce-ps-sub) {
+  color: var(--ne-muted) !important;
+}
+html[data-ui-theme="neon"] :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-white) {
+  color: var(--ne-text) !important;
+}
+
+/* Hero Section */
+html[data-ui-theme="neon"] #heroSection {
+  background: var(--ne-base) !important;
+  color: var(--ne-text) !important;
+}
+html[data-ui-theme="neon"] #heroSection .ce-stat {
+  background: var(--ne-elevated) !important;
+  border: 1px solid var(--ne-border) !important;
+  border-radius: var(--ne-r-md) !important;
+  box-shadow: var(--ne-shadow-sm) !important;
+}
+html[data-ui-theme="neon"] #heroSection .ce-stat b {
+  color: var(--ne-primary) !important;
+}
+html[data-ui-theme="neon"] #heroSection .ce-stat span {
+  color: var(--ne-muted) !important;
+}
+html[data-ui-theme="neon"] .hero-scene-card.ce-loading :is(#heroShowcaseTag,#heroShowcaseCategory,#heroShowcaseTitle,#heroShowcaseSummary,#heroShowcasePrice) {
+  background: var(--ne-elevated-hi) !important;
+  border: 1px solid var(--ne-border-subtle) !important;
+}
+
+/* Primary Neon Cyan Buttons & Secondary Outline Buttons */
+html[data-ui-theme="neon"] :is(#heroBuyBtn,.buy-btn,.deep-promo-btn,#checkoutNextBtn,#createPurchaseBtn,#payNowBtn,#ceReferBtn,.ce-dl,.admin-tab.active) {
+  background: var(--ne-primary) !important;
+  color: var(--ne-ink) !important;
+  border: 1px solid var(--ne-primary) !important;
+  border-radius: var(--ne-r-md) !important;
+  box-shadow: var(--ne-shadow-sm) !important;
+  min-height: var(--ne-tap) !important;
+  font-weight: 800 !important;
+}
+html[data-ui-theme="neon"] :is(#heroBuyBtn,.buy-btn,.deep-promo-btn,#checkoutNextBtn,#createPurchaseBtn,#payNowBtn,#ceReferBtn,.ce-dl):hover {
+  box-shadow: var(--ne-shadow-md) !important;
+}
+html[data-ui-theme="neon"] :is(#heroSampleBtn,.sample-btn,.add-cart-btn,.details-btn,.ce-xbtn,.promo-arrow,#ceColClose) {
+  background: var(--ne-elevated) !important;
+  color: var(--ne-text) !important;
+  border: 1px solid var(--ne-border-strong) !important;
+  border-radius: var(--ne-r-md) !important;
+  min-height: var(--ne-tap) !important;
+  font-weight: 700 !important;
+}
+html[data-ui-theme="neon"] .ce-xbtn,
+html[data-ui-theme="neon"] .promo-arrow,
+html[data-ui-theme="neon"] .wish-btn {
+  min-width: var(--ne-tap) !important;
+  min-height: var(--ne-tap) !important;
+}
+html[data-ui-theme="neon"] :is(#heroSampleBtn,.sample-btn,.add-cart-btn,.details-btn,.ce-xbtn,.promo-arrow):hover:not([disabled]) {
+  border-color: var(--ne-primary) !important;
+  color: var(--ne-primary) !important;
+  box-shadow: var(--ne-shadow-sm) !important;
+}
+html[data-ui-theme="neon"] :is(.add-cart-btn.cart-added,#detailsCart.cart-added) {
+  background: var(--ne-success-dim) !important;
+  border-color: var(--ne-border-success) !important;
+  color: var(--ne-success) !important;
+}
+
+/* Promo Badges & Book Cards & Price Badges */
+html[data-ui-theme="neon"] .promo-si-save,
+html[data-ui-theme="neon"] .promo-si-price,
+html[data-ui-theme="neon"] .book-card .book-price,
+html[data-ui-theme="neon"] #heroShowcasePrice {
+  background: var(--ne-amber-dim) !important;
+  color: var(--ne-amber) !important;
+  border: 1px solid var(--ne-border-amber) !important;
+  border-radius: var(--ne-r-sm) !important;
+  padding: var(--ne-sp-1) var(--ne-sp-2) !important;
+  font-weight: 800 !important;
+}
+html[data-ui-theme="neon"] .book-card .book-price del,
+html[data-ui-theme="neon"] .promo-si-price del {
+  color: var(--ne-muted) !important;
+}
+html[data-ui-theme="neon"][data-theme][data-theme] .book-card {
+  background: var(--ne-surface) !important;
+  border: 1px solid var(--ne-border) !important;
+  border-radius: var(--ne-r-lg) !important;
+  box-shadow: var(--ne-shadow-sm) !important;
+  padding: var(--ne-sp-3) !important;
+}
+html[data-ui-theme="neon"][data-theme][data-theme] .book-card:hover {
+  border-color: var(--ne-border-strong) !important;
+  box-shadow: var(--ne-shadow-md) !important;
+}
+html[data-ui-theme="neon"] .book-card .book-actions {
+  gap: var(--ne-sp-2) !important;
+}
+html[data-ui-theme="neon"] body #bookGrid .book-card .book-actions :is(.sample-btn,.add-cart-btn,button,a),
+html[data-ui-theme="neon"] body #bookGrid .book-card .buy-btn {
+  min-height: var(--ne-tap) !important;
+  height: auto !important;
+  padding: var(--ne-sp-2) var(--ne-sp-2) !important;
+}
+html[data-ui-theme="neon"] body #bookGrid .book-card .ce-sale-chip,
+html[data-ui-theme="neon"] body #bookGrid .book-card [class*="sale-chip"] {
+  background: var(--ne-success-dim) !important;
+  color: var(--ne-success) !important;
+  border: 1px solid var(--ne-border-success) !important;
+  border-radius: var(--ne-r-pill) !important;
+  min-height: 0 !important;
+  padding: var(--ne-sp-1) var(--ne-sp-2) !important;
+  font-weight: 800 !important;
+}
+html[data-ui-theme="neon"] .book-card .cover-shadow {
+  box-shadow: var(--ne-shadow-md) !important;
+  border: 1px solid var(--ne-border-subtle) !important;
+  border-radius: var(--ne-r-md) !important;
+}
+html[data-ui-theme="neon"] .promo-dots button {
+  min-width: var(--ne-tap) !important;
+  min-height: var(--ne-tap) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+html[data-ui-theme="neon"] .promo-dots button::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ne-r-pill);
+  background: var(--ne-muted);
+  display: block;
+}
+html[data-ui-theme="neon"] .promo-dots button.active::after,
+html[data-ui-theme="neon"] .promo-dots button[aria-selected="true"]::after {
+  width: 20px;
+  background: var(--ne-primary);
+}
+
+/* Search, Pills, Sort & Filter Bar */
+html[data-ui-theme="neon"] .ce-bar-btn,
+html[data-ui-theme="neon"] #ceSearchBack,
+html[data-ui-theme="neon"] #ceSearchWishBtn,
+html[data-ui-theme="neon"] #ceSearchCartBtn {
+  min-width: var(--ne-tap) !important;
+  min-height: var(--ne-tap) !important;
+  width: var(--ne-tap) !important;
+  height: var(--ne-tap) !important;
+  background: var(--ne-elevated) !important;
+  color: var(--ne-text) !important;
+  border: 1px solid var(--ne-border-strong) !important;
+  border-radius: var(--ne-r-md) !important;
+}
+html[data-ui-theme="neon"] .ce-search,
+html[data-ui-theme="neon"] body #books #searchInput,
+html[data-ui-theme="neon"] #searchInput,
+html[data-ui-theme="neon"] body #books #ceSortViewBar :is(select,#ceSortBtn,[data-book-view]),
+html[data-ui-theme="neon"] #ceSortViewBar select,
+html[data-ui-theme="neon"] #books select,
+html[data-ui-theme="neon"] #buyModal :is(input,textarea,select),
+html[data-ui-theme="neon"] #reviewSubmitModal :is(input,textarea,select),
+html[data-ui-theme="neon"] #adminModal :is(input,textarea,select) {
+  background: var(--ne-elevated) !important;
+  color: var(--ne-text) !important;
+  border: 1px solid var(--ne-border-strong) !important;
+  border-radius: var(--ne-r-md) !important;
+  min-height: var(--ne-tap) !important;
+  height: auto !important;
+  padding-top: var(--ne-sp-2) !important;
+  padding-bottom: var(--ne-sp-2) !important;
+}
+html[data-ui-theme="neon"] body #books #ceSortViewBar [data-book-view][aria-pressed="true"],
+html[data-ui-theme="neon"] body #books #ceSortViewBar [data-book-view].active {
+  background: var(--ne-primary) !important;
+  color: var(--ne-ink) !important;
+  border-color: var(--ne-primary) !important;
+  font-weight: 800 !important;
+}
+html[data-ui-theme="neon"] #searchInput::placeholder {
+  color: var(--ne-muted) !important;
+  opacity: 1 !important;
+}
+html[data-ui-theme="neon"] body #books #filterPills {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: var(--ne-sp-2) !important;
+  overflow: visible !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+html[data-ui-theme="neon"] body #books #filterPills > *,
+html[data-ui-theme="neon"] body #books #filterPills .category-btn,
+html[data-ui-theme="neon"] #filterPills > *,
+html[data-ui-theme="neon"] #ceSetBar button,
+html[data-ui-theme="neon"] .ce-lib-tabs button {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: 100% !important;
+  min-height: var(--ne-tap) !important;
+  height: auto !important;
+  background: var(--ne-surface) !important;
+  color: var(--ne-muted) !important;
+  border: 1px solid var(--ne-border) !important;
+  border-radius: var(--ne-r-pill) !important;
+  padding: var(--ne-sp-2) var(--ne-sp-4) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+html[data-ui-theme="neon"] body #books #filterPills > .active,
+html[data-ui-theme="neon"] body #books #filterPills > [aria-pressed="true"],
+html[data-ui-theme="neon"] #filterPills > .active,
+html[data-ui-theme="neon"] #filterPills > [aria-pressed="true"],
+html[data-ui-theme="neon"] #ceSetBar button[aria-pressed="true"],
+html[data-ui-theme="neon"] .ce-lib-tabs button[aria-selected="true"] {
+  background: var(--ne-primary) !important;
+  color: var(--ne-ink) !important;
+  border-color: var(--ne-primary) !important;
+  box-shadow: var(--ne-shadow-sm) !important;
+}
+html[data-ui-theme="neon"] #filterPills .ce-cnt {
+  background: var(--ne-ink) !important;
+  color: var(--ne-primary) !important;
+}
+
+/* Collection Sheet & Settings Sheet & Modals */
+html[data-ui-theme="neon"][data-theme][data-theme] :is(#cartModal,#libraryModal,#ceSettingsSheet,#bookDetailsModal,#buyModal,#reviewReadModal,#reviewSubmitModal,#adminModal,#ceColSheet,#ceReferModal) {
+  background: var(--ne-backdrop) !important;
+}
+html[data-ui-theme="neon"][data-theme][data-theme] :is(#ceSettingsSheet>div,#ceColSheet .ce-col-panel,#bookDetailsModal>div,#buyModal>div>.rounded-2xl,#reviewReadModal>div,#reviewSubmitModal>div,#adminModal>div,#ceReferModal .rm-card) {
+  background: var(--ne-surface) !important;
+  color: var(--ne-text) !important;
+  border: 1px solid var(--ne-border-strong) !important;
+  box-shadow: var(--ne-shadow-lg) !important;
+  border-radius: var(--ne-r-xl) !important;
+}
+html[data-ui-theme="neon"] #bookDetailsModal #closeBookDetails {
+  width: var(--ne-tap) !important;
+  height: var(--ne-tap) !important;
+  min-width: var(--ne-tap) !important;
+  min-height: var(--ne-tap) !important;
+}
+html[data-ui-theme="neon"] #bookDetailsModal :is(#detailsShare,#detailsWish,#detailsWishView,.ce-dt-btn) {
+  min-height: var(--ne-tap) !important;
+  height: var(--ne-tap) !important;
+  padding: var(--ne-sp-2) var(--ne-sp-3) !important;
+  background: var(--ne-elevated) !important;
+  color: var(--ne-text) !important;
+  border: 1px solid var(--ne-border-strong) !important;
+  border-radius: var(--ne-r-md) !important;
+}
+html[data-ui-theme="neon"] #ceSetSheet .bk {
+  background: var(--ne-backdrop) !important;
+}
+html[data-ui-theme="neon"] #ceSetSheet .pn {
+  background: var(--ne-surface) !important;
+  color: var(--ne-text) !important;
+  border: 1px solid var(--ne-border-strong) !important;
+  box-shadow: var(--ne-shadow-lg) !important;
+}
+html[data-ui-theme="neon"] #ceSetSheet :is(button,a) {
+  min-height: var(--ne-tap) !important;
+  height: auto !important;
+}
+html[data-ui-theme="neon"] .ce-ps-opt.on {
+  background: var(--ne-primary-dim) !important;
+  border: 1px solid var(--ne-border) !important;
+}
+html[data-ui-theme="neon"] .ce-ps-opt .ck {
+  color: var(--ne-primary) !important;
+}
+html[data-ui-theme="neon"] .ce-ps-sw.on {
+  background: var(--ne-primary) !important;
+}
+html[data-ui-theme="neon"] .ce-set-row,
+html[data-ui-theme="neon"] .ce-ps-row,
+html[data-ui-theme="neon"] .ce-uit-opt {
+  min-height: var(--ne-tap) !important;
+  color: var(--ne-text) !important;
+}
+html[data-ui-theme="neon"] .ce-set-pill {
+  background: var(--ne-primary-dim) !important;
+  color: var(--ne-primary) !important;
+  border: 1px solid var(--ne-border) !important;
+}
+html[data-ui-theme="neon"] .ce-uit-opt {
+  background: var(--ne-elevated) !important;
+  border: 1px solid var(--ne-border) !important;
+  border-radius: var(--ne-r-md) !important;
+}
+html[data-ui-theme="neon"] .ce-uit-opt[aria-pressed="true"] {
+  background: var(--ne-primary) !important;
+  color: var(--ne-ink) !important;
+  border-color: var(--ne-primary) !important;
+  box-shadow: var(--ne-shadow-sm) !important;
+  font-weight: 800 !important;
+}
+html[data-ui-theme="neon"] #ceResetDefaultsBtn {
+  min-height: var(--ne-tap) !important;
+  background: var(--ne-danger-dim) !important;
+  color: var(--ne-danger) !important;
+  border: 1px solid var(--ne-border-danger) !important;
+  border-radius: var(--ne-r-md) !important;
+}
+
+/* Keep UPI QR scannable on crisp white paper inside dark modals */
+html[data-ui-theme="neon"] #upiQrDynamic,
+html[data-ui-theme="neon"] #upiQrDynamic canvas,
+html[data-ui-theme="neon"] #upiQrDynamic img {
+  background: var(--ne-paper) !important;
+  border-radius: var(--ne-r-sm) !important;
+}
+
+/* Toasts, Empty & Loading States, Footer */
+html[data-ui-theme="neon"] #toast,
+html[data-ui-theme="neon"] .toast {
+  background: var(--ne-elevated) !important;
+  color: var(--ne-text) !important;
+  border: 1px solid var(--ne-primary) !important;
+  box-shadow: var(--ne-shadow-lg) !important;
+  border-radius: var(--ne-r-md) !important;
+}
+html[data-ui-theme="neon"] #siteFooter,
+html[data-ui-theme="neon"] footer {
+  background: var(--ne-surface-alt) !important;
+  border-top: 1px solid var(--ne-border-strong) !important;
+  color: var(--ne-muted) !important;
+}
+html[data-ui-theme="neon"] #siteFooter a,
+html[data-ui-theme="neon"] footer a {
+  color: var(--ne-primary) !important;
+}
+html[data-ui-theme="neon"] #siteFooter :is(a,button) {
+  min-height: var(--ne-tap) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui-theme="neon"] *,
+  html[data-ui-theme="neon"] *::before,
+  html[data-ui-theme="neon"] *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+
 <script id="ce-v470-js">
 (function () {
   var win = document.getElementById("settingsWin");
@@ -10519,9 +11084,9 @@ html.ce-modal-open, html:has(body.modal-open), html body.modal-open { overflow: 
     btn.textContent = "Reset appearance to default look";
     btn.addEventListener("click", function () {
       var D = {
-        "crazyebook-theme-v1": "light",
-        "ce-ui-theme-v1": "default",
-        "ce-bg-tone-v1": "ice",
+        "crazyebook-theme-v1": "dark",
+        "ce-ui-theme-v1": "neon",
+        "ce-bg-tone-v1": "default",
         "ce-accent-v1": "default",
         "ce-font-v1": "default",
         "ce-nav-style-v1": "pill",
@@ -10533,7 +11098,7 @@ html.ce-modal-open, html:has(body.modal-open), html body.modal-open { overflow: 
         "ce-pattern-v1": "default",
         "ce-density-v1": "default",
         "ce-anim-v1": "default",
-        "ce-glass-v1": "default",
+        "ce-glass-v1": "flat",
         "ce-fx-parallax-v1": "1",
         "ce-fx-hover-v1": "1",
         "ce-snow-v1": "0",
