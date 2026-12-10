@@ -160,3 +160,36 @@ initializeHeroScene().catch(error => {
   }
   console.info("The optional 3D hero is unavailable; the static featured-book UI remains active.", error);
 });
+
+
+// CE: a tap on any cover in the featured fan opens that book's details sheet.
+(function () {
+  function norm(u) {
+    try { return String(u || "").split("?")[0].split("/").pop().toLowerCase(); } catch (e) { return ""; }
+  }
+  function resolve(card) {
+    var direct = card.getAttribute("data-cs-book");
+    if (direct) return direct;
+    var im = card.querySelector("img");
+    if (!im) return null;
+    var fn = norm(im.getAttribute("src") || im.currentSrc || im.src);
+    if (!fn) return null;
+    var out = null;
+    Array.prototype.forEach.call(document.querySelectorAll(".book-card[data-details]"), function (c) {
+      if (out) return;
+      var gi = c.querySelector("img");
+      if (!gi) return;
+      if (norm(gi.getAttribute("src") || gi.currentSrc || gi.src) === fn) out = c.getAttribute("data-details");
+    });
+    return out;
+  }
+  document.addEventListener("click", function (e) {
+    var card = e.target && e.target.closest ? e.target.closest("#csFan .cs-card") : null;
+    if (!card) return;
+    var id = resolve(card);
+    if (!id || typeof window.openBookDetails !== "function") return;
+    e.preventDefault();
+    e.stopPropagation();
+    try { window.openBookDetails(id); } catch (x) {}
+  }, true);
+})();
