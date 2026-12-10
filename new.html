@@ -1303,7 +1303,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
 #bookDetailsModal:not(.hidden) { padding:12px; align-items:center; justify-content:center; }
 #bookDetailsModal .ce-detail-panel { --detail-ink:#101b2d; --detail-bg:#FAFCFD; --detail-soft:#EAF1F2; --detail-muted:#526070; color:var(--detail-ink); background:var(--detail-bg); width:100%; max-width:720px; height:auto; padding:0; min-height:0; max-height:92dvh; display:flex; flex-direction:column; overflow:hidden; border:3px solid var(--detail-ink); border-radius:8px; box-shadow:7px 7px 0 var(--ac); }
 #bookDetailsModal .ce-detail-top { display:flex; justify-content:space-between; align-items:center; padding:10px 18px; border-bottom:2px solid var(--detail-ink); background:var(--ac) !important; color:#101b2d !important; flex-shrink:0; font-size:10px; font-weight:900; letter-spacing:.15em; }
-#bookDetailsModal #closeBookDetails { display:grid; place-items:center; width:34px; height:34px; padding:0; border:2px solid #101b2d; background:#FAFCFD; color:#101b2d; border-radius:4px; font-size:25px; font-weight:600; line-height:0; } #bookDetailsModal #closeBookDetails svg { display:block; width:16px; height:16px; }
+#bookDetailsModal #closeBookDetails { display:grid; place-items:center; width:44px; height:44px; padding:0; touch-action:manipulation; border:2px solid #101b2d; background:#FAFCFD; color:#101b2d; border-radius:4px; font-size:25px; font-weight:600; line-height:0; } #bookDetailsModal #closeBookDetails svg { display:block; width:16px; height:16px; }
 #bookDetailsModal .ce-detail-scroll { padding:20px; overflow-y:auto; overscroll-behavior:contain; min-height:0; }
 #bookDetailsModal .ce-detail-hero { display:grid; grid-template-columns:116px minmax(0,1fr); align-items:center; gap:20px; }
 #bookDetailsModal .ce-detail-cover { padding:8px; background:#e6e8ff; border:2px solid var(--detail-ink); border-radius:5px; box-shadow:4px 4px 0 var(--detail-ink); }
@@ -6261,6 +6261,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       new MutationObserver(() => { if (detailsModal.classList.contains("hidden") && detailsModal.classList.contains(FULL_CLASS)) detailsModal.classList.remove(FULL_CLASS); })
         .observe(detailsModal, { attributes: true, attributeFilter: ["class"] });
       detailsPanel.addEventListener("touchstart", event => {
+        if (event.target.closest && event.target.closest("#closeBookDetails")) { gesture = null; return; }
         if (!sheetMode.matches || detailsModal.classList.contains("hidden") || event.touches.length !== 1) { gesture = null; return; }
         gesture = {
           y: event.touches[0].clientY,
