@@ -1303,7 +1303,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
 #bookDetailsModal:not(.hidden) { padding:12px; align-items:center; justify-content:center; }
 #bookDetailsModal .ce-detail-panel { --detail-ink:#101b2d; --detail-bg:#FAFCFD; --detail-soft:#EAF1F2; --detail-muted:#526070; color:var(--detail-ink); background:var(--detail-bg); width:100%; max-width:720px; height:auto; padding:0; min-height:0; max-height:92dvh; display:flex; flex-direction:column; overflow:hidden; border:3px solid var(--detail-ink); border-radius:8px; box-shadow:7px 7px 0 var(--ac); }
 #bookDetailsModal .ce-detail-top { display:flex; justify-content:space-between; align-items:center; padding:10px 18px; border-bottom:2px solid var(--detail-ink); background:var(--ac) !important; color:#101b2d !important; flex-shrink:0; font-size:10px; font-weight:900; letter-spacing:.15em; }
-#bookDetailsModal #closeBookDetails { display:grid; place-items:center; width:34px; height:34px; border:2px solid #101b2d; background:#FAFCFD; color:#101b2d; border-radius:4px; font-size:25px; font-weight:600; line-height:1; }
+#bookDetailsModal #closeBookDetails { display:grid; place-items:center; width:34px; height:34px; padding:0; border:2px solid #101b2d; background:#FAFCFD; color:#101b2d; border-radius:4px; font-size:25px; font-weight:600; line-height:0; } #bookDetailsModal #closeBookDetails svg { display:block; width:16px; height:16px; }
 #bookDetailsModal .ce-detail-scroll { padding:20px; overflow-y:auto; overscroll-behavior:contain; min-height:0; }
 #bookDetailsModal .ce-detail-hero { display:grid; grid-template-columns:116px minmax(0,1fr); align-items:center; gap:20px; }
 #bookDetailsModal .ce-detail-cover { padding:8px; background:#e6e8ff; border:2px solid var(--detail-ink); border-radius:5px; box-shadow:4px 4px 0 var(--detail-ink); }
@@ -2956,7 +2956,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
   <div id="bookDetailsModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="bookDetailsTitle">
     <div class="ce-detail-panel">
       <span class="ce-sheet-grab" aria-hidden="true"></span>
-      <header class="ce-detail-top"><span>BOOK DETAILS</span><button id="closeBookDetails" type="button" aria-label="Close book details">×</button></header>
+      <header class="ce-detail-top"><span>BOOK DETAILS</span><button id="closeBookDetails" type="button" aria-label="Close book details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></header>
       <div class="ce-detail-scroll">
         <div class="ce-detail-hero">
           <div class="ce-detail-cover"><img id="detailsCover" alt="Book cover"></div>
