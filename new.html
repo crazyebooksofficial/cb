@@ -10694,8 +10694,7 @@ html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item:hover {
   background: var(--ne-elevated) !important;
 }
 html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item.active,
-html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item[aria-current="page"],
-html[data-ui-theme="neon"][data-theme][data-theme] #ceAskNav.ce-bn-item {
+html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item[aria-current="page"] {
   color: var(--ne-primary) !important;
   background: var(--ne-primary-dim) !important;
   border-color: var(--ne-border-strong) !important;
@@ -11157,31 +11156,64 @@ html[data-ui-theme="neon"] .ce-bn-glow {
   box-shadow: none !important;
   border-radius: var(--ne-r-md) !important;
 }
-/* Ask pill: always the neon CTA fill, never a dark block */
-html[data-ui-theme="neon"][data-theme="light"] #ceAskNav.ce-bn-item,
-html[data-ui-theme="neon"][data-theme="light"] #ceAskNav.ce-bn-item span {
-  background: linear-gradient(135deg, #0E7490 0%, #149FB4 100%) !important;
+/* Ask pill + floating Ask button: one solid teal-blue button in both themes.
+   Monochrome icon and label share the same ink, no dark or white icon box. */
+html[data-ui-theme="neon"] {
+  --ce-ask-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z'/%3E%3C/svg%3E");
+}
+html[data-ui-theme="neon"] #ceAskNav.ce-bn-item > span,
+html[data-ui-theme="neon"] .cecb-fab .cecb-fab-label {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+html[data-ui-theme="neon"] #ceAskNav.ce-bn-item .ce-bn-ico,
+html[data-ui-theme="neon"] .cecb-fab .cecb-fab-ava {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+html[data-ui-theme="neon"] #ceAskNav.ce-bn-item .ce-bn-ico img,
+html[data-ui-theme="neon"] .cecb-fab .cecb-fab-ava img { display: none !important; }
+html[data-ui-theme="neon"] #ceAskNav.ce-bn-item .ce-bn-ico::before,
+html[data-ui-theme="neon"] .cecb-fab .cecb-fab-ava::before {
+  content: "" !important;
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  background-color: currentColor !important;
+  -webkit-mask: var(--ce-ask-ico) center / contain no-repeat !important;
+  mask: var(--ce-ask-ico) center / contain no-repeat !important;
+}
+html[data-ui-theme="neon"][data-theme="light"] #ceAskNav.ce-bn-item {
+  background: linear-gradient(135deg, #0E7490 0%, #0C6B84 100%) !important;
   color: #FFFFFF !important;
   border-color: transparent !important;
-  box-shadow: 0 6px 16px rgba(14,116,144,.28) !important;
+  box-shadow: 0 6px 16px rgba(12,107,132,.26) !important;
 }
-html[data-ui-theme="neon"][data-theme="dark"] #ceAskNav.ce-bn-item,
-html[data-ui-theme="neon"][data-theme="dark"] #ceAskNav.ce-bn-item span {
+html[data-ui-theme="neon"][data-theme="dark"] #ceAskNav.ce-bn-item {
   background: linear-gradient(135deg, #22D3EE 0%, #67E8F9 100%) !important;
   color: #062229 !important;
   border-color: transparent !important;
   box-shadow: 0 6px 16px rgba(34,211,238,.28) !important;
 }
-html[data-ui-theme="neon"] .cecb-fab,
-html[data-ui-theme="neon"] .cecb-fab .cecb-fab-label {
-  color: #062229 !important;
-}
 html[data-ui-theme="neon"][data-theme="light"] .cecb-fab {
-  background-image: linear-gradient(135deg, #0E7490 0%, #149FB4 100%) !important;
+  background-image: linear-gradient(135deg, #0E7490 0%, #0C6B84 100%) !important;
   color: #FFFFFF !important;
+  border-color: transparent !important;
 }
-html[data-ui-theme="neon"][data-theme="light"] .cecb-fab .cecb-fab-label { color: #FFFFFF !important; }
-html[data-ui-theme="neon"][data-theme="light"] .cecb-fab .cecb-fab-ava { background: #FFFFFF !important; box-shadow: 0 0 0 2px rgba(255,255,255,.9) !important; }
+html[data-ui-theme="neon"][data-theme="dark"] .cecb-fab {
+  background-image: linear-gradient(135deg, #22D3EE 0%, #67E8F9 100%) !important;
+  color: #062229 !important;
+  border-color: transparent !important;
+}
 html[data-ui-theme="neon"] .ce-bn-glow::after {
   background: var(--ne-primary) !important;
   background-image: none !important;
