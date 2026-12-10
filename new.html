@@ -9968,10 +9968,10 @@ html[data-theme="dark"] #bookFormCard.ce-bf-open{background:#0f172a}
   window.ce3dCardTap=function(card,event){
     var id=card.getAttribute('data-details');
     if(!card.classList.contains('ce3d-open')){
-      if(reduced()){ openBookDetails(id); return; }
+      if(reduced()){ openBuyModal(id); return; }
       openBookCard(card); return;
     }
-    if(event.target.closest('.ce3d-page')){ openBookDetails(id); return; }
+    if(event.target.closest('.ce3d-page')){ openBuyModal(id); return; }
     card.classList.remove('ce3d-open'); card.style.removeProperty('--ce3d-shift'); openCard=null; setHasOpen(false);
   };
   document.addEventListener('click',function(e){
