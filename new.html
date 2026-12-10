@@ -36,10 +36,10 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
           "ce-glass-v1": "flat",
           "ce-fx-parallax-v1": "1",
           "ce-fx-hover-v1": "1",
-          "ce-snow-v1": "0",
-          "ce-cursor-v1": "0",
+          "ce-snow-v1": "1",
+          "ce-cursor-v1": "1",
           "ce-sound-v1": "1",
-          "ce-sound-style-v1": "chime",
+          "ce-sound-style-v1": "bell",
           "ce-sound-vol-v1": "55"
         };
         for (var k in D) { localStorage.setItem(k, D[k]); }
@@ -2691,6 +2691,12 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
             <button type="button" data-den="cosy" class="ce-uit-opt" aria-pressed="false">Cosy</button>
             <button type="button" data-den="airy" class="ce-uit-opt" aria-pressed="false">Airy</button>
           </div>
+          <p class="mt-3 text-[11px] font-bold opacity-60">Book card size</p>
+          <div class="mt-1 grid grid-cols-3 gap-2" id="ceCardSizeOptions">
+            <button type="button" data-cardsz="default" class="ce-uit-opt" aria-pressed="true">Standard (default)</button>
+            <button type="button" data-cardsz="compact" class="ce-uit-opt" aria-pressed="false">Compact</button>
+            <button type="button" data-cardsz="large" class="ce-uit-opt" aria-pressed="false">Large</button>
+          </div>
         </div>
       </div>
 
@@ -2712,6 +2718,14 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
             <button type="button" data-navs="dock" class="ce-uit-opt" aria-pressed="false">Floating dock</button>
           </div>
           <p class="mt-2 text-[11px] leading-4 opacity-60">Restyles the bottom navigation bar. Remembered on this browser.</p>
+          <p class="mt-3 text-[11px] font-bold opacity-60">Cart background</p>
+          <div class="mt-1 grid grid-cols-3 gap-2" id="ceCartBgOptions">
+            <button type="button" data-cartbg="default" class="ce-uit-opt" aria-pressed="true">Default</button>
+            <button type="button" data-cartbg="page" class="ce-uit-opt" aria-pressed="false">Match page</button>
+            <button type="button" data-cartbg="clean" class="ce-uit-opt" aria-pressed="false">Clean card</button>
+            <button type="button" data-cartbg="tint" class="ce-uit-opt" aria-pressed="false">Accent tint</button>
+            <button type="button" data-cartbg="glass" class="ce-uit-opt" aria-pressed="false">Frosted glass</button>
+          </div>
         </div>
       </div>
       <div class="border-b border-slate-400/20">
@@ -7647,7 +7661,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 <script>
 /* v142: accent color, button shape, card style, animations, background pattern, tap size */
 (function(){
-  var G=[['ceBgOptions','bgt','ce-bg-tone-v1','bgTone'],['ceAccentOptions','acc','ce-accent-v1','accent'],['ceBtnOptions','btn','ce-btnshape-v1','btnShape'],['ceCardOptions','card','ce-cardstyle-v1','cardStyle'],['ceAnimOptions','anim','ce-anim-v1','anim'],['cePatOptions','pat','ce-pattern-v1','pattern'],['ceDensityOptions','den','ce-density-v1','density'],['ceGlassOptions','gls','ce-glass-v1','glass'],['ceLineOptions','lin','ce-line-v1','line']];
+  var G=[['ceBgOptions','bgt','ce-bg-tone-v1','bgTone'],['ceAccentOptions','acc','ce-accent-v1','accent'],['ceBtnOptions','btn','ce-btnshape-v1','btnShape'],['ceCardOptions','card','ce-cardstyle-v1','cardStyle'],['ceAnimOptions','anim','ce-anim-v1','anim'],['cePatOptions','pat','ce-pattern-v1','pattern'],['ceDensityOptions','den','ce-density-v1','density'],['ceGlassOptions','gls','ce-glass-v1','glass'],['ceLineOptions','lin','ce-line-v1','line'],['ceCartBgOptions','cartbg','ce-cart-bg-v1','cartBg'],['ceCardSizeOptions','cardsz','ce-cardsize-v1','cardSize']];
   function g(k){try{return localStorage.getItem(k)||'default';}catch(e){return 'default';}}
   G.forEach(function(r){
     var box=document.getElementById(r[0]); var ds=document.documentElement.dataset;
@@ -7661,6 +7675,31 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 })();
 </script>
 <style id="ce-v142-css">
+  /* Book card size */
+  html[data-card-size="compact"] #bookGrid.catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  @media (min-width: 640px) { html[data-card-size="compact"] #bookGrid.catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+  @media (min-width: 1024px) { html[data-card-size="compact"] #bookGrid.catalog-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
+  html[data-card-size="compact"] #bookGrid .book-card { padding: 8px !important; }
+  html[data-card-size="compact"] #bookGrid .book-card-cover { max-width: 135px !important; }
+  html[data-card-size="compact"] #bookGrid .book-card h3 { font-size: .80rem !important; }
+  html[data-card-size="large"] #bookGrid.catalog-grid { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+  @media (min-width: 640px) { html[data-card-size="large"] #bookGrid.catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+  @media (min-width: 1024px) { html[data-card-size="large"] #bookGrid.catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+  html[data-card-size="large"] #bookGrid .book-card-cover { max-width: 260px !important; }
+  html[data-card-size="large"] #bookGrid .book-card h3 { font-size: 1.15rem !important; }
+  @media (min-width: 640px) {
+    html[data-card-size="compact"] #bookGrid .category-book-row > .book-card { flex: 0 0 175px !important; width: 175px !important; }
+    html[data-card-size="large"] #bookGrid .category-book-row > .book-card { flex: 0 0 280px !important; width: 280px !important; }
+  }
+  /* Cart background presets */
+  html[data-cart-bg="page"] #cartWin > .ce-pane-card,
+  html[data-cart-bg="page"] #cartTopBar,
+  html[data-cart-bg="page"] #cartItems > div { background: transparent !important; border: 1px solid rgba(var(--ac-rgb), .30) !important; box-shadow: none !important; }
+  html[data-cart-bg="clean"][data-theme="light"] :is(#cartTopBar,#cartItems>div) { background: #FFFFFF !important; border: 1px solid rgba(15, 23, 42, .14) !important; color: #0F2A30 !important; }
+  html[data-cart-bg="clean"][data-theme="dark"] :is(#cartTopBar,#cartItems>div) { background: #131D2B !important; border: 1px solid rgba(255, 255, 255, .16) !important; color: #F1F7F8 !important; }
+  html[data-cart-bg="tint"] :is(#cartWin>.ce-pane-card,#cartTopBar,#cartItems>div) { background: rgba(var(--ac-rgb), .16) !important; border: 1px solid rgba(var(--ac-rgb), .42) !important; }
+  html[data-cart-bg="glass"] :is(#cartWin>.ce-pane-card,#cartTopBar,#cartItems>div) { background: rgba(255, 255, 255, .14) !important; border: 1px solid rgba(255, 255, 255, .28) !important; backdrop-filter: blur(18px) saturate(1.4) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4) !important; }
+  html[data-cart-bg="glass"][data-theme="light"] :is(#cartWin>.ce-pane-card,#cartTopBar,#cartItems>div) { background: rgba(255, 255, 255, .62) !important; border-color: rgba(var(--ac-rgb), .28) !important; }
   html[data-accent="blue"][data-theme]{--ac:#3B82F6;--ac-rgb:59,130,246;--ac-sp:59 130 246;--ac-lt:#93C5FD;--ac-lt-rgb:147,197,253;--ac-lt-sp:147 197 253;--ce-acc-a:#3B82F6;--ce-acc-b:#93C5FD}
   html[data-accent="violet"][data-theme]{--ac:#8B5CF6;--ac-rgb:139,92,246;--ac-sp:139 92 246;--ac-lt:#C4B5FD;--ac-lt-rgb:196,181,253;--ac-lt-sp:196 181 253;--ce-acc-a:#8B5CF6;--ce-acc-b:#C4B5FD}
   html[data-accent="pink"][data-theme]{--ac:#EC4899;--ac-rgb:236,72,153;--ac-sp:236 72 153;--ac-lt:#F9A8D4;--ac-lt-rgb:249,168,212;--ac-lt-sp:249 168 212;--ce-acc-a:#EC4899;--ce-acc-b:#F9A8D4}
@@ -8397,7 +8436,9 @@ var GROUPS=[
   ['Background color','bgt','ceBgOptions','data-bgt'],
   ['Accent color','acc','ceAccentOptions','data-acc'],
   ['Font','font','ceFontOptions','data-font'],
-  ['Navigation style','nav','ceNavOptions','data-navs']]],
+  ['Navigation style','nav','ceNavOptions','data-navs'],
+  ['Cart background','cartbg','ceCartBgOptions','data-cartbg'],
+  ['Book card size','cardsz','ceCardSizeOptions','data-cardsz']]],
  ['Text and layout',[
   ['Text size','range','ceTextSize','ceTextSizeVal'],
   ['Line spacing','lin','ceLineOptions','data-lin'],
@@ -11255,10 +11296,10 @@ html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] :is(#write
         "ce-glass-v1": "flat",
         "ce-fx-parallax-v1": "1",
         "ce-fx-hover-v1": "1",
-        "ce-snow-v1": "0",
-        "ce-cursor-v1": "0",
+        "ce-snow-v1": "1",
+        "ce-cursor-v1": "1",
         "ce-sound-v1": "1",
-        "ce-sound-style-v1": "chime",
+        "ce-sound-style-v1": "bell",
         "ce-sound-vol-v1": "55"
       };
       try {
