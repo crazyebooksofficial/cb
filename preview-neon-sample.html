@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070B12">
+<title>Free sample | Crazy E-Book</title>
+<style>
+  :root {
+    --ne-base: #070B12;
+    --ne-surface: #0E1622;
+    --ne-elevated: #131D2B;
+    --ne-border: rgba(34,211,238,.18);
+    --ne-border-strong: rgba(34,211,238,.44);
+    --ne-border-subtle: rgba(148,163,184,.18);
+    --ne-text: #E6EDF7;
+    --ne-muted: #94A3B8;
+    --ne-ink: #070B12;
+    --ne-paper: #FFFFFF;
+    --ne-primary: #22D3EE;
+    --ne-amber: #F59E0B;
+    --ne-r-md: 12px;
+    --ne-r-pill: 9999px;
+    --ne-sp-1: 4px;
+    --ne-sp-2: 8px;
+    --ne-sp-3: 12px;
+    --ne-sp-4: 16px;
+    --ne-sp-5: 20px;
+    --ne-sp-7: 28px;
+    --ne-shadow-sm: 0 2px 8px rgba(7,11,18,.55), 0 0 10px rgba(34,211,238,.08);
+    --ne-shadow-md: 0 8px 22px rgba(7,11,18,.65), 0 0 16px rgba(34,211,238,.14);
+    --ne-ring: 0 0 0 2px var(--ne-base), 0 0 0 4px var(--ne-primary);
+    --ne-tap: 44px;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--ne-base); color:var(--ne-text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100%; overflow-x:hidden; }
+  :is(a,button,[tabindex]):focus-visible { outline:2px solid var(--ne-primary); outline-offset:2px; box-shadow:var(--ne-ring); }
+  header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:var(--ne-sp-2); padding:var(--ne-sp-2) var(--ne-sp-3); padding-top:max(var(--ne-sp-2), env(safe-area-inset-top)); background:var(--ne-surface); border-bottom:1px solid var(--ne-border-strong); box-shadow:var(--ne-shadow-sm); }
+  header .t { flex:1; min-width:0; font-size:14px; font-weight:800; color:var(--ne-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header .t small { display:block; font-size:11px; font-weight:600; color:var(--ne-muted); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--ne-border-strong); background:var(--ne-elevated); color:var(--ne-text); border-radius:var(--ne-r-pill); padding:var(--ne-sp-2) var(--ne-sp-4); font-size:13px; font-weight:800; text-decoration:none; cursor:pointer; min-height:var(--ne-tap); min-width:var(--ne-tap); white-space:nowrap; transition:transform .15s ease, border-color .15s ease, color .15s ease; }
+  .btn:hover { border-color:var(--ne-primary); color:var(--ne-primary); box-shadow:var(--ne-shadow-sm); }
+  .btn:active { transform:scale(.96); }
+  .btn.pri { background:var(--ne-primary); border-color:var(--ne-primary); color:var(--ne-ink); box-shadow:var(--ne-shadow-sm); }
+  .btn.pri:hover { color:var(--ne-ink); box-shadow:var(--ne-shadow-md); }
+  .btn svg { width:16px; height:16px; }
+  main { width:100%; max-width:1000px; margin:0 auto; padding:0 0 var(--ne-sp-7); background:var(--ne-base); }
+  .pg { display:block; width:100%; height:auto; background:var(--ne-paper); margin:0; }
+  .pg + .pg { margin-top:0; }
+  .msg { padding:48px var(--ne-sp-5); text-align:center; color:var(--ne-muted); font-size:14px; line-height:1.6; }
+  .spin { width:28px; height:28px; margin:0 auto 14px; border-radius:50%; border:3px solid var(--ne-border-subtle); border-top-color:var(--ne-primary); animation:sp .8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .end { padding:var(--ne-sp-5) var(--ne-sp-4) var(--ne-sp-2); text-align:center; color:var(--ne-muted); font-size:13px; }
+  @media (min-width:1001px) { main { border-left:1px solid var(--ne-border); border-right:1px solid var(--ne-border); box-shadow:var(--ne-shadow-md); } }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition-duration:0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" id="back" href="new.html" aria-label="Back to the store">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back
+  </a>
+  <div class="t"><span id="ttl">Free sample</span><small>Crazy E-Book</small></div>
+  <a class="btn pri" id="buy" href="new.html">Get full book</a>
+</header>
+<main id="m"><div class="msg" id="st"><div class="spin"></div>Loading sample</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="spg/index.js?v=1"></script>
+<script src="preview-neon-pdfedit.js?v=1"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var id = (q.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  var rel = q.get("f") || "";
+  var title = (q.get("n") || "").slice(0, 120);
+  var m = document.getElementById("m"), st = document.getElementById("st");
+  try { if (window.CEEdit) CEEdit.init({ root: m, key: "s:" + (id || rel) }); } catch (e) {}
+  if (title) { document.getElementById("ttl").textContent = title; document.title = title + " sample | Crazy E-Book"; }
+  var back = document.getElementById("back");
+  back.addEventListener("click", function (e) { if (history.length > 1 && document.referrer && document.referrer.indexOf(location.origin) === 0) { e.preventDefault(); history.back(); } else if (window.opener) { e.preventDefault(); window.close(); } });
+  var driveView = id ? "https://drive.google.com/file/d/" + id + "/view" : "";
+  function fail() {
+    st.innerHTML = 'The sample could not be shown here.' + (driveView ? '<br><br><a class="btn pri" href="' + driveView + '">Open the sample</a>' : '');
+    if (!st.parentNode) m.appendChild(st);
+  }
+  function showPages(pages) {
+    st.remove();
+    pages.forEach(function (b, i) {
+      var im = document.createElement("img");
+      im.className = "pg";
+      im.src = "data:image/webp;base64," + b;
+      im.alt = "Sample page " + (i + 1);
+      if (i > 0) im.loading = "lazy";
+      m.appendChild(im);
+    });
+    var e = document.createElement("div"); e.className = "end"; e.textContent = "End of the free sample."; m.appendChild(e);
+  }
+  function runPdf() {
+  var src = id ? "https://drive.usercontent.google.com/download?id=" + id + "&export=download&confirm=t"
+            : (/^samples\/[A-Za-z0-9_.\-]+\.pdf$/.test(rel) ? rel : "");
+  if (!src || !window.pdfjsLib) { fail(); return; }
+  var base = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  fetch(base).then(function (r) { return r.text(); }).then(function (t) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([t], { type: "text/javascript" }));
+    return fetch(src);
+  }).then(function (r) { if (!r.ok) throw new Error("http"); return r.arrayBuffer(); })
+  .then(function (buf) { return pdfjsLib.getDocument({ data: buf }).promise; })
+  .then(function (pdf) {
+    st.remove();
+    var w = Math.min(m.clientWidth || window.innerWidth, 1000);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var chain = Promise.resolve();
+    for (var n = 1; n <= pdf.numPages; n++) (function (n) {
+      chain = chain.then(function () { return pdf.getPage(n); }).then(function (page) {
+        var vp1 = page.getViewport({ scale: 1 });
+        var scale = (w / vp1.width) * dpr;
+        var vp = page.getViewport({ scale: scale });
+        var c = document.createElement("canvas");
+        c.className = "pg"; c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+        c.setAttribute("role", "img"); c.setAttribute("aria-label", "Sample page " + n);
+        m.appendChild(c);
+        return page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      });
+    })(n);
+    return chain.then(function () {
+      var e = document.createElement("div"); e.className = "end"; e.textContent = "End of the free sample."; m.appendChild(e);
+    });
+  }).catch(function () { fail(); });
+  }
+  if (id && window.__SPGI && window.__SPGI[id]) {
+    var sc = document.createElement("script");
+    sc.src = "spg/" + window.__SPGI[id];
+    sc.onload = function () {
+      var pages = window.__SPG && window.__SPG[id];
+      if (pages && pages.length) { showPages(pages); } else { runPdf(); }
+    };
+    sc.onerror = function () { runPdf(); };
+    document.head.appendChild(sc);
+  } else {
+    runPdf();
+  }
+})();
+</script>
+</body>
+</html>
