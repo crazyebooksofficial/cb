@@ -1,0 +1,14 @@
+import subprocess as sp, sys, json, pathlib, hashlib, base64
+m = {'aws-beginners-cover.webp': '30918fb4425d1999bab32f3005d3f83e5f833a365d8d6f9640fffaaef57c5832', 'cloud-basics-cover.webp': 'aeaa2eef9860cfc83e5d9ee1fc1f4090b085922d3658179a8aa892b80a3ea898', 'computer-networks-cover.webp': '47652cb1e637edb2d96c685ce8f498957b55166feb713a37a6bc2e90d4e22fac', 'cyber-safety-cover.webp': '5e016b8212068bae30cec7e57b5fd89c5a03a2fec9e08fd08a787c49d47ce847', 'cyber-basics-cover.webp': 'c461d3b0ca0fc9ae193dff14f52fbc76f202975a46661b4ff76715fe715142dc', 'excel-data-cover.webp': '5746f77f86407855d1eb2fc28a9f49af3e20dcee834acbe21e34b1d54696c991', 'analyst-roadmap-cover.webp': '31ad81c26e7eb70fc0826b502b900b7707cda831d90174e45265bdd05f752783', 'devops-roadmap-cover.webp': 'e9d562dba2b05ef16b65f567327854b38cce07fb6aa6015cc84be713ac49da48', 'docker-cover.webp': '08e3c41d0965d89adc6897ededa7ffe836e330437997ffed45c135706f58775e', 'linux-commands-cover.webp': 'e27c1bcae4269d529ef1e5351463f73b5bd46b7199ad88d3fac553ac769d1687', 'ml-beginners-cover.webp': '600edb25ef393c42421a91476d440fe759226e2b187f29e63a38f12bf5b413a0', 'power-bi-cover.webp': 'ade09af350d51c4d2a2a6148c910b8bc89a016e8b7aa377d1a145cc0aa3ab884', 'python-data-cover.webp': '17edf12a55db305b3fb6f3fbfe14b68fbd336aa513909d3c390ee0b48b158001', 'stats-simple-cover.webp': '63d7b4db34d56564ac64b5c4500d931421ccd2992f18a25a916b5ae0acee36c5', 'tableau-cover.webp': '8c698e0c64e4382eb21600e73dbae1a56240b50bd353cb9435435aa6d88b8f4f'}
+parts = [sp.check_output(['git','show',f'FETCH_HEAD:_dataart{i:02}.txt']) for i in range(6)]
+d = json.loads(base64.b64decode(b''.join(parts)))
+assert d.keys() == m.keys()
+f = {pathlib.Path('covers',k): base64.b64decode(v,validate=True) for k,v in d.items()}
+assert all(p.is_file() and hashlib.sha256(v).hexdigest()==m[p.name] for p,v in f.items())
+assert all(v[:4]==b'RIFF' and v[8:12]==b'WEBP' for v in f.values())
+for p,v in f.items(): p.write_bytes(v)
+sp.run(['git','add','--',*map(str,f)],check=True)
+expected = set(map(str,f))
+staged = set(sp.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+assert staged==expected, (expected,staged)
+print('STAGED_DATA_ASSETS_OK')
