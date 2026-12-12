@@ -931,3 +931,32 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   setTimeout(boot, 1500);
 })();
+
+/* v603 - the collapse triangle lives in its own always-visible bar at the bottom of the panel,
+   not in the header (the header keeps only the close X). Keeps collapse-after-send. */
+(function () {
+  var CSS = '.cecb-togglebar{display:flex;justify-content:center;align-items:center;flex:none;'
+    + 'padding:7px 0 calc(7px + env(safe-area-inset-bottom));background:var(--ne-surface);'
+    + 'border-top:1px solid var(--ne-border)}'
+    + '.cecb-togglebar .cecb-collapse{width:96px;height:30px;min-width:96px;min-height:30px;border-radius:9999px;'
+    + 'border:1px solid var(--ne-border-strong);background:var(--ne-elevated);display:flex;align-items:center;'
+    + 'justify-content:center;padding:0;flex:0 0 auto}'
+    + '.cecb-togglebar .cecb-collapse .cecb-tri{border-left:8px solid transparent;border-right:8px solid transparent;'
+    + 'border-top:10px solid var(--ne-primary)}'
+    + '.cecb-panel.cecb-collapsed .cecb-tri{transform:rotate(180deg)}';
+  function boot() {
+    var panel = document.getElementById('cecbPanel');
+    if (!panel || panel.getAttribute('data-cbfix2') === '1') return;
+    var tri = panel.querySelector('.cecb-collapse');
+    if (!tri) return;
+    panel.setAttribute('data-cbfix2', '1');
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    var bar = document.createElement('div'); bar.className = 'cecb-togglebar';
+    bar.setAttribute('role', 'group');
+    panel.appendChild(bar);
+    bar.appendChild(tri);
+    tri.setAttribute('aria-label', panel.classList.contains('cecb-collapsed') ? 'Expand chat' : 'Collapse chat');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(boot, 1500);
+})();
