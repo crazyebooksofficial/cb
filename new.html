@@ -18,7 +18,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
     (function () {
       try {
         var __ceNeed = ['crazyebook-theme-v1','ce-ui-theme-v1','ce-bg-tone-v1','ce-accent-v1','ce-font-v1','ce-nav-style-v1','ce-cart-bg-v1','ce-cardsize-v1','ce-text-size-v1','ce-line-v1','ce-corner-v1','ce-btnshape-v1','ce-cardstyle-v1','ce-pattern-v1','ce-density-v1','ce-anim-v1','ce-glass-v1','ce-fx-parallax-v1','ce-fx-hover-v1','ce-snow-v1','ce-cursor-v1','ce-sound-v1','ce-sound-style-v1','ce-sound-vol-v1'];
-        if (localStorage.getItem('ce-defaults-v472')) {
+        if (localStorage.getItem('ce-defaults-v473')) {
           var __ceOk = true;
           for (var __i = 0; __i < __ceNeed.length; __i++) { if (localStorage.getItem(__ceNeed[__i]) === null) { __ceOk = false; break; } }
           if (__ceOk) return;
@@ -53,7 +53,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
         localStorage.setItem('ce-defaults-v2', '1');
         localStorage.setItem('ce-defaults-v189', '1');
         localStorage.setItem('ce-defaults-v470', '1');
-        localStorage.setItem('ce-defaults-v472', '1');
+        localStorage.setItem('ce-defaults-v473', '1');
         localStorage.removeItem("ce-site-v1");
       } catch (e) {}
     })();
@@ -11121,6 +11121,8 @@ html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] :is(#write
 <script id="ce-v470-js">
 (function () {
   var win = document.getElementById("settingsWin");
+  function __ceAddReset() {
+  var win = document.getElementById("settingsWin");
   var list = document.getElementById("ceSetList");
   if (win && list && !document.getElementById("ceResetDefaultsBtn")) {
     var wrap = document.createElement("div");
@@ -11164,6 +11166,15 @@ html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] :is(#write
     });
     wrap.appendChild(btn);
     list.appendChild(wrap);
+  }
+  }
+  __ceAddReset();
+  if (!document.getElementById("ceResetDefaultsBtn")) {
+    var __tries = 0;
+    var __iv = setInterval(function () {
+      if (document.getElementById("ceResetDefaultsBtn") || ++__tries > 2400) { clearInterval(__iv); return; }
+      __ceAddReset();
+    }, 250);
   }
   /* Move desktop fullscreen toggle inside banner inner row so it never overlaps banner text or sheets */
   var dot = document.getElementById("ceWinMax");
