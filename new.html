@@ -8225,8 +8225,20 @@ html[data-line="relaxed"] body,html[data-line="relaxed"] p,html[data-line="relax
   var box=document.getElementById('ceHeroArt'); if(!box) return;
   box.removeAttribute('aria-hidden');
   function bookFor(src){
-    if(typeof STORE==='undefined'||!STORE||!Array.isArray(STORE.books)) return null;
     var want=String(src||'').split('?')[0];
+    var fan=document.getElementById('csFan');
+    if(fan){
+      var cards=[].slice.call(fan.querySelectorAll('.cs-card'));
+      for(var k=0;k<cards.length;k++){
+        var fim=cards[k].querySelector('img');
+        if(!fim) continue;
+        if(String(fim.currentSrc||fim.src).split('?')[0]===want){
+          var fid=cards[k].getAttribute('data-cs-book');
+          if(fid) return {id:fid,title:fim.getAttribute('alt')||''};
+        }
+      }
+    }
+    if(typeof STORE==='undefined'||!STORE||!Array.isArray(STORE.books)) return null;
     for(var i=0;i<STORE.books.length;i++){
       var b=STORE.books[i]; if(!b||!b.coverImage) continue;
       var u=(typeof coverUrl==='function')?coverUrl(String(b.coverImage)):String(b.coverImage);
