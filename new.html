@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-ce-view="home">
-<head>
+<head><script>if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}</script>
 <style id="ceNoReveal">/* v255 (Akki): everything visible instantly, no reveal/fade-in/lazy-appear; tight even Home footer spacing */
 .reveal,.reveal.visible,.ce-sl,.ce-sl.ce-sl-in{opacity:1 !important;transform:none !important;translate:none !important;transition:none !important}
 html:not([data-anim="off"]) :is(.book-card,.ce-tile,.deep-promo-card,.promo-si-card,.ce-col-card,#ceSeries,.ce-col-sec,.ce-col-sheet-ttl,#heroSection .reveal,#settingsWin .border-b,#libraryItems > *,#cartItems > *){animation:none !important}
