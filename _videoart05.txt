@@ -1,0 +1,14 @@
+import subprocess as sp, sys, json, pathlib, hashlib, base64
+m = {'capcut-cheat-cover.webp': '1c04c88bf8c2462a30bcd3d8e7e12cdcf36f01992e44532ec6107819a404d841', 'content-calendar-cover.webp': 'beddd2dc483e36c1b96b6118c2a31d13d8f08bb41f2f1fef5a68936547053031', 'copyright-creators-cover.webp': '6c98d48a9e08ec578a0a3f778fa28427b828c0b7f0d2e1f13362aacd880c03f0', 'davinci-resolve-cover.webp': '7b8915380390b11f12f35798df131e0eb78bf49a14523016e013816529631463', 'reels-growth-cover.webp': '03b1c934aebd01e1c29ca221670bcb0e3be0912f91cbc4da706e2500221439b3', 'alight-motion-cover.webp': 'c572442f608078e43861ec1649f9f1010dca7f7733add152db844df7f232db2b', 'podcast-guide-cover.webp': '2e511f49bbb92e5756f83a6baf896cb7b36ab0cab5a29abb26a2bdb9f169ee9a', 'premiere-basics-cover.webp': '0bf2d1a0ecdd16c79cbb084e3f7fecaa88d072e160b98ac42d8d9fbcf531fdda', 'phone-video-cover.webp': 'a956450e7858949ed9a2dd7d5893b30892b51574ad36d2b7823069aa5504e3c1', 'youtube-channel-cover.webp': '2c847350a653d32108158ccda2051e357d35ea757481b1a1675bdd53a6713862', 'viral-hooks-cover.webp': '9bf1aa42cb011c972e08f120029c623313cf83b9678ab4f2f1310ddc97d36d42', 'vn-editor-cover.webp': '5a3288788da8f4bbf61fe97de4f9362509fcd2e4f3e5058974d8cbe30f43f57c', 'youtube-seo-cover.webp': 'd52b151dd977c490cba6295d2a5bf959deb068d17e902e67d51072875bc6f5e7'}
+parts = [sp.check_output(['git','show',f'FETCH_HEAD:_videoart{i:02}.txt']) for i in range(5)]
+d = json.loads(base64.b64decode(b''.join(parts)))
+assert d.keys() == m.keys()
+f = {pathlib.Path('covers',k): base64.b64decode(v,validate=True) for k,v in d.items()}
+assert all(p.is_file() and hashlib.sha256(v).hexdigest()==m[p.name] for p,v in f.items())
+assert all(v[:4]==b'RIFF' and v[8:12]==b'WEBP' for v in f.values())
+for p,v in f.items(): p.write_bytes(v)
+sp.run(['git','add','--',*map(str,f)],check=True)
+expected = set(map(str,f))
+staged = set(sp.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+assert staged==expected, (expected,staged)
+print('STAGED_VIDEO_ASSETS_OK')
