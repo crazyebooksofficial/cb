@@ -1,0 +1,14 @@
+import subprocess as sp, sys, json, pathlib, hashlib, base64
+m = {'affiliate-marketing-cover.webp': '0216b840008d0ebe5481602c55bd53323d68a541a7785a2e30892647d13bebf1', 'blogging-earn-cover.webp': 'b564c33c684a2f94a55a5b0514bdac7d097fdb8ffdb1ec3375d64c15d95f49e4', 'digital-marketing-cover.webp': 'f5378e26154433dbe8d98d944254a76e40f1f1926dec7c5d96772154926d1f28', 'fiverr-upwork-cover.webp': 'd4bf500d95d511e7a058483f975c30c1d5aa4d28b460f2c0b2139e82cdcf6c88', 'instagram-business-cover.webp': '76912cff1f2d49cb3f1a65da6ec0670d6c56fc6492996627ad2326666b3f8ce0', 'meta-ads-cover.webp': 'b37383790cb673ff299473fc8402ec9fb83cdb8a662460cfd4191675d2190f2a', 'personal-finance-cover.webp': '1d28f4c08fd3300c4b784ccb35e2d9a93e55a3307b9ce1c1355a8f70de5d22aa', 'sell-designs-cover.webp': '17f5ec98c0606a9dd24e617bdf6fa21f58685acd4ea04130224b1ec3fe8ab2a2', 'seo-beginners-cover.webp': 'cd673a0ed71cd8dad79fb4140521621d908e8b4694750cd81951fe6cf0a8b370', 'zero-investment-business-cover.webp': '92c9e65d8d689218d7ff13e040d13b235fe22596f0f14ce633ce00991ee38bc8', 'channel-growth-cover.webp': 'c3aec4b44039a31568900c62cf9d907571dd7d4181f7468df572d95fe371497a'}
+parts = [sp.check_output(['git','show',f'FETCH_HEAD:_incomeart{i:02}.txt']) for i in range(5)]
+d = json.loads(base64.b64decode(b''.join(parts)))
+assert d.keys() == m.keys()
+f = {pathlib.Path('covers',k): base64.b64decode(v,validate=True) for k,v in d.items()}
+assert all(p.is_file() and hashlib.sha256(v).hexdigest()==m[p.name] for p,v in f.items())
+assert all(v[:4]==b'RIFF' and v[8:12]==b'WEBP' for v in f.values())
+for p,v in f.items(): p.write_bytes(v)
+sp.run(['git','add','--',*map(str,f)],check=True)
+expected = set(map(str,f))
+staged = set(sp.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+assert staged==expected, (expected,staged)
+print('STAGED_INCOME_ASSETS_OK')
