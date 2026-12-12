@@ -6312,12 +6312,13 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       }
       const email = document.getElementById("adminEmailInput").value.trim();
       const password = document.getElementById("adminPasswordInput").value;
-      if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      const normEmail = (v) => String(v || "").normalize("NFKC").toLowerCase().trim();
+      if (normEmail(email) !== normEmail(ADMIN_EMAIL)) {
         errorElement.textContent = "This account is not authorized for the admin portal.";
         errorElement.classList.remove("hidden");
         return;
       }
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({ email: normEmail(email), password });
       if (error) {
         errorElement.textContent = "Sign-in failed. Check the owner email and password.";
         errorElement.classList.remove("hidden");
@@ -6410,7 +6411,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
     setupLinks();
     renderCart();
     renderFilters();
-    const catalogueTimeout = () => new Promise((_, reject) => { setTimeout(() => reject(new Error("Catalogue load timed out")), 12000); });
+    const catalogueTimeout = () => new Promise((_, reject) => { setTimeout(() => reject(new Error("Catalogue load timed out")), 25000); });
     const onCatalogueReady = () => {
       catalogueReady = true;
       setupLinks(); renderFilters(); renderHero(); renderBooks(); renderBundle(); renderReviews(); refreshAdminView();
