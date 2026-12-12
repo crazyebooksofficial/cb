@@ -1,0 +1,14 @@
+import subprocess as sp, sys, json, pathlib, hashlib, base64
+m = {'fwb.webp': '5d0c47460a8d304be4ec6b25277d6831ad91a64781d375405a481f237879269c', 'pwbc-cover.webp': '6f78c2056bdb94cc3c849f79cd148529603c862580060ff40d7c51da650deca3', 'cwb.webp': 'c677bb25be7578f4587072228c8697c9a7db5b0d390e880aa09190a40ab7a239', 'cppwb.webp': 'a77a87c1eda7513904bd37372ee90acec06bba4c580afbc91d118d0f470356e3', 'csswb.webp': '43584da075794c5bb01c67c5804b5f4a96af1262a34c06f2e237e01a8b4b6aef', 'dwb.webp': '8eee27830c7283cde28019a0f6c7ceb571cc72540c89ea099c28e40de974ef6e', 'gwb.webp': 'b5ade98e0d2f2ce7fd23fec05baa1e42771dd10d5aea56b0f7daaa78a44aba1c', 'ghwb.webp': '010ebca5d9385a0ff7044b4d5e71189997c74029c1855d7eb481fb305cc82cae', 'hwb.webp': '87d0cba0afb566f091e97905fb8d08af60a9d798c416a48800556eaac665842a', 'jwb.webp': '48e1e114acd83e9ac208793942cd4aeb5c3c876e7d051d0cd04d1f23cb5083b5', 'jswb.webp': '89b37065b56a345a0ef21e1c818c25a513ef20ab603130d07e1b817a29c6ab19', 'kwb.webp': '93631be68ce89043df9bbecb1d3d1db7c40ed39964cdc6fb0d659f6d6d965cfb', 'swb.webp': 'c2f42b24c0c0837357130334c82b5483e848afd9976b530ae0d5b77b1c007c39'}
+parts = [sp.check_output(['git','show',f'FETCH_HEAD:_boltx{i:02}.txt']) for i in range(35)]
+d = json.loads(base64.b64decode(b''.join(parts)))
+assert d.keys() == m.keys()
+f = {pathlib.Path('covers',k): base64.b64decode(v,validate=True) for k,v in d.items()}
+assert all(p.is_file() and hashlib.sha256(v).hexdigest()==m[p.name] for p,v in f.items())
+assert all(v[:4]==b'RIFF' and v[8:12]==b'WEBP' for v in f.values())
+for p,v in f.items(): p.write_bytes(v)
+sp.run(['git','add','--',*map(str,f)],check=True)
+expected = set(map(str,f))
+staged = set(sp.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+assert staged==expected, (expected,staged)
+print('STAGED_BOLT_ASSETS_OK')
