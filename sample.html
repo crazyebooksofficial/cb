@@ -67,6 +67,7 @@
   .btn svg { width:16px; height:16px; }
   main { width:100%; max-width:1000px; margin:0 auto; padding:0 0 var(--ne-sp-7); background:var(--ne-base); }
   .pg { display:block; width:100%; height:auto; background:var(--ne-paper); margin:0; }
+  img.pg { max-width:720px; margin-left:auto; margin-right:auto; }
   .pg + .pg { margin-top:0; }
   .msg { padding:48px var(--ne-sp-5); text-align:center; color:var(--ne-muted); font-size:14px; line-height:1.6; }
   .spin { width:28px; height:28px; margin:0 auto 14px; border-radius:50%; border:3px solid var(--ne-border-subtle); border-top-color:var(--ne-primary); animation:sp .8s linear infinite; }
@@ -129,7 +130,7 @@
   .then(function (pdf) {
     st.remove();
     var w = Math.min(m.clientWidth || window.innerWidth, 1000);
-    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
     var chain = Promise.resolve();
     for (var n = 1; n <= pdf.numPages; n++) (function (n) {
       chain = chain.then(function () { return pdf.getPage(n); }).then(function (page) {

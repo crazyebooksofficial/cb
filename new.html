@@ -4458,10 +4458,10 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       minimize.addEventListener("click", () => { localStorage.setItem(notificationKey, "true"); notification.classList.add("hidden"); });
       if (approved && approvedItems.length) {
         if (approvedItems.length === 1) {
-          const open = document.createElement("a"); open.href = window.ceReaderUrl(safeHrefOrBlank(approvedItems[0].delivery_url), approvedItems[0].book_title); open.textContent = "Open"; open.className = "mt-2 mr-2 inline-block rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950"; notificationBox.append(open);
+          const lib = document.createElement("button"); lib.type = "button"; lib.textContent = "Library"; lib.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950"; lib.addEventListener("click", openMyLibrary); notificationBox.append(lib);
           const dn = document.createElement("a"); dn.href = window.ceDownloadUrl(safeHrefOrBlank(approvedItems[0].delivery_url)); dn.target = "_blank"; dn.rel = "noopener noreferrer"; dn.textContent = "Download"; dn.className = "mt-2 mr-2 inline-block rounded-lg border border-amber-400 px-3 py-2 text-xs font-bold"; notificationBox.append(dn);
         } else {
-          const open = document.createElement("button"); open.textContent = "Open"; open.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950"; open.addEventListener("click", openMyLibrary); notificationBox.append(open);
+          const open = document.createElement("button"); open.textContent = "Library"; open.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950"; open.addEventListener("click", openMyLibrary); notificationBox.append(open);
         }
       }
       notificationBox.append(minimize);
