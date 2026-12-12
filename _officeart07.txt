@@ -1,0 +1,14 @@
+import subprocess as sp, sys, json, pathlib, hashlib, base64
+m = {'ccc-exam-guide-en-cover.webp': '0b63f6993b9486e9fe454e79c1a4019085fb8516a5dc66f25a392dd3d3b4a24b', 'ccc-exam-guide-hi-cover.webp': '7d67000629c760313091f966bdf8d54f5da883f0eb2d3ae47fc381453843ec94', 'comp-basics-cover.webp': '30362c48d91bc6a0b5558bcc185c21a26adf2de9edacd93ee7304fb3b499608e', 'email-office-cover.webp': '565b6535fda0b0c6548732d65d7595e2e8011f46147f54923dfb23832ff3b12d', 'excel-zero-to-advanced-en-cover.webp': '92c74c78ffaad7128520bebd229d8779a42bd2c2e47b72a2df52e5eb00160723', 'excel-zero-to-advanced-hi-cover.webp': 'bd814d11e8489fadecc71a2cdb1abe2b1be7940482e66c7b2947d2d9eeef1ee8', 'excel-advanced-cover.webp': '5b5378e28a61ed9c18b10f3f67e71a4452c2c41c507ed237a5cfdef145b8147a', 'excel-formulas-cover.webp': '025b7a146ab3ac574eb08937e050ce4eb4d9737df48e388a5db548ba38c755d3', 'excel-shortcuts-cover.webp': '987a4ee404e41958223004b4717b44e06a2e9664156d6c4277e35625f508e87e', 'excel-30-day-cover.webp': '09731ce411f5fcc9ae53a3e7f205f58f32c53c8ad0c1ce150ce5f904edc4811b', 'google-sheets-docs-cover.webp': 'c0c4c925a826a87eeb8733b7de253db3d569ef6e0b8cfe5d7c644ffed63b7e1f', 'ms-word-cover.webp': '75d6e7e8be6e27d902416ea16d9593b75cd6d9abe026c39dcc199fdf45a57547', 'nielit-o-level-guide.webp': 'c017e97d2424a7fdefff2c665183e7e2c1c4d419c0dacad4c7ce9cf87d838372', 'notion-students-cover.webp': '4442f0d738a8baafb4298c7d359f1339d5cf651d0dcde30973ccf7d3da2e84c6', 'pc-build-cover.webp': '9e14607ea96b3245b73788302a3b053b8aa2b72ea25e03a9ce81b0a35113bba8', 'powerpoint-cover.webp': 'cec0c7a9fffa54770278c673542215f88698399668388083611eb2185a3412a4', 'tally-prime-gst-en-cover.webp': 'dd3f64b0b8e4264ad532ea8b140f3783f636592e2301a09660386372c00d5cf8', 'tally-prime-gst-hi-cover.webp': 'dc745cb6fb0e1363970dbb44c770b107b9284d6ace7c8aaa2d6c3b928a5e1211', 'tally-prime-cheat-sheet.webp': '608ad5a03bda7459c2d9af1d7a62d33c0a63c19c0d4ac158023d1e214f77593c', 'typing-master-cover.webp': '54771f1642c39df0e946683833f2d3b11f741d04e52a5e3c5faf2c0b0cba210a', 'windows-tips-cover.webp': 'f2550a167fe16be26d4370cbb683cf99d681e690b51281bf0a5f496f83fd3e2c'}
+parts = [sp.check_output(['git','show',f'FETCH_HEAD:_officeart{i:02}.txt']) for i in range(7)]
+d = json.loads(base64.b64decode(b''.join(parts)))
+assert d.keys() == m.keys()
+f = {pathlib.Path('covers',k): base64.b64decode(v,validate=True) for k,v in d.items()}
+assert all(p.is_file() and hashlib.sha256(v).hexdigest()==m[p.name] for p,v in f.items())
+assert all(v[:4]==b'RIFF' and v[8:12]==b'WEBP' for v in f.values())
+for p,v in f.items(): p.write_bytes(v)
+sp.run(['git','add','--',*map(str,f)],check=True)
+expected = set(map(str,f))
+staged = set(sp.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+assert staged==expected, (expected,staged)
+print('STAGED_OFFICE_ASSETS_OK')
