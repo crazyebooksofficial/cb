@@ -11204,7 +11204,26 @@ html[data-glass="clear"][data-glass="clear"][data-glass="clear"][data-glass="cle
 html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clear"][data-glass="clear"] :is(.ce-glass,.ce-pane-card,.ce-search,.hero-scene-card){background-color:rgba(23,31,70,.34)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 10px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)!important}
 html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clear"][data-glass="clear"] .ce-bottom-nav{background-color:rgba(23,31,70,.42)!important}
 </style>
-<style id=ce-glass-nav-v3>/* v604: bottom bar is see-through on phones - same clear glass as the desktop pill, and the default preset gets it too */html[data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear] .ce-bottom-nav,html[data-glass=default][data-glass=default][data-glass=default][data-glass=default][data-glass=default] .ce-bottom-nav{background-color:rgba(255,255,255,.50)!important;-webkit-backdrop-filter:blur(20px) saturate(1.8)!important;backdrop-filter:blur(20px) saturate(1.8)!important;border-top:1px solid rgba(255,255,255,.6)!important;box-shadow:0 -10px 30px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,.6)!important}html[data-theme=dark][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear] .ce-bottom-nav,html[data-theme=dark][data-glass=default][data-glass=default][data-glass=default][data-glass=default][data-glass=default] .ce-bottom-nav{background-color:rgba(13,19,48,.46)!important;border-top-color:rgba(255,255,255,.16)!important;box-shadow:0 -10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important}</style></body>
+<style id=ce-glass-nav-v3>/* v604: bottom bar is see-through on phones - same clear glass as the desktop pill, and the default preset gets it too */html[data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear] .ce-bottom-nav,html[data-glass=default][data-glass=default][data-glass=default][data-glass=default][data-glass=default] .ce-bottom-nav{background-color:rgba(255,255,255,.50)!important;-webkit-backdrop-filter:blur(20px) saturate(1.8)!important;backdrop-filter:blur(20px) saturate(1.8)!important;border-top:1px solid rgba(255,255,255,.6)!important;box-shadow:0 -10px 30px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,.6)!important}html[data-theme=dark][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear] .ce-bottom-nav,html[data-theme=dark][data-glass=default][data-glass=default][data-glass=default][data-glass=default][data-glass=default] .ce-bottom-nav{background-color:rgba(13,19,48,.46)!important;border-top-color:rgba(255,255,255,.16)!important;box-shadow:0 -10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important}</style><script id="ceAdminBackApp">
+/* Back inside the admin portal: step back through the portal's own pages, then close the portal.
+   The app must never exit from inside the portal - only a Back on the public site can do that. */
+(function () {
+  var prev = window.ceHandleBack;
+  window.ceHandleBack = function () {
+    var handled = false;
+    try { handled = !!(prev && prev()); } catch (e) {}
+    if (handled) return true;
+    var modal = document.getElementById("adminModal");
+    if (!modal || modal.classList.contains("hidden")) return false;
+    var sheet = document.getElementById("adminMoreSheet");
+    if (sheet && !sheet.hidden) { try { closeSheet(); } catch (e) {} return true; }
+    try { if (window.ceAdminStepBack && window.ceAdminStepBack()) return true; } catch (e) {}
+    try { if (typeof closeAdminModal === "function") { closeAdminModal(); } } catch (e) {}
+    return true;
+  };
+})();
+</script>
+</body>
 </html>
 
 
