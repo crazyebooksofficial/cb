@@ -17,36 +17,38 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
     /* v471: Neon UI theme default preset, applied once per browser; every visitor can customize any setting afterwards. */
     (function () {
       try {
-        if (localStorage.getItem('ce-defaults-v471')) return;
+        if (localStorage.getItem('ce-defaults-v472')) return;
         var D = {
-          "crazyebook-theme-v1": "dark",
-          "ce-ui-theme-v1": "neon",
-          "ce-bg-tone-v1": "default",
-          "ce-accent-v1": "default",
-          "ce-font-v1": "default",
-          "ce-nav-style-v1": "pill",
-          "ce-text-size-v1": "100",
-          "ce-line-v1": "default",
-          "ce-corner-v1": "round",
-          "ce-btnshape-v1": "round",
-          "ce-cardstyle-v1": "default",
-          "ce-pattern-v1": "default",
-          "ce-density-v1": "default",
-          "ce-anim-v1": "default",
-          "ce-glass-v1": "flat",
-          "ce-fx-parallax-v1": "1",
-          "ce-fx-hover-v1": "1",
-          "ce-snow-v1": "1",
-          "ce-cursor-v1": "1",
-          "ce-sound-v1": "1",
-          "ce-sound-style-v1": "bell",
-          "ce-sound-vol-v1": "55"
-        };
+"crazyebook-theme-v1": "light",
+"ce-ui-theme-v1": "default",
+"ce-bg-tone-v1": "default",
+"ce-accent-v1": "cyan",
+"ce-font-v1": "rounded",
+"ce-nav-style-v1": "compact",
+"ce-cart-bg-v1": "clean",
+"ce-cardsize-v1": "compact",
+"ce-text-size-v1": "115",
+"ce-line-v1": "default",
+"ce-corner-v1": "soft",
+"ce-btnshape-v1": "round",
+"ce-cardstyle-v1": "soft",
+"ce-pattern-v1": "grid",
+"ce-density-v1": "default",
+"ce-anim-v1": "slow",
+"ce-glass-v1": "clear",
+"ce-fx-parallax-v1": "1",
+"ce-fx-hover-v1": "1",
+"ce-snow-v1": "1",
+"ce-cursor-v1": "1",
+"ce-sound-v1": "1",
+"ce-sound-style-v1": "chime",
+"ce-sound-vol-v1": "50"
+};
         for (var k in D) { localStorage.setItem(k, D[k]); }
         localStorage.setItem('ce-defaults-v2', '1');
         localStorage.setItem('ce-defaults-v189', '1');
         localStorage.setItem('ce-defaults-v470', '1');
-        localStorage.setItem('ce-defaults-v471', '1');
+        localStorage.setItem('ce-defaults-v472', '1');
       } catch (e) {}
     })();
   </script>
@@ -11279,29 +11281,31 @@ html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] :is(#write
     btn.textContent = "Reset appearance to default look";
     btn.addEventListener("click", function () {
       var D = {
-        "crazyebook-theme-v1": "dark",
-        "ce-ui-theme-v1": "neon",
-        "ce-bg-tone-v1": "default",
-        "ce-accent-v1": "default",
-        "ce-font-v1": "default",
-        "ce-nav-style-v1": "pill",
-        "ce-text-size-v1": "100",
-        "ce-line-v1": "default",
-        "ce-corner-v1": "round",
-        "ce-btnshape-v1": "round",
-        "ce-cardstyle-v1": "default",
-        "ce-pattern-v1": "default",
-        "ce-density-v1": "default",
-        "ce-anim-v1": "default",
-        "ce-glass-v1": "flat",
-        "ce-fx-parallax-v1": "1",
-        "ce-fx-hover-v1": "1",
-        "ce-snow-v1": "1",
-        "ce-cursor-v1": "1",
-        "ce-sound-v1": "1",
-        "ce-sound-style-v1": "bell",
-        "ce-sound-vol-v1": "55"
-      };
+"crazyebook-theme-v1": "light",
+"ce-ui-theme-v1": "default",
+"ce-bg-tone-v1": "default",
+"ce-accent-v1": "cyan",
+"ce-font-v1": "rounded",
+"ce-nav-style-v1": "compact",
+"ce-cart-bg-v1": "clean",
+"ce-cardsize-v1": "compact",
+"ce-text-size-v1": "115",
+"ce-line-v1": "default",
+"ce-corner-v1": "soft",
+"ce-btnshape-v1": "round",
+"ce-cardstyle-v1": "soft",
+"ce-pattern-v1": "grid",
+"ce-density-v1": "default",
+"ce-anim-v1": "slow",
+"ce-glass-v1": "clear",
+"ce-fx-parallax-v1": "1",
+"ce-fx-hover-v1": "1",
+"ce-snow-v1": "1",
+"ce-cursor-v1": "1",
+"ce-sound-v1": "1",
+"ce-sound-style-v1": "chime",
+"ce-sound-vol-v1": "50"
+};
       try {
         for (var k in D) localStorage.setItem(k, D[k]);
         localStorage.removeItem("ce-site-v1");
