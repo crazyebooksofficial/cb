@@ -1,0 +1,14 @@
+import subprocess as sp, sys, json, pathlib, hashlib, base64
+m = {'aibolt-en-cover.webp': '71a07297a60bf3dee65824d0542c8827f9e40ac8ff82d0dbabfa5cc4c23474c1', 'bolt-canva.webp': '2177ab1acc0b7c53423b1005d816f83dc1e80c9804ccd414f27b56976795150c', 'bolt-cloud.webp': 'bf30e62f4e3476a0e83fb033226559b25c23ae99c479420de15dc309ab878a4e', 'bolt-computer-basics.webp': 'eb43c5cf796d9a9755481b96cab838f2308f13c241b656daeca286f582950d55', 'bolt-cyber.webp': '793dfb7bc72944ae632361855941a971914565a3f1e30ae2e4aaa5ea19cc1de7', 'bolt-dbms.webp': 'ac3bcdeaf29b8c4da73090b2bf4dd25922b3ef37588cadd6cc3922be509e5ea3', 'bolt-dsa.webp': '3b2877ddbb6bdc63742b3a874413d3fa53143cf65b663c59064760a2961b97d4', 'bolt-internet.webp': 'e0afee9a40b6b8582fcea22c86b79479eb329e876dd4b4479838d263b45a4cf5', 'bolt-linux.webp': '0f261f91f5a9f7a241f21da34e78c8133ce6f9a91dbc3be48ce2c120f95b2706', 'bolt-excel.webp': '4c89ae48a4ea002e515d7629648cd1223661e95a4efb2c10fef241ac90b7a4b3', 'bolt-networks.webp': '840ff5054ca95a5ae473baf7b6862ea4433ebbe677e4a2b36780d0f0ab946059', 'bolt-os.webp': '556f3c581087d32a8ace6d2d9464b2a9376aa85f85666f255542ef66e647d5c2'}
+parts = [sp.check_output(['git','show',f'FETCH_HEAD:_bolty{i:02}.txt']) for i in range(40)]
+d = json.loads(base64.b64decode(b''.join(parts)))
+assert d.keys() == m.keys()
+f = {pathlib.Path('covers',k): base64.b64decode(v,validate=True) for k,v in d.items()}
+assert all(p.is_file() and hashlib.sha256(v).hexdigest()==m[p.name] for p,v in f.items())
+assert all(v[:4]==b'RIFF' and v[8:12]==b'WEBP' for v in f.values())
+for p,v in f.items(): p.write_bytes(v)
+sp.run(['git','add','--',*map(str,f)],check=True)
+expected = set(map(str,f))
+staged = set(sp.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+assert staged==expected, (expected,staged)
+print('STAGED_BOLT_ASSETS_OK')
