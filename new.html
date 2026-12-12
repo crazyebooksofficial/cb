@@ -11124,7 +11124,7 @@ html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] :is(#write
   function __ceAddReset() {
   var win = document.getElementById("settingsWin");
   var list = document.getElementById("ceSetList");
-  if (win && list && !document.getElementById("ceResetDefaultsBtn")) {
+  if (win && !document.getElementById("ceResetDefaultsBtn")) {
     var wrap = document.createElement("div");
     wrap.className = "ce-reset-wrap";
     var btn = document.createElement("button");
@@ -11165,7 +11165,7 @@ html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] :is(#write
       location.reload();
     });
     wrap.appendChild(btn);
-    list.appendChild(wrap);
+    (list || win).appendChild(wrap);
   }
   }
   __ceAddReset();
