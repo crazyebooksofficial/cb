@@ -289,7 +289,7 @@
         if (hid) setTool("none");
       }
     });
-    var rt = document.querySelector("main"); if (rt) { rt.style.paddingBottom = "64px"; }
+    var rt = document.querySelector("main"); if (rt) { rt.style.paddingBottom = "calc(120px + env(safe-area-inset-bottom))"; }
     try {
       var tip = document.createElement("div"); tip.id = "ceTip"; tip.textContent = "Tip: markup toolbar is open. One finger draws, two fingers scroll or zoom. Hold a tool for colour and size.";
       tip.style.cssText = "position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(360px,90vw);padding:8px 12px;border-radius:var(--ne-r-md);background:var(--ne-elevated);color:var(--ne-text);border:1px solid var(--ne-border-strong);font:600 11.5px/1.35 system-ui,sans-serif;z-index:70;pointer-events:none;opacity:0;transition:opacity .35s;text-align:center;box-shadow:var(--ne-shadow-md)";
