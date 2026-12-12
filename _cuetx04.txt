@@ -1,0 +1,14 @@
+import subprocess as sp, sys, json, pathlib, hashlib, base64
+m = {'cuet01-ce.webp': '612aee80d2d1728105c9e3601356428bdee67f9ae016928a6416a4976d2cbdb4', 'cuet02-ce.webp': '87d7435d1cb86e6d54ed46e0e600420d0bcc4973f7f29da373ae9c90f1fa0329', 'cuet03-ce.webp': '684f83c27e8aa9fd9e69b33068bfc2e6f907020c49b0273764d40885f2507b0b', 'cuet04-ce.webp': 'c00637d668b735bd11a6541d25bf136dd65dbfaf3ccbaffcd905724648476bb8', 'cuet05-ce.webp': '7247b8dd5d1a6174769e187bdd5e2b62d20f100efd8da55102409a5747b73021', 'cuet06-ce.webp': '6060acf7d515a10462b3e8a213d76d76d832e570bbef17cbc6f5f7ccf09ec03a', 'cuet07-ce.webp': 'd8dcbfdcf3d7fe1d8eaedf37733eee2f02310c07ff9da6fcf07a9d0f70d26680', 'cuet08-ce.webp': '06a39bfdc1639db7ad68764c957022b8b26155efaecb6a6ae81a937483740496', 'cuet09-ce.webp': 'c04d076eba0563c660267ec4852b3e9f20d1f137a7a10eea6ceb834e38c4a796', 'cuet10-ce.webp': '7173cda4b2a4bced74b8dd0206c141e7cea58e546012bc33de62ed58e14633b1'}
+parts = [sp.check_output(['git','show',f'FETCH_HEAD:_cuetx{i:02}.txt']) for i in range(4)]
+d = json.loads(base64.b64decode(b''.join(parts)))
+assert d.keys() == m.keys()
+f = {pathlib.Path('covers',k): base64.b64decode(v,validate=True) for k,v in d.items()}
+assert all(p.is_file() and hashlib.sha256(v).hexdigest()==m[p.name] for p,v in f.items())
+assert all(v[:4]==b'RIFF' and v[8:12]==b'WEBP' for v in f.values())
+for p,v in f.items(): p.write_bytes(v)
+sp.run(['git','add','--',*map(str,f)],check=True)
+expected = set(map(str,f))
+staged = set(sp.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+assert staged==expected, (expected,staged)
+print('STAGED_BOLT_ASSETS_OK')
