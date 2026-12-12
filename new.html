@@ -4024,7 +4024,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       grid.querySelectorAll('.add-cart-btn').forEach(button => button.addEventListener('click', () => addToCart(button.dataset.addCart)));
       grid.querySelectorAll('[data-details-button]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); openBookDetails(button.dataset.detailsButton); }));
       grid.querySelectorAll('.book-card').forEach((card, index) => {
-        card.addEventListener('click', event => { if (event.target.closest('button,a')) return; if (document.documentElement.getAttribute('data-site') === '2' && typeof window.ce3dCardTap === 'function') { window.ce3dCardTap(card, event); return; } openBookDetails(card.dataset.details); });
+        card.addEventListener('click', event => { if (event.target.closest('button,a')) return; openBookDetails(card.dataset.details); });
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof card.animate === 'function') card.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 300, delay: Math.min(index * 35, 175), easing: 'cubic-bezier(.2,.8,.2,1)' });
       });
       grid.querySelectorAll('[data-row-scroll]').forEach(button => button.addEventListener('click', () => {
