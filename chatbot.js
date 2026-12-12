@@ -867,3 +867,67 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+/* v602 - collapse the chat after a message is sent, with a triangle toggle to expand/collapse.
+   Self-contained: adds a style block, a triangle button in the header and a one-line preview
+   of the latest reply while collapsed. Does not touch the chat's own logic, chips or send box. */
+(function () {
+  var CSS = [
+    '.cecb-collapse{border:1px solid var(--ne-border-strong);background:var(--ne-elevated);color:var(--ne-text);width:var(--ne-tap);height:var(--ne-tap);min-width:var(--ne-tap);min-height:var(--ne-tap);border-radius:50%;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;padding:0}',
+    '.cecb-collapse:active{transform:scale(.9)}',
+    '.cecb-collapse .cecb-tri{display:block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--ne-primary);transition:transform .18s ease}',
+    '.cecb-panel.cecb-collapsed .cecb-tri{transform:rotate(180deg)}',
+    '.cecb-peek{display:none}',
+    '.cecb-panel.cecb-collapsed .cecb-msgs,.cecb-panel.cecb-collapsed .cecb-chips,.cecb-panel.cecb-collapsed .cecb-privacy,.cecb-panel.cecb-collapsed .cecb-input{display:none}',
+    '.cecb-panel.cecb-collapsed .cecb-head{padding-top:14px}',
+    '.cecb-panel.cecb-collapsed .cecb-peek{display:block;padding:0 14px 12px;background:var(--ne-surface);border-bottom:1px solid var(--ne-border);font-size:12.5px;line-height:1.5;color:var(--ne-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}',
+    '@media (min-width:1024px){.cecb-panel.cecb-collapsed{height:auto}}',
+    '@media (max-width:1023px){.cecb-panel.cecb-collapsed{inset:auto;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));height:auto;border:1px solid var(--ne-border-strong);border-radius:var(--ne-r-xl);overflow:hidden;box-shadow:var(--ne-shadow-lg)}}'
+  ].join('');
+  function boot() {
+    var panel = document.getElementById('cecbPanel');
+    if (!panel || panel.getAttribute('data-cbfix') === '1') return;
+    var head = panel.querySelector('.cecb-head');
+    var msgs = panel.querySelector('.cecb-msgs');
+    var form = panel.querySelector('.cecb-input');
+    if (!head || !msgs || !form) return;
+    panel.setAttribute('data-cbfix', '1');
+    var style = document.createElement('style'); style.id = 'cecbFixCss'; style.textContent = CSS;
+    document.head.appendChild(style);
+    var closeBtn = panel.querySelector('.cecb-close');
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'cecb-collapse';
+    btn.setAttribute('aria-label', 'Collapse chat'); btn.setAttribute('aria-expanded', 'true');
+    var tri = document.createElement('span'); tri.className = 'cecb-tri'; btn.appendChild(tri);
+    if (closeBtn) head.insertBefore(btn, closeBtn); else head.appendChild(btn);
+    var peek = document.createElement('div'); peek.className = 'cecb-peek'; peek.id = 'cecbPeek';
+    panel.insertBefore(peek, msgs);
+    function isC() { return panel.classList.contains('cecb-collapsed'); }
+    function setC(v) {
+      panel.classList.toggle('cecb-collapsed', !!v);
+      btn.setAttribute('aria-expanded', v ? 'false' : 'true');
+      btn.setAttribute('aria-label', v ? 'Expand chat' : 'Collapse chat');
+      if (!v) setTimeout(function () { msgs.scrollTop = msgs.scrollHeight; }, 0);
+    }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); setC(!isC()); });
+    peek.addEventListener('click', function () { setC(false); });
+    form.addEventListener('submit', function () { setTimeout(function () { setC(true); }, 30); });
+    panel.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('.cecb-chip')) setTimeout(function () { setC(true); }, 30);
+    });
+    var fab = document.getElementById('cecbFab');
+    if (fab) fab.addEventListener('click', function () { setC(false); });
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        var rows = msgs.querySelectorAll('.cecb-row:not(.cecb-user) .cecb-bub');
+        if (!rows.length) return;
+        var t = (rows[rows.length - 1].textContent || '').replace(/\s+/g, ' ').trim();
+        if (t) peek.textContent = t.slice(0, 120);
+      }).observe(msgs, { childList: true, subtree: true });
+    }
+    window.ceChatSetCollapsed = setC;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(boot, 1500);
+})();
