@@ -1,0 +1,14 @@
+import subprocess as sp, sys, json, pathlib, hashlib, base64
+m = {'aptitude-reasoning-cover.webp': '9de41ef48f29854c994495d899ce20a44057db046df57c6b860c0f3886bb9fa0', 'computer-awareness-cover.webp': '409688f3fe44697b2a0c328702c75485331df12909a8cdff435cf967b9227136', 'cuet-pg-mca-cover.webp': '9218001a16142f60262f6bbc3610a5a8d3f129144334c48ec41b4b7d2f65c212', 'fresher-resume-hr-guide-cover.webp': 'f62c4bdf98a734dc59eca5b9397f877e6a624cd7b7225098393a4c6d47b0d46d', 'github-portfolio-cover.webp': 'deab848d6d6c5c5c9bdc51b83534b073842425aa09ce59a8f7f5c6546e5d1413', 'govt-jobs-bca-cover.webp': '0ae7985171bbd4f8a384aa58c0393e6c74f70cf91c30d078b33ee51f75627889', 'group-discussion-cover.webp': '6421e963fa0012777cfbbd1fb41a1b97697ff2d8d4ad3b480f745226db7f6f61', 'internship-cover.webp': '3e7095bb3b24dc858d0d901dacce0e06212de6cb3aeb9438ded74951376f8335', 'hr-interview-cover.webp': '3695cb77e9b385f6c42179a50e9f2ff1aae9dabaa42d37d2ac56023f6ed8a6f3', 'java-interview-qa-top-100-cover.webp': '14fd5703aa91d3bf1f6c9b785161201af002bc58bcea33a8df1187b6134e59bf', 'linkedin-cover.webp': '6a64180ea26373b5289599502b6b1da94bf4a89fccb40a61b8b0cfa30c783453', 'mca-cet-cover.webp': 'bd657d624f1d6af566650efb530fc2f144b09b9d8599be6a7185d6a19580414f', 'off-campus-cover.webp': '94cc50f8204224c9eceb7f080207c370ff0225609b3221c9bb5bd3bae014cbf0', 'python-interview-qa-top-100-cover.webp': '7d28a0714e9c0a64ab8486b043c81c800691f310181c22ec7b30de19886fba83', 'software-testing-cover.webp': 'f51838cb6c2cf20cfa6cef2ab12a10d5f8a7f2e0b83ed2417209137032676437', 'spoken-english-cover.webp': '1ac613471b1ee961ac49e626cc5a9226ac638ffafa2beff4aeffeb2bdd671960', 'tech-careers-cover.webp': '8f4cc9791d0631f6c64ec82d51ab22caf1424a5e5efc8ab8be2cc974244cd725'}
+parts = [sp.check_output(['git','show',f'FETCH_HEAD:_careerart{i:02}.txt']) for i in range(6)]
+d = json.loads(base64.b64decode(b''.join(parts)))
+assert d.keys() == m.keys()
+f = {pathlib.Path('covers',k): base64.b64decode(v,validate=True) for k,v in d.items()}
+assert all(p.is_file() and hashlib.sha256(v).hexdigest()==m[p.name] for p,v in f.items())
+assert all(v[:4]==b'RIFF' and v[8:12]==b'WEBP' for v in f.values())
+for p,v in f.items(): p.write_bytes(v)
+sp.run(['git','add','--',*map(str,f)],check=True)
+expected = set(map(str,f))
+staged = set(sp.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+assert staged==expected, (expected,staged)
+print('STAGED_CAREER_ASSETS_OK')
