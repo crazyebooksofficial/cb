@@ -2200,7 +2200,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       </div>
     </section>
 
-    <!-- OFFERS CAROUSEL: new Self Improvement books + store promos -->
+    <!-- OFFERS CAROUSEL: store promos -->
 
     <script>
       (function () {
@@ -2234,11 +2234,6 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
         function stop() { if (timer) { clearInterval(timer); timer = null; } }
         function start() { if (timer || n < 2 || reduce.matches) return; timer = setInterval(function () { if (!document.hidden) go(i + 1); }, 5000); }
         function userGo(k) { stop(); go(k); start(); }
-        var siCta = document.getElementById("promoSiCta");
-        if (siCta) siCta.addEventListener("click", function () {
-          var pill = document.querySelector('.category-btn[data-category="Self Improvement"]');
-          if (pill) pill.click();
-        });
         var askCta = document.getElementById("promoAskCta");
         if (askCta) askCta.addEventListener("click", function () {
           var fab = document.getElementById("cecbFab");
