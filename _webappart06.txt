@@ -1,0 +1,14 @@
+import subprocess as sp, sys, json, pathlib, hashlib, base64
+m = {'mobile-app-ui-design-basics-cover.webp': '5756fb806c90682b2bb33edd91f3765ef4d3b53ab0ecd2ab045b8510fc4d7e49', 'app-ideas-wireframes-cover.webp': '9b115cddd23f0c6812e6f2fce1989346cb66a2a763612c92e0c9e94a3b4aa074', 'bootstrap-cover.webp': 'db66c07041d71b23a74ea73f8c12bb383f0d9524a3660aef3017a7ec323c7140', 'build-5-android-apps-cover.webp': 'd8ad1c96ee01622888a82f337b8d911135ac0c68e588f57c4336adaa819842b8', 'firebase-login-database-cover.webp': '85e485c47b129a03e70fcd7c7935c4bed1ad566e1d55540c3f81ab95a236fe6a', 'flutterflow-cover.webp': '5dbf69fc771264915b958083c6c52bbaf2f025d140f694d78875b79f5fcf38ac', 'flutter-ui-projects-cover.webp': '50b7cee282b08dc6517a232b04fcf82b310247c11d44db0e21710a68f917d529', 'kotlin-projects-cover.webp': '1230f77b2efd5c95d8326fe2d63e48bfb334896875653657cb553ac21f2c47d4', 'mern-project-cover.webp': '89f333fe82b69bd435cf131d924b58f6ffdaa44f04084f67f215c22613ed8fa2', 'mongodb-cover.webp': 'edd40bfd8ad49c5185e311ded6b373a48cc2033d12f98541da9fb16e92932b95', 'nextjs-cover.webp': '3294e69028abbe1c04b6637a1090887c0e42df98133978ca1a070ad745b5e35e', 'node-express-cover.webp': '4dc8ff5d2f7ac7f43e7826fe9f7d04249e043d1b68550abd18da3e5e13e7c777', 'php-mysql-cover.webp': '71b31419b203cc4d8b978faea653d99a3b2d5a4b4f5887c55a4fbd25bdac0d74', 'play-store-cover.webp': '871a592ace20e4f7d94a97ca17cc82bf50e7b0d38dc1e623eb988ea29bfd432b', 'pwa-cover.webp': '54341654a0306844d2b4a333e8c744e1971cd11682c4a2f147eec53859568166', 'react-native-cover.webp': '415c7040077920ca4e8d9b282c82a104ab2bd7922f1f3f111bc2bdcca4541ed7', 'rest-apis-cover.webp': '05f47e4b0e97dfdce0b1214106a301329cd8a2d7e9104c67016d3c602881ed7b', 'supabase-firebase-cover.webp': '80bf18fef4e2d4724ea4009594dd1e25fbc491a2f3a1d223a1889e0e14c2dd02', 'tailwind-cover.webp': 'b5a88f6e00a5d2628580637caddf65426830582e9bfc52f0ef4a9d473dd87ef3', 'web-portfolio-cover.webp': '70f79ea5f4f38813e3c2b234d556968395792c0c8051c7da2d43671c7852b64b', 'wordpress-cover.webp': 'd1d9297897b7d43a339b322971d7883530f1c2ab5dec1c55c7ebee7c979fc57a'}
+parts = [sp.check_output(['git','show',f'FETCH_HEAD:_webappart{i:02}.txt']) for i in range(6)]
+d = json.loads(base64.b64decode(b''.join(parts)))
+assert d.keys() == m.keys()
+f = {pathlib.Path('covers',k): base64.b64decode(v,validate=True) for k,v in d.items()}
+assert all(p.is_file() and hashlib.sha256(v).hexdigest()==m[p.name] for p,v in f.items())
+assert all(v[:4]==b'RIFF' and v[8:12]==b'WEBP' for v in f.values())
+for p,v in f.items(): p.write_bytes(v)
+sp.run(['git','add','--',*map(str,f)],check=True)
+expected = set(map(str,f))
+staged = set(sp.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+assert staged==expected, (expected,staged)
+print('STAGED_WEBAPP_ASSETS_OK')
