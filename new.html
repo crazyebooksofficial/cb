@@ -6752,14 +6752,14 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
     });
     var max = document.getElementById('ceWinMax'), notice = document.getElementById('ceWindowNotice'), noticeTimer;
     function syncFullscreen() {
-      var label = document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen';
+      var label = (document.fullscreenElement || document.documentElement.classList.contains('ce-fs-fallback')) ? 'Exit fullscreen' : 'Enter fullscreen';
       max.setAttribute('aria-label', label); max.title = label; max.setAttribute('aria-pressed', String(!!document.fullscreenElement));
     }
     max.addEventListener('click', async function () {
       try {
         if (document.fullscreenElement) await document.exitFullscreen();
         else if (root.requestFullscreen) await root.requestFullscreen();
-        else throw new Error('unavailable');
+        else { document.documentElement.classList.toggle('ce-fs-fallback'); throw new Error('unavailable'); }
       } catch (e) {
         notice.textContent = 'Fullscreen is unavailable here. Try your browser fullscreen control.'; notice.hidden = false;
         clearTimeout(noticeTimer); noticeTimer = setTimeout(function () { notice.hidden = true; }, 4500);
@@ -11329,7 +11329,7 @@ html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] :is(#write
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-ce-view"] });
 })();
 </script>
-</body>
+<style id=ce-fs-mobile>@media (max-width:1023px){#ceWinMax.ce-corner{position:static!important;top:auto!important;right:auto!important;flex:0 0 auto;margin-left:10px;width:40px;height:40px;border-radius:9999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.9);display:flex!important;align-items:center;justify-content:center;z-index:3}#ceWinMax.ce-corner:before{content:"\26F6";font-size:17px;line-height:1;color:#0f172a}html[data-theme=dark] #ceWinMax.ce-corner{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}html[data-theme=dark] #ceWinMax.ce-corner:before{color:#e2e8f0}}html.ce-fs-fallback #ceBanner,html.ce-fs-fallback #ceSaleStrip,html.ce-fs-fallback .ce-bottom-nav,html.ce-fs-fallback .ce-win-titlebar{display:none!important}html.ce-fs-fallback main{padding-top:0!important}</style></body>
 </html>
 
 

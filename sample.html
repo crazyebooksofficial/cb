@@ -65,9 +65,9 @@
   .btn.pri { background:var(--ne-primary); border-color:var(--ne-primary); color:var(--ne-ink); box-shadow:var(--ne-shadow-sm); }
   .btn.pri:hover { color:var(--ne-ink); box-shadow:var(--ne-shadow-md); }
   .btn svg { width:16px; height:16px; }
-  main { width:100%; max-width:1000px; margin:0 auto; padding:0 0 var(--ne-sp-7); background:var(--ne-base); }
+  main { width:100%; max-width:1000px; margin:0 auto; padding:0 0 calc(var(--ne-sp-7) + 88px + env(safe-area-inset-bottom)); background:var(--ne-base); }
   .pg { display:block; width:100%; height:auto; background:var(--ne-paper); margin:0; }
-  img.pg { max-width:720px; margin-left:auto; margin-right:auto; }
+  img.pg { max-width:min(720px,100%); margin-left:auto; margin-right:auto; }
   .pg + .pg { margin-top:0; }
   .msg { padding:48px var(--ne-sp-5); text-align:center; color:var(--ne-muted); font-size:14px; line-height:1.6; }
   .spin { width:28px; height:28px; margin:0 auto 14px; border-radius:50%; border:3px solid var(--ne-border-subtle); border-top-color:var(--ne-primary); animation:sp .8s linear infinite; }
