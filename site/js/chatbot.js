@@ -960,3 +960,49 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   setTimeout(boot, 1500);
 })();
+
+/* v604 - the triangle moves to the right edge of the quick-action chips and collapses ONLY the chips.
+   The chat itself never collapses: no control closes the whole panel. */
+(function () {
+  var CSS = [
+    '.cecb-togglebar{display:none!important}',
+    '.cecb-peek{display:none!important}',
+    '.cecb-panel{display:flex!important;flex-direction:column!important}',
+    '.cecb-msgs{flex:1 1 auto!important;min-height:0!important}',
+    '.cecb-chipwrap{display:flex;align-items:center;flex:0 0 auto;background:var(--ne-surface);border-top:1px solid var(--ne-border)}',
+    '.cecb-chipwrap .cecb-chips{flex:1 1 auto;max-height:148px;overflow-y:auto;overflow-x:hidden;padding:8px 4px 6px 12px;background:transparent;border-top:0;transition:max-height .22s ease,padding .22s ease,opacity .16s ease}',
+    '.cecb-panel.cecb-chips-hidden .cecb-chipwrap .cecb-chips{max-height:0!important;padding-top:0!important;padding-bottom:0!important;opacity:0}',
+    '.cecb-chipwrap .cecb-chips>*{max-width:calc(50% - 6px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.cecb-chiptoggle{flex:0 0 auto;width:30px;height:30px;min-width:30px;margin:0 8px 0 2px;border-radius:50%;border:1px solid var(--ne-border-strong);background:var(--ne-elevated);color:var(--ne-text);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}',
+    '.cecb-chiptoggle .cecb-tri{display:block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--ne-primary);transition:transform .18s ease}',
+    '.cecb-panel.cecb-chips-hidden .cecb-chiptoggle .cecb-tri{transform:rotate(180deg)}'
+  ].join('');
+  var style = document.createElement('style'); style.id = 'cecbChipsToggleCss'; style.textContent = CSS;
+  document.head.appendChild(style);
+  function boot() {
+    var panel = document.querySelector('.cecb-panel');
+    if (!panel) return setTimeout(boot, 400);
+    if (panel.querySelector('.cecb-chiptoggle')) return;
+    var chips = panel.querySelector('.cecb-chips');
+    if (!chips) return setTimeout(boot, 400);
+    var wrap = document.createElement('div'); wrap.className = 'cecb-chipwrap';
+    chips.parentNode.insertBefore(wrap, chips); wrap.appendChild(chips);
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'cecb-chiptoggle';
+    btn.setAttribute('aria-label', 'Hide quick options'); btn.setAttribute('aria-expanded', 'true');
+    var tri = document.createElement('span'); tri.className = 'cecb-tri'; btn.appendChild(tri);
+    wrap.appendChild(btn);
+    btn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var hidden = panel.classList.toggle('cecb-chips-hidden');
+      btn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      btn.setAttribute('aria-label', hidden ? 'Show quick options' : 'Hide quick options');
+      var msgs = panel.querySelector('.cecb-msgs');
+      if (!hidden && msgs) setTimeout(function () { msgs.scrollTop = msgs.scrollHeight; }, 240);
+    });
+    new MutationObserver(function () {
+      if (panel.classList.contains('cecb-collapsed')) panel.classList.remove('cecb-collapsed');
+    }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(boot, 1200);
+})();
