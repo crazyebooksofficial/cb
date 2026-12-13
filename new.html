@@ -1633,6 +1633,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 @font-face{font-family:'CE Rupee';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/gf/rupee-400.woff2) format('woff2');unicode-range:U+20B9}
 @font-face{font-family:'CE Rupee';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/gf/rupee-700.woff2) format('woff2');unicode-range:U+20B9}
 </style>
+<style id="cePhStyle">.ce-ph{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;border-radius:10px;border:1px solid rgba(148,163,184,.22);overflow:hidden;background:#0b1220 url("img/cover-placeholder.webp") center/cover no-repeat}.ce-ph-t{position:absolute;left:8%;right:8%;bottom:8%;color:#e8f4f7;font-weight:800;font-size:clamp(10px,1.5vw,14px);line-height:1.25;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.75)}.ce-ph-trend{width:82px;height:123px;flex:0 0 auto;cursor:pointer}</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -2019,13 +2020,13 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 <div id="ceSeries" aria-label="One book from every collection">
   <div class="cs-stage">
     <div class="cs-set" id="csFan">
-      <button type="button" class="cs-card" data-cs-cat="Programming language" style="transform:translateX(calc(-50% - 145%)) rotate(-15deg);z-index:1;bottom:2%"><img src="covers/p30d-cover.webp" alt="Python 30-day plan cover" loading="lazy" width="480" height="742"></button>
-      <button type="button" class="cs-card" data-cs-cat="Programming Comic's" style="transform:translateX(calc(-50% - 96.7%)) rotate(-10deg);z-index:2;bottom:5%"><img src="covers/pwbc-cover.webp" alt="Python with Bolt cover" loading="lazy"></button>
-      <button type="button" class="cs-card" data-cs-cat="Self Improvement" style="transform:translateX(calc(-50% - 48.3%)) rotate(-5deg);z-index:3;bottom:8%"><img src="covers/motivational-en-cover.webp" alt="Being Alone, Connecting with Yourself cover" loading="lazy" width="480" height="640"></button>
-      <button type="button" class="cs-card cs-mid" data-cs-cat="AI Tools" style="transform:translateX(-50%) scale(1.1);z-index:4;bottom:10%"><img src="covers/chatgpt-students-en-cover-v2.webp" alt="ChatGPT for Students: 30-Day Plan cover" loading="lazy"></button>
-      <button type="button" class="cs-card" data-cs-cat="Design and Software Tools" style="transform:translateX(calc(-50% + 48.3%)) rotate(5deg);z-index:3;bottom:8%"><img src="covers/canva-made-easy-en-cover.webp" alt="Canva Made Easy: 30-Day Plan cover" loading="lazy"></button>
-      <button type="button" class="cs-card" data-cs-cat="Computer Basics and Office" style="transform:translateX(calc(-50% + 96.7%)) rotate(10deg);z-index:2;bottom:5%"><img src="covers/excel-zero-to-advanced-en-cover.webp" alt="MS Excel: Zero to Advanced cover" loading="lazy"></button>
-      <button type="button" class="cs-card" data-cs-cat="BCA &amp; College Subjects" style="transform:translateX(calc(-50% + 145%)) rotate(15deg);z-index:1;bottom:2%"><img src="covers/1-bca-viva-practical-qa-en-cover.webp" alt="BCA Viva and Practical Q&amp;A cover" loading="lazy"></button>
+      <button type="button" class="cs-card" data-cs-cat="Programming language" style="transform:translateX(calc(-50% - 145%)) rotate(-15deg);z-index:1;bottom:2%"><img src="img/cover-placeholder.webp" alt="Python 30-day plan cover" loading="lazy" width="480" height="742"></button>
+      <button type="button" class="cs-card" data-cs-cat="Programming Comic's" style="transform:translateX(calc(-50% - 96.7%)) rotate(-10deg);z-index:2;bottom:5%"><img src="img/cover-placeholder.webp" alt="Python with Bolt cover" loading="lazy"></button>
+      <button type="button" class="cs-card" data-cs-cat="Self Improvement" style="transform:translateX(calc(-50% - 48.3%)) rotate(-5deg);z-index:3;bottom:8%"><img src="img/cover-placeholder.webp" alt="Being Alone, Connecting with Yourself cover" loading="lazy" width="480" height="640"></button>
+      <button type="button" class="cs-card cs-mid" data-cs-cat="AI Tools" style="transform:translateX(-50%) scale(1.1);z-index:4;bottom:10%"><img src="img/cover-placeholder.webp" alt="ChatGPT for Students: 30-Day Plan cover" loading="lazy"></button>
+      <button type="button" class="cs-card" data-cs-cat="Design and Software Tools" style="transform:translateX(calc(-50% + 48.3%)) rotate(5deg);z-index:3;bottom:8%"><img src="img/cover-placeholder.webp" alt="Canva Made Easy: 30-Day Plan cover" loading="lazy"></button>
+      <button type="button" class="cs-card" data-cs-cat="Computer Basics and Office" style="transform:translateX(calc(-50% + 96.7%)) rotate(10deg);z-index:2;bottom:5%"><img src="img/cover-placeholder.webp" alt="MS Excel: Zero to Advanced cover" loading="lazy"></button>
+      <button type="button" class="cs-card" data-cs-cat="BCA &amp; College Subjects" style="transform:translateX(calc(-50% + 145%)) rotate(15deg);z-index:1;bottom:2%"><img src="img/cover-placeholder.webp" alt="BCA Viva and Practical Q&amp;A cover" loading="lazy"></button>
     </div>
   </div>
   <div class="cs-copy">
@@ -3882,7 +3883,9 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
        BOOK CARDS
        ========================================================= */
     /* Prefer the WebP twin of any repo-hosted cover; fall back to the JPG on error. */
+    function cePh(t){return '<div class="ph ce-ph"><span class="ce-ph-t">'+esc(String(t||''))+'</span></div>'}
     function coverUrl(u) {
+      return ""; /* coverless: no cover files; renderer draws the placeholder */
       const s = String(u || "");
       const m = s.match(/^https:\/\/(?:coder-with-bca|crazyebookofficial|crazyebooksofficial)\.github\.io\/crazy-ebooks?\/(covers\/[^/?#]+)\.jpe?g$/i);
       return m ? m[1] + ".webp" : s;
@@ -4835,7 +4838,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
       if (ceSearchCartBtn2) ceSearchCartBtn2.setAttribute("aria-label", `Open cart, ${items.length} item${items.length === 1 ? "" : "s"}`);
       if (items.length !== oldCount) { const count = document.getElementById("cartCount"); count.classList.remove("bump"); void count.offsetWidth; count.classList.add("bump"); }
       document.getElementById("openCartBtn").setAttribute("aria-label", `Open cart, ${items.length} item${items.length === 1 ? "" : "s"}`);
-      document.getElementById("cartItems").innerHTML = items.length ? items.map(book => `<div class="flex items-center gap-3 rounded-xl border p-3">${book.coverImage ? `<img src="${escapeHtml(coverUrl(safeHrefOrBlank(book.coverImage)))}" alt="" class="h-16 w-12 rounded object-cover">` : `<div class="h-16 w-12 rounded ${escapeHtml(book.coverClass || "bg-slate-100")}"></div>`}<div class="min-w-0 flex-1"><strong class="line-clamp-2 text-sm">${escapeHtml(book.title)}${book.editionLang && !String(book.title).toLowerCase().includes(String(book.editionLang).toLowerCase()) ? ` (${escapeHtml(book.editionLang)})` : ""}</strong><p class="text-sm text-slate-500">${money(book.price)}</p></div><button data-cart-remove="${escapeHtml(book.id)}" class="rounded-lg border px-3 py-2 text-xs font-bold">Remove</button></div>`).join("") : '<p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Your cart is empty.</p>';
+      document.getElementById("cartItems").innerHTML = items.length ? items.map(book => `<div class="flex items-center gap-3 rounded-xl border p-3">${coverUrl(book.coverImage) ? `<img src="${escapeHtml(coverUrl(safeHrefOrBlank(book.coverImage)))}" alt="" class="h-16 w-12 rounded object-cover">` : `<div class="h-16 w-12 rounded ${escapeHtml(book.coverClass || "bg-slate-100")}"></div>`}<div class="min-w-0 flex-1"><strong class="line-clamp-2 text-sm">${escapeHtml(book.title)}${book.editionLang && !String(book.title).toLowerCase().includes(String(book.editionLang).toLowerCase()) ? ` (${escapeHtml(book.editionLang)})` : ""}</strong><p class="text-sm text-slate-500">${money(book.price)}</p></div><button data-cart-remove="${escapeHtml(book.id)}" class="rounded-lg border px-3 py-2 text-xs font-bold">Remove</button></div>`).join("") : '<p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Your cart is empty.</p>';
       const cartNormal = items.reduce((total,book) => total + Number(book.price || 0),0);
       const cartBundle = isBundleSet(items.map(b => String(b.id)));
       const cartSaving = cartBundle ? couponDiscountFor(cartNormal, 10) : pairSavingRaw(items.map(b => String(b.id)));
@@ -9113,7 +9116,7 @@ html[data-theme="light"] .ce-type{color:#0E7C8A}
         var step=Math.max(1,Math.floor(list.length/20)),pick=[];
         for(var k=0;k<list.length&&pick.length<20;k+=step) pick.push(list[k]);
         if(pick.length<6){ mq.style.display='none'; return; }
-        var html=''; for(var r=0;r<2;r++) pick.forEach(function(b){ var u=typeof coverUrl==='function'?coverUrl(String(b.coverImage)):String(b.coverImage); html+='<img src="'+u.replace(/"/g,'')+'" data-book="'+String(b.id).replace(/"/g,'')+'" alt="'+String(b.title||'').replace(/[&<>"]/g,'')+'" role="button" width="82" height="123" loading="eager" decoding="async" onerror="this.remove()">'; });
+        var html=''; for(var r=0;r<2;r++) pick.forEach(function(b){ var u=typeof coverUrl==='function'?coverUrl(String(b.coverImage)):String(b.coverImage); html+='<div class="ce-ph ce-ph-trend" data-book="'+String(b.id).replace(/"/g,'')+'" role="button" aria-label="'+String(b.title||'').replace(/[&<>"]/g,'')+'"><span class="ce-ph-t">'+String(b.title||'').replace(/[&<>"]/g,'')+'</span></div>'; });
         track.style.opacity='0'; track.style.transition='opacity .5s ease';
         track.innerHTML=html;
         var imgs=[].slice.call(track.querySelectorAll('img')),ld=0,shown=false;
@@ -9321,7 +9324,7 @@ html[data-theme="light"] .ce-type{color:#0E7C8A}
   function keyOf(it){ return String(it.book_key||it.book_title||''); }
   function ready(it){ return it.payment_status==='Paid'&&['Approved','Paid','Delivered'].indexOf(it.order_status)>=0&&String(it.delivery_url||'').indexOf('https://')===0; }
   function card(it){
-    var k=keyOf(it),favs=jget(FAV,{}),cover=(typeof coverUrl==='function'?coverUrl(safeHrefOrBlank(it.cover_image)):''),img=cover?'<img src="'+esc(cover)+'" alt="" loading="lazy">':'<div class="ph"></div>';
+    var k=keyOf(it),favs=jget(FAV,{}),cover=(typeof coverUrl==='function'?coverUrl(safeHrefOrBlank(it.cover_image)):''),img=cover?'<img src="'+esc(cover)+'" alt="" loading="lazy">':cePh(it.title||it.name||'');
     var d=''; try{ d=new Date(it.created_at).toLocaleDateString(); }catch(e){}
     if(ready(it)){
       return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<button type="button" class="ce-heart'+(favs[k]?' on':'')+'" data-fav="'+esc(k)+'" aria-label="Favourite" aria-pressed="'+(favs[k]?'true':'false')+'">'+HEART+'</button><h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><div class="ce-lb"><a class="ce-dl ce-open" href="'+esc(window.ceReaderUrl(it.delivery_url,it.book_title))+'" target="_blank" rel="noopener noreferrer">Open</a><a class="ce-dl ce-dn" href="'+esc(dlUrl(it.delivery_url))+'" target="_blank" rel="noopener noreferrer">Download</a></div></article>';
