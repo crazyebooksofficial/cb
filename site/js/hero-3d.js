@@ -136,7 +136,7 @@ async function initializeHeroScene() {
       if (visible && reducedMotion.matches) renderer.render(scene, camera);
     });
 
-    new GLTFLoader().load("assets/ebook.glb", gltf => {
+    new GLTFLoader().load("site/assets/ebook.glb", gltf => {
       const model = gltf.scene;
       const bounds = new THREE.Box3().setFromObject(model);
       const center = bounds.getCenter(new THREE.Vector3());
