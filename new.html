@@ -1639,6 +1639,9 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 @font-face{font-family:'CE Rupee';font-style:normal;font-weight:700;font-display:swap;src:url(site/fonts/gf/rupee-700.woff2) format('woff2');unicode-range:U+20B9}
 </style>
 <style id="cePhStyle">.ce-ph{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;border-radius:10px;border:1px solid rgba(148,163,184,.22);overflow:hidden;background:#0b1220 url("uploads/images/cover-placeholder.webp") center/cover no-repeat}.ce-ph-t{position:absolute;left:8%;right:8%;bottom:8%;color:#e8f4f7;font-weight:800;font-size:clamp(10px,1.5vw,14px);line-height:1.25;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.75)}.ce-ph-trend{width:82px;height:123px;flex:0 0 auto;cursor:pointer}</style>
+<style id="ce-skel-first-paint">/* v147: the book grid paints its skeleton cards in the very first frame instead of waiting for the catalogue script, using the same card footprint (aspect-ratio matches the real card) so nothing moves when the real cards land. Counters also start at their final value, no count-up. */
+#bookGrid > .ce-skel-card{aspect-ratio:222/478}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -2010,9 +2013,9 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
         <section id="ceDeskTrust" class="mx-auto max-w-7xl px-4 pb-2 pt-4 sm:px-6 lg:px-8" aria-label="Why Crazy E-Book">
       <p class="text-[11px] font-black uppercase tracking-[0.2em] opacity-60">Why Crazy E-Book</p>
       <div class="ce-stats" aria-label="Store numbers">
-        <div class="ce-stat"><b><span id="ceEbookCount" data-ce-count="231" data-ce-from="0">231</span></b><span>ebooks</span></div>
-        <div class="ce-stat"><b>&#8377;<span data-ce-count="9" data-ce-from="0">9</span></b><span>starting price</span></div>
-        <div class="ce-stat"><b>&#8377;<span data-ce-count="0" data-ce-from="9">0</span></b><span>free sample PDF</span></div>
+        <div class="ce-stat"><b><span id="ceEbookCount" data-ce-count="273" data-ce-from="273">273</span></b><span>ebooks</span></div>
+        <div class="ce-stat"><b>&#8377;<span data-ce-count="9" data-ce-from="9">9</span></b><span>starting price</span></div>
+        <div class="ce-stat"><b>&#8377;<span data-ce-count="0" data-ce-from="0">0</span></b><span>free sample PDF</span></div>
       </div>
       <div class="ce-dt-grid">
         <div class="ce-dt-card"><b>Free sample PDF</b><span>Read a sample of every book before you buy.</span></div>
@@ -2341,7 +2344,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
         <button type="button" class="book-view-btn ce-sv-viewbtn" data-book-view="grid" aria-pressed="true"><svg class="ce-sv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Grid</span></button>
       </div>
 
-      <div id="bookGrid" class="catalog-grid mt-5 sm:mt-7"></div>
+      <div id="bookGrid" class="catalog-grid mt-5 sm:mt-7"><div class="ce-skel-card" aria-hidden="true"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card" aria-hidden="true"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card" aria-hidden="true"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card" aria-hidden="true"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card" aria-hidden="true"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card" aria-hidden="true"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card" aria-hidden="true"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card" aria-hidden="true"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div></div>
 
       <div id="emptyBooks" class="hidden rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
         <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-slate-100 text-xl"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;margin:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
