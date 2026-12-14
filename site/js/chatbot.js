@@ -877,3 +877,67 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+/* v157 (Akki): Library cards are portrait cards - 2:3 cover, heart, title, date, Order #, Open + Download.
+   No document-wide observers: decorate once after render plus a short bounded interval that stops. */
+(function(){
+  if(window.__ceLibCardV2) return; window.__ceLibCardV2=1;
+  var FAV='ce-lib-fav-v1';
+  var CSS='#libraryItems{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:start}'
+   +'#libraryItems article{display:flex;flex-direction:column;min-width:0;padding:10px !important;border-radius:14px;position:relative}'
+   +'#libraryItems article .ce-lib-cv{position:relative;margin:0 0 8px}'
+   +'#libraryItems article .ce-lib-cv img,#libraryItems article .ce-lib-cv .ce-lc-ph{width:100% !important;height:auto !important;aspect-ratio:2/3 !important;object-fit:cover !important;border-radius:10px;display:block}'
+   +'#libraryItems article .ce-lib-cv .ce-lc-ph{background:linear-gradient(160deg,#e8f1f4,#d7e6ea);border:1px solid rgba(100,116,139,.28)}'
+   +'#libraryItems article h3{margin:0 0 2px;font-size:.8rem;font-weight:800;line-height:1.25}'
+   +'#libraryItems article .ce-lib-meta{font-size:10.5px;opacity:.7;line-height:1.35}'
+   +'#libraryItems article .ce-lib-btns{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:8px}'
+   +'#libraryItems article .ce-lib-btns a{display:block;text-align:center;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:800}'
+   +'#libraryItems .ce-lib-heart{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);color:#94a3b8;cursor:pointer;z-index:2}'
+   +'#libraryItems .ce-lib-heart.on{color:#ef4444}'
+   +'#libraryItems .ce-lib-heart svg{width:15px;height:15px;fill:currentColor;stroke:none}'
+   +'@media (max-width:420px){#libraryItems{grid-template-columns:repeat(2,minmax(0,1fr))}}';
+  var st=document.createElement('style'); st.id='ceLibCardV2'; st.textContent=CSS; (document.head||document.documentElement).appendChild(st);
+  var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19.5 16.4 12 21 12 21z"/></svg>';
+  function favs(){ try{ return JSON.parse(localStorage.getItem(FAV)||'{}')||{}; }catch(e){ return {}; } }
+  function put(o){ try{ localStorage.setItem(FAV, JSON.stringify(o)); }catch(e){} }
+  function decorate(){
+    var li=document.getElementById('libraryItems'); if(!li) return;
+    var arts=li.querySelectorAll('article');
+    for(var i=0;i<arts.length;i++){
+      var a=arts[i]; if(a.getAttribute('data-ce-lib2')==='1') continue;
+      var img=a.querySelector('img');
+      var h3=a.querySelector('h3');
+      var ps=a.querySelectorAll('p'); var order='', date='';
+      for(var j=0;j<ps.length;j++){ var t=(ps[j].textContent||'').trim(); if(/^Order\b/i.test(t)) order=t; else if(!date && /\d/.test(t)) date=t; }
+      var links=a.querySelectorAll('a'); var open='', dl='';
+      for(var k=0;k<links.length;k++){ var L=links[k]; if(/reader\.html/i.test(L.getAttribute('href')||'')||/^open$/i.test((L.textContent||'').trim())) open=L.outerHTML; else if(/download/i.test((L.textContent||'').trim())) dl=L.outerHTML; }
+      var key=(h3?h3.textContent:'')+'|'+order;
+      var on=favs()[key]?true:false;
+      var cover='<div class="ce-lib-cv">'+(img?img.outerHTML:'<div class="ce-lc-ph"></div>')
+        +'<button type="button" class="ce-lib-heart'+(on?' on':'')+'" data-fav="'+encodeURIComponent(key)+'" aria-label="Favourite" aria-pressed="'+on+'">'+HEART+'</button></div>';
+      var html=cover+(h3?h3.outerHTML:'');
+      if(date) html+='<small class="ce-lib-meta">'+date+'</small>';
+      if(order) html+='<small class="ce-lib-meta">'+order+'</small>';
+      if(open||dl) html+='<div class="ce-lib-btns">'+open+dl+'</div>';
+      a.innerHTML=html;
+      a.setAttribute('data-ce-lib2','1');
+    }
+  }
+  function burst(){
+    decorate();
+    var n=0, iv=setInterval(function(){ decorate(); if(++n>=8) clearInterval(iv); },400);
+  }
+  document.addEventListener('click', function(e){
+    var b=e.target && e.target.closest ? e.target.closest('.ce-lib-heart') : null;
+    if(b){
+      var k=decodeURIComponent(b.getAttribute('data-fav')||'');
+      var f=favs(); if(f[k]) delete f[k]; else f[k]=1; put(f);
+      b.classList.toggle('on', !!f[k]); b.setAttribute('aria-pressed', String(!!f[k]));
+      return;
+    }
+    var t=e.target && e.target.closest ? e.target.closest('#openLibraryBtn,#libraryTabBooks,#libraryTabDeclined,a[href="#library"]') : null;
+    if(t) setTimeout(burst,150);
+  }, true);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',burst); else burst();
+})();
+
