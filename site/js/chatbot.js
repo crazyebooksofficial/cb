@@ -878,7 +878,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
-/* v157 (Akki): Library cards are portrait cards - 2:3 cover, heart, title, date, Order #, Open + Download.
+/* v158 (Akki): Library cards are portrait cards - 2:3 cover, heart, title, date, Order #, Open + Download.
    No document-wide observers: decorate once after render plus a short bounded interval that stops. */
 (function(){
   if(window.__ceLibCardV2) return; window.__ceLibCardV2=1;
@@ -938,6 +938,14 @@
     var t=e.target && e.target.closest ? e.target.closest('#openLibraryBtn,#libraryTabBooks,#libraryTabDeclined,a[href="#library"]') : null;
     if(t) setTimeout(burst,150);
   }, true);
+  function wrap(){
+    if(typeof window.renderLibraryItems==='function' && !window.renderLibraryItems.__ceWrapped){
+      var o=window.renderLibraryItems;
+      var w=function(){ var r=o.apply(this,arguments); try{ decorate(); }catch(e){} return r; };
+      w.__ceWrapped=1; window.renderLibraryItems=w;
+    }
+  }
+  wrap(); setTimeout(wrap,0); setTimeout(wrap,600);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',burst); else burst();
 })();
 
