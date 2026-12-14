@@ -1640,6 +1640,9 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 </style>
 <style id="cePhStyle">.ce-ph{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;border-radius:10px;border:1px solid rgba(148,163,184,.22);overflow:hidden;background:#0b1220 url("uploads/images/cover-placeholder.webp") center/cover no-repeat}.ce-ph-t{position:absolute;left:8%;right:8%;bottom:8%;color:#e8f4f7;font-weight:800;font-size:clamp(10px,1.5vw,14px);line-height:1.25;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.75)}.ce-ph-trend{width:82px;height:123px;flex:0 0 auto;cursor:pointer}</style>
 <style id="ce-skel-first-paint">/* v147: the book grid paints its skeleton cards in the very first frame instead of waiting for the catalogue script, using the same card footprint (aspect-ratio matches the real card) so nothing moves when the real cards land. Counters also start at their final value, no count-up. */
+#bookGrid.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+@media(min-width:640px){#bookGrid.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}}
+@media(min-width:1024px){#bookGrid.catalog-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #bookGrid > .ce-skel-card{aspect-ratio:222/478}
 </style>
 </head>
