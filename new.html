@@ -1649,7 +1649,7 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 html[data-theme="light"] #ceSkelGrid .ce-skel-card{border-color:var(--ac-lt);background:#F7FBFB}
 html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ceSkelGrid .ce-skel-line{background:var(--ac-lt)}
 </style>
-<style id="ceStripPin">/* v149: pin the winter-sale strip height so inserting its marquee slides cannot shift the page */#ceSaleStrip{height:34.8px;overflow:hidden}</style>
+<style id="ceEarlyHide">/* v150: these blocks end up hidden on Home; hide them from the first paint instead of after the parser reaches the rules further down */.featured-book-panel{display:none !important}</style><style id="ceStripPin">/* v149: pin the winter-sale strip height so inserting its marquee slides cannot shift the page */#ceSaleStrip{height:34.8px;overflow:hidden}</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -2141,11 +2141,11 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
       </div>
     </section>
 
-    <section id="ceReferTop" class="mx-auto max-w-7xl px-4 pt-2 sm:px-6 lg:px-8" aria-label="Refer a friend">
+    <section id="ceReferTop" class="mx-auto max-w-7xl px-4 pt-2 sm:px-6 lg:px-8" aria-label="Refer a friend" hidden>
       <button id="ceReferBtn" type="button" class="ce-refer-box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>Refer a friend</span><span class="ce-rpc rt">Refer a friend<small>Share the store with a friend who would like these ebooks.</small></span><span class="ce-rpc ra">Share or copy link</span><span class="ce-rpc rs"><span><b>1</b>Tap Share or copy the link</span><span><b>2</b>Send it to a friend</span><span><b>3</b>They open the store and pick a book</span></span></button>
     </section>
 
-    <section id="bundleSection" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Build your own bundle">
+    <section id="bundleSection" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Build your own bundle" hidden>
       <div class="rounded-3xl border border-amber-200/60 p-4 sm:p-5" style="background:var(--store-card,transparent)">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <div>
@@ -2160,7 +2160,7 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
       </div>
     </section>
 
-    <section id="deepOffer" class="deep-promo promo-carousel" aria-label="Offers and new books" aria-roledescription="carousel">
+    <section id="deepOffer" class="deep-promo promo-carousel" aria-label="Offers and new books" aria-roledescription="carousel" hidden>
       <div class="promo-viewport" id="promoViewport">
         <div class="promo-track" id="promoTrack">
           <div class="promo-slide active" role="group" aria-roledescription="slide" aria-label="Free samples">
@@ -2217,7 +2217,7 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
       </div>
     </section>
 
-    <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals">
+    <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals" hidden>
 
       <div class="ce-oe-card">
         <p class="ce-oe-kick">Combo deals</p>
@@ -2302,7 +2302,7 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
 
 
 
-    <section id="books" class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8">
+    <section id="books" class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8" hidden>
       <div id="booksIntro" class="reveal flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Catalogue</p>
@@ -2452,7 +2452,7 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
     <!-- =========================================================
          AUTHORS + TRUST
          ========================================================= -->
-    <section id="authors" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <section id="authors" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8" hidden>
       <div class="reveal mx-auto max-w-3xl">
         <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
           <div class="flex items-center justify-between">
