@@ -915,3 +915,30 @@
   try{ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 })();
 
+
+/* v156 (Akki): (1) library cover placeholder is a proper 2:3 box, (2) customer reviews sit at the very bottom of Home, after the footer. */
+(function(){
+  if(window.__ceRevFix) return; window.__ceRevFix=1;
+  var CSS='#libraryItems article .ce-lc-ph{background:linear-gradient(160deg,#e8f1f4,#d7e6ea);border:1px solid rgba(100,116,139,.28);border-radius:10px;display:block}'
+   +'#authors.ce-home-reviews{padding-bottom:40px}';
+  var st=document.createElement('style'); st.id='ceRevFixCss'; st.textContent=CSS; (document.head||document.documentElement).appendChild(st);
+  var busy=false;
+  function place(){
+    if(busy) return;
+    var a=document.getElementById('authors'); if(!a) return;
+    var f=document.getElementById('siteFooter'); if(!f) return;
+    busy=true;
+    try{
+      if(f.nextElementSibling!==a && a.previousElementSibling!==f){ f.parentNode.insertBefore(a, f.nextSibling); }
+      if(a.classList.contains('hidden')) a.classList.remove('hidden');
+      a.classList.add('ce-home-reviews');
+    } finally { busy=false; }
+  }
+  function boot(){
+    place();
+    try{ new MutationObserver(place).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); }catch(e){}
+    [300,1200,3000,6000,10000].forEach(function(t){ setTimeout(place,t); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+
