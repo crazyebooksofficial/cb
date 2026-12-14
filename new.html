@@ -1650,6 +1650,35 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-card{border-color:var(--ac-lt);bac
 html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ceSkelGrid .ce-skel-line{background:var(--ac-lt)}
 </style>
 <style id="ceEarlyHide">/* v150: these blocks end up hidden on Home; hide them from the first paint instead of after the parser reaches the rules further down */.featured-book-panel{display:none !important}</style><style id="ceStripPin">/* v149: pin the winter-sale strip height so inserting its marquee slides cannot shift the page */#ceSaleStrip{height:34.8px;overflow:hidden}</style>
+<style id="ce-v163-ui">
+/* v163 (Akki): top strip removed, green dot in a corner, sale line scrolls like a news ticker, Ask button in the bottom bar */
+.ce-deskbar{display:none !important}
+#ceWinMax.ce-corner{position:fixed;top:8px;right:8px;z-index:80;width:14px;height:14px;margin:0}
+@media (max-width:1023px){#ceWinMax.ce-corner{display:none}}
+#ceSaleStrip .ce-sale-in{display:block !important;padding:.45rem 0 !important;overflow:hidden !important;white-space:nowrap !important;max-width:100% !important}
+#ceSaleStrip .ce-mq{overflow:hidden;width:100%}
+#ceSaleStrip .ce-mq-track{display:flex;width:max-content;animation:ceMarq 30s linear infinite;will-change:transform}
+#ceSaleStrip .ce-mq-grp{display:inline-flex;align-items:center;gap:.8rem;padding-right:3rem;flex:none;white-space:nowrap}
+#ceSaleStrip .ce-mq-grp>span{min-width:0;white-space:nowrap}
+@keyframes ceMarq{from{transform:translateX(0)}to{transform:translateX(-16.6667%)}}
+@media (prefers-reduced-motion:reduce){#ceSaleStrip .ce-mq-track{animation-duration:90s}}
+/* v164 (Akki): phone keeps the old floating Ask pill; desktop gets a long pill in the bar */
+@media (min-width:1024px){#cecbFab{display:none !important}}
+.ce-bn-ask{display:none !important}
+@media (min-width:1024px){
+  .ce-bn-ask{display:inline-flex !important;flex-direction:row !important;align-items:center;gap:7px;flex:none;width:auto !important;margin-left:6px;padding:6px 16px 6px 7px !important;border-radius:9999px;border:0;cursor:pointer;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%);color:#06262B;font:800 14px/1 Inter,'CE Rupee',system-ui,sans-serif;box-shadow:0 8px 20px rgba(31,165,179,.40),inset 0 1px 0 rgba(255,255,255,.35)}
+  .ce-bn-ask .ce-bn-ico{width:30px;height:30px;flex:none;display:block}
+  .ce-bn-ask .ce-bn-ico img{width:30px;height:30px;border-radius:50%;object-fit:cover;display:block}
+  .ce-bn-ask>span:last-child{font-size:14px !important;font-weight:800;color:#06262B;display:inline !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important;white-space:nowrap}
+}
+@media (max-width:1023px){
+  .ce-win-titlebar{padding-top:4px !important;min-height:0 !important}
+  .ce-bottom-nav{padding-left:2px !important;padding-right:2px !important}
+  .ce-bottom-nav>.ce-bn-item>span:last-child{font-size:9.5px !important;max-width:none !important;overflow:visible !important;text-overflow:clip !important;letter-spacing:-.02em;white-space:nowrap}
+  .ce-bottom-nav>#openCartBtn.ce-bn-item,.ce-bottom-nav>#openLibraryBtn.ce-bn-item{font-size:9.5px !important;padding:4px 0 !important}
+}
+@media (min-width:1024px){.ce-bottom-nav{left:50% !important;right:auto !important;width:max-content !important;max-width:calc(100vw - 24px) !important;transform:translateX(-50%) translateZ(0) !important}}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -8071,35 +8100,6 @@ html[data-theme="dark"] .ce-setbtn{border-color:#fff}
   }
 })();
 </script>
-<style id="ce-v163-ui">
-/* v163 (Akki): top strip removed, green dot in a corner, sale line scrolls like a news ticker, Ask button in the bottom bar */
-.ce-deskbar{display:none !important}
-#ceWinMax.ce-corner{position:fixed;top:8px;right:8px;z-index:80;width:14px;height:14px;margin:0}
-@media (max-width:1023px){#ceWinMax.ce-corner{display:none}}
-#ceSaleStrip .ce-sale-in{display:block !important;padding:.45rem 0 !important;overflow:hidden !important;white-space:nowrap !important;max-width:100% !important}
-#ceSaleStrip .ce-mq{overflow:hidden;width:100%}
-#ceSaleStrip .ce-mq-track{display:flex;width:max-content;animation:ceMarq 30s linear infinite;will-change:transform}
-#ceSaleStrip .ce-mq-grp{display:inline-flex;align-items:center;gap:.8rem;padding-right:3rem;flex:none;white-space:nowrap}
-#ceSaleStrip .ce-mq-grp>span{min-width:0;white-space:nowrap}
-@keyframes ceMarq{from{transform:translateX(0)}to{transform:translateX(-16.6667%)}}
-@media (prefers-reduced-motion:reduce){#ceSaleStrip .ce-mq-track{animation-duration:90s}}
-/* v164 (Akki): phone keeps the old floating Ask pill; desktop gets a long pill in the bar */
-@media (min-width:1024px){#cecbFab{display:none !important}}
-.ce-bn-ask{display:none !important}
-@media (min-width:1024px){
-  .ce-bn-ask{display:inline-flex !important;flex-direction:row !important;align-items:center;gap:7px;flex:none;width:auto !important;margin-left:6px;padding:6px 16px 6px 7px !important;border-radius:9999px;border:0;cursor:pointer;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%);color:#06262B;font:800 14px/1 Inter,'CE Rupee',system-ui,sans-serif;box-shadow:0 8px 20px rgba(31,165,179,.40),inset 0 1px 0 rgba(255,255,255,.35)}
-  .ce-bn-ask .ce-bn-ico{width:30px;height:30px;flex:none;display:block}
-  .ce-bn-ask .ce-bn-ico img{width:30px;height:30px;border-radius:50%;object-fit:cover;display:block}
-  .ce-bn-ask>span:last-child{font-size:14px !important;font-weight:800;color:#06262B;display:inline !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important;white-space:nowrap}
-}
-@media (max-width:1023px){
-  .ce-win-titlebar{padding-top:4px !important;min-height:0 !important}
-  .ce-bottom-nav{padding-left:2px !important;padding-right:2px !important}
-  .ce-bottom-nav>.ce-bn-item>span:last-child{font-size:9.5px !important;max-width:none !important;overflow:visible !important;text-overflow:clip !important;letter-spacing:-.02em;white-space:nowrap}
-  .ce-bottom-nav>#openCartBtn.ce-bn-item,.ce-bottom-nav>#openLibraryBtn.ce-bn-item{font-size:9.5px !important;padding:4px 0 !important}
-}
-@media (min-width:1024px){.ce-bottom-nav{left:50% !important;right:auto !important;width:max-content !important;max-width:calc(100vw - 24px) !important;transform:translateX(-50%) translateZ(0) !important}}
-</style>
 <script id="ce-v163-js">
 (function(){
   function go(){
