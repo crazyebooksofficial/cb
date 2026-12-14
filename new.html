@@ -6948,20 +6948,15 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
           /* Back pressed on Home: step forward onto the existing Home entry instead of
              pushing a new one, so the history stack stops growing on every Back press (v144).
              Net effect for the visitor: Back on Home keeps them on Home. */
-          try {
-            if (!window.__ceRearm) {
-              window.__ceRearm = true;
-              /* Safety net only: the flag is cleared by the next popstate (see below),
-                 so a fast second Back press is never swallowed. */
-              setTimeout(function () { window.__ceRearm = false; }, 2000);
-              history.go(1);
-            }
-          } catch (e) { window.__ceRearm = false; }
+          /* v145: re-arm a Home entry instead of stepping forward. Measured: history.go(1)
+             with a re-entry flag swallowed a fast second Back press and let the browser walk
+             off the site. Pushing the entry back costs one history slot per Back press at the
+             Home boundary, and in exchange Back can never close the site. */
+          try { history.pushState({ ceWin: "home" }, "", "#home"); } catch (e) {}
           ceShowWindow("home", { push: false });
           return;
         }
         window.ceBackSkip = false;
-        window.__ceRearm = false;
         var name = st.ceWin || HASH[location.hash] || "home";
         /* closing a book page (X or Back) returns to the same section without jumping to the top */
         if (name === current && document.documentElement.getAttribute("data-ce-view") === name) return;
