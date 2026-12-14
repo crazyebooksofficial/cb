@@ -1650,7 +1650,7 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-card{border-color:var(--ac-lt);bac
 html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ceSkelGrid .ce-skel-line{background:var(--ac-lt)}
 </style>
 <style id="ceEarlyHide">/* v150: these blocks end up hidden on Home; hide them from the first paint instead of after the parser reaches the rules further down */.featured-book-panel{display:none !important}</style><style id="ceStripPin">/* v149: pin the winter-sale strip height so inserting its marquee slides cannot shift the page */#ceSaleStrip{height:34.8px;overflow:hidden}</style>
-<style id="ce-v163-ui">
+<script id="ce-navstyle-early">/* v152: apply the saved nav style before first paint so the bottom bar does not change height when the boot prefs run */try{var v=(localStorage.getItem("ce-nav-style-v1")||"").toLowerCase();if(["classic","glow","raised","notch","pill","compact","icons","dock"].indexOf(v)>=0)document.documentElement.setAttribute("data-nav-style",v);}catch(e){}</script><style id="ce-v163-ui">
 /* v163 (Akki): top strip removed, green dot in a corner, sale line scrolls like a news ticker, Ask button in the bottom bar */
 .ce-deskbar{display:none !important}
 #ceWinMax.ce-corner{position:fixed;top:8px;right:8px;z-index:80;width:14px;height:14px;margin:0}
