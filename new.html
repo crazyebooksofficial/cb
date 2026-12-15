@@ -6251,14 +6251,14 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     /* =========================================================
        BOOK CARDS
        ========================================================= */
-    /* Prefer the WebP twin of any repo-hosted cover; fall back to the JPG on error. */
+    /* Map only verified catalogue cover paths; leave other cover URLs untouched. */
     function cePh(t){return '<div class="ph ce-ph"><span class="ce-ph-t">'+esc(String(t||''))+'</span></div>'}
     function coverUrl(u) {
-      return ""; /* coverless: no cover files; renderer draws the placeholder */
-      const s = String(u || "");
-      const m = s.match(/^https:\/\/(?:coder-with-bca|crazyebookofficial|crazyebooksofficial)\.github\.io\/crazy-ebooks?\/(covers\/[^/?#]+)\.jpe?g$/i);
-      return m ? m[1] + ".webp" : s;
+          const s = String(u || "");
+          const m = s.match(/^https:\/\/crazyebooksofficial\.github\.io\/(?:cb|crazy-ebooks?)\/(covers\/[^?#]+)(?:[?#]|$)/i);
+          return m ? "https://crazyebook-covers.pages.dev/" + m[1] : s;
     }
+   
     document.addEventListener("error", function (e) {
       const t = e.target;
       if (t && t.tagName === "IMG" && /\.webp($|\?)/.test(t.src) && !t.dataset.jpgFallback) {
