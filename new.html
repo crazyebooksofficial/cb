@@ -9206,6 +9206,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
           if (!el) return;
           var show = visible.indexOf(id) !== -1;
           el.classList.toggle("hidden", !show);
+          el.toggleAttribute("hidden", !show);
           el.classList.remove("ce-win-in-l");
           el.classList.remove("ce-win-in-r");
           /* v67 (Akki): instant window switch - entrance animation removed entirely,
