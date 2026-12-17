@@ -2736,6 +2736,11 @@ html body #filterPills .category-btn{display:flex;align-items:center;justify-con
 #bookGrid .category-book-row > .book-card{flex:none;width:100%;max-width:none;min-width:0}
 }
 </style>
+<style id="ce-relgrid-v196">/* v196 (Akki): "You may also like" on the book page - 3 per row on desktop, 2 on phone, cover box always 2:3 */
+.ce-rel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ce-rel-cover{width:40px;height:60px;aspect-ratio:2/3;object-fit:cover;display:block}
+@media (min-width:900px){.ce-rel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 <style id="ce-colpop-v195">/* v195 (Akki): collection opens in its own full window, never moves the Books page. 3 per row on desktop, 2 per row on phone */
 .ce-col-sheet .ce-col-sg{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:16px}
 @media (min-width:900px){.ce-col-sheet .ce-col-sg{max-width:none;margin:0;grid-template-columns:repeat(3,minmax(0,1fr)) !important}}
@@ -7403,9 +7408,9 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       if (!slot) return;
       const rel = relatedBooksFor(book, [], 4);
       if (!rel.length) { slot.innerHTML = ""; return; }
-      slot.innerHTML = '<p class="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">You may also like</p><div class="grid grid-cols-2 gap-2">' + rel.map(b => {
+      slot.innerHTML = '<p class="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">You may also like</p><div class="ce-rel-grid">' + rel.map(b => {
         const cover = coverUrl(safeHrefOrBlank(b.coverImage));
-        return `<button type="button" data-related-open="${escapeHtml(b.id)}" class="flex items-center gap-2 rounded-xl border border-slate-200 p-2 text-left">${cover ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy" class="h-14 w-10 shrink-0 rounded-md object-cover">` : '<div class="h-14 w-10 shrink-0 rounded-md bg-slate-100"></div>'}<span class="min-w-0"><span class="line-clamp-2 text-xs font-bold">${escapeHtml(b.title)}</span><span class="mt-0.5 block text-xs font-black text-slate-700">${money(b.price)}</span></span></button>`;
+        return `<button type="button" data-related-open="${escapeHtml(b.id)}" class="flex items-center gap-2 rounded-xl border border-slate-200 p-2 text-left">${cover ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy" class="ce-rel-cover shrink-0 rounded-md object-cover">` : '<div class="ce-rel-cover shrink-0 rounded-md bg-slate-100"></div>'}<span class="min-w-0"><span class="line-clamp-2 text-xs font-bold">${escapeHtml(b.title)}</span><span class="mt-0.5 block text-xs font-black text-slate-700">${money(b.price)}</span></span></button>`;
       }).join("") + '</div>';
       slot.querySelectorAll("[data-related-open]").forEach(btn => btn.addEventListener("click", () => openBookDetails(btn.dataset.relatedOpen)));
     }
