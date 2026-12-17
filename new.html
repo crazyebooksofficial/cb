@@ -11539,14 +11539,14 @@ body{padding-top:env(safe-area-inset-top,0px)}
 </style>
 <script id="ce-primary-v231">/* v231 (Akki): ONE primary colour everywhere. Reference: the deep cyan that Checkout/Remove/Open already use. Every primary box gets .btn-primary and the same background, ink, radius, border and shadow. */
 (function(){
-  var SEL = '#heroSection a[href="#books"],#bookGrid .buy-btn,#bookGrid .add-cart-btn,#detailsBuy,#detailsCart,#cartCheckout,#cartItems [data-cart-remove],#libraryItems .ce-dl:not(.ce-dn),.ce-ao-btn,.ce-mq-grp a,.deep-promo-btn,#ceReferBtn,.ce-primary';
+  var SEL = '#heroSection a[href="#books"],#bookGrid .buy-btn,#bookGrid .add-cart-btn,#detailsBuy,#detailsCart,#cartCheckout,#cartItems [data-cart-remove],#libraryItems .ce-dl:not(.ce-dn),.ce-ao-btn,.ce-mq-grp a,.deep-promo-btn,#ceReferBtn,.ce-primary,#bookGrid .ce-off-pct,.book-card .ce-off-pct,.ce-col-cta,.ce-offers-cta,[data-offers-cta],#ceSeries .cs-cta';
   function paint(){
     var list = document.querySelectorAll(SEL);
     for (var i=0;i<list.length;i++){
       var e = list[i];
       e.classList.add('btn-primary');
-      e.style.setProperty('background','linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%)','important');
-      e.style.setProperty('color','#06262B','important');
+      e.style.setProperty('background','linear-gradient(135deg,#06B6D4 0%,#67E8F9 100%)','important');
+      e.style.setProperty('color','#062229','important');
       e.style.setProperty('border','1px solid rgba(6,34,41,.16)','important');
       e.style.setProperty('border-radius','12px','important');
       e.style.setProperty('box-shadow','none','important');
