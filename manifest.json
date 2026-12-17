@@ -5,7 +5,7 @@
   "start_url": "./index.html",
   "scope": "./",
   "id": "./",
-  "display": "standalone",
+  "display": "browser",
   "orientation": "portrait",
   "background_color": "#303669",
   "theme_color": "#303669",
@@ -28,5 +28,8 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "display_override": [
+    "browser"
   ]
 }
