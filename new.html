@@ -10263,7 +10263,7 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
 
 
 
-<script id="ce-colpop-v194-js">/* v194 (Akki): tapping a collection opens the collection window (overlay). The Books page and the route stay untouched. */
+<script id="ce-colpop-v200-js">/* v194 (Akki): tapping a collection opens the collection window (overlay). The Books page and the route stay untouched. */
 (function(){
   var NAMES={"Programming language":"Programming Languages","Programming Comic's":"Comics","Self Improvement":"Self Improvement"};
   var SUBS={"Programming language":"Code your way up","Programming Comic's":"Learn with Bolt","Self Improvement":"Grow your mind"};
@@ -10271,7 +10271,14 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
   function $(id){return document.getElementById(id);}
   function list(k,q){
     q=(q||'').toLowerCase();
-    return STORE.books.filter(function(b){return b.status!=='inactive'&&b.category===k&&!isHiddenEdition(b)&&(!q||((b.editionTitle||'')+' '+(b.title||'')).toLowerCase().indexOf(q)>-1);});
+    var out=STORE.books.filter(function(b){return b.status!=='inactive'&&b.category===k&&!isHiddenEdition(b)&&(!q||((b.editionTitle||'')+' '+(b.title||'')).toLowerCase().indexOf(q)>-1);});
+    /* v200 (Akki): Python pehla book in the Programming Languages collection; every other book keeps its order */
+    if(!q && String(k)==='Programming language'){
+      var i=-1;
+      for(var j=0;j<out.length;j++){ if(String(out[j].title||'').trim().toLowerCase()==='python 30-day plan'){ i=j; break; } }
+      if(i>0){ var py=out.splice(i,1)[0]; out.unshift(py); }
+    }
+    return out;
   }
   function fill(k,q){
     var sg=$('ceColSg'); if(!sg) return;
