@@ -50,6 +50,16 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
 "ce-sound-vol-v1": "50"
 };
         for (var k in D) { localStorage.setItem(k, D[k]); }
+        /* v667 (Akki): admin "Default Settings" - a visitor who never changed a setting gets the site default.
+           A visitor who already picked their own value keeps it. */
+        try {
+          var __AD = JSON.parse(localStorage.getItem('ce-site-defaults-v1') || 'null') || {};
+          for (var k2 in __AD) {
+            if (!__AD[k2]) continue;
+            var __cur = localStorage.getItem(k2);
+            if (__cur === null || __cur === D[k2]) localStorage.setItem(k2, __AD[k2]);
+          }
+        } catch (e3) {}
         localStorage.setItem('ce-defaults-v2', '1');
         localStorage.setItem('ce-defaults-v189', '1');
         localStorage.setItem('ce-defaults-v470', '1');
@@ -62,7 +72,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="google-site-verification" content="743FaD-BtFGXkc-E1JywPEG13s2vuS8ukwuX1tRU0Rk" />
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-<meta name="ce-build" content="666">
+<meta name="ce-build" content="667">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -75,7 +85,7 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
   <meta property="og:description" content="Original student ebooks: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
   <meta property="og:site_name" content="Crazy E-Book" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-akki-aadi.jpg?v=666" />
+  <meta property="og:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-akki-aadi.jpg?v=667" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -83,7 +93,7 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Crazy E-Book | Student ebooks from ₹9: coding, comics and self-improvement" />
   <meta name="twitter:description" content="Original student ebooks: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
-  <meta name="twitter:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-akki-aadi.jpg?v=666" />
+  <meta name="twitter:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-akki-aadi.jpg?v=667" />
   <meta property="og:url" content="https://crazyebooksofficial.github.io/cb/new.html" />
   <link rel="canonical" href="https://crazyebooksofficial.github.io/cb/new.html" />
   <meta name="theme-color" content="#070B12" />
@@ -94,14 +104,14 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
   <script>try { var __ceTheme = localStorage.getItem("crazyebook-theme-v1"); if (__ceTheme !== "dark" && __ceTheme !== "light") { var __ceCfg = null; try { __ceCfg = JSON.parse(localStorage.getItem("crazyebook-site-config-v1") || "null"); } catch (e2) {} __ceTheme = (__ceCfg && __ceCfg.defaultTheme === "light") ? "light" : "dark"; } document.documentElement.dataset.theme = __ceTheme; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
   <script>try{localStorage.removeItem("ce-site")}catch(e){}</script>
 <script>try { var de = document.documentElement; de.dataset.uiTheme = localStorage.getItem("ce-ui-theme-v1") || "neon"; de.dataset.bgTone = localStorage.getItem("ce-bg-tone-v1") || "default"; de.dataset.fxParallax = localStorage.getItem("ce-fx-parallax-v1") !== "0" ? "1" : "0"; de.dataset.fxHover = localStorage.getItem("ce-fx-hover-v1") !== "0" ? "1" : "0"; } catch (e) {}</script>
-  <link rel="manifest" href="manifest.json?v=666" />
-<link rel="icon" href="site/icons/favicon.ico?v=666" sizes="any" />
-  <link rel="icon" type="image/png" sizes="48x48" href="site/icons/favicon-48.png?v=666" />
-  <link rel="icon" type="image/png" sizes="96x96" href="site/icons/favicon-96.png?v=666" />
-  <link rel="icon" type="image/png" sizes="144x144" href="site/icons/favicon-144.png?v=666" />
-  <link rel="icon" type="image/png" sizes="192x192" href="site/icons/icon-192.png?v=666" />
-  <link rel="icon" type="image/png" sizes="512x512" href="site/icons/icon-512.png?v=666" />
-  <link rel="apple-touch-icon" sizes="180x180" href="site/icons/apple-touch-icon.png?v=666" />
+  <link rel="manifest" href="manifest.json?v=667" />
+<link rel="icon" href="site/icons/favicon.ico?v=667" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="site/icons/favicon-48.png?v=667" />
+  <link rel="icon" type="image/png" sizes="96x96" href="site/icons/favicon-96.png?v=667" />
+  <link rel="icon" type="image/png" sizes="144x144" href="site/icons/favicon-144.png?v=667" />
+  <link rel="icon" type="image/png" sizes="192x192" href="site/icons/icon-192.png?v=667" />
+  <link rel="icon" type="image/png" sizes="512x512" href="site/icons/icon-512.png?v=667" />
+  <link rel="apple-touch-icon" sizes="180x180" href="site/icons/apple-touch-icon.png?v=667" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2076,7 +2086,7 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
     @keyframes ce-book-flip { 0%,100% { transform:translateY(0) rotate(-9deg) scaleX(1); } 35% { transform:translateY(-4px) rotate(6deg) scaleX(.72); } 65% { transform:translateY(-2px) rotate(-3deg) scaleX(1); } }
     .ce-book-loading::before, .hero-scene-card.ce-loading::before {
       content:""; display:inline-block; width:30px; height:30px; flex-shrink:0; vertical-align:middle; margin-right:7px;
-      background:url('site/assets/cursor-book.svg?v=666') center/contain no-repeat; animation:ce-book-flip 1s ease-in-out infinite;
+      background:url('site/assets/cursor-book.svg?v=667') center/contain no-repeat; animation:ce-book-flip 1s ease-in-out infinite;
     }
     button.ce-book-loading::before { width:22px; height:22px; }
     .hero-scene-card.ce-loading::before { position:absolute; left:12px; top:12px; z-index:3; width:40px; height:40px; }
@@ -5643,18 +5653,16 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
               <select id="featuredBookSelect" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"></select>
             </div>
 
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-              <h4 class="font-black">Theme manager</h4>
-              <p class="mt-1 text-xs leading-5 text-slate-500">Seasonal themes (for example festival looks) will appear here when one is available. A theme can be turned off without deleting it and switched back on anytime.</p>
-              <div id="themeManagerList" class="mt-4 grid gap-3"></div>
-            </div>
-
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-              <h4 class="font-black">Default view</h4>
-              <p class="mt-1 text-xs leading-5 text-slate-500">Choose whether new visitors start in Light or Dark mode. Visitors who already picked a theme keep their own choice.</p>
-              <div class="mt-3 flex gap-2" role="group" aria-label="Default view for new visitors">
-                <button id="defaultViewLightBtn" type="button" aria-pressed="true" class="ce-default-view rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Light</button>
-                <button id="defaultViewDarkBtn" type="button" aria-pressed="false" class="ce-default-view rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Dark</button>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:col-span-2">
+              <h4 class="font-black">Default Settings</h4>
+              <p class="mt-1 text-xs leading-5 text-slate-500">Yahan se poore site ka default set hota hai - sab visitors ko yahi dikhega. Jo visitor apni koi setting khud badal chuka hai, uski apni choice rahegi.</p>
+              <div class="ce-ds-wrap">
+                <div class="ce-ds-left" id="ceDsList" role="tablist" aria-label="Default settings categories"></div>
+                <div class="ce-ds-right" id="ceDsPane"></div>
+              </div>
+              <div class="mt-4 flex flex-wrap items-center gap-3">
+                <button id="ceDsSave" type="button" class="rounded-xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Save as default</button>
+                <span id="ceDsMsg" class="text-xs font-bold text-emerald-700"></span>
               </div>
             </div>
 
@@ -8413,6 +8421,88 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       showAdminToast("Website settings saved");
     }
 
+    /* v667 (Akki): Default Settings - one section, categories on the left, controls on the right,
+       one "Save as default" that writes STORE.siteDefaults for the whole site. */
+    const CE_DS = [
+      { id: "theme", label: "Theme / dark mode", opts: [["light", "Light"], ["dark", "Dark"]] },
+      { id: "ce-bg-tone-v1", label: "Background colour", opts: [["default", "Clean white"], ["ice", "Ice mint"], ["paper", "Warm paper"], ["lavender", "Soft lavender"], ["rose", "Rose mist"], ["sage", "Calm sage"], ["sky", "Daylight sky"], ["slate", "Cool slate"]] },
+      { id: "ce-pattern-v1", label: "Background pattern", opts: [["default", "None"], ["dots", "Dots"], ["grid", "Grid"], ["lines", "Diagonal lines"], ["cross", "Crosshatch"], ["waves", "Waves"], ["hex", "Hexagons"], ["stars", "Stars"], ["noise", "Noise"], ["circles", "Circles"], ["zigzag", "Zigzag"]] },
+      { id: "ce-accent-v1", label: "Accent colour", opts: [["default", "Teal"], ["blue", "Blue"], ["violet", "Violet"], ["pink", "Pink"], ["orange", "Orange"], ["green", "Green"], ["red", "Red"], ["indigo", "Indigo"], ["cyan", "Cyan"], ["lime", "Lime"], ["rose", "Rose"], ["gold", "Gold"]] },
+      { id: "ce-font-v1", label: "Font", opts: [["default", "Site default"], ["serif", "Serif"], ["rounded", "Rounded"], ["mono", "Mono"], ["poppins", "Poppins"], ["nunito", "Nunito"], ["quicksand", "Quicksand"], ["merri", "Merriweather"], ["playfair", "Playfair"], ["caveat", "Handwritten"]] },
+      { id: "ce-nav-style-v1", label: "Navigation style", opts: [["classic", "Classic"], ["glow", "Glow underline"], ["raised", "Raised centre"], ["notch", "Notch"], ["pill", "Floating pill"], ["compact", "Compact"], ["icons", "Icons only"], ["segment", "Segmented"], ["square", "Square edges"], ["dock", "Floating dock"]] },
+      { id: "ce-cardstyle-v1", label: "Card background", opts: [["default", "Default"], ["flat", "Flat"], ["outlined", "Outlined"], ["soft", "Soft round"], ["sharp", "Sharp"], ["glow", "Glow"], ["double", "Double border"]] },
+      { id: "ce-cardsize-v1", label: "Book card size", opts: [["default", "Standard"], ["compact", "Compact"], ["large", "Large"]] },
+      { id: "ce-text-size-v1", label: "Text size", range: [80, 140, 5] },
+      { id: "ce-line-v1", label: "Line spacing", opts: [["default", "Normal"], ["relaxed", "Relaxed"], ["tight", "Tight"], ["cosy", "Cosy"], ["loose", "Loose"], ["airy", "Airy"], ["xairy", "Extra airy"]] },
+      { id: "ce-corner-v1", label: "Corner radius", opts: [["soft", "Soft"], ["round", "Round"], ["sharp", "Sharp"], ["tight", "Tight"], ["squircle", "Squircle"], ["pill", "Pill"], ["leaf", "Leaf"]] },
+      { id: "ce-btnshape-v1", label: "Buttons", opts: [["default", "Soft"], ["pill", "Pill"], ["square", "Square"], ["round", "Rounded"], ["leaf", "Leaf"], ["tab", "Tab"], ["blob", "Blob"]] },
+      { id: "ce-sound-style-v1", label: "Sound style", opts: [["chime", "Chime"], ["pop", "Pop"], ["click", "Click"], ["drop", "Drop"], ["bell", "Bell"], ["bubble", "Bubble"], ["wood", "Wood"], ["star", "Star"], ["calm", "Calm"], ["toy", "Toy"]] },
+      { id: "ce-sound-vol-v1", label: "Volume", range: [0, 100, 5] }
+    ];
+    const ceDsVals = {};
+    let ceDsActive = CE_DS[0].id;
+    function ceDsRead() {
+      const saved = (STORE.siteDefaults && typeof STORE.siteDefaults === "object") ? STORE.siteDefaults : {};
+      CE_DS.forEach(cat => {
+        if (cat.id === "theme") { ceDsVals[cat.id] = (STORE.defaultTheme === "dark") ? "dark" : "light"; return; }
+        let v = saved[cat.id];
+        if (v == null) { try { v = localStorage.getItem(cat.id); } catch (e) {} }
+        if (v == null || v === "") v = cat.range ? String(cat.range[0] + (cat.range[1] - cat.range[0]) / 2) : cat.opts[0][0];
+        ceDsVals[cat.id] = String(v);
+      });
+    }
+    function ceDsPaint() {
+      const list = document.getElementById("ceDsList");
+      const pane = document.getElementById("ceDsPane");
+      if (!list || !pane) return;
+      list.innerHTML = CE_DS.map(cat => `<button type="button" role="tab" data-ds-cat="${cat.id}" aria-selected="${cat.id === ceDsActive}" class="ce-ds-tab${cat.id === ceDsActive ? " is-on" : ""}">${cat.label}</button>`).join("");
+      const cat = CE_DS.find(c => c.id === ceDsActive) || CE_DS[0];
+      const cur = ceDsVals[cat.id];
+      let body;
+      if (cat.range) {
+        const [min, max, step] = cat.range;
+        body = `<div class="ce-ds-row"><label class="ce-ds-lab">${cat.label}<b id="ceDsRangeVal">${cur}</b></label><input id="ceDsRange" type="range" min="${min}" max="${max}" step="${step}" value="${cur}" class="w-full"></div>`;
+      } else {
+        body = `<div class="ce-ds-row"><span class="ce-ds-lab">${cat.label}</span><div class="ce-ds-opts">` +
+          cat.opts.map(o => `<button type="button" class="ce-ds-opt${String(o[0]) === String(cur) ? " is-on" : ""}" data-ds-val="${o[0]}">${o[1]}</button>`).join("") +
+          `</div></div>`;
+      }
+      pane.innerHTML = body;
+      list.querySelectorAll("[data-ds-cat]").forEach(b => b.addEventListener("click", () => { ceDsActive = b.getAttribute("data-ds-cat"); ceDsPaint(); }));
+      pane.querySelectorAll("[data-ds-val]").forEach(b => b.addEventListener("click", () => { ceDsVals[cat.id] = b.getAttribute("data-ds-val"); ceDsPaint(); }));
+      const rng = document.getElementById("ceDsRange");
+      if (rng) rng.addEventListener("input", () => { ceDsVals[cat.id] = rng.value; const out = document.getElementById("ceDsRangeVal"); if (out) out.textContent = rng.value; });
+    }
+    async function ceDsSave() {
+      const out = {};
+      CE_DS.forEach(cat => {
+        const v = ceDsVals[cat.id];
+        if (v == null) return;
+        if (cat.id === "theme") { STORE.defaultTheme = (v === "dark") ? "dark" : "light"; return; }
+        out[cat.id] = v;
+      });
+      STORE.siteDefaults = out;
+      try { localStorage.setItem("ce-site-defaults-v1", JSON.stringify(out)); } catch (e) {}
+      /* the admin's own view follows the new default right away */
+      try {
+        Object.keys(out).forEach(k => { localStorage.setItem(k, out[k]); });
+        localStorage.setItem("ce-defaults-v473", "1");
+      } catch (e) {}
+      if (typeof saveStore === "function" && !await saveStore()) return;
+      applySiteConfig();
+      const msg = document.getElementById("ceDsMsg");
+      if (msg) { msg.textContent = "Saved as site default"; setTimeout(() => { msg.textContent = ""; }, 2600); }
+      showAdminToast("Default settings saved");
+      setTimeout(() => location.reload(), 600);
+    }
+    function ceDsInit() {
+      if (!document.getElementById("ceDsList")) return;
+      ceDsRead();
+      ceDsPaint();
+      const btn = document.getElementById("ceDsSave");
+      if (btn && !btn.dataset.bound) { btn.dataset.bound = "1"; btn.addEventListener("click", ceDsSave); }
+    }
+
     function exportStore() {
       const backup = {
         version: 2,
@@ -8838,6 +8928,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     });
     document.getElementById("bookForm").addEventListener("submit", saveBookFromForm);
     document.getElementById("saveShowcaseBtn").addEventListener("click", saveShowcase);
+    try { ceDsInit(); } catch (e) {}
     document.getElementById("defaultViewLightBtn").addEventListener("click", () => { STORE.defaultTheme = "light"; paintDefaultView(); });
     document.getElementById("defaultViewDarkBtn").addEventListener("click", () => { STORE.defaultTheme = "dark"; paintDefaultView(); });
     document.getElementById("featuredBookSelect").addEventListener("change", loadShowcaseForm);
@@ -9027,7 +9118,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
 
     })();
   </script>
-  <script type="module" src="site/js/hero-3d.js?v=666"></script>
+  <script type="module" src="site/js/hero-3d.js?v=667"></script>
 
   <!-- Local tap audio and desktop window controls. No account or payment state changes. -->
   
@@ -9176,7 +9267,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
   </script>
 
   
-  <img id="ceBookCursor" src="site/assets/cursor-book.svg?v=666" alt="" aria-hidden="true" draggable="false">
+  <img id="ceBookCursor" src="site/assets/cursor-book.svg?v=667" alt="" aria-hidden="true" draggable="false">
   <script>
   (function () {
     var fine = matchMedia('(hover:hover) and (pointer:fine)'), root = document.documentElement;
@@ -11591,6 +11682,24 @@ html[data-theme="dark"] .ce-rw-card.ce-rw-four{background:#0f2a30;border-color:r
 html[data-theme="dark"] .ce-rw-card.ce-rw-three{background:#1e1b33;border-color:rgba(139,92,246,.42)}
 html[data-theme="dark"] .ce-rw-card .ce-rw-quote{color:#cfdde1}
 html[data-theme="dark"] .ce-rw-card .ce-rw-meta b{color:#f1f6f8}
+/* v667 (Akki): Admin > Default Settings - categories left, controls right */
+.ce-ds-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+@media(min-width:768px){.ce-ds-wrap{grid-template-columns:220px minmax(0,1fr)}}
+.ce-ds-left{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+@media(min-width:768px){.ce-ds-left{flex-direction:column;overflow:visible;padding-bottom:0}}
+.ce-ds-tab{flex:none;text-align:left;border:1px solid rgba(15,23,42,.14);background:#fff;color:#334155;border-radius:12px;padding:10px 12px;font:800 12.5px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.ce-ds-tab.is-on{background:#0f172a;color:#fff;border-color:#0f172a}
+.ce-ds-right{border:1px solid rgba(15,23,42,.12);background:#fff;border-radius:14px;padding:14px;min-width:0}
+.ce-ds-row{display:flex;flex-direction:column;gap:10px}
+.ce-ds-lab{display:flex;justify-content:space-between;align-items:center;font:900 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#475569}
+.ce-ds-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.ce-ds-opt{border:1px solid rgba(15,23,42,.14);background:#f8fafc;color:#334155;border-radius:10px;padding:10px 10px;font:700 12.5px/1.2 Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+.ce-ds-opt.is-on{background:linear-gradient(135deg,#06B6D4 0%,#67E8F9 100%);color:#062229;border-color:rgba(6,34,41,.18);font-weight:900}
+html[data-theme="dark"] .ce-ds-tab{background:#1b2242;border-color:rgba(255,255,255,.14);color:#dbe4ee}
+html[data-theme="dark"] .ce-ds-tab.is-on{background:#06B6D4;color:#062229;border-color:#06B6D4}
+html[data-theme="dark"] .ce-ds-right{background:#151c38;border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] .ce-ds-opt{background:#1b2242;border-color:rgba(255,255,255,.14);color:#dbe4ee}
+
 /* v665 (Akki): the book-details sheet gets a glass header and a glass action bar.
    Both sit outside the scrolling body, so they stay put while the page moves under them. */
 html[data-ui-theme] #bookDetailsModal .ce-detail-top{
