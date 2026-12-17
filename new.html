@@ -9969,7 +9969,9 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       wrap.innerHTML='<button type="button" class="ce-setbtn">Add full set to cart \u00b7 '+money(setTotal(bs))+' ('+bs.length+' books)</button>';
       wrap.querySelector('button').addEventListener('click',function(){ addSet(cat); });
       var srow=colBody.querySelector('.ce-col-srow');
-      colBody.insertBefore(wrap, srow||ttl.nextSibling);
+      if(srow && srow.parentNode===colBody){ colBody.insertBefore(wrap, srow); }
+      else if(ttl && ttl.parentNode===colBody && ttl.nextSibling){ colBody.insertBefore(wrap, ttl.nextSibling); }
+      else { colBody.appendChild(wrap); }
     }).observe(colBody,{childList:true});
   }
 })();
@@ -10317,6 +10319,61 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
 </script>
 
 
+<style id="ce-coltop-v202">
+#ceColTop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;justify-content:space-between;padding:14px 18px;margin:0 0 16px;border-radius:16px;background:rgba(248,251,252,.72);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border:1px solid rgba(148,163,184,.45);box-shadow:0 8px 24px rgba(15,23,42,.10)}
+html[data-theme="dark"] #ceColTop{background:rgba(15,22,51,.72);border-color:rgba(148,163,184,.35);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#ceColTop .ce-col-top-left{min-width:0;flex:1 1 auto}
+#ceColTop .ce-col-top-left .ce-col-sheet-ttl{margin:0;font-size:24px;line-height:1.15;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ceColTop .ce-col-top-left .ce-col-sheet-sub{margin:3px 0 0;font-size:12.5px;font-weight:700;opacity:.72}
+#ceColTop .ce-col-top-right{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+#ceColTop .ce-col-srow{margin:0}
+#ceColTop .ce-search{width:210px !important;max-width:210px !important;margin:0 !important;padding:9px 12px;font-size:12.5px;display:block}
+#ceColTop .ce-col-setbtn-wrap{margin:0;position:static;width:auto}
+#ceColTop .ce-setbtn{margin:0;white-space:nowrap}
+@media (max-width:899.98px){
+ #ceColTop{flex-wrap:wrap;gap:10px;padding:12px 14px;border-radius:14px}
+ #ceColTop .ce-col-top-left{flex:1 1 100%}
+ #ceColTop .ce-col-top-left .ce-col-sheet-ttl{font-size:19px}
+ #ceColTop .ce-col-top-right{flex:1 1 100%;gap:8px}
+ #ceColTop .ce-search{width:auto !important;max-width:none !important;flex:1 1 auto;min-width:0}
+ #ceColTop .ce-setbtn{font-size:11.5px;padding:9px 12px;white-space:nowrap}
+}
+</style>
+<script id="ce-coltop-v202-js">/* v202 (Akki): collection top bar - glass strip with the name and tagline on the left, search and Add full set on the right */
+(function(){
+  function move(){
+    var body=document.getElementById('ceColBody'); if(!body) return;
+    var ttl=body.querySelector('.ce-col-sheet-ttl'), sub=body.querySelector('.ce-col-sheet-sub'), srow=body.querySelector('.ce-col-srow');
+    if(!ttl||!sub||!srow) return;
+    var bar=document.getElementById('ceColTop');
+    if(!bar){
+      bar=document.createElement('div'); bar.id='ceColTop';
+      bar.innerHTML='<div class="ce-col-top-left"></div><div class="ce-col-top-right"></div>';
+      body.parentNode.insertBefore(bar, body);
+    }
+    var left=bar.querySelector('.ce-col-top-left'), right=bar.querySelector('.ce-col-top-right');
+    if(ttl.parentNode!==left){ left.appendChild(ttl); left.appendChild(sub); }
+    if(srow.parentNode!==right){ right.appendChild(srow); }
+    var w=body.querySelector('.ce-col-setbtn-wrap');
+    if(w && w.parentNode!==right){ right.appendChild(w); }
+  }
+  function watch(){
+    var body=document.getElementById('ceColBody'); if(!body||body.__ceTopWatch) return;
+    body.__ceTopWatch=true;
+    new MutationObserver(function(){ move(); }).observe(body,{childList:true});
+  }
+  var orig=window.ceOpenCollection;
+  if(typeof orig==='function'){
+    window.ceOpenCollection=function(){
+      var r=orig.apply(this,arguments);
+      setTimeout(function(){ watch(); move(); },0);
+      setTimeout(move,120); setTimeout(move,450);
+      return r;
+    };
+  }
+  watch(); move();
+})();
+</script>
 <script id="ce-admin-edit-v191-js">/* v191 (Akki): inline admin Edit on the public site. Admin session only (adminAuthenticated),
    saves through the portal's own saveStore(). No emoji. */
 (function(){
