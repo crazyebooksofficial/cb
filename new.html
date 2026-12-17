@@ -2736,9 +2736,9 @@ html body #filterPills .category-btn{display:flex;align-items:center;justify-con
 #bookGrid .category-book-row > .book-card{flex:none;width:100%;max-width:none;min-width:0}
 }
 </style>
-<style id="ce-colpop-v194">/* v194 (Akki): collection opens in its own full window, vertical 2-per-row grid only, never moves the Books page */
+<style id="ce-colpop-v195">/* v195 (Akki): collection opens in its own full window, never moves the Books page. 3 per row on desktop, 2 per row on phone */
 .ce-col-sheet .ce-col-sg{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:16px}
-@media (min-width:900px){.ce-col-sheet .ce-col-sg{max-width:620px;margin:0 auto}}
+@media (min-width:900px){.ce-col-sheet .ce-col-sg{max-width:none;margin:0;grid-template-columns:repeat(3,minmax(0,1fr)) !important}}
 .ce-col-sheet .ce-col-shelf,.ce-col-sheet .ce-col-sec{display:none !important}
 #ceColSheet .ce-col-grab{width:100% !important;height:58px !important;margin:0 !important;border-radius:0 !important;background:#F8FBFC !important;border-bottom:1px solid rgba(148,163,184,.35);position:relative;flex:none;z-index:5;box-shadow:0 4px 10px rgba(15,23,42,.06)}
 html[data-theme="dark"] #ceColSheet .ce-col-grab{background:#0f1633 !important}
