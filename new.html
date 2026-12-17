@@ -7674,6 +7674,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       const comingSoon = !!book.comingSoon;
       document.getElementById("detailsCart").classList.toggle("hidden", comingSoon || !!book.free || Number(book.price) === 0);
       document.getElementById("detailsBuy").classList.toggle("hidden", comingSoon);
+      if (comingSoon) { const __ds = document.getElementById("detailsSample"); if (__ds) { __ds.classList.add("hidden"); __ds.removeAttribute("href"); } }
       syncCartFeedback();
       openTransientOverlay("details");
     }
@@ -8989,9 +8990,70 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     setupLinks();
     renderCart();
     renderFilters();
+    /* ===== v670 (Akki): COMING SOON MODE ==========================================
+       ONE switch for the whole site. Any book whose id is in CE_COMING_SOON shows
+       "Coming soon" only: no Buy Now, no Add to Cart, no Free Sample, it cannot be
+       added to the cart, and it drops out of bundles/collections.
+       When a new cover goes live for a book, delete that book's id from this list
+       and ship. Nothing else needs to change. */
+    const CE_COMING_SOON = [
+      "DART30", "DARTWITHBOLT", "FLUTTER30", "FLUTTERWITHBOLT", "SELF_IMPROVEMENT_MFD_EN", "EXCELADV", "INTERNSHIP",
+      "SPOKENIT", "OFFCAMPUS", "GOVTBCA", "MORNINGROUTINE", "FIVERRUPWORK", "KOTLINCHEAT", "LINUX30", "EXCELDATA",
+      "CYBERSAFE", "CYBERBASICS", "NETWORKS", "CLOUDBASICS", "POWERBI30", "TABLEAU", "MLBEGIN", "DOCKER", "DEVOPSMAP",
+      "COMPBASICS", "EXCELFORMULAS", "EXCELSHORT", "BCASEM1", "DSNIGHT", "DIGITALELEC", "CAPCUT30_HI", "JAVAWITHBOLT",
+      "SELF_IMPROVEMENT_TTM_EN", "SELF_IMPROVEMENT_SHB_EN", "JAVASCRIPT30", "JAVASCRIPTWITHBOLT", "KOTLIN30",
+      "KOTLINWITHBOLT", "SELF_IMPROVEMENT_FALLING_HI", "JAVA30", "DESIGN02", "GEMNLM_EN", "WEBAI_EN", "WEBAI_HI",
+      "NIMCET_HI", "ZEROBIZ", "INTERNETWITHBOLT", "DESIGN03", "BLOGEARN", "SELLDESIGNS", "CHANNELGROWTH",
+      "DSAWITHBOLT", "DBMSWITHBOLT", "OSWITHBOLT", "NETWORKSWITHBOLT", "CLOUDWITHBOLT", "PYTHON00123", "APPUIBASICS",
+      "APPWIREFRAMES", "CUET08", "CUET09", "CUET10", "DESIGN01", "SELF_IMPROVEMENT_PEOPLE_SAY_HI", "PHOTOPEA30_HI",
+      "CLAUDE_EN", "CLAUDE_HI", "CCC30_EN", "GITHUBCHEAT", "MOTIVATIONAL_HI", "MOTIVATIONAL_EN",
+      "SELF_IMPROVEMENT_NTT_HI", "SELF_IMPROVEMENT_NTT_EN", "SELF_IMPROVEMENT_FOCUS_HI", "SELF_IMPROVEMENT_FOCUS_EN",
+      "SELF_IMPROVEMENT_PEOPLE_SAY_EN", "SELF_IMPROVEMENT_PSN_EN", "AITOOLS100", "SELF_IMPROVEMENT_FALLING_EN",
+      "SELF_IMPROVEMENT_SHB_HI", "SELF_IMPROVEMENT_TCT_EN", "SELF_IMPROVEMENT_TCT_HI", "DESIGN05", "HOWAIWORKS",
+      "VIDEOS_AI_EN", "RESKIT_EN", "BLENDER3D", "CAPCUTSHEET", "PROMPTENG", "JAVAOOP", "FREELANCEKIT", "ANALYSTMAP",
+      "REACTNATIVE", "KOTLINPROJ", "PYCHEAT", "JSCHEAT", "JAVACHEAT", "COMMSKILLS", "GOALSDISCIPLINE", "LEARNFAIL",
+      "HOSTELLIFE", "CALMEXAMS", "DIGIMARKET", "SQLANDDATABASEWITHBOLT", "STUDYSMART", "DIGITALDETOX", "SEOBEGIN",
+      "AFFILIATE", "INSTABIZ", "METAADS", "DESIGN04", "REACT30_EN", "FREELANCE_EN", "AIBOLT_EN", "GPTCHEAT",
+      "GEMGUIDE", "AISTUDY", "AIRESEARCH", "EXCEL30_HI", "VIDEOS_AI_HI", "BCAROADMAP", "DESIGN06", "DESIGN07",
+      "DESIGN08", "CHATGPT30_HI", "CANVA30_EN", "DSA_CPP30_EN", "PYPROJ20_EN", "BCA_VIVA_EN", "BCA_VIVA_HI",
+      "GEMNLM_HI", "CAPCUT30_EN", "GITHUBWITHBOLT", "HTML30", "HTMLWITHBOLT", "RESTAPIS", "PWA", "TAILWIND30",
+      "NODEEXPRESS", "PYTHON_WITH_BOLT", "C_PROGRAMMING-30-DAY-PLAN", "C-PROGRAMMING_WITH_BOLT", "CPPPROGRAMMING",
+      "CPPBOLT", "CSS30", "CSSWB", "YTCHANNEL", "REELSGROWTH", "VIRALHOOKS", "PHONEVIDEO", "OSNOTESDIAG",
+      "CNNOTESDIAG", "SDLCNOTES", "FIGMAFIRSTAPP", "FIREBASEAPPS", "DBMSQUICK", "SQLINTERVIEW", "BCAFYP",
+      "PROMPTPACK", "CANVASTUDENTS", "CANVA30_HI", "PROMPTS300_EN", "AWSBEGIN", "DESIGN09", "DESIGN10",
+      "CHATGPT30_EN", "PROMPTS300_HI", "EXCEL30_EN", "RESKIT_HI", "SELF_IMPROVEMENT_TTM_HI",
+      "SELF_IMPROVEMENT_MFD_HI", "SELF_IMPROVEMENT_PSN_HI", "CUET01", "CUET02", "CUET03", "CUET04", "CUET05",
+      "CUET06", "MCACET30", "CUETPGMCA", "COMPAWARE", "PODCAST", "CONTENTCAL", "FYPIDEAS", "PROJREPORT", "MINIPROJ",
+      "PHOTOPEA30_EN", "MSWORD", "POWERPOINT", "GSHEETSDOCS", "GDSKILLS", "CCC30_HI", "TALLY30_EN", "TALLY30_HI",
+      "STATSIMPLE", "PYDATA", "FREELANCE_HI", "NIMCET_EN", "AIIMAGES", "GIT30", "GITWITHBOLT", "GITHUB30", "AIVOICE",
+      "FACELESSYT", "AICODING", "BUILDAPPS", "AIEARN", "PYINTERVIEW100", "TYPING30", "WINTIPS", "PCBUILD",
+      "NOTIONSTUDENT", "EMAILOFFICE", "TS30", "PHP30", "CSHARP30", "RUST30", "HABITS30", "CYBERSAFETYWITHBOLT",
+      "TALLYCHEATSHEET", "SQLANDDATABASE30", "INTERVIEWQA", "BOOTSTRAP", "WORDPRESS", "PLAYSTORE", "MONGODB",
+      "NEXTJS30", "MERNPROJ", "SUPABASEFB", "FLUTTERFLOW", "CANVAWITHBOLT", "DSAPY", "PYAUTOMATE", "COMPPROG",
+      "PATTERNS", "SHELLSCRIPT", "CPROGBCA", "DSAJAVA", "TESTING", "TIMEMGMT", "CONFIDENCE", "DBMSNIGHT", "OSNIGHT",
+      "CNNIGHT", "SENIGHT", "AIRESUME", "DISCRETEMATHS", "COMPORG", "CBCAEXAM", "APTITUDE", "HRINTERVIEW", "LINKEDIN",
+      "GITHUBPORT", "CUET07", "COPILOTOFF", "CANVAGRAM", "CANVAPRES", "CANVACHEAT", "CANVABIZ", "PSCHEAT", "PHOTOMOB",
+      "THUMBDESIGN", "LOGODESIGN", "FIGMAUX", "DESIGNBASIC", "VECTORART", "VNEDITOR", "DAVINCI", "PREMIERE", "YTSEO",
+      "ALIGHTMOTION", "COPYRIGHT", "LINUXWITHBOLT", "DARTCHEAT", "FLUTCHEAT", "TECHCAREERS", "PUBLICSPEAK",
+      "PERSONALFIN", "EXCELWITHBOLT", "COMPUTERBASICSWITHBOLT", "NIELITOLEVEL", "CPROG100", "GO30", "RSTATS",
+      "PHPMYSQL", "WEBPORTFOLIO", "CCHEAT", "CPPCHEAT", "SQLCHEAT", "HTMLCHEAT", "CSSCHEAT", "GITCHEAT",
+      "EXCELSTUDENTS", "BUILD5APPS", "DSACEXAM50", "PYMINI10", "FRESHERHR", "JAVAINTERVIEW100", "FLUTTERUI",
+    ];
+    function ceApplyComingSoon() {
+      try {
+        const list = CE_COMING_SOON.map(v => String(v).trim().toUpperCase()).filter(Boolean);
+        if (!list.length) return;
+        const set = new Set(list);
+        STORE.books.forEach(book => {
+          const keys = [book.bookCode, book.id, book.book_key].filter(v => v !== null && v !== undefined).map(v => String(v).trim().toUpperCase());
+          if (keys.some(k => set.has(k))) book.comingSoon = true;
+        });
+      } catch (e) { console.warn("Coming soon list skipped:", e); }
+    }
     const catalogueTimeout = () => new Promise((_, reject) => { setTimeout(() => reject(new Error("Catalogue load timed out")), 25000); });
     const onCatalogueReady = () => {
       catalogueReady = true;
+      ceApplyComingSoon();
       setupLinks(); renderFilters(); renderHero(); renderBooks(); renderBundle(); renderReviews(); refreshAdminView();
       if (typeof window.ceRenderCollectionFan === "function") window.ceRenderCollectionFan();
       if (typeof window.renderCollections === "function") window.renderCollections();
@@ -9008,7 +9070,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
         } catch (e) {}
       }
       if (retriesLeft > 0) {
-        if (STORE.books.length) { renderBooks(); renderBundle(); renderHero(); if (typeof window.renderCollections === "function") window.renderCollections(); }
+        if (STORE.books.length) { ceApplyComingSoon(); renderBooks(); renderBundle(); renderHero(); if (typeof window.renderCollections === "function") window.renderCollections(); }
         setTimeout(() => { Promise.race([initializeSupabase(), catalogueTimeout()]).then(onCatalogueReady).catch(e2 => onCatalogueError(e2, retriesLeft - 1)); }, 4000);
         return;
       }
