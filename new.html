@@ -1517,7 +1517,7 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
   #ceSeries .cs-sub{font-size:1rem;max-width:48ch}
 }
 </style>
-<script>window.CE_COL_ORDER=window.CE_COL_ORDER||["Programming language","Programming Comic's","Self Improvement","AI Tools","Design and Software Tools","Computer Basics and Office","BCA & College Subjects"];window.ceSortCats=function(a,f){var o=window.CE_COL_ORDER;return a.map(function(x,i){return[x,i]}).sort(function(p,q){var u=o.indexOf(f?f(p[0]):p[0]),v=o.indexOf(f?f(q[0]):q[0]);u=u<0?99:u;v=v<0?99:v;return u-v||p[1]-q[1]}).map(function(p){return p[0]})};</script>
+<script>window.CE_COL_ORDER=window.CE_COL_ORDER||["Programming Comic's","Programming language","Self Improvement","AI Tools","Design and Software Tools","Computer Basics and Office","BCA & College Subjects"];window.ceSortCats=function(a,f){var o=window.CE_COL_ORDER;return a.map(function(x,i){return[x,i]}).sort(function(p,q){var u=o.indexOf(f?f(p[0]):p[0]),v=o.indexOf(f?f(q[0]):q[0]);u=u<0?99:u;v=v<0?99:v;return u-v||p[1]-q[1]}).map(function(p){return p[0]})};</script>
 <style id="ce-colfs-v174">
 .ce-col-sheet{top:0 !important;max-width:none !important;border-radius:0 !important;box-shadow:none !important}
 .ce-col-sheet .ce-col-grab{position:relative}
@@ -6234,8 +6234,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
 
     function renderFilters() {
       const container = document.getElementById("filterPills");
-      /* v207 (Akki): collection order - Programming Languages, Comics, Self Improvement first, then the rest as before */
-      const cats = window.ceSortCats ? ["All"].concat(window.ceSortCats(categories().filter(c => c !== "All"))) : categories();
+      const cats = categories();
       if (!cats.includes(activeCategory)) activeCategory = "All";
 
       container.innerHTML = cats.map(category => {
