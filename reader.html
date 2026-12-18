@@ -70,7 +70,7 @@ html[data-theme=light] #cePop{background:var(--bar);border-color:var(--bl);color
 <iframe id="f" title="Book" allow="autoplay" referrerpolicy="no-referrer"></iframe>
 <main id="m"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="site/js/pdfedit.js?v=598"></script>
+<script src="site/js/pdfedit.js?v=704"></script>
 <script>
 function initSlider(divs){
   var N=divs.length; if(N<2) return;
@@ -128,10 +128,28 @@ function initSlider(divs){
   });
   if(!id){document.body.removeChild(f);dl.style.display="none";document.body.classList.remove("frame");m.innerHTML='<div class="msg">This book link is not valid. Please open it from My Library.</div>';return;}
   dl.href="https://drive.google.com/uc?export=download&id="+id;
-  function useFrame(){ document.body.classList.add("frame"); if(!f.src) f.src="https://drive.google.com/file/d/"+id+"/preview"; }
+  function label(){ dl.textContent = window.matchMedia("(min-width:760px)").matches ? "Open" : "Download"; }
+  label(); window.addEventListener("resize",label);
+  var fb=document.createElement("div"); fb.id="ceFb"; fb.hidden=true;
+  fb.innerHTML='<b>The book is taking longer than usual.</b><span>Your connection or Drive may be slow. Open the PDF directly instead.</span><a class="btn pri" id="ceFbOpen" href="#">Open PDF</a><button class="btn" type="button" id="ceFbDrive">Try Drive viewer</button>';
+  document.body.appendChild(fb);
+  var fbOpen=fb.querySelector("#ceFbOpen"), fbDrive=fb.querySelector("#ceFbDrive");
+  fbOpen.href="https://drive.google.com/uc?export=download&id="+id;
+  var fbTimer=null;
+  function showFb(){ fb.hidden=false; }
+  function armFb(ms){ clearTimeout(fbTimer); fbTimer=setTimeout(showFb,ms||5000); }
+  function clearFb(){ clearTimeout(fbTimer); fb.hidden=true; }
+  fbDrive.addEventListener("click",function(){ clearFb(); document.body.classList.add("frame"); f.src="https://drive.google.com/file/d/"+id+"/preview"; armFb(6000); });
+  function useFrame(){
+    document.body.classList.add("frame");
+    if(!f.src) f.src="https://drive.google.com/file/d/"+id+"/preview";
+    f.addEventListener("load",function(){ clearFb(); });
+    armFb(6000);
+  }
   if(!KEY||!window.pdfjsLib){ useFrame(); return; }
   document.body.classList.remove("frame");
   m.innerHTML='<div class="msg" id="st"><div class="spin"></div>Opening your book</div>';
+  armFb(5000);
   var workerUrl="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   fetch(workerUrl).then(function(r){return r.text();}).then(function(t){
     pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"}));
@@ -166,10 +184,11 @@ function initSlider(divs){
         d.setAttribute("role","img"); d.setAttribute("aria-label","Page "+n);
         m.appendChild(d); divs.push(d); io.observe(d);
       }
-      try{ initSlider(divs); }catch(e){}
+      clearFb(); try{ initSlider(divs); }catch(e){}
     });
-  }).catch(function(){ m.innerHTML=""; useFrame(); });
+  }).catch(function(){ m.innerHTML=""; useFrame(); armFb(4000); });
 })();
 </script>
+<style id=ce-fallback>#ceFb{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:min(440px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:16px;background:rgba(14,22,34,.82);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 34px rgba(0,0,0,.4);color:#e6edf7;font:600 13px/1.5 system-ui,sans-serif;text-align:center}#ceFb[hidden]{display:none}#ceFb b{font-size:14px}#ceFb span{font-weight:500;color:#94a3b8}#ceFb .btn{align-self:center;min-width:180px}html[data-theme=light] #ceFb{background:rgba(255,255,255,.86);color:#0f2a30;border-color:rgba(15,23,42,.12)}html[data-theme=light] #ceFb span{color:#4f6870}</style>
 <style id=ce-light-header>html[data-theme=light] header{background:#ffffff!important;border-bottom-color:rgba(15,23,42,.14)!important}html[data-theme=light] #dl{background:#0e7490!important;border-color:#0e7490!important;color:#ffffff!important}html[data-theme=light] #dl:hover{background:#0b5c73!important;border-color:#0b5c73!important;color:#ffffff!important}html[data-theme=light] header .btn:not(.pri){background:#ffffff!important;color:#0f2a30!important;border-color:rgba(15,23,42,.22)!important}html[data-theme=light] .brand b{color:#0f2a30!important}html[data-theme=light] .brand span{color:#4f6870!important}html[data-theme=light] .brand em{color:#0e7490!important}</style></body>
 </html>

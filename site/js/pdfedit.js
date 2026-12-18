@@ -25,7 +25,7 @@
     ".ce-tick svg{display:block;width:100%;height:100%}" +
     ".ce-tx{transform:none;min-width:2ch;font:600 calc(var(--w,300px)*.026)/1.15 system-ui,sans-serif;white-space:pre-wrap;outline:1px dashed var(--ne-primary);padding:1px 3px;border-radius:3px;background:rgba(255,255,255,.35)}" +
     ".ce-tx:focus{outline:2px solid var(--ne-primary);background:rgba(255,255,255,.7)}" +
-    "#ceEditBar{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100vw - 16px);max-width:460px;box-sizing:border-box;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:var(--ne-sp-1) var(--ne-sp-2);border-radius:var(--ne-r-xl);background:var(--ne-surface);border:1px solid var(--ne-border-strong);box-shadow:var(--ne-shadow-md);line-height:1;touch-action:manipulation}" +
+    "#ceEditBar{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100vw - 16px);max-width:460px;box-sizing:border-box;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:var(--ne-sp-1) var(--ne-sp-2);border-radius:var(--ne-r-xl);background:rgba(14,22,34,.55);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.22);line-height:1;touch-action:manipulation}" +
     "#ceEditBar button{position:relative;flex:1 1 0;min-width:0;min-height:var(--ne-tap);height:var(--ne-tap);padding:0;border:1px solid transparent;border-radius:var(--ne-r-md);background:transparent;color:var(--ne-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;-webkit-touch-callout:none}" +
     "#ceEditBar button:focus-visible{outline:2px solid var(--ne-primary);outline-offset:2px;box-shadow:var(--ne-ring)}" +
     "#ceEditBar button svg{width:20px;height:20px;display:block;fill:none;stroke:var(--ic,currentColor);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
@@ -34,7 +34,7 @@
     "#ceEditBar button .ce-cb{display:block;width:16px;height:3px;border-radius:2px;background:currentColor}" +
     "#ceEditBar button[aria-pressed=true]{background:var(--ne-elevated);border-color:var(--ne-border-strong)}" +
 
-    "#ceEditBar [data-ic=none]{--ic:var(--ne-muted)}#ceEditBar [data-ic=pen]{--ic:var(--ne-danger)}#ceEditBar [data-ic=hl]{--ic:var(--ne-amber)}#ceEditBar [data-ic=erase]{--ic:var(--ne-primary)}#ceEditBar [data-ic=text]{--ic:var(--ne-primary)}#ceEditBar [data-ic=tick]{--ic:var(--ne-success)}#ceEditBar [data-ic=undo],#ceEditBar [data-ic=redo]{--ic:var(--ne-primary)}#ceEditBar [data-ic=clear]{--ic:var(--ne-danger)}#ceEditBar [data-ic=eye]{--ic:var(--ne-text)}" +
+    "html[data-theme=light] #ceEditBar{background:rgba(255,255,255,.55);border-color:rgba(15,23,42,.12);box-shadow:0 10px 34px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.7)}#ceEditBar [data-ic=none]{--ic:var(--ne-muted)}#ceEditBar [data-ic=pen]{--ic:var(--ne-danger)}#ceEditBar [data-ic=hl]{--ic:var(--ne-amber)}#ceEditBar [data-ic=erase]{--ic:var(--ne-primary)}#ceEditBar [data-ic=text]{--ic:var(--ne-primary)}#ceEditBar [data-ic=tick]{--ic:var(--ne-success)}#ceEditBar [data-ic=undo],#ceEditBar [data-ic=redo]{--ic:var(--ne-primary)}#ceEditBar [data-ic=clear]{--ic:var(--ne-danger)}#ceEditBar [data-ic=eye]{--ic:var(--ne-text)}" +
     "html[data-theme=light] #ceEditBar [data-ic=none]{--ic:#475569}html[data-theme=light] #ceEditBar [data-ic=pen]{--ic:#e11d48}html[data-theme=light] #ceEditBar [data-ic=hl]{--ic:#d97706}html[data-theme=light] #ceEditBar [data-ic=erase]{--ic:#c026d3}html[data-theme=light] #ceEditBar [data-ic=text]{--ic:#2563eb}html[data-theme=light] #ceEditBar [data-ic=tick]{--ic:#16a34a}html[data-theme=light] #ceEditBar [data-ic=undo],html[data-theme=light] #ceEditBar [data-ic=redo]{--ic:#0d9488}html[data-theme=light] #ceEditBar [data-ic=clear]{--ic:#dc2626}html[data-theme=light] #ceEditBar [data-ic=eye]{--ic:#4f46e5}" +
     "#ceEditBar [data-ic=pen] svg path:first-child,#ceEditBar [data-ic=hl] svg path:first-child,#ceEditBar [data-ic=erase] svg path,#ceEditBar [data-ic=tick] svg rect,#ceEditBar [data-ic=clear] svg path:last-child,#ceEditBar [data-ic=eye] svg circle{fill:var(--ic);fill-opacity:.28}" +
     "html[data-theme] #ceEditBar button[aria-pressed=true]:not(.zz){background:var(--ne-elevated);box-shadow:inset 0 0 0 1.5px var(--ic);color:inherit}" +
@@ -239,9 +239,9 @@
   function buildBar() {
     bar = document.createElement("div"); bar.id = "ceEditBar"; bar.setAttribute("data-open", "true"); bar.setAttribute("data-hidden", "false");
     var h = "";
-    ["none", "pen", "hl", "erase", "text", "tick"].forEach(function (t, i) {
+    ["pen", "hl", "erase", "text", "tick"].forEach(function (t, i) {
       var cb = TS[t] ? '<i class="ce-cb" style="background:' + TS[t].c + '"></i>' : "";
-      h += '<button type="button" class="ce-hidable" data-ic="' + t + '" data-tool="' + t + '" aria-label="' + LBL[t] + '" aria-pressed="' + (t === "none" ? "true" : "false") + '">' + IC[t] + cb + '</button>';
+      h += '<button type="button" class="ce-hidable" data-ic="' + t + '" data-tool="' + t + '" aria-label="' + LBL[t] + '" aria-pressed="' + (t === "pen" ? "true" : "false") + '">' + IC[t] + cb + '</button>';
     });
     h += '<span class="ce-sep ce-hidable"></span>';
     h += '<button type="button" class="ce-hidable" data-ic="undo" id="ceUndo" aria-label="Undo">' + IC.undo + '</button><button type="button" class="ce-hidable" data-ic="redo" id="ceRedo" aria-label="Redo">' + IC.redo + '</button><button type="button" class="ce-hidable" data-ic="clear" id="ceClear" aria-label="Clear all">' + IC.clear + '</button>';
