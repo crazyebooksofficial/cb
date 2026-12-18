@@ -9642,6 +9642,16 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
         } catch (e) {}
         /* v64 (Akki): opening the Search window must NOT auto-focus the input;
            the keyboard opens only when he taps inside the search bar. */
+        /* v761 (Aadi): the Library must load on EVERY way in, not only the bottom-tab tap.
+           A #library deep link, or Back/Forward landing on Library, used to show the window
+           with the static "Loading your library..." and never call loadMyLibrary. */
+        if (name === "library" && typeof window.loadMyLibrary === "function") {
+          var ceLibNow = Date.now();
+          if (!window.__ceLibViewAt || ceLibNow - window.__ceLibViewAt > 600) {
+            window.__ceLibViewAt = ceLibNow;
+            try { window.loadMyLibrary(); } catch (e) {}
+          }
+        }
       }
       window.ceShowWindow = ceShowWindow;
       /* v69: slide the shared glow indicator under the active tab. */
