@@ -133,25 +133,26 @@ function initSlider(divs){
   function label(){ dl.textContent = window.matchMedia("(min-width:760px)").matches ? "Open" : "Download"; }
   label(); window.addEventListener("resize",label);
   var fb=document.createElement("div"); fb.id="ceFb"; fb.hidden=true;
-  fb.innerHTML='<b>The book is taking longer than usual.</b><span>Your connection or Drive may be slow. Open the PDF directly instead.</span><a class="btn pri" id="ceFbOpen" href="#">Open PDF</a><button class="btn" type="button" id="ceFbDrive">Try Drive viewer</button>';
+  fb.innerHTML='<b>Book is not opening?</b><span>Open the PDF directly - it works even when the in-page viewer does not.</span><a class="btn pri" id="ceFbOpen" href="#" target="_blank" rel="noopener">Open PDF</a><a class="btn" id="ceFbDl" href="#">Download</a>';
   document.body.appendChild(fb);
-  var fbOpen=fb.querySelector("#ceFbOpen"), fbDrive=fb.querySelector("#ceFbDrive");
-  fbOpen.href="https://drive.google.com/uc?export=download&id="+id;
+  var fbOpen=fb.querySelector("#ceFbOpen");
+  fbOpen.href="https://drive.google.com/file/d/"+id+"/view";
+  fb.querySelector("#ceFbDl").href="https://drive.google.com/uc?export=download&id="+id;
   var fbTimer=null;
   function showFb(){ fb.hidden=false; }
   function armFb(ms){ clearTimeout(fbTimer); fbTimer=setTimeout(showFb,ms||5000); }
   function clearFb(){ clearTimeout(fbTimer); fb.hidden=true; }
-  fbDrive.addEventListener("click",function(){ clearFb(); document.body.classList.add("frame"); f.src="https://drive.google.com/file/d/"+id+"/preview"; armFb(6000); });
+
   function useFrame(){
     document.body.classList.add("frame");
     if(!f.src) f.src="https://drive.google.com/file/d/"+id+"/preview";
     f.addEventListener("load",function(){ clearFb(); });
     armFb(6000);
   }
-  if(!KEY||!window.pdfjsLib){ useFrame(); return; }
-  document.body.classList.remove("frame");
+  useFrame();                 /* the Drive preview shows at once */
+  if(!KEY||!window.pdfjsLib){ return; }
   m.innerHTML='<div class="msg" id="st"><div class="spin"></div>Opening your book</div>';
-  armFb(5000);
+  armFb(3500);
   var workerUrl="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   fetch(workerUrl).then(function(r){return r.text();}).then(function(t){
     pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"}));
@@ -159,6 +160,7 @@ function initSlider(divs){
   }).then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.arrayBuffer(); })
   .then(function(buf){ return pdfjsLib.getDocument({data:buf}).promise; })
   .then(function(pdf){
+    document.body.classList.remove("frame"); f.removeAttribute("src");
     m.innerHTML="";
     try{ if(window.CEEdit) CEEdit.init({root:m,key:"p:"+id}); }catch(e){}
     return pdf.getPage(1).then(function(p1){
@@ -188,7 +190,7 @@ function initSlider(divs){
       }
       clearFb(); try{ initSlider(divs); }catch(e){}
     });
-  }).catch(function(){ m.innerHTML=""; useFrame(); armFb(4000); });
+  }).catch(function(){ m.innerHTML=""; useFrame(); armFb(2500); });
 })();
 </script>
 <style id=ce-fallback>#ceFb{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:min(440px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:16px;background:rgba(14,22,34,.82);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 34px rgba(0,0,0,.4);color:#e6edf7;font:600 13px/1.5 system-ui,sans-serif;text-align:center}#ceFb[hidden]{display:none}#ceFb b{font-size:14px}#ceFb span{font-weight:500;color:#94a3b8}#ceFb .btn{align-self:center;min-width:180px}html[data-theme=light] #ceFb{background:rgba(255,255,255,.86);color:#0f2a30;border-color:rgba(15,23,42,.12)}html[data-theme=light] #ceFb span{color:#4f6870}</style>
