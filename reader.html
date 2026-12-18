@@ -60,8 +60,10 @@ html[data-theme=light] #ceEditBar.ce-drag{border-color:var(--bl)}
 html[data-theme=light] #cePop{background:var(--bar);border-color:var(--bl);color:var(--ink);box-shadow:var(--ne-shadow-md)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition-duration:0.01ms !important}}
 </style>
+<style id="ce-flat-bg">html,body{background-image:none !important}html{background:var(--bg) !important}body{background:var(--bg) !important}html[data-pattern] body,body[data-pattern]{background-image:none !important}</style>
 </head>
 <body class="frame">
+<script>try{document.documentElement.removeAttribute("data-pattern");}catch(e){}</script>
 <header>
 <a class="btn" id="back" href="new.html" aria-label="Back to the store">Back</a>
 <div class="brand" aria-label="Crazy E-Book"><img src="uploads/images/logo-crazy-badge.png" alt="" width="34" height="34"><div class="bt"><b>CRAZY <i>E-BOOK</i></b><span>Ebooks for Students - from just ₹9</span></div></div><span id="ttl" hidden>Your book</span>
