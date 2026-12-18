@@ -18,6 +18,12 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
     (function () {
       try {
         try{if(localStorage.getItem("ce-ts100-v1")!=="1"){localStorage.setItem("ce-text-size-v1","100");localStorage.setItem("ce-ts100-v1","1");}}catch(e){} var __ceNeed = ['crazyebook-theme-v1','ce-ui-theme-v1','ce-bg-tone-v1','ce-accent-v1','ce-font-v1','ce-nav-style-v1','ce-cart-bg-v1','ce-cardsize-v1','ce-text-size-v1','ce-line-v1','ce-corner-v1','ce-btnshape-v1','ce-cardstyle-v1','ce-pattern-v1','ce-density-v1','ce-anim-v1','ce-glass-v1','ce-fx-parallax-v1','ce-fx-hover-v1','ce-snow-v1','ce-cursor-v1','ce-sound-v1','ce-sound-style-v1','ce-sound-vol-v1'];
+        /* v734 (Akki): nine appearance settings are fixed site-wide now - their controls are gone
+           from Settings and from the admin portal, so every browser keeps the site default value. */
+        try {
+          var __ceLock = {"ce-bg-tone-v1":"default","ce-accent-v1":"cyan","ce-nav-style-v1":"compact","ce-cardstyle-v1":"soft","ce-cardsize-v1":"compact","ce-corner-v1":"soft","ce-btnshape-v1":"round","ce-density-v1":"default"};
+          for (var __ceLk in __ceLock) { localStorage.setItem(__ceLk, __ceLock[__ceLk]); }
+        } catch (eL) {}
         if (localStorage.getItem('ce-defaults-v473')) {
           var __ceOk = true;
           for (var __i = 0; __i < __ceNeed.length; __i++) { if (localStorage.getItem(__ceNeed[__i]) === null) { __ceOk = false; break; } }
@@ -4942,38 +4948,6 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
         </div>
       </div>
       <div class="border-b border-slate-400/20">
-        <button type="button" class="ce-set-row" data-ce-acc="ceColorsPanel" aria-expanded="true" aria-controls="ceColorsPanel"><span class="ce-icrow">Colors</span></button>
-        <div id="ceColorsPanel" class="ce-set-panel">
-          <p class="mt-3 text-[11px] font-bold opacity-60">Background color</p>
-          <div class="mt-1 grid grid-cols-3 gap-2" id="ceBgOptions">
-            <button type="button" data-bgt="default" class="ce-uit-opt" aria-pressed="false">Clean white</button>
-            <button type="button" data-bgt="ice" class="ce-uit-opt" aria-pressed="true">Ice mint (default)</button>
-            <button type="button" data-bgt="paper" class="ce-uit-opt" aria-pressed="false">Warm paper</button>
-            <button type="button" data-bgt="lavender" class="ce-uit-opt" aria-pressed="false">Soft lavender</button>
-            <button type="button" data-bgt="rose" class="ce-uit-opt" aria-pressed="false">Rose mist</button>
-            <button type="button" data-bgt="sage" class="ce-uit-opt" aria-pressed="false">Calm sage</button>
-            <button type="button" data-bgt="sky" class="ce-uit-opt" aria-pressed="false">Daylight sky</button>
-            <button type="button" data-bgt="slate" class="ce-uit-opt" aria-pressed="false">Cool slate</button>
-          </div>
-          <p class="mt-3 text-[11px] font-bold opacity-60">Accent color</p>
-          <div class="mt-1 grid grid-cols-3 gap-2" id="ceAccentOptions">
-            <button type="button" data-acc="default" class="ce-uit-opt" aria-pressed="true">Teal (default)</button>
-            <button type="button" data-acc="blue" class="ce-uit-opt" aria-pressed="false">Blue</button>
-            <button type="button" data-acc="violet" class="ce-uit-opt" aria-pressed="false">Violet</button>
-            <button type="button" data-acc="pink" class="ce-uit-opt" aria-pressed="false">Pink</button>
-            <button type="button" data-acc="orange" class="ce-uit-opt" aria-pressed="false">Orange</button>
-            <button type="button" data-acc="green" class="ce-uit-opt" aria-pressed="false">Green</button>
-            <button type="button" data-acc="red" class="ce-uit-opt" aria-pressed="false">Red</button>
-            <button type="button" data-acc="indigo" class="ce-uit-opt" aria-pressed="false">Indigo</button>
-            <button type="button" data-acc="cyan" class="ce-uit-opt" aria-pressed="false">Cyan</button>
-            <button type="button" data-acc="lime" class="ce-uit-opt" aria-pressed="false">Lime</button>
-            <button type="button" data-acc="rose" class="ce-uit-opt" aria-pressed="false">Rose</button>
-            <button type="button" data-acc="gold" class="ce-uit-opt" aria-pressed="false">Gold</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="border-b border-slate-400/20">
         <button type="button" class="ce-set-row" data-ce-acc="ceFontPanel" aria-expanded="false" aria-controls="ceFontPanel">
           <span class="ce-icrow"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>Font</span><span class="ce-set-pill" id="ceFontState">Default</span>
         </button>
@@ -5015,39 +4989,8 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       </div>
 
       <div class="border-b border-slate-400/20">
-        <button type="button" class="ce-set-row" data-ce-acc="ceShapePanel" aria-expanded="true" aria-controls="ceShapePanel"><span class="ce-icrow">Shape and layout</span></button>
+        <button type="button" class="ce-set-row" data-ce-acc="ceShapePanel" aria-expanded="true" aria-controls="ceShapePanel"><span class="ce-icrow">Background pattern</span></button>
         <div id="ceShapePanel" class="ce-set-panel">
-          <p class="mt-3 text-[11px] font-bold opacity-60">Corner style</p>
-          <div class="mt-1 grid grid-cols-3 gap-2" id="ceCornerOptions">
-            <button type="button" data-cor="soft" class="ce-uit-opt" aria-pressed="true">Soft (default)</button>
-            <button type="button" data-cor="round" class="ce-uit-opt" aria-pressed="false">Round</button>
-            <button type="button" data-cor="sharp" class="ce-uit-opt" aria-pressed="false">Sharp</button>
-            <button type="button" data-cor="tight" class="ce-uit-opt" aria-pressed="false">Tight</button>
-            <button type="button" data-cor="squircle" class="ce-uit-opt" aria-pressed="false">Squircle</button>
-            <button type="button" data-cor="pill" class="ce-uit-opt" aria-pressed="false">Pill</button>
-            <button type="button" data-cor="leaf" class="ce-uit-opt" aria-pressed="false">Leaf</button>
-          </div>
-          <p class="mt-3 text-[11px] font-bold opacity-60">Button shape</p>
-          <div class="mt-1 grid grid-cols-3 gap-2" id="ceBtnOptions">
-            <button type="button" data-btn="default" class="ce-uit-opt" aria-pressed="true">Soft (default)</button>
-            <button type="button" data-btn="pill" class="ce-uit-opt" aria-pressed="false">Pill</button>
-            <button type="button" data-btn="square" class="ce-uit-opt" aria-pressed="false">Square</button>
-            <button type="button" data-btn="round" class="ce-uit-opt" aria-pressed="false">Rounded</button>
-            <button type="button" data-btn="leaf" class="ce-uit-opt" aria-pressed="false">Leaf</button>
-            <button type="button" data-btn="tab" class="ce-uit-opt" aria-pressed="false">Tab</button>
-            <button type="button" data-btn="blob" class="ce-uit-opt" aria-pressed="false">Blob</button>
-          </div>
-          <p class="mt-3 text-[11px] font-bold opacity-60">Card style</p>
-          <div class="mt-1 grid grid-cols-3 gap-2" id="ceCardOptions">
-            <button type="button" data-card="default" class="ce-uit-opt" aria-pressed="true">Default</button>
-            <button type="button" data-card="flat" class="ce-uit-opt" aria-pressed="false">Flat</button>
-            <button type="button" data-card="outlined" class="ce-uit-opt" aria-pressed="false">Outlined</button>
-            <button type="button" data-card="soft" class="ce-uit-opt" aria-pressed="false">Soft round</button>
-            <button type="button" data-card="sharp" class="ce-uit-opt" aria-pressed="false">Sharp</button>
-            <button type="button" data-card="glow" class="ce-uit-opt" aria-pressed="false">Glow</button>
-            <button type="button" data-card="double" class="ce-uit-opt" aria-pressed="false">Double border</button>
-          </div>
-          <p class="mt-3 text-[11px] font-bold opacity-60">Background pattern</p>
           <div class="mt-1 grid grid-cols-2 gap-2" id="cePatOptions">
             <button type="button" data-pat="default" class="ce-uit-opt" aria-pressed="true">None (default)</button>
             <button type="button" data-pat="dots" class="ce-uit-opt" aria-pressed="false">Dots</button>
@@ -5061,43 +5004,11 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
             <button type="button" data-pat="circles" class="ce-uit-opt" aria-pressed="false">Circles</button>
             <button type="button" data-pat="zigzag" class="ce-uit-opt" aria-pressed="false">Zigzag</button>
           </div>
-          <p class="mt-3 text-[11px] font-bold opacity-60">Density</p>
-          <div class="mt-1 grid grid-cols-3 gap-2" id="ceDensityOptions">
-            <button type="button" data-den="default" class="ce-uit-opt" aria-pressed="false">Comfortable (default)</button>
-            <button type="button" data-den="compact" class="ce-uit-opt" aria-pressed="false">Compact</button>
-            <button type="button" data-den="roomy" class="ce-uit-opt" aria-pressed="false">Roomy</button>
-            <button type="button" data-den="tight" class="ce-uit-opt" aria-pressed="false">Very compact</button>
-            <button type="button" data-den="cosy" class="ce-uit-opt" aria-pressed="false">Cosy</button>
-            <button type="button" data-den="airy" class="ce-uit-opt" aria-pressed="false">Airy</button>
-          </div>
-          <p class="mt-3 text-[11px] font-bold opacity-60">Book card size</p>
-          <div class="mt-1 grid grid-cols-3 gap-2" id="ceCardSizeOptions">
-            <button type="button" data-cardsz="default" class="ce-uit-opt" aria-pressed="true">Standard (default)</button>
-            <button type="button" data-cardsz="compact" class="ce-uit-opt" aria-pressed="false">Compact</button>
-            <button type="button" data-cardsz="large" class="ce-uit-opt" aria-pressed="false">Large</button>
-          </div>
         </div>
       </div>
-
       <div class="border-b border-slate-400/20">
-        <button type="button" class="ce-set-row" data-ce-acc="ceNavPanel" aria-expanded="false" aria-controls="ceNavPanel">
-          <span class="ce-icrow"><svg class="ce-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="15" x2="21" y2="15"/></svg>Navigation style</span><span class="ce-set-pill" id="ceNavState">Classic</span>
-        </button>
+        <button type="button" class="ce-set-row" data-ce-acc="ceNavPanel" aria-expanded="false" aria-controls="ceNavPanel"><span class="ce-icrow">Cart background</span></button>
         <div id="ceNavPanel" class="ce-set-panel hidden">
-          <div class="grid grid-cols-2 gap-2" id="ceNavOptions">
-            <button type="button" data-navs="classic" class="ce-uit-opt" aria-pressed="true">Classic</button>
-            <button type="button" data-navs="glow" class="ce-uit-opt" aria-pressed="false">Glow underline</button>
-            <button type="button" data-navs="raised" class="ce-uit-opt" aria-pressed="false">Raised centre</button>
-            <button type="button" data-navs="notch" class="ce-uit-opt" aria-pressed="false">Notch</button>
-            <button type="button" data-navs="pill" class="ce-uit-opt" aria-pressed="false">Floating pill</button>
-            <button type="button" data-navs="compact" class="ce-uit-opt" aria-pressed="false">Compact</button>
-            <button type="button" data-navs="icons" class="ce-uit-opt" aria-pressed="false">Icons only</button>
-            <button type="button" data-navs="segment" class="ce-uit-opt" aria-pressed="false">Segmented</button>
-            <button type="button" data-navs="square" class="ce-uit-opt" aria-pressed="false">Square edges</button>
-            <button type="button" data-navs="dock" class="ce-uit-opt" aria-pressed="false">Floating dock</button>
-          </div>
-          <p class="mt-2 text-[11px] leading-4 opacity-60">Restyles the bottom navigation bar. Remembered on this browser.</p>
-          <p class="mt-3 text-[11px] font-bold opacity-60">Cart background</p>
           <div class="mt-1 grid grid-cols-3 gap-2" id="ceCartBgOptions">
             <button type="button" data-cartbg="default" class="ce-uit-opt" aria-pressed="true">Default</button>
             <button type="button" data-cartbg="page" class="ce-uit-opt" aria-pressed="false">Match page</button>
@@ -8452,17 +8363,10 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
        one "Save as default" that writes STORE.siteDefaults for the whole site. */
     const CE_DS = [
       { id: "theme", label: "Theme / dark mode", opts: [["light", "Light"], ["dark", "Dark"]] },
-      { id: "ce-bg-tone-v1", label: "Background colour", opts: [["default", "Clean white"], ["ice", "Ice mint"], ["paper", "Warm paper"], ["lavender", "Soft lavender"], ["rose", "Rose mist"], ["sage", "Calm sage"], ["sky", "Daylight sky"], ["slate", "Cool slate"]] },
       { id: "ce-pattern-v1", label: "Background pattern", opts: [["default", "None"], ["dots", "Dots"], ["grid", "Grid"], ["lines", "Diagonal lines"], ["cross", "Crosshatch"], ["waves", "Waves"], ["hex", "Hexagons"], ["stars", "Stars"], ["noise", "Noise"], ["circles", "Circles"], ["zigzag", "Zigzag"]] },
-      { id: "ce-accent-v1", label: "Accent colour", opts: [["default", "Teal"], ["blue", "Blue"], ["violet", "Violet"], ["pink", "Pink"], ["orange", "Orange"], ["green", "Green"], ["red", "Red"], ["indigo", "Indigo"], ["cyan", "Cyan"], ["lime", "Lime"], ["rose", "Rose"], ["gold", "Gold"]] },
       { id: "ce-font-v1", label: "Font", opts: [["default", "Site default"], ["serif", "Serif"], ["rounded", "Rounded"], ["mono", "Mono"], ["poppins", "Poppins"], ["nunito", "Nunito"], ["quicksand", "Quicksand"], ["merri", "Merriweather"], ["playfair", "Playfair"], ["caveat", "Handwritten"]] },
-      { id: "ce-nav-style-v1", label: "Navigation style", opts: [["classic", "Classic"], ["glow", "Glow underline"], ["raised", "Raised centre"], ["notch", "Notch"], ["pill", "Floating pill"], ["compact", "Compact"], ["icons", "Icons only"], ["segment", "Segmented"], ["square", "Square edges"], ["dock", "Floating dock"]] },
-      { id: "ce-cardstyle-v1", label: "Card background", opts: [["default", "Default"], ["flat", "Flat"], ["outlined", "Outlined"], ["soft", "Soft round"], ["sharp", "Sharp"], ["glow", "Glow"], ["double", "Double border"]] },
-      { id: "ce-cardsize-v1", label: "Book card size", opts: [["default", "Standard"], ["compact", "Compact"], ["large", "Large"]] },
       { id: "ce-text-size-v1", label: "Text size", range: [80, 140, 5] },
       { id: "ce-line-v1", label: "Line spacing", opts: [["default", "Normal"], ["relaxed", "Relaxed"], ["tight", "Tight"], ["cosy", "Cosy"], ["loose", "Loose"], ["airy", "Airy"], ["xairy", "Extra airy"]] },
-      { id: "ce-corner-v1", label: "Corner radius", opts: [["soft", "Soft"], ["round", "Round"], ["sharp", "Sharp"], ["tight", "Tight"], ["squircle", "Squircle"], ["pill", "Pill"], ["leaf", "Leaf"]] },
-      { id: "ce-btnshape-v1", label: "Buttons", opts: [["default", "Soft"], ["pill", "Pill"], ["square", "Square"], ["round", "Rounded"], ["leaf", "Leaf"], ["tab", "Tab"], ["blob", "Blob"]] },
       { id: "ce-sound-style-v1", label: "Sound style", opts: [["chime", "Chime"], ["pop", "Pop"], ["click", "Click"], ["drop", "Drop"], ["bell", "Bell"], ["bubble", "Bubble"], ["wood", "Wood"], ["star", "Star"], ["calm", "Calm"], ["toy", "Toy"]] },
       { id: "ce-sound-vol-v1", label: "Volume", range: [0, 100, 5] }
     ];
@@ -10574,20 +10478,12 @@ var GROUPS=[
  ['Appearance',[
   ['Dark mode','sw','themeToggleBtn',function(){var b=$('themeToggleBtn');return b&&b.getAttribute('aria-pressed')==='true';}],
   ['UI theme','uit','ceUiOptions','data-uit'],
-  ['Background color','bgt','ceBgOptions','data-bgt'],
-  ['Accent color','acc','ceAccentOptions','data-acc'],
   ['Font','font','ceFontOptions','data-font'],
-  ['Navigation style','nav','ceNavOptions','data-navs'],
-  ['Cart background','cartbg','ceCartBgOptions','data-cartbg'],
-  ['Book card size','cardsz','ceCardSizeOptions','data-cardsz']]],
+  ['Cart background','cartbg','ceCartBgOptions','data-cartbg']]],
  ['Text and layout',[
   ['Text size','range','ceTextSize','ceTextSizeVal'],
   ['Line spacing','lin','ceLineOptions','data-lin'],
-  ['Corners','cor','ceCornerOptions','data-cor'],
-  ['Buttons','btn','ceBtnOptions','data-btn'],
-  ['Cards','card','ceCardOptions','data-card'],
-  ['Background pattern','pat','cePatOptions','data-pat'],
-  ['Density','den','ceDensityOptions','data-den']]],
+  ['Background pattern','pat','cePatOptions','data-pat']]],
  ['Motion and effects',[
   ['Animations','anim','ceAnimOptions','data-anim'],
   ['Glass effect','gls','ceGlassOptions','data-gls'],
