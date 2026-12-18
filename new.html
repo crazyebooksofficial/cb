@@ -78,7 +78,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="google-site-verification" content="743FaD-BtFGXkc-E1JywPEG13s2vuS8ukwuX1tRU0Rk" />
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-<meta name="ce-build" content="770">
+<meta name="ce-build" content="771">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -91,7 +91,7 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
   <meta property="og:description" content="Original student ebooks: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
   <meta property="og:site_name" content="Crazy E-Book" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-735.jpg?v=770" />
+  <meta property="og:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-735.jpg?v=771" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -99,7 +99,7 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Crazy E-Book | Student ebooks from ₹9: coding, comics and self-improvement" />
   <meta name="twitter:description" content="Original student ebooks: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
-  <meta name="twitter:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-735.jpg?v=770" />
+  <meta name="twitter:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-735.jpg?v=771" />
   <meta property="og:url" content="https://crazyebooksofficial.github.io/cb/new.html" />
   <link rel="canonical" href="https://crazyebooksofficial.github.io/cb/new.html" />
   <meta name="theme-color" content="#070B12" />
@@ -7133,6 +7133,21 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
         + '<a href="#books" onclick="try{window.ceShowWindow&&ceShowWindow(\'books\')}catch(e){}" class="mt-4 inline-block rounded-lg bg-slate-950 px-4 py-2 text-sm font-bold text-white">Browse books</a>'
         + '</div>';
     }
+    /* v771 (Akki): a buyer whose purchases exist but whose load failed must never see the empty state. */
+    function ceLibraryErrorState(note) {
+      const list = document.getElementById("libraryItems");
+      if (!list) return;
+      list.innerHTML = '<div class="ce-lib-error-card rounded-xl bg-slate-50 p-6 text-center">'
+        + '<p class="text-base font-black text-slate-800">Couldn\'t load your library</p>'
+        + '<p class="mt-1 text-sm text-slate-500">' + escapeHtml(note || "Your purchases are saved in this browser. Check your connection and try again.") + '</p>'
+        + '<button type="button" id="ceLibRetryBtn" class="mt-4 inline-block rounded-lg bg-slate-950 px-4 py-2 text-sm font-bold text-white">Try again</button>'
+        + '</div>';
+      const btn = document.getElementById("ceLibRetryBtn");
+      if (btn) btn.addEventListener("click", function () {
+        list.innerHTML = '<p class="text-sm text-slate-500 ce-book-loading" role="status">Loading your library\u2026</p>';
+        try { loadMyLibrary(); } catch (e) { setTimeout(function () { location.reload(); }, 600); }
+      });
+    }
     function ceLibraryWatchdog() {
       const list = document.getElementById("libraryItems");
       if (!list) return;
@@ -7142,7 +7157,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       const list = document.getElementById("libraryItems");
       try {
       const references = getStoredPurchaseReferences();
-      if (!supabaseReady || !references.length) {
+      if (!references.length) {
         libraryTabData = { books: [], declined: [] };
         libraryEmptyNote = "No approved purchases are saved in this browser yet.";
         updateLibraryTabs();
@@ -7150,11 +7165,15 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
         ceLibraryEmptyState(libraryEmptyNote);
         return;
       }
+      if (!supabaseReady) { ceLibraryErrorState(); return; }
       list.innerHTML = '<p class="text-sm text-slate-500 ce-book-loading" role="status">Checking approved purchases\u2026</p>';
+      let failedCalls = 0;
       const results = await Promise.all(references.map(async ref => {
         const { data, error } = await supabase.rpc("get_customer_purchase_items", { p_purchase_id: ref.purchaseId, p_access_token: ref.accessToken });
+        if (error) failedCalls++;
         return error ? [] : (data || []);
       }));
+      if (failedCalls === references.length) { ceLibraryErrorState(); return; }
       const all = [];
       results.forEach((items, idx) => (items || []).forEach(item => all.push(Object.assign({}, item, { __pid: references[idx].purchaseId }))));
       /* v81: newest order first - keep each purchase's editions together (cart order within the
@@ -7178,7 +7197,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       renderLibraryItems();
       } catch (err) {
         libraryTabData = { books: [], declined: [] };
-        ceLibraryEmptyState("We could not load your purchases just now. Check your connection and try again.");
+        ceLibraryErrorState();
       }
     }
     function renderLibraryItems() {
@@ -9091,31 +9110,31 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       "TS30": "samples/0051-sample.pdf?v=734",
       "PHP30": "samples/0052-sample.pdf?v=734",
       "CSHARP30": "samples/0053-sample.pdf?v=734",
-      "RUST30": "samples/0054-sample.pdf?v=770",
-      "RSTATS": "samples/0055-sample.pdf?v=770",
-      "INTERVIEWQA": "samples/0056-sample.pdf?v=770",
-      "PYCHEAT": "samples/0057-sample.pdf?v=770",
-      "JSCHEAT": "samples/0058-sample.pdf?v=770",
-      "JAVACHEAT": "samples/0059-sample.pdf?v=770",
-      "CCHEAT": "samples/0060-sample.pdf?v=770",
-      "CPPCHEAT": "samples/0061-sample.pdf?v=770",
-      "SQLCHEAT": "samples/0062-sample.pdf?v=770",
-      "HTMLCHEAT": "samples/0063-sample.pdf?v=770",
-      "CSSCHEAT": "samples/0064-sample.pdf?v=770",
-      "GITCHEAT": "samples/0065-sample.pdf?v=770",
-      "GITHUBCHEAT": "samples/0066-sample.pdf?v=770",
-      "DARTCHEAT": "samples/0067-sample.pdf?v=770",
-      "FLUTCHEAT": "samples/0068-sample.pdf?v=770",
-      "KOTLINCHEAT": "samples/0069-sample.pdf?v=770",
-      "PYMINI10": "samples/0070-sample.pdf?v=770",
-      "CPROG100": "samples/0071-sample.pdf?v=770",
-      "SELF_IMPROVEMENT_NTT_EN": "samples/si0001-sample.pdf?v=770",
-      "SELF_IMPROVEMENT_NTT_HI": "samples/si0001-hi-sample.pdf?v=770",
-      "SELF_IMPROVEMENT_FOCUS_EN": "samples/si0002-sample.pdf?v=770",
-      "SELF_IMPROVEMENT_PEOPLE_SAY_EN": "samples/si0003-sample.pdf?v=770",
-      "SELF_IMPROVEMENT_FOCUS_HI": "samples/si0002-hi-sample.pdf?v=770",
-      "SELF_IMPROVEMENT_PEOPLE_SAY_HI": "samples/si0003-hi-sample.pdf?v=770",
-      "SELF_IMPROVEMENT_FALLING_EN": "samples/si0004-sample.pdf?v=770",
+      "RUST30": "samples/0054-sample.pdf?v=771",
+      "RSTATS": "samples/0055-sample.pdf?v=771",
+      "INTERVIEWQA": "samples/0056-sample.pdf?v=771",
+      "PYCHEAT": "samples/0057-sample.pdf?v=771",
+      "JSCHEAT": "samples/0058-sample.pdf?v=771",
+      "JAVACHEAT": "samples/0059-sample.pdf?v=771",
+      "CCHEAT": "samples/0060-sample.pdf?v=771",
+      "CPPCHEAT": "samples/0061-sample.pdf?v=771",
+      "SQLCHEAT": "samples/0062-sample.pdf?v=771",
+      "HTMLCHEAT": "samples/0063-sample.pdf?v=771",
+      "CSSCHEAT": "samples/0064-sample.pdf?v=771",
+      "GITCHEAT": "samples/0065-sample.pdf?v=771",
+      "GITHUBCHEAT": "samples/0066-sample.pdf?v=771",
+      "DARTCHEAT": "samples/0067-sample.pdf?v=771",
+      "FLUTCHEAT": "samples/0068-sample.pdf?v=771",
+      "KOTLINCHEAT": "samples/0069-sample.pdf?v=771",
+      "PYMINI10": "samples/0070-sample.pdf?v=771",
+      "CPROG100": "samples/0071-sample.pdf?v=771",
+      "SELF_IMPROVEMENT_NTT_EN": "samples/si0001-sample.pdf?v=771",
+      "SELF_IMPROVEMENT_NTT_HI": "samples/si0001-hi-sample.pdf?v=771",
+      "SELF_IMPROVEMENT_FOCUS_EN": "samples/si0002-sample.pdf?v=771",
+      "SELF_IMPROVEMENT_PEOPLE_SAY_EN": "samples/si0003-sample.pdf?v=771",
+      "SELF_IMPROVEMENT_FOCUS_HI": "samples/si0002-hi-sample.pdf?v=771",
+      "SELF_IMPROVEMENT_PEOPLE_SAY_HI": "samples/si0003-hi-sample.pdf?v=771",
+      "SELF_IMPROVEMENT_FALLING_EN": "samples/si0004-sample.pdf?v=771",
     };
     window.CE_SAMPLE_OVERRIDES = CE_SAMPLE_OVERRIDES;
     /* v692 (Akki): 0001 Python with Bolt is the first live book, so its id leaves the list.
