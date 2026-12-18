@@ -132,27 +132,29 @@ function initSlider(divs){
   dl.href="https://drive.google.com/uc?export=download&id="+id;
   function label(){ dl.textContent = window.matchMedia("(min-width:760px)").matches ? "Open" : "Download"; }
   label(); window.addEventListener("resize",label);
-  var fb=document.createElement("div"); fb.id="ceFb"; fb.hidden=true;
-  fb.innerHTML='<b>Book is not opening?</b><span>Open the PDF directly - it works even when the in-page viewer does not.</span><a class="btn pri" id="ceFbOpen" href="#" target="_blank" rel="noopener">Open PDF</a><a class="btn" id="ceFbDl" href="#">Download</a>';
-  document.body.appendChild(fb);
-  var fbOpen=fb.querySelector("#ceFbOpen");
-  fbOpen.href="https://drive.google.com/file/d/"+id+"/view";
-  fb.querySelector("#ceFbDl").href="https://drive.google.com/uc?export=download&id="+id;
-  var fbTimer=null;
-  function showFb(){ fb.hidden=false; }
-  function armFb(ms){ clearTimeout(fbTimer); fbTimer=setTimeout(showFb,ms||5000); }
-  function clearFb(){ clearTimeout(fbTimer); fb.hidden=true; }
+
+  /* Slim escape bar: only shown when the in-page viewer cannot render. Never a timer, never over a working book. */
+  var esc=document.createElement("div"); esc.id="ceEsc"; esc.hidden=true;
+  esc.innerHTML='<span>Book not opening?</span><a class="btn pri" id="ceEscOpen" target="_blank" rel="noopener">Open PDF</a><a class="btn" id="ceEscDl">Download</a>';
+  document.body.appendChild(esc);
+  esc.querySelector("#ceEscOpen").href="https://drive.google.com/file/d/"+id+"/view";
+  esc.querySelector("#ceEscDl").href="https://drive.google.com/uc?export=download&id="+id;
+  function showEsc(){ esc.hidden=false; }
+  function hideEsc(){ esc.hidden=true; }
 
   function useFrame(){
     document.body.classList.add("frame");
+    m.innerHTML="";
     if(!f.src) f.src="https://drive.google.com/file/d/"+id+"/preview";
-    f.addEventListener("load",function(){ clearFb(); });
-    armFb(6000);
+    f.onload=function(){ /* Drive answered; the viewer is the book now */ };
+    f.onerror=function(){ showEsc(); };
+    showEsc();                       /* iframe cannot report a blocked frame, so keep the escape visible */
   }
-  useFrame();                 /* the Drive preview shows at once */
-  if(!KEY||!window.pdfjsLib){ return; }
+
+  if(!KEY||!window.pdfjsLib){ useFrame(); return; }
+
+  /* Loading: a small centred chip on the plain page, no white panel. */
   m.innerHTML='<div class="msg" id="st"><div class="spin"></div>Opening your book</div>';
-  armFb(3500);
   var workerUrl="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   fetch(workerUrl).then(function(r){return r.text();}).then(function(t){
     pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"}));
@@ -160,8 +162,8 @@ function initSlider(divs){
   }).then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.arrayBuffer(); })
   .then(function(buf){ return pdfjsLib.getDocument({data:buf}).promise; })
   .then(function(pdf){
-    document.body.classList.remove("frame"); f.removeAttribute("src");
-    m.innerHTML="";
+    m.innerHTML="";                  /* loading state gone the moment pages exist */
+    hideEsc();
     try{ if(window.CEEdit) CEEdit.init({root:m,key:"p:"+id}); }catch(e){}
     return pdf.getPage(1).then(function(p1){
       var vp1=p1.getViewport({scale:1}), ratio=vp1.width+"/"+vp1.height, divs=[], busy={};
@@ -188,11 +190,15 @@ function initSlider(divs){
         d.setAttribute("role","img"); d.setAttribute("aria-label","Page "+n);
         m.appendChild(d); divs.push(d); io.observe(d);
       }
-      clearFb(); try{ initSlider(divs); }catch(e){}
+      try{ initSlider(divs); }catch(e){}
     });
-  }).catch(function(){ m.innerHTML=""; useFrame(); armFb(2500); });
+  }).catch(function(){
+    /* the real failure path: pdf.js could not load the file */
+    m.innerHTML="";
+    useFrame();
+  });
 })();
 </script>
-<style id=ce-fallback>#ceFb{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:min(440px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:16px;background:rgba(14,22,34,.82);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 34px rgba(0,0,0,.4);color:#e6edf7;font:600 13px/1.5 system-ui,sans-serif;text-align:center}#ceFb[hidden]{display:none}#ceFb b{font-size:14px}#ceFb span{font-weight:500;color:#94a3b8}#ceFb .btn{align-self:center;min-width:180px}html[data-theme=light] #ceFb{background:rgba(255,255,255,.86);color:#0f2a30;border-color:rgba(15,23,42,.12)}html[data-theme=light] #ceFb span{color:#4f6870}</style>
+<style id=ce-escape>#ceEsc{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(14,22,34,.72);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.28);color:#e6edf7;font:600 12px/1 system-ui,sans-serif;max-width:calc(100vw - 24px)}#ceEsc[hidden]{display:none}#ceEsc span{white-space:nowrap;color:#cbd5e1}#ceEsc .btn{min-height:34px;padding:6px 12px;font-size:12px}html[data-theme=light] #ceEsc{background:rgba(255,255,255,.86);color:#0f2a30;border-color:rgba(15,23,42,.12)}html[data-theme=light] #ceEsc span{color:#4f6870}@media (max-width:520px){#ceEsc span{display:none}}</style>
 <style id=ce-light-header>html[data-theme=light] header{background:#ffffff!important;border-bottom-color:rgba(15,23,42,.14)!important}html[data-theme=light] #dl{background:#0e7490!important;border-color:#0e7490!important;color:#ffffff!important}html[data-theme=light] #dl:hover{background:#0b5c73!important;border-color:#0b5c73!important;color:#ffffff!important}html[data-theme=light] header .btn:not(.pri){background:#ffffff!important;color:#0f2a30!important;border-color:rgba(15,23,42,.22)!important}html[data-theme=light] .brand b{color:#0f2a30!important}html[data-theme=light] .brand span{color:#4f6870!important}html[data-theme=light] .brand em{color:#0e7490!important}</style></body>
 </html>
