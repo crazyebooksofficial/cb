@@ -118,6 +118,7 @@ function initSlider(divs){
   var KEY="AIzaSyAqici9qngGcxjGyxZZTWUUQ62AkFV8OwE";
   var q=new URLSearchParams(location.search);
   var id=(q.get("id")||"").replace(/[^A-Za-z0-9_-]/g,"");
+  var src=(q.get("src")||"").trim().replace(/^\.?\//,"");   /* a PDF hosted on this site, e.g. samples/0038-sample.pdf */
   var title=(q.get("n")||"").slice(0,120);
   if(title){document.getElementById("ttl").textContent=title;document.title=title+" | Crazy E-Book";}
   function applyTheme(){var t=localStorage.getItem("crazyebook-theme-v1");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;var mt=document.querySelector("meta[name=theme-color]");if(mt)mt.setAttribute("content",t==="dark"?"#0a1226":"#fdecea");}}
@@ -128,8 +129,9 @@ function initSlider(divs){
     else if(history.length>1){e.preventDefault();history.back();}
     else{e.preventDefault();window.close();setTimeout(function(){location.href="new.html#library";},200);}
   });
-  if(!id){document.body.removeChild(f);dl.style.display="none";document.body.classList.remove("frame");m.innerHTML='<div class="msg">This book link is not valid. Please open it from My Library.</div>';return;}
-  dl.href="https://drive.google.com/uc?export=download&id="+id;
+  if(!id && !src){document.body.removeChild(f);dl.style.display="none";document.body.classList.remove("frame");m.innerHTML='<div class="msg">This book link is not valid. Please open it from My Library.</div>';return;}
+  var direct = src ? src : "";
+  dl.href = direct || ("https://drive.google.com/uc?export=download&id="+id);
   function label(){ dl.textContent = window.matchMedia("(min-width:760px)").matches ? "Open" : "Download"; }
   label(); window.addEventListener("resize",label);
 
@@ -137,12 +139,13 @@ function initSlider(divs){
   var esc=document.createElement("div"); esc.id="ceEsc"; esc.hidden=true;
   esc.innerHTML='<span>Book not opening?</span><a class="btn pri" id="ceEscOpen" target="_blank" rel="noopener">Open PDF</a><a class="btn" id="ceEscDl">Download</a>';
   document.body.appendChild(esc);
-  esc.querySelector("#ceEscOpen").href="https://drive.google.com/file/d/"+id+"/view";
-  esc.querySelector("#ceEscDl").href="https://drive.google.com/uc?export=download&id="+id;
+  esc.querySelector("#ceEscOpen").href = direct || ("https://drive.google.com/file/d/"+id+"/view");
+  esc.querySelector("#ceEscDl").href = direct || ("https://drive.google.com/uc?export=download&id="+id);
   function showEsc(){ esc.hidden=false; }
   function hideEsc(){ esc.hidden=true; }
 
   function useFrame(){
+    if(direct){ showEsc(); m.innerHTML=""; return; }   /* a hosted PDF: link out, never embed Drive */
     document.body.classList.add("frame");
     m.innerHTML="";
     if(!f.src) f.src="https://drive.google.com/file/d/"+id+"/preview";
@@ -151,7 +154,8 @@ function initSlider(divs){
     showEsc();                       /* iframe cannot report a blocked frame, so keep the escape visible */
   }
 
-  if(!KEY||!window.pdfjsLib){ useFrame(); return; }
+  if(!window.pdfjsLib){ useFrame(); return; }
+  if(!KEY && !direct){ useFrame(); return; }
 
   /* Loading: a small centred chip on the plain page, no white panel. */
   var load=document.createElement("div"); load.id="ceLoad";
@@ -161,7 +165,7 @@ function initSlider(divs){
   var workerUrl="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   fetch(workerUrl).then(function(r){return r.text();}).then(function(t){
     pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"}));
-    return fetch("https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&key="+encodeURIComponent(KEY));
+    return fetch(direct || ("https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&key="+encodeURIComponent(KEY)));
   }).then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.arrayBuffer(); })
   .then(function(buf){ return pdfjsLib.getDocument({data:buf}).promise; })
   .then(function(pdf){

@@ -72,7 +72,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="google-site-verification" content="743FaD-BtFGXkc-E1JywPEG13s2vuS8ukwuX1tRU0Rk" />
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-<meta name="ce-build" content="718">
+<meta name="ce-build" content="719">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -6131,12 +6131,19 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       // Drive samples open in the in-site viewer (sample.html); the viewer falls back to the Drive link if pages are not hosted yet.
       /* v692 (Akki): a book whose sample PDF is hosted on this site points here first, so the
          catalogue row does not have to change. Book id -> file on this site. */
+      /* v719 (Akki): every sample opens in OUR reader, never on Google Drive.
+         A hosted sample PDF is passed as src=; a Drive-hosted one is passed as id= and rendered in-page. */
       const __ov = window.CE_SAMPLE_OVERRIDES || {};
       const __keys = [book?.bookCode, book?.book_id, book?.id].filter(v => v !== null && v !== undefined).map(v => String(v).trim().toUpperCase());
-      for (const __k of __keys) { if (Object.prototype.hasOwnProperty.call(__ov, __k)) return __ov[__k]; }
+      const __n = encodeURIComponent(String(book?.title || "").slice(0, 120));
+      for (const __k of __keys) {
+        if (Object.prototype.hasOwnProperty.call(__ov, __k)) {
+          return "reader.html?src=" + encodeURIComponent(String(__ov[__k]).replace(/^\//, "")) + "&n=" + __n;
+        }
+      }
       const raw = safeHrefOrBlank(book?.sampleLink || book?.previewLink);
       const dm = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
-      if (dm) return "sample.html?id=" + dm[1] + "&n=" + encodeURIComponent(String(book?.title || "").slice(0, 120));
+      if (dm) return "reader.html?id=" + dm[1] + "&n=" + __n;
       return raw;
     }
 
@@ -9116,19 +9123,19 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     /* v692 (Akki): sample PDFs hosted on this site. Book id -> path from this page. */
     const CE_SAMPLE_OVERRIDES = {
       /* v699: 0026 Python 30-Day Plan rebuilt (108 pages), sample hosted on the site */
-      "PYTHON00123": "samples/0026-sample.pdf?v=718",
-      "C_PROGRAMMING-30-DAY-PLAN": "samples/0027-sample.pdf?v=718",
-      "CPPPROGRAMMING": "samples/0028-sample.pdf?v=718",
-      "CSS30": "samples/0029-sample.pdf?v=718",
-      "DART30": "samples/0030-sample.pdf?v=718",
-      "FLUTTER30": "samples/0031-sample.pdf?v=718",
-      "GIT30": "samples/0032-sample.pdf?v=718",
-      "GITHUB30": "samples/0033-sample.pdf?v=718",
-      "HTML30": "samples/0034-sample.pdf?v=718",
-      "JAVA30": "samples/0035-sample.pdf?v=718",
-      "JAVASCRIPT30": "samples/0036-sample.pdf?v=718",
-      "KOTLIN30": "samples/0037-sample.pdf?v=718",
-      "SQLANDDATABASE30": "samples/0038-sample.pdf?v=718",
+      "PYTHON00123": "samples/0026-sample.pdf?v=719",
+      "C_PROGRAMMING-30-DAY-PLAN": "samples/0027-sample.pdf?v=719",
+      "CPPPROGRAMMING": "samples/0028-sample.pdf?v=719",
+      "CSS30": "samples/0029-sample.pdf?v=719",
+      "DART30": "samples/0030-sample.pdf?v=719",
+      "FLUTTER30": "samples/0031-sample.pdf?v=719",
+      "GIT30": "samples/0032-sample.pdf?v=719",
+      "GITHUB30": "samples/0033-sample.pdf?v=719",
+      "HTML30": "samples/0034-sample.pdf?v=719",
+      "JAVA30": "samples/0035-sample.pdf?v=719",
+      "JAVASCRIPT30": "samples/0036-sample.pdf?v=719",
+      "KOTLIN30": "samples/0037-sample.pdf?v=719",
+      "SQLANDDATABASE30": "samples/0038-sample.pdf?v=719",
     };
     window.CE_SAMPLE_OVERRIDES = CE_SAMPLE_OVERRIDES;
     /* v692 (Akki): 0001 Python with Bolt is the first live book, so its id leaves the list.
