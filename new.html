@@ -78,7 +78,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="google-site-verification" content="743FaD-BtFGXkc-E1JywPEG13s2vuS8ukwuX1tRU0Rk" />
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-<meta name="ce-build" content="1023">
+<meta name="ce-build" content="1024">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -6058,12 +6058,12 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const __n = encodeURIComponent(String(book?.title || "").slice(0, 120));
       for (const __k of __keys) {
         if (Object.prototype.hasOwnProperty.call(__ov, __k)) {
-          return "reader.html?v=1023&src=" + encodeURIComponent(String(__ov[__k]).replace(/^\//, "")) + "&n=" + __n;
+          return "reader.html?v=1024&src=" + encodeURIComponent(String(__ov[__k]).replace(/^\//, "")) + "&n=" + __n;
         }
       }
       const raw = safeHrefOrBlank(book?.sampleLink || book?.previewLink);
       const dm = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
-      if (dm) return "reader.html?v=1023&id=" + dm[1] + "&n=" + __n;
+      if (dm) return "reader.html?v=1024&id=" + dm[1] + "&n=" + __n;
       return raw;
     }
 
@@ -6775,7 +6775,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       if (approved && approvedItems.length) {
         if (approvedItems.length === 1) {
           const lib = document.createElement("button"); lib.type = "button"; lib.textContent = "Library"; lib.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950"; lib.addEventListener("click", openMyLibrary); notificationBox.append(lib);
-          const dn = document.createElement("a"); dn.href = window.ceDownloadUrl(safeHrefOrBlank(approvedItems[0].delivery_url)); dn.textContent = "Download"; dn.className = "mt-2 mr-2 inline-block rounded-lg border border-amber-400 px-3 py-2 text-xs font-bold"; notificationBox.append(dn);
+          const dn = document.createElement("a"); dn.href = window.ceDownloadUrl(safeHrefOrBlank(approvedItems[0].delivery_url)); dn.setAttribute("data-ce-title","Download"); dn.textContent = "Download"; dn.className = "mt-2 mr-2 inline-block rounded-lg border border-amber-400 px-3 py-2 text-xs font-bold"; notificationBox.append(dn);
         } else {
           const open = document.createElement("button"); open.textContent = "Library"; open.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950"; open.addEventListener("click", openMyLibrary); notificationBox.append(open);
         }
@@ -10495,37 +10495,27 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     if(viewUrl){ var a=document.createElement('a'); a.href=viewUrl; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=' Open in Drive'; a.style.cssText='color:#fff;text-decoration:underline'; t.appendChild(a); }
     t.style.display='block'; clearTimeout(t.__t); t.__t=setTimeout(function(){ t.style.display='none'; }, viewUrl?20000:5000);
   }
+  /* The browser saves the file itself: the anchor points at Drive's download endpoint, which answers
+     signed out with Content-Disposition: attachment, so no Drive page is ever opened. */
   window.ceSaveBook=function(url,title){
     var direct=window.ceDownloadUrl(url), view=window.ceDriveViewUrl(url);
     var name=(String(title||'book').replace(/[\\/:*?"<>|\r\n]+/g,' ').replace(/\s+/g,' ').trim()||'book');
     if(!/\.pdf$/i.test(name)) name+='.pdf';
     if(!direct){ toast('Could not start the download', view); return; }
-    toast('Saving '+name+'…');
-    fetch(direct,{credentials:'omit',cache:'no-store'}).then(function(r){
-      if(!r.ok) throw new Error('http '+r.status);
-      var ct=(r.headers.get('content-type')||'').toLowerCase();
-      if(ct.indexOf('text/html')>-1) throw new Error('drive page');
-      return r.blob();
-    }).then(function(b){
-      if(!b||b.size<1024) throw new Error('empty');
-      var a=document.createElement('a'), u=URL.createObjectURL(b);
-      a.href=u; a.download=name; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(u); },180000);
-      toast('Saved '+name);
-    }).catch(function(){
-      try{ var a2=document.createElement('a'); a2.href=direct; a2.download=name; a2.rel='noopener'; document.body.appendChild(a2); a2.click(); a2.remove(); }catch(e){}
-      toast('If your file did not save,', view);
-    });
+    var a=document.createElement('a');
+    a.href=direct; a.download=name; a.rel='noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Downloading '+name, view);
   };
+  /* Fire on the real anchor, never preventDefault: the browser must handle the download natively. */
   document.addEventListener('click',function(e){
     var a=e.target&&e.target.closest?e.target.closest('a.ce-dn'):null;
     if(!a) return;
     var href=a.getAttribute('href')||'';
     if(!/drive\.google\.com|usercontent\.google\.com/.test(href)) return;
-    e.preventDefault();
     var t=a.getAttribute('data-ce-title')||String(a.textContent||'').replace(/^\s*Download\s*/i,'');
-    window.ceSaveBook(href,t);
-  },true);
+    setTimeout(function(){ try{ toast('Downloading '+((t||'your book').replace(/\.pdf$/i,''))+'.pdf', window.ceDriveViewUrl(href)); }catch(e){} },400);
+  },false);
 })();
 </script>
 <script id="ce-admin-open">
