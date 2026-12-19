@@ -78,7 +78,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="google-site-verification" content="743FaD-BtFGXkc-E1JywPEG13s2vuS8ukwuX1tRU0Rk" />
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-<meta name="ce-build" content="904">
+<meta name="ce-build" content="905">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -91,7 +91,7 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
   <meta property="og:description" content="Original student ebooks: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
   <meta property="og:site_name" content="Crazy E-Book" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-735.jpg?v=904" />
+  <meta property="og:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-735.jpg?v=905" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -99,7 +99,7 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Crazy E-Book | Student ebooks from ₹9: coding, comics and self-improvement" />
   <meta name="twitter:description" content="Original student ebooks: coding guides, comics, 30-day plans and self-improvement in English and Hindi. 230+ books from ₹9, with a free sample PDF." />
-  <meta name="twitter:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-735.jpg?v=904" />
+  <meta name="twitter:image" content="https://crazyebooksofficial.github.io/cb/site/assets/share-preview-735.jpg?v=905" />
   <meta property="og:url" content="https://crazyebooksofficial.github.io/cb/new.html" />
   <link rel="canonical" href="https://crazyebooksofficial.github.io/cb/new.html" />
   <meta name="theme-color" content="#070B12" />
@@ -4398,10 +4398,13 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
 <style id=ce-glass-nav-v3>/* v604: bottom bar is see-through on phones - same clear glass as the desktop pill, and the default preset gets it too */html[data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear] .ce-bottom-nav,html[data-glass=default][data-glass=default][data-glass=default][data-glass=default][data-glass=default] .ce-bottom-nav{background-color:rgba(255,255,255,.50)!important;-webkit-backdrop-filter:blur(20px) saturate(1.8)!important;backdrop-filter:blur(20px) saturate(1.8)!important;border-top:1px solid rgba(255,255,255,.6)!important;box-shadow:0 -10px 30px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,.6)!important}html[data-theme=dark][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear] .ce-bottom-nav,html[data-theme=dark][data-glass=default][data-glass=default][data-glass=default][data-glass=default][data-glass=default] .ce-bottom-nav{background-color:rgba(13,19,48,.46)!important;border-top-color:rgba(255,255,255,.16)!important;box-shadow:0 -10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important}</style>
 <style id="ce-search-clear-single-v735">#searchInput::-webkit-search-cancel-button{display:none !important;-webkit-appearance:none;appearance:none}#searchInput::-ms-clear{display:none}</style>
 
-<style id="ce-books-search-focus-v903">
-/* v903 (Akki): tapping the search bar must not hide or move the bottom taskbar, and the keyboard
-   must overlay the page instead of resizing it. The taskbar keeps its exact bottom position and
-   ends up under the keyboard; only the search field is scrolled up so it stays visible. */
+<style id="ce-books-search-focus-v905">
+/* v905 (Akki): tapping the search bar must not hide or move the bottom taskbar, and the keyboard
+   must end up on top of it. The taskbar keeps its exact closed-keyboard position and is pushed
+   down behind the keyboard by the same amount the keyboard takes, so it never floats above it.
+   This works whether or not the browser honours the viewport meta. */
+/* the push is a CSS variable so the bar keeps its own transform/position rules */
+.ce-bottom-nav{translate:0 var(--ce-kb-push,0px)}
 </style>
 </head>
 
@@ -9083,136 +9086,136 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     }
     /* v692 (Akki): sample PDFs hosted on this site. Book id -> path from this page. */
     const CE_SAMPLE_OVERRIDES = {
-      "GOALSDISCIPLINE": "samples/goals-discipline-sample.pdf?v=904",
-      "COMMSKILLS": "samples/communication-skills-sample.pdf?v=904",
-      "MORNINGROUTINE": "samples/morning-routine-students-sample.pdf?v=904",
-      "HABITS30": "samples/habits-30-days-sample.pdf?v=904",
-      "PUBLICSPEAK": "samples/public-speaking-beginners-sample.pdf?v=904",
-      "CONFIDENCE": "samples/build-confidence-sample.pdf?v=904",
-      "TIMEMGMT": "samples/time-management-students-sample.pdf?v=904",
-      "DIGITALDETOX": "samples/digital-detox-students-sample.pdf?v=904",
-      "FREELANCE_HI": "samples/freelance-students-hi-sample.pdf?v=904",
-      "STUDYSMART": "samples/study-smart-sample.pdf?v=904",
-      "FREELANCE_EN": "samples/freelance-students-sample.pdf?v=904",
-      "KOTLINPROJ": "samples/android-kotlin-projects-sample.pdf?v=904",
-      "REACTNATIVE": "samples/react-native-apps-sample.pdf?v=904",
-      "WEBPORTFOLIO": "samples/web-projects-portfolio-sample.pdf?v=904",
-      "PHPMYSQL": "samples/php-mysql-projects-sample.pdf?v=904",
-      "FLUTTERFLOW": "samples/flutterflow-sample.pdf?v=904",
-      "SUPABASEFB": "samples/supabasefb-sample.pdf?v=904",
-      "MERNPROJ": "samples/mernproj-sample.pdf?v=904",
-      "NEXTJS30": "samples/nextjs30-sample.pdf?v=904",
-      "MONGODB": "samples/mongodb-sample.pdf?v=904",
-      "NODEEXPRESS": "samples/nodeexpress-sample.pdf?v=904",
-      "TAILWIND30": "samples/tailwind30-sample.pdf?v=904",
-      "PWA": "samples/pwa-sample.pdf?v=904",
-      "PLAYSTORE": "samples/playstore-sample.pdf?v=904",
-      "RESTAPIS": "samples/restapis-sample.pdf?v=904",
-      "BOOTSTRAP": "samples/bootstrap-sample.pdf?v=904",
-      "PSCHEAT": "samples/pscheat-sample.pdf?v=904",
-      "CANVACHEAT": "samples/canvacheat-sample.pdf?v=904",
-      "PHOTOPEA30_HI": "samples/photopea30hi-sample.pdf?v=904",
-      "PHOTOPEA30_EN": "samples/photopea30-sample.pdf?v=904",
-      "CAPCUT30_HI": "samples/capcut30hi-sample.pdf?v=904",
-      "CAPCUT30_EN": "samples/capcut30-sample.pdf?v=904",
-      "THUMBDESIGN": "samples/thumbdesign-sample.pdf?v=904",
-      "FREELANCEKIT": "samples/freelancekit-sample.pdf?v=904",
-      "LOGODESIGN": "samples/logodesign-sample.pdf?v=904",
-      "DESIGNBASIC": "samples/designbasics-sample.pdf?v=904",
-      "CANVAPRES": "samples/canvaslides-sample.pdf?v=904",
-      "PHOTOMOB": "samples/photomob-sample.pdf?v=904",
-      "CANVAGRAM": "samples/canvagram-sample.pdf?v=904",
-      "CANVABIZ": "samples/canvabiz-sample.pdf?v=904",
-      "WORDPRESS": "samples/wordpress-sample.pdf?v=904",
-      "BLENDER3D": "samples/blender3d-sample.pdf?v=904",
-      "VECTORART": "samples/vectorart-sample.pdf?v=904",
-      "FIGMAUX": "samples/figmaux-sample.pdf?v=904",
-      "FIGMAFIRSTAPP": "samples/figmafirstapp-sample.pdf?v=904",
-      "FIREBASEAPPS": "samples/firebaseapps-sample.pdf?v=904",
-      "BUILD5APPS": "samples/build5apps-sample.pdf?v=904",
-      "FLUTTERUI": "samples/flutterui-sample.pdf?v=904",
-      "APPWIREFRAMES": "samples/appwireframes-sample.pdf?v=904",
-      "APPUIBASICS": "samples/appuibasics-sample.pdf?v=904",
-      "SDLCNOTES": "samples/sdlcnotes-sample.pdf?v=904",
-      "CNNOTESDIAG": "samples/cnnotesdiag-sample.pdf?v=904",
-      "OSNOTESDIAG": "samples/osnotesdiag-sample.pdf?v=904",
-      "DSACEXAM50": "samples/dsacexam50-sample.pdf?v=904",
-      "JAVAINTERVIEW100": "samples/javainterview100-sample.pdf?v=904",
-      "FRESHERHR": "samples/fresherhr-sample.pdf?v=904",
-      "PYINTERVIEW100": "samples/pyinterview100-sample.pdf?v=904",
-      "NIELITOLEVEL": "samples/nielito-sample.pdf?v=904",
-      "TALLYCHEATSHEET": "samples/tallycheat-sample.pdf?v=904",
-      "EMAILOFFICE": "samples/emailoffice-sample.pdf?v=904",
-      "NOTIONSTUDENT": "samples/notionstudent-sample.pdf?v=904",
-      "PCBUILD": "samples/pcbuild-sample.pdf?v=904",
-      "WINTIPS": "samples/wintips-sample.pdf?v=904",
-      "TYPING30": "samples/typing30-sample.pdf?v=904",
-      "GSHEETSDOCS": "samples/gsheetsdocs-sample.pdf?v=904",
-      "POWERPOINT": "samples/powerpoint-sample.pdf?v=904",
-      "MSWORD": "samples/msword-sample.pdf?v=904",
-      "EXCELADV": "samples/exceladv-sample.pdf?v=904",
-      "EXCELSHORT": "samples/excelshort-sample.pdf?v=904",
-      "EXCELFORMULAS": "samples/excelformulas-sample.pdf?v=904",
-      "COMPBASICS": "samples/compbasics-sample.pdf?v=904",
-      "TALLY30_EN": "samples/tally30-sample.pdf?v=904",
-      "CCC30_EN": "samples/ccc30-sample.pdf?v=904",
-      "COPYRIGHT": "samples/copyright-sample.pdf?v=904",
-      "CONTENTCAL": "samples/contentcal-sample.pdf?v=904",
-      "PODCAST": "samples/podcast-sample.pdf?v=904",
-      "ALIGHTMOTION": "samples/alightmotion-sample.pdf?v=904",
-      "YTSEO": "samples/ytseo-sample.pdf?v=904",
-      "PHONEVIDEO": "samples/phonevideo-sample.pdf?v=904",
-      "VIRALHOOKS": "samples/viralhooks-sample.pdf?v=904",
-      "REELSGROWTH": "samples/reelsgrowth-sample.pdf?v=904",
-      "YTCHANNEL": "samples/ytchannel-sample.pdf?v=904",
-      "PREMIERE": "samples/premiere-sample.pdf?v=904",
-      "DAVINCI": "samples/davinci-sample.pdf?v=904",
-      "VNEDITOR": "samples/vneditor-sample.pdf?v=904",
-      "CAPCUTSHEET": "samples/capcutsheet-sample.pdf?v=904",
-      "DESIGN10": "samples/design10-sample.pdf?v=904",
-      "DESIGN09": "samples/design09-sample.pdf?v=904",
-      "DESIGN08": "samples/design08-sample.pdf?v=904",
-      "DESIGN07": "samples/design07-sample.pdf?v=904",
-      "DESIGN06": "samples/design06-sample.pdf?v=904",
-      "DESIGN05": "samples/design05-sample.pdf?v=904",
-      "DESIGN04": "samples/design04-sample.pdf?v=904",
-      "DESIGN03": "samples/design03-sample.pdf?v=904",
-      "DESIGN02": "samples/design02-sample.pdf?v=904",
-      "DESIGN01": "samples/design01-sample.pdf?v=904",
-      "CUET10": "samples/cuet10-sample.pdf?v=904",
-      "CUET09": "samples/cuet09-sample.pdf?v=904",
-      "CUET08": "samples/cuet08-sample.pdf?v=904",
-      "CUET07": "samples/cuet07-sample.pdf?v=904",
-      "CUET06": "samples/cuet06-sample.pdf?v=904",
-      "CUET05": "samples/cuet05-sample.pdf?v=904",
-      "CUET04": "samples/cuet04-sample.pdf?v=904",
-      "CUET03": "samples/cuet03-sample.pdf?v=904",
-      "CUET02": "samples/cuet02-sample.pdf?v=904",
-      "CUET01": "samples/cuet01-sample.pdf?v=904",
-      "MOTIVATIONAL_HI": "samples/motivational-hi-sample.pdf?v=904",
-      "MOTIVATIONAL_EN": "samples/motivational-en-sample.pdf?v=904",
-      "RESKIT_HI": "samples/reskit-hi-sample.pdf?v=904",
-      "RESKIT_EN": "samples/reskit-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_PSN_HI": "samples/si0009-hi-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_PSN_EN": "samples/si0009-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_MFD_HI": "samples/si0008-hi-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_MFD_EN": "samples/si0008-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_TCT_HI": "samples/si0007-hi-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_TCT_EN": "samples/si0007-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_SHB_HI": "samples/si0006-hi-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_SHB_EN": "samples/si0006-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_TTM_HI": "samples/si0005-hi-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_TTM_EN": "samples/si0005-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_FALLING_HI": "samples/si0004-hi-sample.pdf?v=904",
-      "GITWITHBOLT": "samples/c0007-sample.pdf?v=904",
-      "FLUTTERWITHBOLT": "samples/c0006-sample.pdf?v=904",
-      "DARTWITHBOLT": "samples/c0005-sample.pdf?v=904",
-      "CSSWB": "samples/c0004-sample.pdf?v=904",
-      "CPPBOLT": "samples/c0003-sample.pdf?v=904",
-      "C-PROGRAMMING_WITH_BOLT": "samples/c0002-sample.pdf?v=904",
+      "GOALSDISCIPLINE": "samples/goals-discipline-sample.pdf?v=905",
+      "COMMSKILLS": "samples/communication-skills-sample.pdf?v=905",
+      "MORNINGROUTINE": "samples/morning-routine-students-sample.pdf?v=905",
+      "HABITS30": "samples/habits-30-days-sample.pdf?v=905",
+      "PUBLICSPEAK": "samples/public-speaking-beginners-sample.pdf?v=905",
+      "CONFIDENCE": "samples/build-confidence-sample.pdf?v=905",
+      "TIMEMGMT": "samples/time-management-students-sample.pdf?v=905",
+      "DIGITALDETOX": "samples/digital-detox-students-sample.pdf?v=905",
+      "FREELANCE_HI": "samples/freelance-students-hi-sample.pdf?v=905",
+      "STUDYSMART": "samples/study-smart-sample.pdf?v=905",
+      "FREELANCE_EN": "samples/freelance-students-sample.pdf?v=905",
+      "KOTLINPROJ": "samples/android-kotlin-projects-sample.pdf?v=905",
+      "REACTNATIVE": "samples/react-native-apps-sample.pdf?v=905",
+      "WEBPORTFOLIO": "samples/web-projects-portfolio-sample.pdf?v=905",
+      "PHPMYSQL": "samples/php-mysql-projects-sample.pdf?v=905",
+      "FLUTTERFLOW": "samples/flutterflow-sample.pdf?v=905",
+      "SUPABASEFB": "samples/supabasefb-sample.pdf?v=905",
+      "MERNPROJ": "samples/mernproj-sample.pdf?v=905",
+      "NEXTJS30": "samples/nextjs30-sample.pdf?v=905",
+      "MONGODB": "samples/mongodb-sample.pdf?v=905",
+      "NODEEXPRESS": "samples/nodeexpress-sample.pdf?v=905",
+      "TAILWIND30": "samples/tailwind30-sample.pdf?v=905",
+      "PWA": "samples/pwa-sample.pdf?v=905",
+      "PLAYSTORE": "samples/playstore-sample.pdf?v=905",
+      "RESTAPIS": "samples/restapis-sample.pdf?v=905",
+      "BOOTSTRAP": "samples/bootstrap-sample.pdf?v=905",
+      "PSCHEAT": "samples/pscheat-sample.pdf?v=905",
+      "CANVACHEAT": "samples/canvacheat-sample.pdf?v=905",
+      "PHOTOPEA30_HI": "samples/photopea30hi-sample.pdf?v=905",
+      "PHOTOPEA30_EN": "samples/photopea30-sample.pdf?v=905",
+      "CAPCUT30_HI": "samples/capcut30hi-sample.pdf?v=905",
+      "CAPCUT30_EN": "samples/capcut30-sample.pdf?v=905",
+      "THUMBDESIGN": "samples/thumbdesign-sample.pdf?v=905",
+      "FREELANCEKIT": "samples/freelancekit-sample.pdf?v=905",
+      "LOGODESIGN": "samples/logodesign-sample.pdf?v=905",
+      "DESIGNBASIC": "samples/designbasics-sample.pdf?v=905",
+      "CANVAPRES": "samples/canvaslides-sample.pdf?v=905",
+      "PHOTOMOB": "samples/photomob-sample.pdf?v=905",
+      "CANVAGRAM": "samples/canvagram-sample.pdf?v=905",
+      "CANVABIZ": "samples/canvabiz-sample.pdf?v=905",
+      "WORDPRESS": "samples/wordpress-sample.pdf?v=905",
+      "BLENDER3D": "samples/blender3d-sample.pdf?v=905",
+      "VECTORART": "samples/vectorart-sample.pdf?v=905",
+      "FIGMAUX": "samples/figmaux-sample.pdf?v=905",
+      "FIGMAFIRSTAPP": "samples/figmafirstapp-sample.pdf?v=905",
+      "FIREBASEAPPS": "samples/firebaseapps-sample.pdf?v=905",
+      "BUILD5APPS": "samples/build5apps-sample.pdf?v=905",
+      "FLUTTERUI": "samples/flutterui-sample.pdf?v=905",
+      "APPWIREFRAMES": "samples/appwireframes-sample.pdf?v=905",
+      "APPUIBASICS": "samples/appuibasics-sample.pdf?v=905",
+      "SDLCNOTES": "samples/sdlcnotes-sample.pdf?v=905",
+      "CNNOTESDIAG": "samples/cnnotesdiag-sample.pdf?v=905",
+      "OSNOTESDIAG": "samples/osnotesdiag-sample.pdf?v=905",
+      "DSACEXAM50": "samples/dsacexam50-sample.pdf?v=905",
+      "JAVAINTERVIEW100": "samples/javainterview100-sample.pdf?v=905",
+      "FRESHERHR": "samples/fresherhr-sample.pdf?v=905",
+      "PYINTERVIEW100": "samples/pyinterview100-sample.pdf?v=905",
+      "NIELITOLEVEL": "samples/nielito-sample.pdf?v=905",
+      "TALLYCHEATSHEET": "samples/tallycheat-sample.pdf?v=905",
+      "EMAILOFFICE": "samples/emailoffice-sample.pdf?v=905",
+      "NOTIONSTUDENT": "samples/notionstudent-sample.pdf?v=905",
+      "PCBUILD": "samples/pcbuild-sample.pdf?v=905",
+      "WINTIPS": "samples/wintips-sample.pdf?v=905",
+      "TYPING30": "samples/typing30-sample.pdf?v=905",
+      "GSHEETSDOCS": "samples/gsheetsdocs-sample.pdf?v=905",
+      "POWERPOINT": "samples/powerpoint-sample.pdf?v=905",
+      "MSWORD": "samples/msword-sample.pdf?v=905",
+      "EXCELADV": "samples/exceladv-sample.pdf?v=905",
+      "EXCELSHORT": "samples/excelshort-sample.pdf?v=905",
+      "EXCELFORMULAS": "samples/excelformulas-sample.pdf?v=905",
+      "COMPBASICS": "samples/compbasics-sample.pdf?v=905",
+      "TALLY30_EN": "samples/tally30-sample.pdf?v=905",
+      "CCC30_EN": "samples/ccc30-sample.pdf?v=905",
+      "COPYRIGHT": "samples/copyright-sample.pdf?v=905",
+      "CONTENTCAL": "samples/contentcal-sample.pdf?v=905",
+      "PODCAST": "samples/podcast-sample.pdf?v=905",
+      "ALIGHTMOTION": "samples/alightmotion-sample.pdf?v=905",
+      "YTSEO": "samples/ytseo-sample.pdf?v=905",
+      "PHONEVIDEO": "samples/phonevideo-sample.pdf?v=905",
+      "VIRALHOOKS": "samples/viralhooks-sample.pdf?v=905",
+      "REELSGROWTH": "samples/reelsgrowth-sample.pdf?v=905",
+      "YTCHANNEL": "samples/ytchannel-sample.pdf?v=905",
+      "PREMIERE": "samples/premiere-sample.pdf?v=905",
+      "DAVINCI": "samples/davinci-sample.pdf?v=905",
+      "VNEDITOR": "samples/vneditor-sample.pdf?v=905",
+      "CAPCUTSHEET": "samples/capcutsheet-sample.pdf?v=905",
+      "DESIGN10": "samples/design10-sample.pdf?v=905",
+      "DESIGN09": "samples/design09-sample.pdf?v=905",
+      "DESIGN08": "samples/design08-sample.pdf?v=905",
+      "DESIGN07": "samples/design07-sample.pdf?v=905",
+      "DESIGN06": "samples/design06-sample.pdf?v=905",
+      "DESIGN05": "samples/design05-sample.pdf?v=905",
+      "DESIGN04": "samples/design04-sample.pdf?v=905",
+      "DESIGN03": "samples/design03-sample.pdf?v=905",
+      "DESIGN02": "samples/design02-sample.pdf?v=905",
+      "DESIGN01": "samples/design01-sample.pdf?v=905",
+      "CUET10": "samples/cuet10-sample.pdf?v=905",
+      "CUET09": "samples/cuet09-sample.pdf?v=905",
+      "CUET08": "samples/cuet08-sample.pdf?v=905",
+      "CUET07": "samples/cuet07-sample.pdf?v=905",
+      "CUET06": "samples/cuet06-sample.pdf?v=905",
+      "CUET05": "samples/cuet05-sample.pdf?v=905",
+      "CUET04": "samples/cuet04-sample.pdf?v=905",
+      "CUET03": "samples/cuet03-sample.pdf?v=905",
+      "CUET02": "samples/cuet02-sample.pdf?v=905",
+      "CUET01": "samples/cuet01-sample.pdf?v=905",
+      "MOTIVATIONAL_HI": "samples/motivational-hi-sample.pdf?v=905",
+      "MOTIVATIONAL_EN": "samples/motivational-en-sample.pdf?v=905",
+      "RESKIT_HI": "samples/reskit-hi-sample.pdf?v=905",
+      "RESKIT_EN": "samples/reskit-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_PSN_HI": "samples/si0009-hi-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_PSN_EN": "samples/si0009-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_MFD_HI": "samples/si0008-hi-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_MFD_EN": "samples/si0008-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_TCT_HI": "samples/si0007-hi-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_TCT_EN": "samples/si0007-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_SHB_HI": "samples/si0006-hi-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_SHB_EN": "samples/si0006-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_TTM_HI": "samples/si0005-hi-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_TTM_EN": "samples/si0005-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_FALLING_HI": "samples/si0004-hi-sample.pdf?v=905",
+      "GITWITHBOLT": "samples/c0007-sample.pdf?v=905",
+      "FLUTTERWITHBOLT": "samples/c0006-sample.pdf?v=905",
+      "DARTWITHBOLT": "samples/c0005-sample.pdf?v=905",
+      "CSSWB": "samples/c0004-sample.pdf?v=905",
+      "CPPBOLT": "samples/c0003-sample.pdf?v=905",
+      "C-PROGRAMMING_WITH_BOLT": "samples/c0002-sample.pdf?v=905",
       /* v699: 0026 Python 30-Day Plan rebuilt (108 pages), sample hosted on the site */
       "PYTHON00123": "samples/0026-sample.pdf?v=734",
-      "C_PROGRAMMING-30-DAY-PLAN": "samples/cprogramming30-sample.pdf?v=904",
+      "C_PROGRAMMING-30-DAY-PLAN": "samples/cprogramming30-sample.pdf?v=905",
       "CPPPROGRAMMING": "samples/0028-sample.pdf?v=734",
       "CSS30": "samples/0029-sample.pdf?v=734",
       "DART30": "samples/0030-sample.pdf?v=734",
@@ -9239,32 +9242,32 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       "TS30": "samples/0051-sample.pdf?v=734",
       "PHP30": "samples/0052-sample.pdf?v=734",
       "CSHARP30": "samples/0053-sample.pdf?v=734",
-      "RUST30": "samples/0054-sample.pdf?v=904",
-      "RSTATS": "samples/0055-sample.pdf?v=904",
-      "INTERVIEWQA": "samples/0056-sample.pdf?v=904",
-      "PYCHEAT": "samples/0057-sample.pdf?v=904",
-      "JSCHEAT": "samples/0058-sample.pdf?v=904",
-      "JAVACHEAT": "samples/0059-sample.pdf?v=904",
-      "CCHEAT": "samples/0060-sample.pdf?v=904",
-      "CPPCHEAT": "samples/0061-sample.pdf?v=904",
-      "SQLCHEAT": "samples/0062-sample.pdf?v=904",
-      "HTMLCHEAT": "samples/0063-sample.pdf?v=904",
-      "CSSCHEAT": "samples/0064-sample.pdf?v=904",
-      "GITCHEAT": "samples/0065-sample.pdf?v=904",
-      "GITHUBCHEAT": "samples/0066-sample.pdf?v=904",
-      "DARTCHEAT": "samples/0067-sample.pdf?v=904",
-      "FLUTCHEAT": "samples/0068-sample.pdf?v=904",
-      "KOTLINCHEAT": "samples/0069-sample.pdf?v=904",
-      "PYMINI10": "samples/0070-sample.pdf?v=904",
-      "CPROG100": "samples/0071-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_NTT_EN": "samples/si0001-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_NTT_HI": "samples/si0001-hi-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_FOCUS_EN": "samples/si0002-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_PEOPLE_SAY_EN": "samples/si0003-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_FOCUS_HI": "samples/si0002-hi-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_PEOPLE_SAY_HI": "samples/si0003-hi-sample.pdf?v=904",
-      "SELF_IMPROVEMENT_FALLING_EN": "samples/si0004-sample.pdf?v=904",
-      "PYTHON_WITH_BOLT": "samples/c0001-sample.pdf?v=904",
+      "RUST30": "samples/0054-sample.pdf?v=905",
+      "RSTATS": "samples/0055-sample.pdf?v=905",
+      "INTERVIEWQA": "samples/0056-sample.pdf?v=905",
+      "PYCHEAT": "samples/0057-sample.pdf?v=905",
+      "JSCHEAT": "samples/0058-sample.pdf?v=905",
+      "JAVACHEAT": "samples/0059-sample.pdf?v=905",
+      "CCHEAT": "samples/0060-sample.pdf?v=905",
+      "CPPCHEAT": "samples/0061-sample.pdf?v=905",
+      "SQLCHEAT": "samples/0062-sample.pdf?v=905",
+      "HTMLCHEAT": "samples/0063-sample.pdf?v=905",
+      "CSSCHEAT": "samples/0064-sample.pdf?v=905",
+      "GITCHEAT": "samples/0065-sample.pdf?v=905",
+      "GITHUBCHEAT": "samples/0066-sample.pdf?v=905",
+      "DARTCHEAT": "samples/0067-sample.pdf?v=905",
+      "FLUTCHEAT": "samples/0068-sample.pdf?v=905",
+      "KOTLINCHEAT": "samples/0069-sample.pdf?v=905",
+      "PYMINI10": "samples/0070-sample.pdf?v=905",
+      "CPROG100": "samples/0071-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_NTT_EN": "samples/si0001-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_NTT_HI": "samples/si0001-hi-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_FOCUS_EN": "samples/si0002-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_PEOPLE_SAY_EN": "samples/si0003-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_FOCUS_HI": "samples/si0002-hi-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_PEOPLE_SAY_HI": "samples/si0003-hi-sample.pdf?v=905",
+      "SELF_IMPROVEMENT_FALLING_EN": "samples/si0004-sample.pdf?v=905",
+      "PYTHON_WITH_BOLT": "samples/c0001-sample.pdf?v=905",
     };
     window.CE_SAMPLE_OVERRIDES = CE_SAMPLE_OVERRIDES;
     /* v692 (Akki): 0001 Python with Bolt is the first live book, so its id leaves the list.
@@ -12271,24 +12274,61 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
   window.addEventListener("hashchange", function(){ reset(); setTimeout(evaluate,800); });
 })();</script>
-<script id="ce-keyboard-overlay-v903">
-/* v903 (Akki): the keyboard overlays the page (see the viewport meta), so the layout keeps its full height
-   and the taskbar stays at the bottom of the page, under the keyboard. This only scrolls the page when the
-   focused search field would end up behind the keyboard. It never touches the taskbar. */
+<script id="ce-keyboard-under-nav-v905">
+/* v905 (Akki): keyboard fallback that does not depend on browser support for the viewport meta.
+   - baseline = page height measured while nothing is being typed in (keyboard closed)
+   - while an input is focused, keyboard height = baseline - visible height (clamped at 0)
+   - the taskbar is pushed down by exactly that amount, so it keeps its closed-keyboard position and
+     ends up behind the keyboard instead of floating above it. Its width, side position and display
+     are never touched, and it is never hidden.
+   - the focused field is scrolled into the part of the page the keyboard leaves visible.
+   - on blur / keyboard close everything resets with no jump. */
 (function(){
-  var vv=window.visualViewport;
-  var input=document.getElementById("searchInput");
-  if(!input||!vv) return;
-  function keepFieldVisible(){
-    if(document.activeElement!==input) return;
-    var r=input.getBoundingClientRect();
-    var top=vv.offsetTop||0, bottom=top+vv.height, gap=14;
-    if(r.bottom>bottom-gap){ window.scrollBy(0, Math.min(Math.ceil(r.bottom-(bottom-gap)), 260)); }
-    else if(r.top<top+gap){ window.scrollBy(0, Math.max(Math.floor(r.top-(top+gap)), -260)); }
+  var vv=window.visualViewport, nav=null, base=0, cur=-1;
+  function navEl(){ if(!nav||!nav.isConnected) nav=document.querySelector('.ce-bottom-nav'); return nav; }
+  function isEditing(){
+    var a=document.activeElement; if(!a) return false;
+    var t=(a.tagName||'').toLowerCase();
+    return t==='input'||t==='textarea'||t==='select'||a.isContentEditable===true;
   }
-  vv.addEventListener("resize", keepFieldVisible);
-  vv.addEventListener("scroll", keepFieldVisible);
-  input.addEventListener("focus", function(){ setTimeout(keepFieldVisible, 300); });
+  function setPush(px){
+    var n=navEl(); if(!n) return;
+    if(px===cur) return;
+    cur=px;
+    if(px>0) n.style.setProperty('--ce-kb-push', px+'px');
+    else n.style.removeProperty('--ce-kb-push');
+  }
+  function keyboardHeight(){
+    var layout=window.innerHeight||base;
+    var visible=Math.round(vv.height||layout);
+    var k=base-Math.min(layout, visible);
+    return k>60?k:0;
+  }
+  function keepFieldVisible(){
+    var a=document.activeElement;
+    if(!isEditing()||!a||!a.getBoundingClientRect) return;
+    var r=a.getBoundingClientRect();
+    var top=vv.offsetTop||0, bottom=top+(vv.height||0), gap=16;
+    if(r.bottom>bottom-gap){ window.scrollBy(0, Math.ceil(r.bottom-(bottom-gap))); }
+    else if(r.top<top+gap){ window.scrollBy(0, Math.floor(r.top-(top+gap))); }
+  }
+  function sync(){
+    if(isEditing()) setPush(keyboardHeight());
+    else setPush(0);
+  }
+  function onViewport(){ sync(); if(isEditing()) keepFieldVisible(); }
+  base=window.innerHeight||0;
+  if(vv){ vv.addEventListener('resize', onViewport); vv.addEventListener('scroll', onViewport); }
+  window.addEventListener('resize', function(){
+    if(!isEditing()) base=window.innerHeight||base;
+    sync();
+  });
+  document.addEventListener('focusin', function(){ setTimeout(sync, 0); });
+  document.addEventListener('focusout', function(){ setTimeout(sync, 0); });
+  window.addEventListener('orientationchange', function(){
+    setTimeout(function(){ setPush(0); base=window.innerHeight||base; }, 300);
+  });
+  setTimeout(sync, 400);
 })();
 </script>
 </body>
