@@ -174,11 +174,12 @@ function initSlider(divs){
     try{ if(window.CEEdit) CEEdit.init({root:m,key:"p:"+id}); }catch(e){}
     return pdf.getPage(1).then(function(p1){
       var vp1=p1.getViewport({scale:1}), ratio=vp1.width+"/"+vp1.height, divs=[], busy={};
-      var dpr=Math.min(window.devicePixelRatio||1,2);
+      var dprCap=3;
       function render(n,d){
         if(busy[n]||d.__r) return; busy[n]=1;
         pdf.getPage(n).then(function(page){
           var v1=page.getViewport({scale:1}), w=d.clientWidth||m.clientWidth||window.innerWidth;
+          var dpr=Math.min(window.devicePixelRatio||1,dprCap);
           var vp=page.getViewport({scale:(w/v1.width)*dpr});
           var c=document.createElement("canvas"); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
           d.style.aspectRatio=v1.width+"/"+v1.height;
@@ -199,6 +200,21 @@ function initSlider(divs){
         m.appendChild(d); divs.push(d); io.observe(d);
       }
       try{ initSlider(divs); }catch(e){}
+      /* first page sharp first, then its neighbours */
+      try{ render(1, divs[0]); if(divs[1]) setTimeout(function(){ render(2, divs[1]); },0); if(divs[2]) setTimeout(function(){ render(3, divs[2]); },120); }catch(e){}
+      /* re-render at the new scale after a resize, rotation or pinch-zoom instead of stretching the old canvas */
+      var rt=0;
+      function reflow(){
+        for(var k=0;k<divs.length;k++){
+          var d=divs[k]; if(!d||!d.__r) continue;
+          var need=Math.floor((d.clientWidth||m.clientWidth||window.innerWidth)*Math.min(window.devicePixelRatio||1,dprCap));
+          if(Math.abs(d.__r.width-need)>2){ drop(d); if(!d.__gone) render(+d.dataset.n,d); }
+        }
+      }
+      function onResize(){ clearTimeout(rt); rt=setTimeout(reflow,180); }
+      window.addEventListener("resize",onResize);
+      window.addEventListener("orientationchange",onResize);
+      if(window.visualViewport){ window.visualViewport.addEventListener("resize",onResize); window.visualViewport.addEventListener("scroll",function(){ clearTimeout(rt); rt=setTimeout(reflow,220); }); }
     });
   }).catch(function(){
     /* the real failure path: pdf.js could not load the file */
