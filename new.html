@@ -78,7 +78,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="google-site-verification" content="743FaD-BtFGXkc-E1JywPEG13s2vuS8ukwuX1tRU0Rk" />
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-<meta name="ce-build" content="1022">
+<meta name="ce-build" content="1023">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -6058,12 +6058,12 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const __n = encodeURIComponent(String(book?.title || "").slice(0, 120));
       for (const __k of __keys) {
         if (Object.prototype.hasOwnProperty.call(__ov, __k)) {
-          return "reader.html?v=1022&src=" + encodeURIComponent(String(__ov[__k]).replace(/^\//, "")) + "&n=" + __n;
+          return "reader.html?v=1023&src=" + encodeURIComponent(String(__ov[__k]).replace(/^\//, "")) + "&n=" + __n;
         }
       }
       const raw = safeHrefOrBlank(book?.sampleLink || book?.previewLink);
       const dm = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
-      if (dm) return "reader.html?v=1022&id=" + dm[1] + "&n=" + __n;
+      if (dm) return "reader.html?v=1023&id=" + dm[1] + "&n=" + __n;
       return raw;
     }
 
@@ -6775,7 +6775,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       if (approved && approvedItems.length) {
         if (approvedItems.length === 1) {
           const lib = document.createElement("button"); lib.type = "button"; lib.textContent = "Library"; lib.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950"; lib.addEventListener("click", openMyLibrary); notificationBox.append(lib);
-          const dn = document.createElement("a"); dn.href = window.ceDownloadUrl(safeHrefOrBlank(approvedItems[0].delivery_url)); dn.target = "_blank"; dn.rel = "noopener noreferrer"; dn.textContent = "Download"; dn.className = "mt-2 mr-2 inline-block rounded-lg border border-amber-400 px-3 py-2 text-xs font-bold"; notificationBox.append(dn);
+          const dn = document.createElement("a"); dn.href = window.ceDownloadUrl(safeHrefOrBlank(approvedItems[0].delivery_url)); dn.textContent = "Download"; dn.className = "mt-2 mr-2 inline-block rounded-lg border border-amber-400 px-3 py-2 text-xs font-bold"; notificationBox.append(dn);
         } else {
           const open = document.createElement("button"); open.textContent = "Library"; open.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950"; open.addEventListener("click", openMyLibrary); notificationBox.append(open);
         }
@@ -6786,7 +6786,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       if (approved) {
         box.className = "mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-800";
         box.append(document.createTextNode("Payment approved. Your ebook is ready."));
-        approvedItems.forEach(item => { const link = document.createElement("a"); link.href = window.ceReaderUrl(safeHrefOrBlank(item.delivery_url), item.book_title); link.textContent = `Open ${item.book_title}`; link.className = "mt-3 block rounded-xl bg-amber-400 px-4 py-3 text-center font-extrabold text-slate-950"; box.append(link); const dl = document.createElement("a"); dl.href = window.ceDownloadUrl(safeHrefOrBlank(item.delivery_url)); dl.target = "_blank"; dl.rel = "noopener noreferrer"; dl.textContent = `Download ${item.book_title}`; dl.className = "mt-2 block rounded-xl border border-amber-400 px-4 py-3 text-center font-extrabold"; box.append(dl); });
+        approvedItems.forEach(item => { const link = document.createElement("a"); link.href = window.ceReaderUrl(safeHrefOrBlank(item.delivery_url), item.book_title); link.textContent = `Open ${item.book_title}`; link.className = "mt-3 block rounded-xl bg-amber-400 px-4 py-3 text-center font-extrabold text-slate-950"; box.append(link); const dl = document.createElement("a"); dl.href = window.ceDownloadUrl(safeHrefOrBlank(item.delivery_url)); dl.setAttribute("data-ce-title", item.book_title); dl.textContent = `Download ${item.book_title}`; dl.className = "mt-2 block rounded-xl border border-amber-400 px-4 py-3 text-center font-extrabold"; box.append(dl); });
         if (!approvedItems.length) { const pendingLink = document.createElement("p"); pendingLink.className = "mt-2 font-medium"; pendingLink.textContent = "Your payment is approved, but delivery is not available yet. Please contact support."; box.append(pendingLink); }
       } else if (declined) {
         box.className = "mt-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800";
@@ -7238,7 +7238,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         const st = statusOf(item);
         const openable = item.payment_status === "Paid" && ["Approved", "Paid", "Delivered"].includes(item.order_status) && delivery.startsWith("https://");
         const action = openable
-          ? `<a href="${escapeHtml(window.ceReaderUrl(delivery, item.book_title))}" class="ce-dl">Open</a><a href="${escapeHtml(window.ceDownloadUrl(delivery))}" target="_blank" rel="noopener noreferrer" class="ce-dl ce-dn">Download</a>`
+          ? `<a href="${escapeHtml(window.ceReaderUrl(delivery, item.book_title))}" class="ce-dl">Open</a><a href="${escapeHtml(window.ceDownloadUrl(delivery))}" download="${escapeHtml(item.book_title)}.pdf" data-ce-title="${escapeHtml(item.book_title)}" class="ce-dl ce-dn">Download</a>`
           : trackLink(item);
         const statusPill = st.step === 3 ? "" : `<span class="rounded-full px-2 py-1 text-[10px] font-black" style="${st.cls}">${st.label}</span>`;
         return `<article class="ce-lc">${cover ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy">` : '<div class="ph"></div>'}<h3>${escapeHtml(item.book_title)}</h3><small>Order ${escapeHtml(item.__pid)} · ${new Date(item.created_at).toLocaleDateString()}</small><div class="ce-lb">${action}</div><div class="mt-1 flex flex-wrap items-center gap-1.5">${stepPills(st.step)}${statusPill}</div></article>`;
@@ -10480,11 +10480,52 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
 </script>
 
 <script id="ce-reader-helper">
-/* Reader links: Open = in-site reader (reader.html), Download = Drive download link */
+/* Reader links: Open = in-site reader (reader.html), Download = straight file download from Drive */
 (function(){
   function did(u){ u=String(u||''); var m=/drive\.google\.com\/file\/d\/([^\/?#]+)/.exec(u)||/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([^&#]+)/.exec(u); return m?m[1]:''; }
   window.ceReaderUrl=function(u,title){ var d=did(u); return d?('reader.html?id='+encodeURIComponent(d)+'&n='+encodeURIComponent(String(title||'').slice(0,120))):String(u||''); };
-  window.ceDownloadUrl=function(u){ var d=did(u); return d?('https://drive.google.com/uc?export=download&id='+encodeURIComponent(d)):String(u||''); };
+  /* v1023 (Akki): Download saves the PDF into the buyer's storage, it must never open a Drive page.
+     The usercontent endpoint answers signed out and confirm=t skips Drive's virus-scan interstitial. */
+  window.ceDownloadUrl=function(u){ var d=did(u); return d?('https://drive.usercontent.google.com/download?id='+encodeURIComponent(d)+'&export=download&confirm=t'):String(u||''); };
+  window.ceDriveViewUrl=function(u){ var d=did(u); return d?('https://drive.google.com/file/d/'+encodeURIComponent(d)+'/view'):String(u||''); };
+  function toast(msg,viewUrl){
+    var t=document.getElementById('ceDlToast');
+    if(!t){ t=document.createElement('div'); t.id='ceDlToast'; t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:14px;background:#0e7c8a;color:#fff;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center;display:none'; document.body.appendChild(t); }
+    t.textContent=msg;
+    if(viewUrl){ var a=document.createElement('a'); a.href=viewUrl; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=' Open in Drive'; a.style.cssText='color:#fff;text-decoration:underline'; t.appendChild(a); }
+    t.style.display='block'; clearTimeout(t.__t); t.__t=setTimeout(function(){ t.style.display='none'; }, viewUrl?20000:5000);
+  }
+  window.ceSaveBook=function(url,title){
+    var direct=window.ceDownloadUrl(url), view=window.ceDriveViewUrl(url);
+    var name=(String(title||'book').replace(/[\\/:*?"<>|\r\n]+/g,' ').replace(/\s+/g,' ').trim()||'book');
+    if(!/\.pdf$/i.test(name)) name+='.pdf';
+    if(!direct){ toast('Could not start the download', view); return; }
+    toast('Saving '+name+'…');
+    fetch(direct,{credentials:'omit',cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('http '+r.status);
+      var ct=(r.headers.get('content-type')||'').toLowerCase();
+      if(ct.indexOf('text/html')>-1) throw new Error('drive page');
+      return r.blob();
+    }).then(function(b){
+      if(!b||b.size<1024) throw new Error('empty');
+      var a=document.createElement('a'), u=URL.createObjectURL(b);
+      a.href=u; a.download=name; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(u); },180000);
+      toast('Saved '+name);
+    }).catch(function(){
+      try{ var a2=document.createElement('a'); a2.href=direct; a2.download=name; a2.rel='noopener'; document.body.appendChild(a2); a2.click(); a2.remove(); }catch(e){}
+      toast('If your file did not save,', view);
+    });
+  };
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a.ce-dn'):null;
+    if(!a) return;
+    var href=a.getAttribute('href')||'';
+    if(!/drive\.google\.com|usercontent\.google\.com/.test(href)) return;
+    e.preventDefault();
+    var t=a.getAttribute('data-ce-title')||String(a.textContent||'').replace(/^\s*Download\s*/i,'');
+    window.ceSaveBook(href,t);
+  },true);
 })();
 </script>
 <script id="ce-admin-open">
@@ -11438,7 +11479,7 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
   function jset(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function driveId(u){ var m=/drive\.google\.com\/file\/d\/([^\/?#]+)/.exec(u)||/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([^&#]+)/.exec(u)||/docs\.google\.com\/(?:document|presentation|spreadsheets)\/d\/([^\/?#]+)/.exec(u); return m?m[1]:''; }
-  function dlUrl(u){ var d=driveId(u); return d?'https://drive.google.com/uc?export=download&id='+encodeURIComponent(d):u; }
+  function dlUrl(u){ var d=driveId(u); return d?'https://drive.usercontent.google.com/download?id='+encodeURIComponent(d)+'&export=download&confirm=t':u; }
   /* v696 (Akki): the heart carries its own colour on the svg AND the path, so no theme, cached
    stylesheet or inherited grey can repaint it. Not saved = red outline, saved = red fill. */
   function heartSvg(on){
@@ -11459,7 +11500,7 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
     var k=keyOf(it),favs=jget(FAV,[]),cover=(typeof coverUrl==='function'?coverUrl(safeHrefOrBlank(it.cover_image)):''),img=cover?'<img src="'+esc(cover)+'" alt="" loading="lazy">':cePh(it.title||it.name||'');
     var d=''; try{ d=new Date(it.created_at).toLocaleDateString(); }catch(e){}
     if(ready(it)){
-      return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<button type="button" class="ce-heart'+(favs.indexOf(k)>-1?' on':'')+'" data-fav="'+esc(k)+'" aria-label="Favourite" aria-pressed="'+(favs.indexOf(k)>-1?'true':'false')+'" style="color:#e11d48">'+heartSvg(favs.indexOf(k)>-1)+'</button><h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><div class="ce-lb"><a class="ce-dl ce-open" href="'+esc(window.ceReaderUrl(it.delivery_url,it.book_title))+'" target="_blank" rel="noopener noreferrer">Open</a><a class="ce-dl ce-dn" href="'+esc(dlUrl(it.delivery_url))+'" target="_blank" rel="noopener noreferrer">Download</a></div></article>';
+      return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<button type="button" class="ce-heart'+(favs.indexOf(k)>-1?' on':'')+'" data-fav="'+esc(k)+'" aria-label="Favourite" aria-pressed="'+(favs.indexOf(k)>-1?'true':'false')+'" style="color:#e11d48">'+heartSvg(favs.indexOf(k)>-1)+'</button><h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><div class="ce-lb"><a class="ce-dl ce-open" href="'+esc(window.ceReaderUrl(it.delivery_url,it.book_title))+'" target="_blank" rel="noopener noreferrer">Open</a><a class="ce-dl ce-dn" href="'+esc(dlUrl(it.delivery_url))+'" download="'+esc(it.book_title)+'.pdf" data-ce-title="'+esc(it.book_title)+'">Download</a></div></article>';
     }
     return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><span class="ce-pill">Waiting for approval</span></article>';
   }
