@@ -78,7 +78,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="google-site-verification" content="743FaD-BtFGXkc-E1JywPEG13s2vuS8ukwuX1tRU0Rk" />
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-<meta name="ce-build" content="1024">
+<meta name="ce-build" content="1025">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -3069,7 +3069,9 @@ html body #ceSearchWishBtn svg{width:19px !important;height:19px !important}}
 <style id="ce-cover-fit">
 /* covers are 2:3 images: show them whole in the fan, the Home strip and the Library */
 #ceSeries .cs-card{aspect-ratio:2/3}
-#ceSeries .cs-card img{object-fit:contain;object-position:50% 50%}
+/* v1025 (Akki): every fan cover fills its slot, no letterbox band. Covers put the title high,
+   so the crop is anchored to the top instead of the centre. */
+#ceSeries .cs-card img{object-fit:cover;object-position:50% 0}
 @media (max-width:639px){#ceSeries .cs-card{width:30% !important}}
 @media (min-width:1024px){#ceSeries .cs-stage{aspect-ratio:3.2/1 !important}}
 .ce-mqb-track img{aspect-ratio:2/3;object-fit:contain}
@@ -6058,12 +6060,12 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const __n = encodeURIComponent(String(book?.title || "").slice(0, 120));
       for (const __k of __keys) {
         if (Object.prototype.hasOwnProperty.call(__ov, __k)) {
-          return "reader.html?v=1024&src=" + encodeURIComponent(String(__ov[__k]).replace(/^\//, "")) + "&n=" + __n;
+          return "reader.html?v=1025&src=" + encodeURIComponent(String(__ov[__k]).replace(/^\//, "")) + "&n=" + __n;
         }
       }
       const raw = safeHrefOrBlank(book?.sampleLink || book?.previewLink);
       const dm = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
-      if (dm) return "reader.html?v=1024&id=" + dm[1] + "&n=" + __n;
+      if (dm) return "reader.html?v=1025&id=" + dm[1] + "&n=" + __n;
       return raw;
     }
 
