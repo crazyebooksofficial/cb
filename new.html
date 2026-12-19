@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-ce-view="home">
+<html lang="en" data-ce-view="home" data-ce-catalogue="empty">
 <head><script>/* v146: mark the sale window before first paint so the Winter Sale strip is present in the very first frame instead of appearing ~100ms later (same window as SALE). */(function(){try{var n=Date.now(),a=Date.parse("2026-12-01T00:00:00+05:30"),b=Date.parse("2027-03-01T00:00:00+05:30");if(n>=a&&n<b)document.documentElement.setAttribute("data-ce-sale","on");}catch(e){}})();</script><script>if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}</script>
 <style id="ceNoReveal">/* v255 (Akki): everything visible instantly, no reveal/fade-in/lazy-appear; tight even Home footer spacing */
 .reveal,.reveal.visible,.ce-sl,.ce-sl.ce-sl-in{opacity:1 !important;transform:none !important;translate:none !important;transition:none !important}
@@ -4406,6 +4406,9 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
 /* the push is a CSS variable so the bar keeps its own transform/position rules */
 .ce-bottom-nav{translate:0 var(--ce-kb-push,0px)}
 </style>
+<style id="ce-catalogue-visibility">
+html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt,#ceSaleStrip,#deepOffer,#bundleSection) { display:none !important; }
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -4544,15 +4547,15 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     function esc(s){ return (typeof escapeHtml==='function') ? escapeHtml(String(s)) : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
     function isHindi(b){ return String(b.editionLang||'').toLowerCase()==='hindi' || /\(hindi\)/i.test(b.title||'') || /-hi-/i.test(b.coverImage||''); }
     var seen={}, picks=[];
-    STORE.books.forEach(function(b){
+    cePublicBooks().forEach(function(b){
       if(!b || b.status==='inactive' || !b.category || seen[b.category]) return;
-      var cand=STORE.books.filter(function(x){ return x.category===b.category && x.status!=='inactive' && !isHindi(x); });
+      var cand=cePublicBooks().filter(function(x){ return x.category===b.category && x.status!=='inactive' && !isHindi(x); });
       if (typeof window.ceSeriesRank==='function') cand=cand.slice().sort(function(x,y){ return window.ceSeriesRank(x)-window.ceSeriesRank(y); });
       var pick=cand[0] || b;
       seen[b.category]=1;
       picks.push({cat:b.category, book:pick});
     });
-    if(!picks.length) return;
+    if(!picks.length) { fan.replaceChildren(); return; }
     if(window.ceSortCats){var order=window.ceSortCats(picks.map(function(p){return p.cat;}));picks=order.map(function(c){return picks.filter(function(p){return p.cat===c;})[0];});}
     var n=picks.length, mid=(n-1)/2;
     var stepX=(window.innerWidth<640)?Math.min(58, 181/Math.max(n-1,1)):Math.min(58, 290/Math.max(n-1,1));
@@ -4844,6 +4847,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
         </div>
       </div>
       <div id="collectionsGrid" class="ce-col-grid mt-6"></div>
+      <p id="ceEmptyCollections" class="mt-6" hidden>No collections available right now.</p>
     </section>
 
     <!-- =========================================================
@@ -5783,6 +5787,11 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       }
     }
 
+    // Snapshot of the old catalogue. Only public listing and new sales are affected.
+    // New records are assigned new IDs; admin and the order library retain every record.
+    const ceArchivedPublicIds = new Set(["1791228059852","1791287349925","1791291487862","1791292234714","1791292481262","1791292872825","1791293345028","1791304841256","1791306643823","1791307027785","1791307350954","1791307654138","1791307990368","1791390313426","1791390524185","1791390755809","1791391038498","1791391235643","1791391517991","1791391808822","1791393078698","1791393291788","1791393522487","1791394074072","1791394361475","1793722220241","1793722233697","1793724003164","1793724007840","1793979084138","1793979087446","1793979090752","1793979094058","1793979097364","1793979100669","1794201566132","1794201568340","1794201570547","1794201572754","1794201574960","1794201577166","1794201579372","1794201581579","1794201583785","1794201585993","1796120525452","1796120535471","1796120538210","1796120540942","1796120543628","1796120546329","1796120549034","1796120551734","1796120554479","1796120557185","1796120559877","1796120562611","1796120565391","1796120568081","1796120570808","1796120573517","1796120576216","1796120578956","1796120581684","1796120584375","1796126543361","1796126576792","1796135075963","1796135086776","1796135473927","1796135484725","1796136301162","1796136457651","1796136937239","1796136948042","1796137287335","1796137298120","1796138295798","1796138655845","1796139327397","1796139338211","1796141207818","1796141218755","1796141949748","1796141960556","1796142665120","1796142675926","1796142903583","1796142914401","1796143667802","1796143678590","1796144172380","1796144183194","1796145076708","1796154830451","1796154841260","1796159367087","1796159377907","1796188289272","1796188300050","1796192339018","1796215004549","1796215030486","1796215032202","1796215033931","1796215035639","1796215037317","1796215090278","1796215091975","1796215093672","1796215095374","1796215097088","1796215098787","1796215103225","1796215104918","1796215106619","1796215108330","1796215110044","1796215111670","1796215116198","1796215117937","1796215119641","1796215121322","1796215123049","1796215124798","1796215130165","1796215131888","1796215133593","1796215135305","1796215391645","1796215393343","1796215395050","1796215396751","1796215398500","1796215400216","1796215401910","1796215406315","1796215408029","1796215409734","1796215411314","1796215413001","1796215414677","1796215688983","1796215691858","1796215694752","1796215697538","1796215700393","1796215703282","1796215706111","1796215711493","1796215714340","1796215717085","1796215719938","1796215722820","1796215725652","1796215728464","1796215731289","1796215735970","1796215738830","1796215741671","1796215744513","1796215747374","1796215750213","1796215753018","1796215755837","1796215761711","1796215764525","1796215767357","1796215770157","1796215773017","1796215775841","1796215778659","1796215781463","1796219592001","1796219601189","1796219608316","1796219611020","1796219613713","1796219616409","1796219619115","1796219621806","1796219624510","1796219627206","1796219629946","1796219632651","1796219635346","1796219638057","1796219640754","1796219643462","1796219646157","1796219648871","1796219651577","1796219654277","1796219656962","1796219659675","1796219666818","1796219669530","1796219672228","1796219674947","1796219677663","1796219680354","1796219683043","1796219685752","1796219688452","1796219691180","1796219693895","1796219696589","1796219699281","1796219702019","1796219704720","1796219707425","1796219710145","1796219712868","1796219715631","1796219718440","1796219721137","1796219723842","1796219726549","1796219729254","1796219736148","1796219738852","1796219741548","1796219744264","1796219746999","1796219749709","1796219752415","1796219755127","1796219757833","1796219760550","1796219763254","1796219765949","1796219768636","1796219771320","1796219774008","1796219776704","1796219779405","1796219782107","1796219784801","1796219787542","1796219790244","1796219792966","1796221756400","1796221759139","1796221765201","1796221767904","1796221770663","1796221773581","1796221776279","1796221778975","1796221781674","1796221784381","1796221787091","1796221789793","1796221792478","1796221795225","1796221797932","1796221800620","1796221803324","1796221806086","1796221808901","1796221811606","1796221814399","1796221817237","1796221819948","1796310000001","1796310000002","1796310000003","1796310000004","1796310000005","1796310000006","1796310000007","1796310000008","1796310000009","1796310000010","1796310000011","1796310000012","1796310000013","1791223333053","1796811573843","1796811573844","1796811573845","1796811573846","1796811573850","1796811573851","1796811573852","1796811573853","1796811573854","1796811573855","1796811573856","1796811573857","1796811573858","1796811573859","1796811573860","1796842732193","1796843291621","1796843398922","1796843422215","1796843443660","1796843464746"]);
+    function ceIsArchived(book) { return !!book && ceArchivedPublicIds.has(String(book.id)); }
+    function cePublicBooks() { return STORE.books.filter(b => b && b.status !== "inactive" && !ceIsArchived(b)); }
     let STORE = loadStore();
     try { const __bootCache = JSON.parse(localStorage.getItem("ce-store-cache-v2") || "null"); if (!STORE.books.length && __bootCache && (Date.now() - (__bootCache.t||0)) < 21600000 && Array.isArray(__bootCache.books) && __bootCache.books.length) STORE = mergeStore({ books: __bootCache.books }); } catch (e) {}
     STORE.reviews = [];
@@ -6086,7 +6095,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     }
 
     const categories = () => {
-      const unique = [...new Set(STORE.books.filter(book => book.status !== "inactive").map(book => book.category).filter(Boolean))];
+      const unique = [...new Set(cePublicBooks().map(book => book.category).filter(Boolean))];
       return ["All", ...unique];
     };
 
@@ -6121,7 +6130,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       if (!catalogueReady) return;
       const sceneCard = document.querySelector("#heroScene .hero-scene-card");
       if (sceneCard) { sceneCard.classList.remove("ce-loading"); sceneCard.removeAttribute("aria-busy"); }
-      const book = STORE.books.find(item => Number(item.id) === Number(STORE.featuredBookId)) || STORE.books[0];
+      const book = cePublicBooks().find(item => Number(item.id) === Number(STORE.featuredBookId)) || cePublicBooks()[0];
       const title = document.getElementById("heroShowcaseTitle");
       const category = document.getElementById("heroShowcaseCategory");
       const summary = document.getElementById("heroShowcaseSummary");
@@ -6218,7 +6227,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
                       ? "border-slate-950 bg-slate-950 text-white"
                       : "border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:bg-slate-50"
                   }">
-            ${escapeHtml(category)}<span class="ce-cnt">${category === "All" ? STORE.books.filter(b => b.status !== "inactive").length : STORE.books.filter(b => b.status !== "inactive" && b.category === category).length}</span>
+            ${escapeHtml(category)}<span class="ce-cnt">${category === "All" ? cePublicBooks().length : cePublicBooks().filter(b => b.category === category).length}</span>
           </button>
         `;
       }).join("");
@@ -6298,7 +6307,10 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       try {
         const n = STORE.books.filter(b => b.status !== "inactive" && !isHiddenEdition(b)).length;
         const el = document.getElementById("ceEbookCount");
-        if (el && n > 0) { el.setAttribute("data-ce-count", String(n)); el.textContent = String(n); }
+        document.documentElement.dataset.ceCatalogue = n ? "available" : "empty";
+        if (el) { el.setAttribute("data-ce-count", String(n)); el.textContent = String(n); }
+        const collectionEmpty = document.getElementById("ceEmptyCollections");
+        if (collectionEmpty) collectionEmpty.hidden = n !== 0;
       } catch (e) {}
     }
     const ceRandomRank = (function () {
@@ -6336,7 +6348,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       empty.classList.toggle('hidden', filtered.length !== 0);
       if (!filtered.length) {
         grid.replaceChildren();
-        const topics = [...new Set(STORE.books.filter(book => book.status !== 'inactive').flatMap(book => [book.category, ...(Array.isArray(book.subjects) ? book.subjects : [])]).filter(Boolean))].slice(0, 8);
+        const topics = [...new Set(cePublicBooks().flatMap(book => [book.category, ...(Array.isArray(book.subjects) ? book.subjects : [])]).filter(Boolean))].slice(0, 8);
         document.getElementById('emptyBookSuggestions').innerHTML = topics.map(topic => `<button type="button" class="rounded-full border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm" data-topic-suggestion="${escapeHtml(topic)}">${escapeHtml(topic)} <span aria-hidden="true">↗</span></button>`).join('');
         document.querySelectorAll('[data-topic-suggestion]').forEach(button => button.addEventListener('click', () => {
           const topic = button.dataset.topicSuggestion;
@@ -6585,6 +6597,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     }
     async function createPurchase(event) {
       event.preventDefault();
+      if (ceIsArchived(selectedBook) || (Array.isArray(reviewKeys) && reviewKeys.some(k => ceArchivedPublicIds.has(String(k))))) return;
       if (checkoutStep === 1) { goCheckoutReview(); return; }
       const errorBox = document.getElementById("purchaseFormError");
       errorBox.classList.add("hidden");
@@ -7253,7 +7266,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     function loadCart() { try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch { return []; } }
     function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cartItems)); } catch {} renderCart(); }
     function renderCart() {
-      const items = cartItems.map(id => STORE.books.find(book => String(book.id) === String(id))).filter(Boolean);
+      const items = cartItems.map(id => cePublicBooks().find(book => String(book.id) === String(id))).filter(Boolean);
       const oldCount = Number(document.getElementById("cartCount").textContent || 0);
       document.getElementById("cartCount").textContent = String(items.length);
       const ceSearchCartCount = document.getElementById("ceSearchCartCount");
@@ -7326,11 +7339,11 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     const editionPick = {};
     function editionSiblings(book) {
       if (!book || !book.editionGroup || !book.editionLang) return [];
-      const list = STORE.books.filter(b => b.status !== "inactive" && !b.free && Number(b.price) > 0 && b.editionGroup === book.editionGroup && b.editionLang);
+      const list = STORE.books.filter(b => b.status !== "inactive" && !ceIsArchived(b) && !b.free && Number(b.price) > 0 && b.editionGroup === book.editionGroup && b.editionLang);
       return list.length >= 2 ? list : [];
     }
     function editionPrimary(book) { const sibs = editionSiblings(book); return sibs.length ? sibs[0] : book; }
-    function isHiddenEdition(book) { const sibs = editionSiblings(book); return sibs.length > 0 && String(sibs[0].id) !== String(book.id); }
+    function isHiddenEdition(book) { if (ceIsArchived(book)) return true; const sibs = editionSiblings(book); return sibs.length > 0 && String(sibs[0].id) !== String(book.id); }
     function editionSelectedBooks(book) {
       const sibs = editionSiblings(book);
       if (!sibs.length) return book ? [book] : [];
@@ -7523,7 +7536,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     }
     function addToCart(bookId) {
       const book = STORE.books.find(item => String(item.id) === String(bookId));
-      if (!book || book.free || Number(book.price) === 0) return;
+      if (!book || ceIsArchived(book) || book.free || Number(book.price) === 0) return;
       if (book.comingSoon) { showToast("Coming soon"); return; }
       if (isBookInCart(bookId)) { syncCartFeedback(); showToast("Already in your cart"); return; }
       const targets = editionSelectedBooks(book).filter(b => !b.free && Number(b.price) > 0);
@@ -7598,7 +7611,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
       slot.querySelectorAll("[data-reco-add]").forEach(btn => btn.addEventListener("click", () => addToCart(btn.dataset.recoAdd)));
     }
     function openBookDetails(bookId) {
-      const book = STORE.books.find(item => Number(item.id) === Number(bookId)); if (!book) return; detailsBookId = book.id;
+      const book = STORE.books.find(item => Number(item.id) === Number(bookId)); if (!book || ceIsArchived(book)) return; detailsBookId = book.id;
       const cover = coverUrl(safeHrefOrBlank(book.coverImage)); const img = document.getElementById("detailsCover");
       img.src = cover || ""; img.alt = `${book.title} cover`; img.classList.toggle("hidden", !cover);
       const sampleLink = document.getElementById("detailsSample");
@@ -7663,7 +7676,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     function openBuyModal(bookId, cartBookKeys = null) {
 
       selectedBook = STORE.books.find(book => Number(book.id) === Number(bookId));
-      if (!selectedBook) return;
+      if (!selectedBook || ceIsArchived(selectedBook) || (Array.isArray(cartBookKeys) && cartBookKeys.some(k => ceArchivedPublicIds.has(String(k))))) return;
       if (selectedBook.comingSoon && !cartBookKeys) { showToast("Coming soon"); return; }
       rememberOverlay("buy");
       hideOtherOverlays("buy");
@@ -8752,7 +8765,7 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
     document.getElementById("closeCart").addEventListener("click", () => window.ceWinBack());
     document.getElementById("continueShopping").addEventListener("click", () => { scrollToCatalogue(); });
     document.getElementById("cartCheckout").addEventListener("click", () => {
-      const keys = cartItems.map(String).filter(key => STORE.books.some(book => String(book.id) === key && book.status !== "inactive" && !book.free && Number(book.price) > 0 && !book.comingSoon));
+      const keys = cartItems.map(String).filter(key => cePublicBooks().some(book => String(book.id) === key && book.status !== "inactive" && !book.free && Number(book.price) > 0 && !book.comingSoon));
       if (!keys.length) { showToast("Your cart is empty."); return; }
       const first = STORE.books.find(book => String(book.id) === keys[0]); openBuyModal(first.id, keys);
     });
@@ -11328,7 +11341,7 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
     (function fill(){
       try{
         if(typeof STORE==='undefined'||!STORE.books||!STORE.books.length||typeof catalogueReady==='undefined'||!catalogueReady){ if(++tries<40) setTimeout(fill,1000); else tr.style.display='none'; return; }
-        var seen={},list=STORE.books.filter(function(b){ if(b.status==='inactive'||!/best\s*seller/i.test(String(b.tag||''))) return false; var k=b.editionGroup||b.title; if(seen[k]) return false; seen[k]=1; return true; }).slice(0,8);
+        var seen={},list=STORE.books.filter(function(b){ if(b.status==='inactive'||ceIsArchived(b)||!/best\s*seller/i.test(String(b.tag||''))) return false; var k=b.editionGroup||b.title; if(seen[k]) return false; seen[k]=1; return true; }).slice(0,8);
         if(!list.length){ tr.style.display='none'; return; }
         var i=0,txt=function(b){ var p=Number(b.price)>0?' - from \u20B9'+Number(b.price):''; return String(b.editionTitle||b.title)+p; };
         tt.textContent=txt(list[0]); tr.classList.add('on');
@@ -11533,7 +11546,7 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
   function bk(b){return String(b&&b.bookCode||"").toUpperCase()||("ID"+b.id);}
   function read(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
   function write(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){} try{window.dispatchEvent(new Event('ce-wishlist-change'));}catch(e){}}
-  function byKey(k){return STORE.books.find(function(b){return bk(b)===String(k).toUpperCase();});}
+  function byKey(k){return cePublicBooks().find(function(b){return bk(b)===String(k).toUpperCase();});}
   function cur(){return STORE.books.find(function(b){return String(b.id)===String(detailsBookId);});}
   function sync(){
     var b=cur(),btn=document.getElementById("detailsWish"),vw=document.getElementById("detailsWishView");
