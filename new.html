@@ -79,7 +79,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
 <!-- Categories tab removed: categories are picked as pills inside Books. -->
-<meta name="ce-build" content="1094">
+<meta name="ce-build" content="1095">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -7001,7 +7001,14 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const row = windows[String(code || "").toUpperCase()];
       return (row && typeof row === "object") ? row : {};
     }
-    function ceCouponDate(value) { return /^\d{4}-\d{2}-\d{2}$/.test(String(value || "")) ? String(value) : ""; }
+    function ceCouponDate(value) {
+      const raw = String(value || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+      const stamp = Date.parse(raw);
+      if (!isFinite(stamp)) return "";
+      /* Timestamps are stored in UTC; the coupon runs on IST days. */
+      return new Date(stamp + 19800000).toISOString().slice(0, 10);
+    }
     function ceCouponWindowStart(code) { return ceCouponDate(ceCouponWindow(code).start); }
     function resetCouponForm() {
       document.getElementById('couponForm').reset();
@@ -7031,13 +7038,13 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         if (!syncedOk) showAdminToast('Could not update the coupon cards on the site');
       }
       if (!data?.length) { list.innerHTML = '<p class="rounded-xl border border-dashed p-4 text-sm text-slate-500">No coupons yet.</p>'; return; }
-      list.innerHTML = data.map(coupon => `<article class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4"><div class="min-w-0"><strong class="font-black">${escapeHtml(coupon.code)}</strong><span class="ml-2 text-sm font-bold text-amber-700">${Number(coupon.discount_percent)}% off</span><p class="mt-1 text-xs text-slate-500">${coupon.active ? 'Active' : 'Inactive'} · ${ceCouponWindowStart(coupon.code) ? `Starts ${escapeHtml(ceCouponWindowStart(coupon.code))}` : 'Starts now'} · ${coupon.expires_at ? `Ends ${escapeHtml(coupon.expires_at)}` : 'No end date'} · ${Number(coupon.used_count || 0)}${coupon.usage_limit ? ` / ${Number(coupon.usage_limit)}` : ''} used</p></div><div class="flex gap-2"><button type="button" data-coupon-edit="${escapeHtml(coupon.id)}" class="rounded-lg border px-3 py-2 text-xs font-bold">Edit</button><button type="button" data-coupon-toggle="${escapeHtml(coupon.id)}" data-active="${coupon.active}" class="rounded-lg border px-3 py-2 text-xs font-bold">${coupon.active ? 'Deactivate' : 'Activate'}</button><button type="button" data-coupon-delete="${escapeHtml(coupon.id)}" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700">Delete</button></div></article>`).join('');
+      list.innerHTML = data.map(coupon => `<article class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4"><div class="min-w-0"><strong class="font-black">${escapeHtml(coupon.code)}</strong><span class="ml-2 text-sm font-bold text-amber-700">${Number(coupon.discount_percent)}% off</span><p class="mt-1 text-xs text-slate-500">${coupon.active ? 'Active' : 'Inactive'} · ${ceCouponWindowStart(coupon.code) ? `Starts ${escapeHtml(ceCouponWindowStart(coupon.code))}` : 'Starts now'} · ${ceCouponDate(coupon.expires_at) ? `Ends ${escapeHtml(ceCouponDate(coupon.expires_at))}` : 'No end date'} · ${Number(coupon.used_count || 0)}${coupon.usage_limit ? ` / ${Number(coupon.usage_limit)}` : ''} used</p></div><div class="flex gap-2"><button type="button" data-coupon-edit="${escapeHtml(coupon.id)}" class="rounded-lg border px-3 py-2 text-xs font-bold">Edit</button><button type="button" data-coupon-toggle="${escapeHtml(coupon.id)}" data-active="${coupon.active}" class="rounded-lg border px-3 py-2 text-xs font-bold">${coupon.active ? 'Deactivate' : 'Activate'}</button><button type="button" data-coupon-delete="${escapeHtml(coupon.id)}" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700">Delete</button></div></article>`).join('');
       list.querySelectorAll('[data-coupon-edit]').forEach(button => button.addEventListener('click', () => {
         const coupon = data.find(item => String(item.id) === button.dataset.couponEdit); if (!coupon) return;
         document.getElementById('couponId').value = coupon.id;
         document.getElementById('couponCodeInput').value = coupon.code;
         document.getElementById('couponPercentInput').value = coupon.discount_percent;
-        document.getElementById('couponExpiryInput').value = coupon.expires_at || '';
+        document.getElementById('couponExpiryInput').value = ceCouponDate(coupon.expires_at);
         document.getElementById('couponStartInput').value = ceCouponWindowStart(coupon.code);
         document.getElementById('couponLimitInput').value = coupon.usage_limit ?? '';
         document.getElementById('couponActiveInput').checked = coupon.active;
@@ -7068,7 +7075,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       if (startDate && endDate && endDate < startDate) { errorBox.textContent = 'The end date cannot be before the start date.'; errorBox.classList.remove('hidden'); return; }
       if (!Number.isFinite(percent) || percent <= 0 || percent > 100) { errorBox.textContent = 'Enter a discount between 0.01% and 100%.'; errorBox.classList.remove('hidden'); return; }
       const id = document.getElementById('couponId').value;
-      const coupon = { code: document.getElementById('couponCodeInput').value.trim().toUpperCase(), discount_percent: percent, active: document.getElementById('couponActiveInput').checked, expires_at: endDate || null, usage_limit: usageLimit ? Number(usageLimit) : null };
+      const coupon = { code: document.getElementById('couponCodeInput').value.trim().toUpperCase(), discount_percent: percent, active: document.getElementById('couponActiveInput').checked, expires_at: endDate ? endDate + 'T23:59:59+05:30' : null, usage_limit: usageLimit ? Number(usageLimit) : null };
       if (!/^[A-Z0-9_-]{3,32}$/.test(coupon.code) || (usageLimit && (!Number.isInteger(coupon.usage_limit) || coupon.usage_limit < 1))) { errorBox.textContent = 'Check the code and usage limit.'; errorBox.classList.remove('hidden'); return; }
       if (id) coupon.id = id;
       const { error } = await supabase.from('coupons').upsert(coupon, { onConflict: 'id' });
