@@ -79,7 +79,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
 <!-- Categories tab removed: categories are picked as pills inside Books. -->
-<meta name="ce-build" content="1088">
+<meta name="ce-build" content="1089">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -1696,6 +1696,35 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
   .ce-bottom-nav>#openCartBtn.ce-bn-item,.ce-bottom-nav>#openLibraryBtn.ce-bn-item{font-size:9.5px !important;padding:4px 0 !important}
 }
 @media (min-width:1024px){.ce-bottom-nav{left:50% !important;right:auto !important;width:max-content !important;max-width:calc(100vw - 24px) !important;transform:translateX(-50%) translateZ(0) !important}}
+</style>
+
+<style id="ce-v181-askphone">
+/* v181 (Akki): phone keeps the same Ask button as the PC - one long pill in the bottom bar
+   with the bot logo and the word Ask - instead of the floating button above the bar.
+   The chat opens in its own window as before: full screen on the phone, the side panel on the PC. */
+@media (max-width:1023px){
+  html body #cecbFab.cecb-fab{display:none !important}
+  html body .ce-bottom-nav>#ceAskNav.ce-bn-ask{
+    display:inline-flex !important;flex:0 0 auto !important;width:auto !important;min-width:0 !important;max-width:none !important;
+    flex-direction:row !important;align-items:center !important;justify-content:center !important;gap:5px !important;
+    margin:0 0 0 4px !important;padding:4px 11px 4px 4px !important;border:0 !important;border-radius:9999px !important;
+    background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%) !important;color:#06262B !important;
+    box-shadow:0 6px 14px rgba(31,165,179,.35),inset 0 1px 0 rgba(255,255,255,.35) !important;
+  }
+  html body .ce-bottom-nav>#ceAskNav.ce-bn-ask>.ce-bn-ico,
+  html body .ce-bottom-nav>#ceAskNav.ce-bn-ask>.ce-bn-ico>img{
+    display:block !important;width:26px !important;height:26px !important;border-radius:50% !important;object-fit:cover !important;flex:none !important;
+  }
+  html body .ce-bottom-nav>#ceAskNav.ce-bn-ask>span:last-child{
+    display:inline !important;font-size:12px !important;font-weight:800 !important;line-height:1 !important;color:#06262B !important;
+    letter-spacing:0 !important;max-width:none !important;overflow:visible !important;text-overflow:clip !important;white-space:nowrap !important;
+  }
+  html body .ce-bottom-nav>.ce-bn-item:not(#ceAskNav){padding-left:0 !important;padding-right:0 !important}
+}
+@media (max-width:359px){
+  html body .ce-bottom-nav>#ceAskNav.ce-bn-ask{padding-right:8px !important}
+  html body .ce-bottom-nav>#ceAskNav.ce-bn-ask>span:last-child{font-size:11px !important}
+}
 </style>
 
 <!-- v151: all late style blocks moved into head so no rule arrives after first paint -->
