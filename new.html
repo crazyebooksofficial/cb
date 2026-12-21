@@ -79,7 +79,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
 <!-- Categories tab removed: categories are picked as pills inside Books. -->
-<meta name="ce-build" content="1091">
+<meta name="ce-build" content="1092">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -6205,7 +6205,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
 
     function renderFilters() {
       const container = document.getElementById("filterPills");
-      const cats = categories();
+      const cats = categories().filter(category => category === "All" || cePublicBooks().some(book => book.category === category));
       if (!cats.includes(activeCategory)) activeCategory = "All";
 
       container.innerHTML = cats.map(category => {
