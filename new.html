@@ -79,7 +79,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
 <!-- Categories tab removed: categories are picked as pills inside Books. -->
-<meta name="ce-build" content="1092">
+<meta name="ce-build" content="1093">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -5580,6 +5580,27 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
               </div>
             </div>
 
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:col-span-2">
+              <h4 class="font-black">Scheduled offers</h4>
+              <p class="mt-1 text-xs leading-5 text-slate-500">Cards that appear in the Offers carousel only between two dates. Dates are IST and both days are included, so 25 Dec to 25 Dec means the whole of 25 December.</p>
+              <div id="ceSchedList" class="mt-3 grid gap-2"></div>
+              <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                <label class="text-xs font-bold">Small line<input id="ceSchedKicker" maxlength="60" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" placeholder="Christmas, 25 December"></label>
+                <label class="text-xs font-bold">Title<input id="ceSchedTitle" maxlength="90" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" placeholder="Merry Christmas from Crazy E-Book"></label>
+                <label class="text-xs font-bold sm:col-span-2">Text<textarea id="ceSchedText" rows="2" maxlength="240" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" placeholder="Every book is still 20% off today."></textarea></label>
+                <label class="text-xs font-bold">Button label<input id="ceSchedBtnLabel" maxlength="30" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" placeholder="Browse books"></label>
+                <label class="text-xs font-bold">Button link<input id="ceSchedBtnHref" maxlength="120" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" placeholder="#books"></label>
+                <label class="text-xs font-bold">From date<input id="ceSchedFrom" type="date" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"></label>
+                <label class="text-xs font-bold">To date<input id="ceSchedTo" type="date" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"></label>
+                <label class="flex items-center gap-2 text-sm font-bold"><input id="ceSchedActive" type="checkbox" checked> Active</label>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <button id="ceSchedSave" type="button" class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white">Save scheduled offer</button>
+                <button id="ceSchedClear" type="button" class="hidden rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Cancel</button>
+                <span id="ceSchedMsg" class="text-xs font-bold text-emerald-700"></span>
+              </div>
+            </div>
+
             <div class="wm-save-row">
               <button id="saveShowcaseBtn" type="button" class="rounded-xl bg-amber-400 px-5 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Save Website Settings</button>
             </div>
@@ -5667,6 +5688,10 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       featuredBookId: null,
       defaultTheme: "light",
       themeSettings: {},
+      /* Cards that sit in the Offers carousel only between two dates (IST, both days included). */
+      scheduledOffers: [
+        { id: "christmas-2026", kicker: "Christmas \u00b7 25 December", title: "Merry Christmas from Crazy E-Book", text: "Every book is still 20% off today, and every book has a free sample you can read first.", btnLabel: "Browse books", btnHref: "#books", from: "2026-12-25", to: "2026-12-25", active: true }
+      ],
       reviews: [],
       books: [] /* Real books are added by the admin; no demo products are published. */
       /* Previous fictional sample books intentionally removed from the default catalog.
@@ -7095,6 +7120,64 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         } catch (e) { /* no sale UI if the coupon cannot be confirmed */ }
       }, 500);
     })();
+    /* ---- Scheduled offers: extra carousel cards that switch on and off by date ----
+       Each entry runs from 00:00 IST on "from" to 23:59 IST on "to" (both days included).
+       The winter sale card is not part of this list: it has its own sale logic above. */
+    const CE_SCHED_TZ = "+05:30";
+    let editingSchedIndex = -1;
+    function ceSchedEntries() { return Array.isArray(STORE.scheduledOffers) ? STORE.scheduledOffers : []; }
+    function ceSchedStart(entry) { const d = String((entry && entry.from) || "").trim(); return d ? Date.parse(d + "T00:00:00" + CE_SCHED_TZ) : NaN; }
+    function ceSchedEnd(entry) { const d = String((entry && entry.to) || "").trim(); return d ? Date.parse(d + "T23:59:59.999" + CE_SCHED_TZ) : NaN; }
+    function ceSchedState(entry) {
+      if (!entry || entry.active === false) return "off";
+      const start = ceSchedStart(entry), end = ceSchedEnd(entry);
+      if (!isFinite(start) || !isFinite(end)) return "nodate";
+      const now = Date.now();
+      if (now < start) return "scheduled";
+      if (now > end) return "ended";
+      return "live";
+    }
+    function ceSchedStateLabel(state) {
+      return state === "live" ? "Live now" : state === "scheduled" ? "Scheduled" : state === "ended" ? "Ended" : state === "off" ? "Switched off" : "Needs dates";
+    }
+    function ceSchedSlideId(entry) { return "promoSched-" + String((entry && entry.id) || "").replace(/[^A-Za-z0-9_-]/g, ""); }
+    function ceSchedClearSlides() {
+      document.querySelectorAll('[id^="promoSched-"]').forEach(function (el) { el.remove(); });
+      document.querySelectorAll('.promo-dot[data-sched-dot]').forEach(function (el) { el.remove(); });
+    }
+    function ceSchedAddSlides() {
+      const track = document.getElementById("promoTrack");
+      if (!track) return;
+      const dotsBox = document.querySelector(".promo-dots");
+      ceSchedEntries().filter(function (entry) { return ceSchedState(entry) === "live"; }).forEach(function (entry) {
+        const id = ceSchedSlideId(entry);
+        if (!id || document.getElementById(id)) return;
+        const slide = document.createElement("div");
+        slide.className = "promo-slide";
+        slide.id = id;
+        slide.setAttribute("role", "group");
+        slide.setAttribute("aria-roledescription", "slide");
+        slide.setAttribute("aria-label", entry.kicker || entry.title || "Offer");
+        const kicker = entry.kicker ? '<p class="deep-promo-kicker">' + escapeHtml(entry.kicker) + '</p>' : "";
+        const text = entry.text ? '<p class="deep-promo-text">' + escapeHtml(entry.text) + '</p>' : "";
+        const button = entry.btnLabel ? '<div class="deep-promo-row"><a class="deep-promo-btn" href="' + escapeHtml(entry.btnHref || "#books") + '">' + escapeHtml(entry.btnLabel) + '</a></div>' : "";
+        slide.innerHTML = '<div class="deep-promo-card promo-ask-card promo-sale-card"><div class="promo-poster-text">' + kicker +
+          '<h2 class="deep-promo-title">' + escapeHtml(entry.title || "") + '</h2>' + text + button + '</div></div>';
+        track.insertBefore(slide, track.firstChild);
+        if (dotsBox) {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "promo-dot";
+          dot.setAttribute("data-sched-dot", "1");
+          dot.setAttribute("aria-label", entry.kicker || entry.title || "Offer");
+          dot.setAttribute("aria-current", "false");
+          dotsBox.insertBefore(dot, dotsBox.firstChild);
+        }
+      });
+      if (window.cePromoGo) window.cePromoGo(0);
+    }
+    function ceSchedRefreshSlides() { ceSchedClearSlides(); ceSchedAddSlides(); }
+
     const CART_KEY = "crazyebook-cart-v1";
     let cartItems = loadCart();
     let detailsBookId = null;
@@ -8424,6 +8507,83 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       if (visitorPicked !== "dark" && visitorPicked !== "light") applyTheme(defaultTheme);
     }
 
+    /* ---- Scheduled offers: admin list and form ---- */
+    function ceSchedWire() {
+      const saveBtn = document.getElementById("ceSchedSave");
+      if (!saveBtn || saveBtn.dataset.wired === "1") return;
+      saveBtn.dataset.wired = "1";
+      saveBtn.addEventListener("click", saveScheduledOffer);
+      const clearBtn = document.getElementById("ceSchedClear");
+      if (clearBtn) clearBtn.addEventListener("click", resetScheduledForm);
+    }
+    function resetScheduledForm() {
+      editingSchedIndex = -1;
+      ["ceSchedKicker","ceSchedTitle","ceSchedText","ceSchedBtnLabel","ceSchedBtnHref","ceSchedFrom","ceSchedTo"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
+      const active = document.getElementById("ceSchedActive"); if (active) active.checked = true;
+      const clearBtn = document.getElementById("ceSchedClear"); if (clearBtn) clearBtn.classList.add("hidden");
+      const msg = document.getElementById("ceSchedMsg"); if (msg) msg.textContent = "";
+    }
+    function fillScheduledForm(index) {
+      const entry = ceSchedEntries()[index];
+      if (!entry) return;
+      editingSchedIndex = index;
+      const set = function (id, value) { const el = document.getElementById(id); if (el) el.value = value == null ? "" : String(value); };
+      set("ceSchedKicker", entry.kicker); set("ceSchedTitle", entry.title); set("ceSchedText", entry.text);
+      set("ceSchedBtnLabel", entry.btnLabel); set("ceSchedBtnHref", entry.btnHref);
+      set("ceSchedFrom", entry.from); set("ceSchedTo", entry.to);
+      const active = document.getElementById("ceSchedActive"); if (active) active.checked = entry.active !== false;
+      const clearBtn = document.getElementById("ceSchedClear"); if (clearBtn) clearBtn.classList.remove("hidden");
+      const msg = document.getElementById("ceSchedMsg"); if (msg) msg.textContent = "";
+    }
+    function renderScheduledAdmin() {
+      const list = document.getElementById("ceSchedList");
+      if (!list) return;
+      ceSchedWire();
+      const rows = ['<div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-sm font-black">Winter sale</p><p class="text-xs text-slate-500">1 Dec 2026 to 28 Feb 2027 \u00b7 built-in sale card (coupon WINTER20). It switches itself off after 28 February.</p></div>'];
+      const entries = ceSchedEntries();
+      entries.forEach(function (entry, index) {
+        rows.push('<div class="rounded-xl border border-slate-200 bg-white p-3"><div class="flex flex-wrap items-start justify-between gap-2"><div><p class="text-sm font-black">' + escapeHtml(entry.title || "(no title)") + '</p><p class="text-xs text-slate-500">' + escapeHtml(entry.from || "?") + ' to ' + escapeHtml(entry.to || "?") + ' \u00b7 ' + ceSchedStateLabel(ceSchedState(entry)) + '</p></div><div class="flex gap-2"><button type="button" data-sched-edit="' + index + '" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold">Edit</button><button type="button" data-sched-del="' + index + '" class="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">Delete</button></div></div></div>');
+      });
+      if (!entries.length) rows.push('<p class="text-xs font-bold text-slate-400">No extra scheduled cards.</p>');
+      list.innerHTML = rows.join("");
+      list.querySelectorAll("[data-sched-edit]").forEach(function (btn) { btn.addEventListener("click", function () { fillScheduledForm(Number(btn.getAttribute("data-sched-edit"))); }); });
+      list.querySelectorAll("[data-sched-del]").forEach(function (btn) { btn.addEventListener("click", function () { deleteScheduledOffer(Number(btn.getAttribute("data-sched-del"))); }); });
+    }
+    async function saveScheduledOffer() {
+      const msg = document.getElementById("ceSchedMsg");
+      const read = function (id) { const el = document.getElementById(id); return el ? String(el.value || "").trim() : ""; };
+      const title = read("ceSchedTitle"), from = read("ceSchedFrom"), to = read("ceSchedTo");
+      if (!title) { if (msg) msg.textContent = "Add a title."; return; }
+      if (!from || !to || to < from) { if (msg) msg.textContent = "Pick both dates. The to date cannot be before the from date."; return; }
+      const entries = ceSchedEntries().slice();
+      const entry = {
+        id: editingSchedIndex >= 0 && entries[editingSchedIndex] ? (entries[editingSchedIndex].id || "sched-" + Date.now()) : "sched-" + Date.now(),
+        kicker: read("ceSchedKicker"), title: title, text: read("ceSchedText"),
+        btnLabel: read("ceSchedBtnLabel"), btnHref: read("ceSchedBtnHref") || "#books",
+        from: from, to: to, active: document.getElementById("ceSchedActive").checked
+      };
+      if (editingSchedIndex >= 0) entries[editingSchedIndex] = entry; else entries.push(entry);
+      STORE.scheduledOffers = entries;
+      if (msg) msg.textContent = "Saving...";
+      if (!await saveStore()) { if (msg) msg.textContent = "Could not save. Check the admin sign-in and try again."; return; }
+      ceSchedRefreshSlides();
+      renderScheduledAdmin();
+      resetScheduledForm();
+      if (msg) msg.textContent = "Saved.";
+    }
+    async function deleteScheduledOffer(index) {
+      const entries = ceSchedEntries().slice();
+      if (!entries[index]) return;
+      entries.splice(index, 1);
+      STORE.scheduledOffers = entries;
+      const msg = document.getElementById("ceSchedMsg");
+      if (!await saveStore()) { if (msg) msg.textContent = "Could not save the delete. Try again."; return; }
+      ceSchedRefreshSlides();
+      renderScheduledAdmin();
+      resetScheduledForm();
+      if (msg) msg.textContent = "Deleted.";
+    }
+
     function loadShowcaseForm() {
       document.getElementById("heroTitleInput").value = STORE.heroTitle || "";
 
@@ -8436,6 +8596,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       }
 
       renderThemeManager();
+      renderScheduledAdmin();
       paintDefaultView();
     }
 
@@ -9470,6 +9631,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     renderFaq();
     observeReveals();
     refreshAdminView();
+    ceSchedAddSlides();
   </script>
   <script>
     (function () {
