@@ -149,7 +149,7 @@ function initSlider(divs){
   esc.querySelector("#ceEscDl").href = direct || driveDirect;
   esc.querySelector("#ceEscDl").setAttribute("download", fileName);
 
-  function showEsc(){ esc.hidden=false; }
+  function showEsc(){ esc.hidden=true; }  /* v1025 (Akash): the slim escape bar never shows; header Open/Download stays */
   function hideEsc(){ esc.hidden=true; }
 
   function useFrame(){
