@@ -5884,6 +5884,13 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         showAdminToast("Sign in to Supabase before saving");
         return false;
       }
+      /* Never write a store the catalogue never filled: a failed or slow catalogue load used to
+         leave STORE empty (or on a stale cache), and the next save overwrote the live store. */
+      if (!catalogueReady || !Array.isArray(STORE.books) || !STORE.books.length) {
+        console.warn("saveStore blocked: the catalogue has not loaded, so nothing was written.");
+        showAdminToast("Catalogue has not loaded yet, so nothing was saved. Reload and try again.");
+        return false;
+      }
       const codes = STORE.books.map(book => String(book.bookCode || "").trim().toUpperCase());
       if (codes.some(code => !/^[A-Z0-9_-]{3,40}$/.test(code)) || new Set(codes).size !== codes.length) {
         showAdminToast("Every book needs a unique ID with 3–40 letters or numbers."); return false;
@@ -7034,11 +7041,11 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         synced[code] = { start: ceCouponWindowStart(code), end: ceCouponDate(coupon.expires_at), percent: Number(coupon.discount_percent) || 0, active: coupon.active !== false };
       });
       const normWindows = obj => JSON.stringify(Object.keys(obj).sort().map(key => [key, obj[key].start, obj[key].end, obj[key].percent, obj[key].active]));
+      /* Keep the in-memory coupon cards current, but never write the whole store from a read.
+         The store is written only by an explicit admin save. */
       if (normWindows(synced) !== normWindows(STORE.couponWindows || {})) {
         STORE.couponWindows = synced;
-        const syncedOk = await saveStore();
         ceSchedRefreshSlides();
-        if (!syncedOk) showAdminToast('Could not update the coupon cards on the site');
       }
       if (!data?.length) { list.innerHTML = '<p class="rounded-xl border border-dashed p-4 text-sm text-slate-500">No coupons yet.</p>'; return; }
       list.innerHTML = data.map(coupon => `<article class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4"><div class="min-w-0"><strong class="font-black">${escapeHtml(coupon.code)}</strong><span class="ml-2 text-sm font-bold text-amber-700">${Number(coupon.discount_percent)}% off</span><p class="mt-1 text-xs text-slate-500">${coupon.active ? 'Active' : 'Inactive'} · ${ceCouponWindowStart(coupon.code) ? `Starts ${escapeHtml(ceCouponWindowStart(coupon.code))}` : 'Starts now'} · ${ceCouponDate(coupon.expires_at) ? `Ends ${escapeHtml(ceCouponDate(coupon.expires_at))}` : 'No end date'} · ${Number(coupon.used_count || 0)}${coupon.usage_limit ? ` / ${Number(coupon.usage_limit)}` : ''} used</p></div><div class="flex gap-2"><button type="button" data-coupon-edit="${escapeHtml(coupon.id)}" class="rounded-lg border px-3 py-2 text-xs font-bold">Edit</button><button type="button" data-coupon-toggle="${escapeHtml(coupon.id)}" data-active="${coupon.active}" class="rounded-lg border px-3 py-2 text-xs font-bold">${coupon.active ? 'Deactivate' : 'Activate'}</button><button type="button" data-coupon-delete="${escapeHtml(coupon.id)}" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700">Delete</button></div></article>`).join('');
