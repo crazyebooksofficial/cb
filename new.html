@@ -4845,13 +4845,13 @@ header.ce-glass-bar.ce-banner .ce-banner-sub {
   header.ce-glass-bar.ce-banner .ce-banner-wide { display: none !important; }
   header.ce-glass-bar.ce-banner .ce-banner-tag { white-space: normal; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 641px) {
   header.ce-glass-bar.ce-banner .ce-banner-inner {
-    gap: 28px !important;
-    padding: 12px 32px !important;
+    gap: 20px !important;
+    padding: 10px 22px !important;
   }
   .ce-banner-brand {
-    gap: 16px;
+    gap: 14px;
     flex: 1 1 auto;
     width: 100%;
     justify-content: flex-start;
@@ -4860,36 +4860,60 @@ header.ce-glass-bar.ce-banner .ce-banner-sub {
     display: contents;
   }
   header.ce-glass-bar.ce-banner .ce-banner-logo {
-    width: 68px !important;
-    height: 68px !important;
-    border-width: 3px !important;
+    width: 58px !important;
+    height: 58px !important;
+    border-width: 2.5px !important;
   }
   html[data-theme][data-theme][data-theme] header.ce-glass-bar.ce-banner #siteBrand.ce-banner-title {
-    font-size: clamp(32px, 3.2vw, 44px) !important;
+    font-size: clamp(24px, 3.6vw, 36px) !important;
     letter-spacing: .025em !important;
   }
   header.ce-glass-bar.ce-banner .ce-banner-details {
     margin-left: auto !important;
-    padding-right: 18px !important;
+    padding-right: 12px !important;
     text-align: right !important;
     align-items: flex-end !important;
     flex: 0 0 auto !important;
   }
   header.ce-glass-bar.ce-banner .ce-banner-tag {
     margin-top: 0 !important;
-    font-size: 13.5px !important;
+    font-size: 12.5px !important;
     font-weight: 800 !important;
+    white-space: nowrap !important;
+  }
+  header.ce-glass-bar.ce-banner .ce-banner-wide {
+    display: block !important;
+  }
+  header.ce-glass-bar.ce-banner .ce-banner-sub {
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+}
+@media (min-width: 1024px) {
+  header.ce-glass-bar.ce-banner .ce-banner-inner {
+    gap: 28px !important;
+    padding: 12px 32px !important;
+  }
+  .ce-banner-brand {
+    gap: 16px;
+  }
+  header.ce-glass-bar.ce-banner .ce-banner-logo {
+    width: 68px !important;
+    height: 68px !important;
+    border-width: 3px !important;
+  }
+  html[data-theme][data-theme][data-theme] header.ce-glass-bar.ce-banner #siteBrand.ce-banner-title {
+    font-size: clamp(32px, 3.2vw, 44px) !important;
+  }
+  header.ce-glass-bar.ce-banner .ce-banner-details {
+    padding-right: 18px !important;
+  }
+  header.ce-glass-bar.ce-banner .ce-banner-tag {
+    font-size: 13.5px !important;
   }
   header.ce-glass-bar.ce-banner .ce-banner-sub {
     font-size: 11.5px !important;
   }
-}
-@media (min-width: 641px) and (max-width: 1023px) {
-  header.ce-glass-bar.ce-banner .ce-banner-inner { padding: 10px 20px !important; gap: 16px !important; }
-  header.ce-glass-bar.ce-banner .ce-banner-logo { width: 56px !important; height: 56px !important; }
-  html[data-theme][data-theme][data-theme] header.ce-glass-bar.ce-banner #siteBrand.ce-banner-title { font-size: clamp(26px, 3.8vw, 34px) !important; }
-  header.ce-glass-bar.ce-banner .ce-banner-tag { font-size: 12px !important; }
-  header.ce-glass-bar.ce-banner .ce-banner-wide { display: block !important; font-size: 11px !important; }
 }
 </style>
 <style id="ceFamGatewayCss">
