@@ -20,11 +20,12 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
     /* v471: Neon UI theme default preset, applied once per browser; every visitor can customize any setting afterwards. */
     (function () {
       try {
-        try{if(localStorage.getItem("ce-ts100-v1")!=="1"){localStorage.setItem("ce-text-size-v1","100");localStorage.setItem("ce-ts100-v1","1");}}catch(e){} var __ceNeed = ['crazyebook-theme-v1','ce-ui-theme-v1','ce-bg-tone-v1','ce-accent-v1','ce-font-v1','ce-nav-style-v1','ce-cart-bg-v1','ce-cardsize-v1','ce-text-size-v1','ce-line-v1','ce-corner-v1','ce-btnshape-v1','ce-cardstyle-v1','ce-pattern-v1','ce-density-v1','ce-anim-v1','ce-glass-v1','ce-fx-parallax-v1','ce-fx-hover-v1','ce-snow-v1','ce-cursor-v1','ce-sound-v1','ce-sound-style-v1','ce-sound-vol-v1'];
-        /* v734 (Akki): nine appearance settings are fixed site-wide now - their controls are gone
-           from Settings and from the admin portal, so every browser keeps the site default value. */
+        try{if(localStorage.getItem("ce-ts100-v1")!=="1"){localStorage.setItem("ce-text-size-v1","100");localStorage.setItem("ce-ts100-v1","1");}}catch(e){} var __ceNeed = ['crazyebook-theme-v1','ce-ui-theme-v1','ce-bg-tone-v1','ce-accent-v1','ce-font-v1','ce-nav-style-v1','ce-cardsize-v1','ce-text-size-v1','ce-line-v1','ce-corner-v1','ce-btnshape-v1','ce-cardstyle-v1','ce-pattern-v1','ce-density-v1','ce-anim-v1','ce-glass-v1','ce-fx-parallax-v1','ce-fx-hover-v1','ce-snow-v1','ce-cursor-v1','ce-sound-v1','ce-sound-style-v1','ce-sound-vol-v1'];
+        /* Clear retired cart background preference on older browsers */
+        try { localStorage.removeItem('ce-cart-bg-v1'); delete document.documentElement.dataset.cartBg; } catch (eCB) {}
+        /* v734 (Akki): appearance settings kept fixed site-wide (nav style unlocked so visitors & admin defaults can pick the glassy taskbar effects). */
         try {
-          var __ceLock = {"ce-bg-tone-v1":"default","ce-accent-v1":"cyan","ce-nav-style-v1":"compact","ce-cardstyle-v1":"soft","ce-cardsize-v1":"compact","ce-corner-v1":"soft","ce-btnshape-v1":"round","ce-density-v1":"default"};
+          var __ceLock = {"ce-bg-tone-v1":"default","ce-accent-v1":"cyan","ce-cardstyle-v1":"soft","ce-cardsize-v1":"compact","ce-corner-v1":"soft","ce-btnshape-v1":"round","ce-density-v1":"default"};
           for (var __ceLk in __ceLock) { localStorage.setItem(__ceLk, __ceLock[__ceLk]); }
         } catch (eL) {}
         if (localStorage.getItem('ce-defaults-v473')) {
@@ -38,8 +39,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
 "ce-bg-tone-v1": "default",
 "ce-accent-v1": "cyan",
 "ce-font-v1": "rounded",
-"ce-nav-style-v1": "compact",
-"ce-cart-bg-v1": "clean",
+"ce-nav-style-v1": "glass-glow",
 "ce-cardsize-v1": "compact",
 "ce-text-size-v1": "100",
 "ce-line-v1": "default",
@@ -1671,7 +1671,7 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-card{border-color:var(--ac-lt);bac
 html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ceSkelGrid .ce-skel-line{background:var(--ac-lt)}
 </style>
 <style id="ceEarlyHide">/* v150: these blocks end up hidden on Home; hide them from the first paint instead of after the parser reaches the rules further down */.featured-book-panel{display:none !important}</style><style id="ceStripPin">/* v149: pin the winter-sale strip height so inserting its marquee slides cannot shift the page */#ceSaleStrip{height:34.8px;overflow:hidden}</style>
-<script id="ce-navstyle-early">/* v152: apply the saved nav style before first paint so the bottom bar does not change height when the boot prefs run */try{var v=(localStorage.getItem("ce-nav-style-v1")||"").toLowerCase();if(["classic","glow","raised","notch","pill","compact","icons","dock"].indexOf(v)>=0)document.documentElement.setAttribute("data-nav-style",v);}catch(e){}</script><style id="ce-v163-ui">
+<script id="ce-navstyle-early">/* v152: apply the saved nav style before first paint so the bottom bar does not change height when the boot prefs run */try{var v=(localStorage.getItem("ce-nav-style-v1")||"").toLowerCase();if(v==="raised"||v==="notch"){v="glass-glow";localStorage.setItem("ce-nav-style-v1",v);}if(["glass-glow","glass-spot","glass-wave","glass-stem","classic","glow","pill","compact","icons","segment","square","dock"].indexOf(v)>=0)document.documentElement.setAttribute("data-nav-style",v);}catch(e){}</script><style id="ce-v163-ui">
 /* v163 (Akki): top strip removed, green dot in a corner, sale line scrolls like a news ticker, Ask button in the bottom bar */
 .ce-deskbar{display:none !important}
 #ceWinMax.ce-corner{position:fixed;top:8px;right:8px;z-index:80;width:14px;height:14px;margin:0}
@@ -2166,14 +2166,6 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
     html[data-nav-style="glow"] .ce-bn-glow::after { left:26%; right:26%; bottom:6px; height:4px; background:var(--ac); box-shadow:0 0 14px rgba(var(--ac-rgb),.95), 0 0 5px rgba(var(--ac-rgb),.9); }
     html[data-nav-style="glow"] .ce-bn-item.is-active { color:var(--ac); }
     html[data-nav-style="glow"] .ce-bn-item.is-active .ce-bn-ico svg { filter:drop-shadow(0 0 6px rgba(var(--ac-rgb),.85)); }
-    html[data-nav-style="raised"] .ce-bottom-nav, html[data-nav-style="notch"] .ce-bottom-nav { overflow:visible; }
-    html[data-nav-style="raised"] .ce-bn-glow, html[data-nav-style="notch"] .ce-bn-glow { display:none; }
-    html[data-nav-style="raised"] .ce-bn-item[data-nav-center], html[data-nav-style="notch"] .ce-bn-item[data-nav-center] { transform:translateY(-18px); }
-    html[data-nav-style="raised"] .ce-bn-item[data-nav-center] > .ce-bn-ico, html[data-nav-style="notch"] .ce-bn-item[data-nav-center] > .ce-bn-ico { display:grid; place-items:center; width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,var(--ac),var(--ac-lt)); color:#0D1F21; box-shadow:0 10px 22px rgba(var(--ac-rgb),.45); }
-    html[data-nav-style="raised"] .ce-bn-item[data-nav-center] > .ce-bn-ico svg, html[data-nav-style="notch"] .ce-bn-item[data-nav-center] > .ce-bn-ico svg { width:24px; height:24px; }
-    html[data-nav-style="notch"] .ce-bn-item[data-nav-center] > .ce-bn-ico { border:6px solid #EAF4F5; }
-    html[data-theme="dark"][data-nav-style="notch"] .ce-bn-item[data-nav-center] > .ce-bn-ico { border-color:#0B1026; }
-    html[data-nav-style="raised"] .ce-bn-item[data-nav-center] > span:last-child, html[data-nav-style="notch"] .ce-bn-item[data-nav-center] > span:last-child { font-weight:900; }
     html[data-nav-style="pill"] .ce-bottom-nav { left:12px; right:12px; bottom:12px; border-radius:9999px; border:1px solid rgba(var(--ac-rgb),.35); }
     html[data-theme="dark"][data-nav-style="pill"] .ce-bottom-nav { border-color:rgba(255,255,255,.14); }
     @media (prefers-reduced-motion:reduce) { .ce-bn-item[data-nav-center] { transition:none !important; } }
@@ -2356,15 +2348,6 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
     html[data-card-size="compact"] #bookGrid .category-book-row > .book-card { flex: 0 0 175px !important; width: 175px !important; }
     html[data-card-size="large"] #bookGrid .category-book-row > .book-card { flex: 0 0 280px !important; width: 280px !important; }
   }
-  /* Cart background presets */
-  html[data-cart-bg="page"] #cartWin > .ce-pane-card,
-  html[data-cart-bg="page"] #cartTopBar,
-  html[data-cart-bg="page"] #cartItems > div { background: transparent !important; border: 1px solid rgba(var(--ac-rgb), .30) !important; box-shadow: none !important; }
-  html[data-cart-bg="clean"][data-theme="light"] :is(#cartTopBar,#cartItems>div) { background: #FFFFFF !important; border: 1px solid rgba(15, 23, 42, .14) !important; color: #0F2A30 !important; }
-  html[data-cart-bg="clean"][data-theme="dark"] :is(#cartTopBar,#cartItems>div) { background: #131D2B !important; border: 1px solid rgba(255, 255, 255, .16) !important; color: #F1F7F8 !important; }
-  html[data-cart-bg="tint"] :is(#cartWin>.ce-pane-card,#cartTopBar,#cartItems>div) { background: rgba(var(--ac-rgb), .16) !important; border: 1px solid rgba(var(--ac-rgb), .42) !important; }
-  html[data-cart-bg="glass"] :is(#cartWin>.ce-pane-card,#cartTopBar,#cartItems>div) { background: rgba(255, 255, 255, .14) !important; border: 1px solid rgba(255, 255, 255, .28) !important; backdrop-filter: blur(18px) saturate(1.4) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4) !important; }
-  html[data-cart-bg="glass"][data-theme="light"] :is(#cartWin>.ce-pane-card,#cartTopBar,#cartItems>div) { background: rgba(255, 255, 255, .62) !important; border-color: rgba(var(--ac-rgb), .28) !important; }
   html[data-accent="blue"][data-theme]{--ac:#3B82F6;--ac-rgb:59,130,246;--ac-sp:59 130 246;--ac-lt:#93C5FD;--ac-lt-rgb:147,197,253;--ac-lt-sp:147 197 253;--ce-acc-a:#3B82F6;--ce-acc-b:#93C5FD}
   html[data-accent="violet"][data-theme]{--ac:#8B5CF6;--ac-rgb:139,92,246;--ac-sp:139 92 246;--ac-lt:#C4B5FD;--ac-lt-rgb:196,181,253;--ac-lt-sp:196 181 253;--ce-acc-a:#8B5CF6;--ce-acc-b:#C4B5FD}
   html[data-accent="pink"][data-theme]{--ac:#EC4899;--ac-rgb:236,72,153;--ac-sp:236 72 153;--ac-lt:#F9A8D4;--ac-lt-rgb:249,168,212;--ac-lt-sp:249 168 212;--ce-acc-a:#EC4899;--ce-acc-b:#F9A8D4}
@@ -4402,7 +4385,469 @@ html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clea
 html[data-theme="dark"][data-glass="clear"][data-glass="clear"][data-glass="clear"][data-glass="clear"] .ce-bottom-nav{background-color:rgba(23,31,70,.42)!important}
 </style>
 <style id=ce-glass-nav-v3>/* v604: bottom bar is see-through on phones - same clear glass as the desktop pill, and the default preset gets it too */html[data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear] .ce-bottom-nav,html[data-glass=default][data-glass=default][data-glass=default][data-glass=default][data-glass=default] .ce-bottom-nav{background-color:rgba(255,255,255,.50)!important;-webkit-backdrop-filter:blur(20px) saturate(1.8)!important;backdrop-filter:blur(20px) saturate(1.8)!important;border-top:1px solid rgba(255,255,255,.6)!important;box-shadow:0 -10px 30px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,.6)!important}html[data-theme=dark][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear][data-glass=clear] .ce-bottom-nav,html[data-theme=dark][data-glass=default][data-glass=default][data-glass=default][data-glass=default][data-glass=default] .ce-bottom-nav{background-color:rgba(13,19,48,.46)!important;border-top-color:rgba(255,255,255,.16)!important;box-shadow:0 -10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important}</style>
+<style id="ceGlassNavV5">
+/* Glassy Navigation Tabs V5: 4 responsive liquid-glass navigation bar styles */
+.ce-bn-wave-svg, .ce-bn-stem-svg, .ce-bn-orb { display: none; pointer-events: none; }
+
+/* Shared base for all 4 V5 glassy floating bars */
+.ce-bn-morph-blur, .ce-bn-morph-svg { display: none; pointer-events: none; }
+html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"])[data-nav-style][data-nav-style][data-nav-style][data-nav-style][data-nav-style] .ce-bottom-nav {
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 8px 8px !important;
+  border-radius: 26px !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.55) !important;
+  backdrop-filter: blur(22px) saturate(1.55) !important;
+  transition: background-color .35s ease, border-color .35s ease, box-shadow .35s ease !important;
+}
+@media (min-width: 1024px) {
+  html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"])[data-nav-style][data-nav-style][data-nav-style][data-nav-style][data-nav-style] .ce-bottom-nav {
+    left: 50% !important;
+    right: auto !important;
+    bottom: 16px !important;
+    padding: 9px 18px !important;
+    border-radius: 9999px !important;
+    min-width: 560px !important;
+    max-width: min(760px, calc(100vw - 32px)) !important;
+    gap: 4px !important;
+  }
+}
+
+/* Shared crisp item transitions inside V5 bars */
+html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-nav > .ce-bn-item {
+  position: relative;
+  z-index: 2;
+  border-radius: 9999px;
+  padding: 6px 4px !important;
+  gap: 3px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transition: color .28s cubic-bezier(.22,1,.36,1), transform .32s cubic-bezier(.34,1.56,.64,1), opacity .25s ease !important;
+}
+html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-nav > .ce-bn-item::after {
+  display: none !important;
+  opacity: 0 !important;
+}
+html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-nav > .ce-bn-item .ce-bn-ico {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .36s cubic-bezier(.34,1.56,.64,1), filter .28s ease, color .28s ease !important;
+}
+html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-nav > .ce-bn-item > span:last-child {
+  position: relative;
+  z-index: 3;
+  transition: color .28s ease, opacity .28s ease, font-weight .25s ease !important;
+}
+html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-nav > .ce-bn-item:not(.is-active):hover {
+  transform: translateY(-2px) !important;
+}
+html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-nav > .ce-bn-item:active {
+  transform: scale(.93) !important;
+}
+
+/* Smooth sliding indicator core */
+html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bn-glow {
+  pointer-events: none !important;
+  z-index: 1 !important;
+  opacity: 0;
+  transition: transform .42s cubic-bezier(.22,1,.36,1), width .42s cubic-bezier(.22,1,.36,1), opacity .25s ease !important;
+}
+html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bn-glow.is-on {
+  opacity: 1 !important;
+}
+
+/* =========================================================
+   1) glass-glow — Glass Pill Glow (top bar in video)
+   ========================================================= */
+html[data-nav-style="glass-glow"][data-nav-style][data-nav-style][data-nav-style][data-nav-style][data-nav-style] .ce-bottom-nav {
+  background: rgba(255, 255, 255, .64) !important;
+  border: 1px solid rgba(255, 255, 255, .78) !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, .16), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(15, 23, 42, .06) !important;
+  overflow: hidden !important;
+}
+html[data-theme="dark"][data-nav-style="glass-glow"][data-nav-style][data-nav-style][data-nav-style][data-nav-style][data-nav-style] .ce-bottom-nav {
+  background: rgba(18, 22, 34, .66) !important;
+  border: 1px solid rgba(255, 255, 255, .20) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .52), inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(255, 255, 255, .05) !important;
+}
+html[data-nav-style="glass-glow"] .ce-bn-glow {
+  top: 4px !important;
+  bottom: 4px !important;
+  border-radius: 9999px !important;
+  background: radial-gradient(ellipse 85% 90% at 50% 0%, rgba(var(--ac-rgb), .36) 0%, rgba(var(--ac-rgb), .12) 55%, rgba(var(--ac-rgb), .03) 100%) !important;
+  border: 1px solid rgba(var(--ac-rgb), .38) !important;
+  box-shadow: 0 0 22px rgba(var(--ac-rgb), .26), inset 0 1px 0 rgba(255, 255, 255, .65) !important;
+}
+html[data-theme="dark"][data-nav-style="glass-glow"] .ce-bn-glow {
+  background: radial-gradient(ellipse 85% 95% at 50% 0%, rgba(var(--ac-rgb), .50) 0%, rgba(var(--ac-rgb), .16) 55%, rgba(255, 255, 255, .04) 100%) !important;
+  border-color: rgba(var(--ac-rgb), .48) !important;
+  box-shadow: 0 0 26px rgba(var(--ac-rgb), .36), inset 0 1px 0 rgba(255, 255, 255, .45) !important;
+}
+html[data-nav-style="glass-glow"] .ce-bn-glow::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 22%;
+  right: 22%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #fff 50%, transparent);
+  box-shadow: 0 0 10px rgba(var(--ac-rgb), 1), 0 0 20px rgba(var(--ac-rgb), .85);
+}
+html[data-nav-style="glass-glow"] .ce-bn-glow::after {
+  display: none !important;
+}
+html[data-nav-style="glass-glow"] .ce-bn-item.is-active {
+  color: #0b5a69 !important;
+}
+html[data-theme="dark"][data-nav-style="glass-glow"] .ce-bn-item.is-active {
+  color: #ffffff !important;
+}
+html[data-nav-style="glass-glow"] .ce-bn-item.is-active .ce-bn-ico {
+  transform: translateY(-2px) scale(1.1) !important;
+  filter: drop-shadow(0 0 8px rgba(var(--ac-rgb), .75)) !important;
+}
+html[data-nav-style="glass-glow"] .ce-bn-item:not(.is-active):hover {
+  color: rgba(var(--ac-rgb), 1) !important;
+  background: rgba(var(--ac-rgb), .08) !important;
+}
+
+/* =========================================================
+   2) glass-spot — Overhead Spotlight Beam (2nd bar in video)
+   ========================================================= */
+html[data-nav-style="glass-spot"][data-nav-style][data-nav-style][data-nav-style][data-nav-style][data-nav-style] .ce-bottom-nav {
+  background: rgba(255, 255, 255, .62) !important;
+  border: 1px solid rgba(255, 255, 255, .74) !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, .16), inset 0 1px 0 rgba(255, 255, 255, .92) !important;
+  overflow: hidden !important;
+}
+html[data-theme="dark"][data-nav-style="glass-spot"][data-nav-style][data-nav-style][data-nav-style][data-nav-style][data-nav-style] .ce-bottom-nav {
+  background: rgba(14, 18, 28, .72) !important;
+  border: 1px solid rgba(255, 255, 255, .18) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .58), inset 0 1px 0 rgba(255, 255, 255, .24) !important;
+}
+html[data-nav-style="glass-spot"] .ce-bn-glow {
+  top: 0 !important;
+  bottom: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-nav-style="glass-spot"] .ce-bn-glow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 3.5px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, rgba(var(--ac-rgb), .75), #ffffff 50%, rgba(var(--ac-rgb), .75));
+  box-shadow: 0 0 12px rgba(var(--ac-rgb), 1), 0 2px 18px rgba(var(--ac-rgb), .9);
+  z-index: 2;
+}
+html[data-nav-style="glass-spot"] .ce-bn-glow::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 2px !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 0 !important;
+  transform: translateX(-50%) !important;
+  width: min(100%, 88px) !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, rgba(var(--ac-rgb), .42) 0%, rgba(var(--ac-rgb), .18) 52%, rgba(var(--ac-rgb), 0) 100%) !important;
+  clip-path: polygon(26% 0%, 74% 0%, 100% 100%, 0% 100%) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"][data-nav-style="glass-spot"] .ce-bn-glow::after {
+  background: linear-gradient(180deg, rgba(var(--ac-rgb), .52) 0%, rgba(var(--ac-rgb), .22) 55%, rgba(var(--ac-rgb), 0) 100%) !important;
+}
+html[data-nav-style="glass-spot"] .ce-bn-item:not(.is-active) {
+  opacity: .68;
+}
+html[data-nav-style="glass-spot"] .ce-bn-item:not(.is-active):hover {
+  opacity: 1;
+  color: rgba(var(--ac-rgb), 1) !important;
+}
+html[data-nav-style="glass-spot"] .ce-bn-item.is-active {
+  color: #0b5a69 !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"][data-nav-style="glass-spot"] .ce-bn-item.is-active {
+  color: #ffffff !important;
+}
+html[data-nav-style="glass-spot"] .ce-bn-item.is-active .ce-bn-ico {
+  transform: translateY(-2px) scale(1.1) !important;
+  filter: drop-shadow(0 0 9px rgba(var(--ac-rgb), .85)) !important;
+}
+
+/* =========================================================
+   3) glass-wave — Seamless Molded Liquid Wave + Glowing Orb
+   ========================================================= */
+html[data-nav-style="glass-wave"] {
+  --ce-gn-bg: rgba(246, 252, 253, .70);
+  --ce-gn-bd: rgba(255, 255, 255, .90);
+  --ce-gn-sheen: rgba(255, 255, 255, .52);
+  --ce-gn-shadow: drop-shadow(0 12px 26px rgba(15, 23, 42, .16));
+}
+html[data-theme="dark"][data-nav-style="glass-wave"] {
+  --ce-gn-bg: rgba(16, 22, 36, .74);
+  --ce-gn-bd: rgba(255, 255, 255, .24);
+  --ce-gn-sheen: rgba(255, 255, 255, .14);
+  --ce-gn-shadow: drop-shadow(0 16px 32px rgba(0, 0, 0, .54));
+}
+/* Bar wrapper becomes transparent — ONE unified SVG + clipped blur renders bar + bump together */
+html[data-nav-style="glass-wave"][data-nav-style][data-nav-style][data-nav-style][data-nav-style][data-nav-style] .ce-bottom-nav,
+html[data-nav-style="glass-stem"][data-nav-style][data-nav-style][data-nav-style][data-nav-style][data-nav-style] .ce-bottom-nav {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
+}
+html:is([data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bn-morph-blur {
+  display: block !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: -40px !important;
+  width: 100% !important;
+  height: calc(100% + 40px) !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.55) !important;
+  backdrop-filter: blur(22px) saturate(1.55) !important;
+  background: transparent !important;
+}
+html:is([data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bn-morph-svg {
+  display: block !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: -40px !important;
+  width: 100% !important;
+  height: calc(100% + 40px) !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+  filter: var(--ce-gn-shadow) !important;
+}
+html[data-nav-style="glass-wave"] .ce-bn-glow {
+  top: 0 !important;
+  bottom: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+html[data-nav-style="glass-wave"] .ce-bn-glow::after,
+html[data-nav-style="glass-wave"] .ce-bn-wave-svg,
+html[data-nav-style="glass-wave"] .ce-bn-stem-svg {
+  display: none !important;
+}
+html[data-nav-style="glass-wave"] .ce-bn-orb {
+  display: block !important;
+  position: absolute !important;
+  left: 50% !important;
+  top: -17px !important;
+  transform: translateX(-50%) !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 9999px !important;
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .36), rgba(var(--ac-rgb), .26) 56%, rgba(10, 20, 34, .76) 100%) !important;
+  border: 1.8px solid rgba(var(--ac-rgb), .92) !important;
+  box-shadow: 0 0 0 2.5px rgba(var(--ac-rgb), .18), 0 0 18px rgba(var(--ac-rgb), .52), inset 0 1px 5px rgba(255, 255, 255, .52) !important;
+}
+html[data-theme="light"][data-nav-style="glass-wave"] .ce-bn-orb {
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .96), rgba(var(--ac-rgb), .24) 70%, rgba(var(--ac-rgb), .38) 100%) !important;
+  box-shadow: 0 4px 14px rgba(var(--ac-rgb), .32), 0 0 0 2.5px rgba(var(--ac-rgb), .14), inset 0 1px 5px #fff !important;
+}
+html[data-nav-style="glass-wave"] .ce-bn-item.is-active {
+  color: #0b5a69 !important;
+}
+html[data-theme="dark"][data-nav-style="glass-wave"] .ce-bn-item.is-active {
+  color: #e6fbff !important;
+}
+html[data-nav-style="glass-wave"] .ce-bn-item.is-active .ce-bn-ico {
+  transform: translateY(-16px) scale(1.14) !important;
+  filter: drop-shadow(0 0 8px rgba(var(--ac-rgb), .8)) !important;
+}
+@media (min-width: 1024px) {
+  html[data-nav-style="glass-wave"] .ce-bn-orb { top: -18px !important; width: 44px !important; height: 44px !important; }
+  html[data-nav-style="glass-wave"] .ce-bn-item.is-active .ce-bn-ico { transform: translateY(-17px) scale(1.14) !important; }
+}
+html[data-nav-style="glass-wave"] .ce-bn-item:not(.is-active):hover {
+  transform: translateY(-3px) !important;
+  color: rgba(var(--ac-rgb), 1) !important;
+}
+
+/* =========================================================
+   4) glass-stem — Seamless Molded Rising Liquid Bubble
+   ========================================================= */
+html[data-nav-style="glass-stem"] {
+  --ce-gn-bg: rgba(235, 217, 200, .78);
+  --ce-gn-bd: rgba(255, 248, 240, .86);
+  --ce-gn-sheen: rgba(255, 255, 255, .44);
+  --ce-gn-ink: #2b1d14;
+  --ce-gn-shadow: drop-shadow(0 12px 26px rgba(38, 22, 10, .18));
+}
+html[data-theme="dark"][data-nav-style="glass-stem"] {
+  --ce-gn-bg: rgba(34, 38, 54, .78);
+  --ce-gn-bd: rgba(255, 255, 255, .24);
+  --ce-gn-sheen: rgba(255, 255, 255, .14);
+  --ce-gn-ink: #f8fafc;
+  --ce-gn-shadow: drop-shadow(0 16px 32px rgba(0, 0, 0, .54));
+}
+html[data-nav-style="glass-stem"] .ce-bn-glow {
+  top: 0 !important;
+  bottom: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+html[data-nav-style="glass-stem"] .ce-bn-glow::after,
+html[data-nav-style="glass-stem"] .ce-bn-wave-svg,
+html[data-nav-style="glass-stem"] .ce-bn-stem-svg,
+html[data-nav-style="glass-stem"] .ce-bn-orb {
+  display: none !important;
+}
+html[data-nav-style="glass-stem"] .ce-bn-item {
+  color: var(--ce-gn-ink) !important;
+}
+html[data-nav-style="glass-stem"] .ce-bn-item:not(.is-active) {
+  opacity: .72;
+}
+html[data-nav-style="glass-stem"] .ce-bn-item:not(.is-active):hover {
+  opacity: 1;
+  transform: translateY(-4px) !important;
+}
+html[data-nav-style="glass-stem"] .ce-bn-item.is-active {
+  opacity: 1 !important;
+  font-weight: 900 !important;
+}
+html[data-nav-style="glass-stem"] .ce-bn-item.is-active .ce-bn-ico {
+  transform: translateY(-15px) scale(1.16) !important;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, .16)) !important;
+}
+@keyframes ceStemIcoPop {
+  0% { transform: translateY(-6px) scale(1); }
+  42% { transform: translateY(-28px) scale(1.22); }
+  75% { transform: translateY(-13px) scale(1.14); }
+  100% { transform: translateY(-15px) scale(1.16); }
+}
+html[data-nav-style="glass-stem"] .ce-bottom-nav.is-stem-pop .ce-bn-item.is-active .ce-bn-ico {
+  animation: ceStemIcoPop .56s cubic-bezier(.22,1,.36,1) both;
+}
+/* Give mobile page bottom a little breathing room above the floating V5 bar */
+@media (max-width: 1023px) {
+  html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"]) #cecbFab.cecb-fab {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html:is([data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) #cecbFab.cecb-fab {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bn-glow,
+  html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bn-item,
+  html:is([data-nav-style="glass-glow"],[data-nav-style="glass-spot"],[data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bn-item .ce-bn-ico {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
 <style id="ce-search-clear-single-v735">#searchInput::-webkit-search-cancel-button{display:none !important;-webkit-appearance:none;appearance:none}#searchInput::-ms-clear{display:none}</style>
+<style id="ceFamGatewayCss">
+/* Instant Automated FamApp UPI Gateway UI */
+.ce-gw-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 9999px;
+  font-size: 11px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase;
+  background: rgba(16, 185, 129, .14); color: #047857;
+  border: 1px solid rgba(16, 185, 129, .36);
+}
+html[data-theme="dark"] .ce-gw-badge {
+  background: rgba(16, 185, 129, .18); color: #6ee7b7; border-color: rgba(52, 211, 153, .42);
+}
+.ce-gw-livebar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 12px; padding: 10px 14px; border-radius: 14px;
+  background: rgba(14, 165, 233, .10); border: 1px solid rgba(14, 165, 233, .30);
+  color: #0c4a6e; font-size: 12px; font-weight: 800;
+}
+html[data-theme="dark"] .ce-gw-livebar {
+  background: rgba(34, 211, 238, .12); border-color: rgba(34, 211, 238, .32); color: #cffafe;
+}
+.ce-gw-livebar.is-expired {
+  background: rgba(244, 63, 94, .10); border-color: rgba(244, 63, 94, .34); color: #9f1239;
+}
+html[data-theme="dark"] .ce-gw-livebar.is-expired {
+  background: rgba(244, 63, 94, .16); border-color: rgba(251, 113, 133, .38); color: #fecdd3;
+}
+.ce-gw-live-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ce-gw-dot {
+  width: 9px; height: 9px; border-radius: 9999px; flex: 0 0 auto;
+  background: #0ea5e9; box-shadow: 0 0 0 0 rgba(14, 165, 233, .65);
+  animation: ceGwPulse 1.5s ease-out infinite;
+}
+html[data-theme="dark"] .ce-gw-dot { background: #22d3ee; box-shadow: 0 0 0 0 rgba(34, 211, 238, .65); }
+.ce-gw-livebar.is-expired .ce-gw-dot { background: #f43f5e; animation: none; }
+@keyframes ceGwPulse {
+  0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, .65); }
+  70% { box-shadow: 0 0 0 8px rgba(14, 165, 233, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+}
+.ce-gw-timer {
+  font-variant-numeric: tabular-nums; font-weight: 900; font-size: 13px;
+  padding: 3px 9px; border-radius: 9999px; flex: 0 0 auto;
+  background: rgba(255, 255, 255, .75); color: #0f172a;
+}
+html[data-theme="dark"] .ce-gw-timer { background: rgba(15, 23, 42, .65); color: #f8fafc; }
+.ce-gw-timer.is-warn { background: #fef3c7; color: #92400e; }
+.ce-gw-timer.is-exp { background: #ffe4e6; color: #be123c; }
+.ce-gw-sid {
+  display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 9999px;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em;
+  background: rgba(15, 23, 42, .07); color: #334155;
+}
+html[data-theme="dark"] .ce-gw-sid { background: rgba(255, 255, 255, .10); color: #cbd5e1; }
+.ce-gw-paise-note {
+  margin-top: 6px; font-size: 11px; font-weight: 700; color: #0369a1;
+}
+html[data-theme="dark"] .ce-gw-paise-note { color: #7dd3fc; }
+.ce-gw-actions {
+  display: flex; gap: 8px; margin-top: 12px; justify-content: center; flex-wrap: wrap;
+}
+.ce-gw-btn-sec {
+  padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 800;
+  border: 1px solid rgba(100, 116, 139, .35); background: transparent; cursor: pointer;
+}
+.ce-gw-btn-sec:hover { background: rgba(100, 116, 139, .10); }
+.ce-gw-success {
+  margin-top: 14px; padding: 18px 16px; border-radius: 18px; text-align: center;
+  background: linear-gradient(155deg, rgba(16, 185, 129, .15), rgba(6, 182, 212, .10));
+  border: 1.5px solid rgba(16, 185, 129, .45); color: #065f46;
+}
+html[data-theme="dark"] .ce-gw-success {
+  background: linear-gradient(155deg, rgba(16, 185, 129, .20), rgba(34, 211, 238, .12));
+  border-color: rgba(52, 211, 153, .50); color: #a7f3d0;
+}
+.ce-gw-success-ico {
+  width: 48px; height: 48px; border-radius: 9999px; margin: 0 auto 10px;
+  display: grid; place-items: center; font-size: 24px; font-weight: 900;
+  background: #10b981; color: #fff; box-shadow: 0 8px 20px rgba(16, 185, 129, .38);
+}
+@media (prefers-reduced-motion: reduce) { .ce-gw-dot { animation: none; } }
+</style>
 
 <style id="ce-books-search-focus-v905">
 /* v905 (Akki): tapping the search bar must not hide or move the bottom taskbar, and the keyboard
@@ -5013,14 +5458,21 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         </div>
       </div>
       <div class="border-b border-slate-400/20">
-        <button type="button" class="ce-set-row" data-ce-acc="ceNavPanel" aria-expanded="false" aria-controls="ceNavPanel"><span class="ce-icrow">Cart background</span></button>
+        <button type="button" class="ce-set-row" data-ce-acc="ceNavPanel" aria-expanded="false" aria-controls="ceNavPanel"><span class="ce-icrow">Navigation bar</span><span class="ce-set-pill" id="ceNavState">Glass Pill Glow</span></button>
         <div id="ceNavPanel" class="ce-set-panel hidden">
-          <div class="mt-1 grid grid-cols-3 gap-2" id="ceCartBgOptions">
-            <button type="button" data-cartbg="default" class="ce-uit-opt" aria-pressed="true">Default</button>
-            <button type="button" data-cartbg="page" class="ce-uit-opt" aria-pressed="false">Match page</button>
-            <button type="button" data-cartbg="clean" class="ce-uit-opt" aria-pressed="false">Clean card</button>
-            <button type="button" data-cartbg="tint" class="ce-uit-opt" aria-pressed="false">Accent tint</button>
-            <button type="button" data-cartbg="glass" class="ce-uit-opt" aria-pressed="false">Frosted glass</button>
+          <div class="mt-1 grid grid-cols-2 gap-2" id="ceNavOptions">
+            <button type="button" data-navs="glass-glow" class="ce-uit-opt" aria-pressed="true">Glass Pill Glow</button>
+            <button type="button" data-navs="glass-spot" class="ce-uit-opt" aria-pressed="false">Spotlight Beam</button>
+            <button type="button" data-navs="glass-wave" class="ce-uit-opt" aria-pressed="false">Liquid Wave Orb</button>
+            <button type="button" data-navs="glass-stem" class="ce-uit-opt" aria-pressed="false">Rising Bubble</button>
+            <button type="button" data-navs="classic" class="ce-uit-opt" aria-pressed="false">Classic</button>
+            <button type="button" data-navs="glow" class="ce-uit-opt" aria-pressed="false">Glow underline</button>
+            <button type="button" data-navs="pill" class="ce-uit-opt" aria-pressed="false">Floating pill</button>
+            <button type="button" data-navs="compact" class="ce-uit-opt" aria-pressed="false">Compact</button>
+            <button type="button" data-navs="icons" class="ce-uit-opt" aria-pressed="false">Icons only</button>
+            <button type="button" data-navs="segment" class="ce-uit-opt" aria-pressed="false">Segmented</button>
+            <button type="button" data-navs="square" class="ce-uit-opt" aria-pressed="false">Square edges</button>
+            <button type="button" data-navs="dock" class="ce-uit-opt" aria-pressed="false">Floating dock</button>
           </div>
         </div>
       </div>
@@ -5118,12 +5570,12 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         </button>
         <div id="ceHowToPanel" class="ce-set-panel hidden">
           <ol class="list-decimal space-y-2 pl-5 text-sm leading-6">
-            <li><strong>Choose a book</strong> and use its checkout to create your purchase.</li>
-            <li><strong>Pay by UPI</strong> - pay the exact displayed amount using the UPI ID or QR shown in checkout.</li>
-            <li><strong>Wait for confirmation</strong> - payment is checked manually and an administrator confirms the purchase.</li>
-            <li><strong>Open My Library</strong> - after approval, open My Library to access the purchased ebook securely.</li>
+            <li><strong>Choose a book</strong> and start checkout with your details.</li>
+            <li><strong>Pay by UPI</strong> - scan the generated QR code or tap <em>Open UPI App &amp; Pay</em> to pay the exact displayed amount.</li>
+            <li><strong>Instant automated verification</strong> - your UPI payment is confirmed automatically within seconds (no waiting or screenshots needed).</li>
+            <li><strong>Immediate access</strong> - your ebook unlocks instantly right on screen and in My Library.</li>
           </ol>
-          <p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><strong>Important:</strong> Never share payment screenshots containing unrelated private information.</p>
+          <p class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-5 text-emerald-900"><strong>Instant &amp; Secure:</strong> Every checkout creates a unique 5-minute UPI payment session that verifies your payment automatically and unlocks your download link immediately.</p>
         </div>
       </div>
 
@@ -5179,7 +5631,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         <div>
           <div id="footerBrand" class="text-lg font-black text-white">Crazy E-Books</div>
           <p class="mt-2 text-xs leading-5 text-slate-400">Digital learning material for students and curious learners.</p>
-          <p class="mt-2 text-xs leading-5 text-slate-400">Crazy E-Book sells original ebooks: programming guides (Python, C, Java, HTML, CSS, JavaScript and more), coding comics, 30-day plans, CUET prep and self-improvement books, in English and Hindi, starting at Rs 9. Every book has a free sample PDF. Pay by UPI and the ebook unlocks on this website after the payment is verified.</p>
+          <p class="mt-2 text-xs leading-5 text-slate-400">Crazy E-Book sells original ebooks: programming guides (Python, C, Java, HTML, CSS, JavaScript and more), coding comics, 30-day plans, CUET prep and self-improvement books, in English and Hindi, starting at Rs 9. Every book has a free sample PDF. Pay by UPI for instant automated verification and immediate ebook access.</p>
           <p id="footerCreators" class="mt-2 text-xs font-semibold text-slate-500" hidden></p>
         </div>
 
@@ -5195,14 +5647,14 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         <div>
           <h3 class="font-black text-white">Digital Goods Policy</h3>
           <p class="mt-2 text-xs leading-5 text-slate-400">
-            Digital purchases are delivered after manual payment confirmation. If a delivered file is corrupted or unusable, contact support for a replacement.
+            Digital purchases unlock automatically right after your UPI payment is verified — no manual waiting. If a delivered file is corrupted or unusable, contact support for a replacement.
           </p>
         </div>
 
         <div>
           <h3 class="font-black text-white">Privacy &amp; Delivery</h3>
           <p class="mt-2 text-xs leading-5 text-slate-400">
-           After payment verification and approval, the customer receives access to the purchased ebook directly on the website through a secure Google Drive download link. No public download links are displayed.
+            Payments are verified automatically and instantly via UPI. Once confirmed, your purchased ebook unlocks immediately on the website through a private, secure download link in My Library.
           </p>
         </div>
       </div>
@@ -5257,7 +5709,9 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
   </div>
 
   <nav class="ce-bottom-nav" aria-label="Primary navigation">
-    <span class="ce-bn-glow" id="ceBnGlow" aria-hidden="true"></span>
+    <div class="ce-bn-morph-blur" id="ceBnMorphBlur" aria-hidden="true"></div>
+    <svg class="ce-bn-morph-svg" id="ceBnMorphSvg" aria-hidden="true" focusable="false"><defs><linearGradient id="ceBnSheenGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ce-gn-sheen)"/><stop offset="45%" stop-color="rgba(255,255,255,0)"/></linearGradient></defs><path id="ceBnMorphPath" fill="var(--ce-gn-bg)" stroke="var(--ce-gn-bd)" stroke-width="1.2" stroke-linejoin="round"/><path id="ceBnMorphSheen" fill="url(#ceBnSheenGrad)" stroke="none"/></svg>
+    <span class="ce-bn-glow" id="ceBnGlow" aria-hidden="true"><span class="ce-bn-orb" aria-hidden="true"></span></span>
     <a href="#home" class="ce-bn-item"><span aria-hidden="true" class="ce-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
     <a href="#books" class="ce-bn-item"><span aria-hidden="true" class="ce-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span>Books</span></a>
     <a href="#deepOffer" class="ce-bn-item" data-nav-center="1"><span aria-hidden="true" class="ce-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8 8a2 2 0 0 0 2.828 0l7.172-7.172a2 2 0 0 0 0-2.828z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/></svg></span><span>Offers</span></a>
@@ -5302,14 +5756,21 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           <p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Checkout</p>
           <h2 id="buyModalTitle" class="mt-1 text-2xl font-black">Buy Now</h2>
           <p id="buyModalBook" class="mt-1 text-sm text-slate-500"></p>
-          <p class="mt-2 text-[11px] font-bold leading-5 text-slate-500">1. Your details &nbsp;&rarr;&nbsp; 2. Pay by UPI &nbsp;&rarr;&nbsp; 3. Manual verification (usually 5&ndash;15 min) &nbsp;&rarr;&nbsp; 4. Book opens in My Library</p>
+          <p class="mt-2 text-[11px] font-bold leading-5 text-slate-500">1. Your details &nbsp;&rarr;&nbsp; 2. Pay by UPI &nbsp;&rarr;&nbsp; 3. Instant auto-verification &nbsp;&rarr;&nbsp; 4. Access unlocked immediately</p>
         </div>
       </div>
 
-      <form id="purchaseForm" class="mt-5 space-y-3 rounded-2xl border border-slate-200 p-4"><p id="checkoutStepLabel" class="text-xs font-black uppercase tracking-widest text-indigo-600">Step 1 of 3 · Your details</p><div id="checkoutStepDetails" class="space-y-3"><div><label for="customerName" class="text-xs font-bold">Your name *</label><input id="customerName" required maxlength="120" autocomplete="name" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerWhatsapp" class="text-xs font-bold">WhatsApp number</label><input id="customerWhatsapp" type="tel" maxlength="40" autocomplete="tel" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerTelegram" class="text-xs font-bold">Telegram username or ID <span class="font-normal opacity-70">(optional)</span></label><input id="customerTelegram" maxlength="100" placeholder="@username" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><p class="text-xs opacity-70">Add at least one: WhatsApp number or Telegram.</p><p id="detailsError" class="hidden text-sm font-bold text-rose-600"></p><button id="checkoutNextBtn" type="button" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Next</button></div><div id="checkoutStepReview" class="hidden space-y-3"><div id="reviewItems" class="space-y-2"></div><div id="reviewOffer" class="space-y-2"></div><fieldset id="discountModeBox" class="hidden space-y-2 rounded-xl border border-slate-200 p-3"><legend class="px-1 text-xs font-black">Choose one discount</legend><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="combo" class="h-4 w-4"><span id="modeComboText">Combo saving</span></label><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="coupon" class="h-4 w-4"><span>Use a coupon code instead</span></label></fieldset><section id="couponSection" class="rounded-xl border border-slate-200 bg-slate-50 p-3" aria-label="Coupon discount"><label for="couponCodeInputCheckout" class="text-xs font-bold">Coupon code</label><div class="mt-1 flex gap-2"><input id="couponCodeInputCheckout" maxlength="32" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase" placeholder="Enter code"><button id="applyCouponBtn" type="button" class="rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white">Apply</button><button id="clearCouponBtn" type="button" class="hidden rounded-lg border px-3 py-2 text-xs font-bold">Clear</button></div><p id="couponStatus" class="mt-1 hidden text-xs font-bold" role="status" aria-live="polite"></p><div id="couponTotals" class="mt-2 space-y-1 border-t border-slate-200 pt-2 text-xs"><div class="flex justify-between"><span>Normal price</span><span id="couponOriginalTotal"></span></div><div id="comboSavingRow" class="hidden flex justify-between" style="color:#34d399"><span>Combo saving</span><span id="comboSavingTotal"></span></div><div id="couponDiscountRow" class="hidden flex justify-between text-amber-700"><span>Discount</span><span id="couponDiscountTotal"></span></div><div class="flex justify-between font-black"><span>You pay</span><span id="couponFinalTotal"></span></div></div></section><p id="purchaseFormError" class="hidden text-sm font-bold text-rose-600"></p><div class="flex gap-2"><button id="checkoutBackBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold">Back</button><button id="createPurchaseBtn" class="flex-1 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Create order and continue</button></div></div></form><a id="freeAccessLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-4 w-full rounded-xl bg-slate-950 px-5 py-3.5 text-center text-sm font-extrabold text-white">Open Free Book</a><div id="purchasePayment" class="hidden"><div id="checkoutSavedMessage" class="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-800"></div>
-      <div id="paymentCollectBox" class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
+      <form id="purchaseForm" class="mt-5 space-y-3 rounded-2xl border border-slate-200 p-4"><p id="checkoutStepLabel" class="text-xs font-black uppercase tracking-widest text-indigo-600">Step 1 of 3 · Your details</p><div id="checkoutStepDetails" class="space-y-3"><div><label for="customerName" class="text-xs font-bold">Your name *</label><input id="customerName" required maxlength="120" autocomplete="name" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerWhatsapp" class="text-xs font-bold">WhatsApp number</label><input id="customerWhatsapp" type="tel" maxlength="40" autocomplete="tel" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerTelegram" class="text-xs font-bold">Telegram username or ID <span class="font-normal opacity-70">(optional)</span></label><input id="customerTelegram" maxlength="100" placeholder="@username" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><p class="text-xs opacity-70">Add at least one: WhatsApp number or Telegram.</p><p id="detailsError" class="hidden text-sm font-bold text-rose-600"></p><button id="checkoutNextBtn" type="button" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Next</button></div><div id="checkoutStepReview" class="hidden space-y-3"><div id="reviewItems" class="space-y-2"></div><div id="reviewOffer" class="space-y-2"></div><fieldset id="discountModeBox" class="hidden space-y-2 rounded-xl border border-slate-200 p-3"><legend class="px-1 text-xs font-black">Choose one discount</legend><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="combo" class="h-4 w-4"><span id="modeComboText">Combo saving</span></label><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="coupon" class="h-4 w-4"><span>Use a coupon code instead</span></label></fieldset><section id="couponSection" class="rounded-xl border border-slate-200 bg-slate-50 p-3" aria-label="Coupon discount"><label for="couponCodeInputCheckout" class="text-xs font-bold">Coupon code</label><div class="mt-1 flex gap-2"><input id="couponCodeInputCheckout" maxlength="32" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase" placeholder="Enter code"><button id="applyCouponBtn" type="button" class="rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white">Apply</button><button id="clearCouponBtn" type="button" class="hidden rounded-lg border px-3 py-2 text-xs font-bold">Clear</button></div><p id="couponStatus" class="mt-1 hidden text-xs font-bold" role="status" aria-live="polite"></p><div id="couponTotals" class="mt-2 space-y-1 border-t border-slate-200 pt-2 text-xs"><div class="flex justify-between"><span>Normal price</span><span id="couponOriginalTotal"></span></div><div id="comboSavingRow" class="hidden flex justify-between" style="color:#34d399"><span>Combo saving</span><span id="comboSavingTotal"></span></div><div id="couponDiscountRow" class="hidden flex justify-between text-amber-700"><span>Discount</span><span id="couponDiscountTotal"></span></div><div class="flex justify-between font-black"><span>You pay</span><span id="couponFinalTotal"></span></div></div></section><p id="purchaseFormError" class="hidden text-sm font-bold text-rose-600"></p><div class="flex gap-2"><button id="checkoutBackBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold">Back</button><button id="createPurchaseBtn" class="flex-1 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Create order and continue</button></div></div></form><a id="freeAccessLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-4 w-full rounded-xl bg-slate-950 px-5 py-3.5 text-center text-sm font-extrabold text-white">Open Free Book</a><div id="purchasePayment" class="hidden"><div id="checkoutSavedMessage" class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-900"></div>
+      <div id="gwLiveBar" class="ce-gw-livebar hidden" role="status" aria-live="polite">
+        <span class="ce-gw-live-left"><span class="ce-gw-dot" aria-hidden="true"></span><span id="gwLiveText">Waiting for payment confirmation...</span></span>
+        <span id="gwTimerBadge" class="ce-gw-timer">05:00</span>
+      </div>
+      <div id="paymentCollectBox" class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
+        <div class="mb-3"><span class="ce-gw-badge">&#9889; Instant Automated Verification</span></div>
         <div class="text-xs font-bold uppercase tracking-widest text-slate-400">Amount to pay</div>
         <div id="modalPrice" class="mt-1 text-3xl font-black tracking-tight text-slate-950"></div>
+        <p id="gwPaiseNote" class="ce-gw-paise-note hidden"></p>
+        <div id="gwSessionBadge" class="ce-gw-sid hidden"></div>
 
         <div class="mt-4">
           <div class="text-xs font-bold uppercase tracking-widest text-slate-400">UPI ID</div>
@@ -5329,15 +5790,19 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         <div id="qrFallback" class="hidden rounded-xl border border-dashed border-slate-300 bg-white p-8 text-sm text-slate-500">
           QR generation is unavailable. Copy the UPI ID above and pay the displayed amount.
         </div>
+        <div id="gwActions" class="ce-gw-actions hidden">
+          <button id="gwRefreshQrBtn" type="button" class="ce-gw-btn-sec">Generate Fresh QR</button>
+          <button id="gwCancelPayBtn" type="button" class="ce-gw-btn-sec">Cancel Session</button>
+        </div>
       </div>
-<div id="pendingPaymentInfo" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">Payment starts as Pending. We verify it manually (usually within 5–15 minutes). Your order access token is saved in this browser.</div><p id="customerOrderStatus" class="mt-3 hidden rounded-xl border p-4 text-sm font-bold" aria-live="polite"></p>
+<div id="pendingPaymentInfo" class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status"><strong>Instant Automated Verification:</strong> Pay the exact amount above using any UPI app. Confirmation is checked automatically every few seconds and your ebook unlocks right here immediately.</div><p id="customerOrderStatus" class="mt-3 hidden rounded-xl border p-4 text-sm font-bold" aria-live="polite"></p>
 
       <a id="verifyTelegram"
          href="#"
          target="_blank"
          rel="noopener noreferrer"
-         class="mt-5 flex w-full items-center justify-center rounded-xl bg-slate-950 px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-slate-800">
-        Verify on Telegram
+         class="mt-4 hidden w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
+        Need help? Contact Support
       </a>
       <button id="continueShoppingBtn" type="button" class="mt-3 w-full rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold">Continue shopping</button>
       <p id="ceTyNote" class="hidden mt-3 text-center text-xs font-semibold text-slate-500">Thank you for your purchase! Enjoy your book.</p>
@@ -5356,7 +5821,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
   </div>
 
   <div id="reviewSubmitModal" class="fixed inset-0 z-[90] hidden items-end justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="reviewSubmitTitle">
-    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl"><div class="flex items-start gap-3"><div class="ce-xwrap"><button id="closeReviewSubmit" type="button" class="ce-xbtn" aria-label="Close review form"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div><div><h2 id="reviewSubmitTitle" class="text-xl font-black">Write a Review</h2><p class="mt-1 text-xs text-slate-500">Available for books in your approved Library.</p></div></div><form id="customerReviewForm" class="mt-5 space-y-4"><!-- v294 (Akki): buyer name auto-filled from the verified purchase, read-only --><label class="block text-sm font-bold">Your name<input id="customerReviewName" type="text" readonly tabindex="-1" value="Verified customer" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-3 text-sm"></label><label class="block text-sm font-bold">Book<select id="customerReviewBook" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm"><option value="">Checking your Library…</option></select></label><label class="block text-sm font-bold">Rating<select id="customerReviewRating" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></label><label class="block text-sm font-bold">Your review<textarea id="customerReviewComment" required minlength="1" maxlength="1000" rows="5" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm" placeholder="Share your experience"></textarea><span class="mt-1 block text-xs font-normal text-slate-500">Up to 1,000 characters. Your name from the verified purchase appears with your review.</span></label><p id="customerReviewStatus" class="hidden text-sm font-bold" role="status" aria-live="polite"></p><button id="submitCustomerReview" type="submit" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950">Submit Review</button></form></div>
+    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl"><div class="flex items-start gap-3"><div class="ce-xwrap"><button id="closeReviewSubmit" type="button" class="ce-xbtn" aria-label="Close review form"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div><div><h2 id="reviewSubmitTitle" class="text-xl font-black">Write a Review</h2><p class="mt-1 text-xs text-slate-500">Available for books unlocked in your Library.</p></div></div><form id="customerReviewForm" class="mt-5 space-y-4"><!-- v294 (Akki): buyer name auto-filled from the verified purchase, read-only --><label class="block text-sm font-bold">Your name<input id="customerReviewName" type="text" readonly tabindex="-1" value="Verified customer" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-3 text-sm"></label><label class="block text-sm font-bold">Book<select id="customerReviewBook" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm"><option value="">Checking your Library…</option></select></label><label class="block text-sm font-bold">Rating<select id="customerReviewRating" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></label><label class="block text-sm font-bold">Your review<textarea id="customerReviewComment" required minlength="1" maxlength="1000" rows="5" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm" placeholder="Share your experience"></textarea><span class="mt-1 block text-xs font-normal text-slate-500">Up to 1,000 characters. Your name from the verified purchase appears with your review.</span></label><p id="customerReviewStatus" class="hidden text-sm font-bold" role="status" aria-live="polite"></p><button id="submitCustomerReview" type="submit" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950">Submit Review</button></form></div>
   </div>
 
   <!-- =========================================================
@@ -5672,6 +6137,9 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
        ========================================================= */
     const SUPABASE_URL = "https://ikrrdcyoeyzwedebgzbn.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_pTvzDVljJoxdSdJeTh5CKg_jsPfSIMH";
+    /* Live FamApp UPI Payment Gateway (API key lives strictly in Supabase Edge Function secrets, never in client JS) */
+    const FAMAPP_GATEWAY_URL = "https://famapp-gateway-46f4.onrender.com";
+    const FAMAPP_EDGE_FUNCTION = "famapp-payment";
     const ADMIN_EMAIL = "crazyebooks.official@gmail.com";
     const isAdminEmail = (v) => { const n = (x) => String(x || "").normalize("NFKC").toLowerCase().trim(); return n(v) === n(ADMIN_EMAIL); };
     const STORE_KEY = "crazyEbookStoreV2";
@@ -5685,7 +6153,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       botUsername: "@CrazyEbookPurchaseBot",
       creators: "",
       supportEmail: "crazyebooks.official@gmail.com",
-      upiId: "",
+      upiId: "akki2009@naviaxis",
       upiQrImage: "uploads/qr/upi-qr.jpg",
       heroTitle: "Ebooks made for students.",
       featuredBookId: null,
@@ -5867,7 +6335,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const merged = { ...clone(DEFAULT_STORE), ...saved, reviews: [], books: (Array.isArray(saved.books) ? saved.books : []).map(book => ({ ...clone(DEFAULT_STORE.books[0] || {}), ...book, bookCode: book.bookCode || makeBookCode(book.title, book.id), fileLink: "", subjects: Array.isArray(book.subjects) ? book.subjects : String(book.subjects || "").split(",").map(s => s.trim()).filter(Boolean) })) };
       delete merged.heroText; /* retired: hero description removed site-wide */
       merged.creators = ""; /* v275: public creator credit is disabled */
-      merged.upiId = "8299144090@fam"; /* v272: payment UPI ID changed by Akki (explicit OK 4 Dec 10:35 PM, payments go to Aditya Patel); overrides the older saved value so display, copy, link and QR all agree */
+      merged.upiId = "akki2009@naviaxis"; /* payment UPI ID updated; overrides older saved value so display, copy, link and QR all agree */
       return merged;
     }
 
@@ -6114,7 +6582,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     function telegramPaymentLink(book, purchaseId = "") {
       const amount = money(latestPurchasePrice ?? book.price);
       const purchaseRef = purchaseId ? ` (Order ${purchaseId})` : "";
-      const message = `Hi, I paid ${amount} for ${book.title}${purchaseRef}. Screenshot attached.`;
+      const message = `Hi, I need help with my payment of ${amount} for ${book.title}${purchaseRef}.`;
       const base = safeUrl(STORE.telegramLink);
       if (base === "#") return "#";
       return `${base}${STORE.telegramLink.includes("?") ? "&" : "?"}text=${encodeURIComponent(message)}`;
@@ -6707,17 +7175,19 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           saveCart();
         }
         document.getElementById("modalPrice").textContent = money2(latestPurchasePrice);
-        document.getElementById("checkoutSavedMessage").textContent = `Order ${latestPurchaseId} saved. Payment status: Pending.`;
+        document.getElementById("checkoutSavedMessage").textContent = `Order ${latestPurchaseId} created — ready for instant UPI payment.`;
         document.getElementById("purchaseForm").classList.add("hidden");
         document.getElementById("purchasePayment").classList.remove("hidden");
         document.getElementById("payNowBtn").classList.remove("hidden");
         document.getElementById("paymentCollectBox").classList.remove("hidden");
         const verify = document.getElementById("verifyTelegram");
-        if (verify && selectedBook) {
-          verify.href = telegramPaymentLink(selectedBook, latestPurchaseId);
-          verify.classList.remove("hidden");
+        if (verify) {
+          if (selectedBook) verify.href = telegramPaymentLink(selectedBook, latestPurchaseId);
+          verify.classList.add("hidden");
         }
         startCustomerPurchaseStatus(latestPurchaseId, latestPurchaseAccessToken);
+        /* Create live FamApp UPI Gateway session (5-min expiry, unique paise anti-mismatch, auto-polling every 3.5s) */
+        ceInitFamGatewayFlow(latestPurchaseId, latestPurchaseAccessToken, false);
         try {
           const { error: notifyError } = await supabase.functions.invoke("send-purchase-telegram", { body: { purchase_id: latestPurchaseId } });
           if (notifyError) console.warn("Telegram notification could not be sent; purchase remains saved.", notifyError);
@@ -6750,6 +7220,219 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     }
 
     let customerStatusTimer = null;
+    let ceGwPollTimer = null;
+    let ceGwCountdownTimer = null;
+    let ceGwActiveSession = null;
+
+    function ceGetDeviceId() {
+      try {
+        let d = localStorage.getItem("ce-fam-device-id");
+        if (!d) {
+          const rnd = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID().slice(0, 12) : Math.random().toString(36).slice(2, 14);
+          d = "CE_" + rnd;
+          localStorage.setItem("ce-fam-device-id", d);
+        }
+        return d;
+      } catch (e) { return "CE_WEB"; }
+    }
+    function ceNormalizeUpiLink(url) {
+      return String(url || "").replace(/%40/gi, "@").replace(/\+/g, "%20").trim();
+    }
+    function ceSaveGwSession(purchaseId, order) {
+      try { localStorage.setItem("ce-fam-session:" + purchaseId, JSON.stringify(order)); } catch (e) {}
+    }
+    function ceLoadGwSession(purchaseId) {
+      try {
+        const raw = localStorage.getItem("ce-fam-session:" + purchaseId);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        return (s && s.orderId && s.upiLink) ? s : null;
+      } catch (e) { return null; }
+    }
+    function ceClearGwSession(purchaseId) {
+      try { if (purchaseId) localStorage.removeItem("ce-fam-session:" + purchaseId); } catch (e) {}
+    }
+    function ceStopGwTimers() {
+      if (ceGwPollTimer) { clearInterval(ceGwPollTimer); ceGwPollTimer = null; }
+      if (ceGwCountdownTimer) { clearInterval(ceGwCountdownTimer); ceGwCountdownTimer = null; }
+    }
+    function ceFormatCountdown(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }
+    function ceBindGwButtons() {
+      const refBtn = document.getElementById("gwRefreshQrBtn");
+      const canBtn = document.getElementById("gwCancelPayBtn");
+      if (refBtn && !refBtn.dataset.bound) {
+        refBtn.dataset.bound = "1";
+        refBtn.addEventListener("click", () => {
+          if (latestPurchaseId && latestPurchaseAccessToken) ceInitFamGatewayFlow(latestPurchaseId, latestPurchaseAccessToken, true);
+        });
+      }
+      if (canBtn && !canBtn.dataset.bound) {
+        canBtn.dataset.bound = "1";
+        canBtn.addEventListener("click", async () => {
+          if (!ceGwActiveSession?.orderId) return;
+          const oid = ceGwActiveSession.orderId;
+          ceStopGwTimers();
+          try {
+            if (supabaseReady && supabase) {
+              await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, { body: { action: "cancel", gateway_order_id: oid } });
+            } else {
+              await fetch(`${FAMAPP_GATEWAY_URL}/api/orders/${encodeURIComponent(oid)}/cancel`, { method: "POST" });
+            }
+          } catch (e) {}
+          ceClearGwSession(latestPurchaseId);
+          ceGwActiveSession = null;
+          const bar = document.getElementById("gwLiveBar");
+          const txt = document.getElementById("gwLiveText");
+          const tmr = document.getElementById("gwTimerBadge");
+          if (bar) bar.classList.add("is-expired");
+          if (txt) txt.textContent = "Payment session cancelled. Generate a fresh QR to pay.";
+          if (tmr) { tmr.textContent = "00:00"; tmr.classList.add("is-exp"); }
+        });
+      }
+    }
+    function ceApplyGwSessionToUi(order, purchaseId) {
+      ceGwActiveSession = order;
+      const amt = Number(order.amount);
+      const base = Number(order.baseAmount ?? amt);
+      const normalizedLink = ceNormalizeUpiLink(order.upiLink);
+      if (Number.isFinite(amt) && amt > 0) {
+        latestPurchasePrice = amt;
+        const priceEl = document.getElementById("modalPrice");
+        if (priceEl) priceEl.textContent = money2(amt);
+      }
+      const pNote = document.getElementById("gwPaiseNote");
+      if (pNote) {
+        if (Math.abs(amt - base) >= 0.009) {
+          pNote.textContent = `Pay exact ${money2(amt)} (includes unique paise for instant auto-matching).`;
+          pNote.classList.remove("hidden");
+        } else {
+          pNote.classList.add("hidden");
+        }
+      }
+      const sidEl = document.getElementById("gwSessionBadge");
+      if (sidEl && order.orderId) {
+        sidEl.textContent = `Session: ${order.orderId}`;
+        sidEl.classList.remove("hidden");
+      }
+      const upiMatch = normalizedLink.match(/[?&]pa=([^&]+)/i);
+      const upiEl = document.getElementById("upiIdText");
+      if (upiEl) upiEl.textContent = upiMatch ? decodeURIComponent(upiMatch[1]) : (STORE.upiId || "");
+      renderUpiQr(amt, purchaseId, normalizedLink);
+      const acts = document.getElementById("gwActions");
+      if (acts) acts.classList.remove("hidden");
+      ceBindGwButtons();
+    }
+    function ceStartGwCountdown(expiresAt, onExpire) {
+      if (ceGwCountdownTimer) { clearInterval(ceGwCountdownTimer); ceGwCountdownTimer = null; }
+      const bar = document.getElementById("gwLiveBar");
+      const txt = document.getElementById("gwLiveText");
+      const tmr = document.getElementById("gwTimerBadge");
+      if (bar) { bar.classList.remove("hidden", "is-expired"); }
+      if (txt) txt.textContent = "Waiting for payment confirmation...";
+      const endMs = expiresAt ? Date.parse(expiresAt) : (Date.now() + 5 * 60 * 1000);
+      const tick = () => {
+        const left = endMs - Date.now();
+        if (tmr) {
+          tmr.textContent = ceFormatCountdown(left);
+          tmr.classList.toggle("is-warn", left > 0 && left <= 60000);
+          tmr.classList.toggle("is-exp", left <= 0);
+        }
+        if (left <= 0) {
+          clearInterval(ceGwCountdownTimer);
+          ceGwCountdownTimer = null;
+          if (bar) bar.classList.add("is-expired");
+          if (txt) txt.textContent = "Session expired — generate a fresh QR (late payments recover automatically).";
+          if (typeof onExpire === "function") onExpire();
+        }
+      };
+      tick();
+      ceGwCountdownTimer = setInterval(tick, 1000);
+    }
+    async function ceCheckGwStatus(purchaseId, accessToken, gatewayOrderId) {
+      if (!gatewayOrderId) return;
+      try {
+        let data = null;
+        if (supabaseReady && supabase) {
+          const res = await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
+            body: { action: "status", purchase_id: purchaseId, access_token: accessToken, gateway_order_id: gatewayOrderId }
+          });
+          if (!res.error && res.data) data = res.data;
+        }
+        if (!data) {
+          const resp = await fetch(`${FAMAPP_GATEWAY_URL}/api/orders/${encodeURIComponent(gatewayOrderId)}`);
+          if (resp.ok) data = await resp.json();
+        }
+        if (!data || !data.ok) return;
+        if (data.paid === true || data.status === "PAID") {
+          ceStopGwTimers();
+          ceClearGwSession(purchaseId);
+          ceGwActiveSession = null;
+          const bar = document.getElementById("gwLiveBar");
+          if (bar) bar.classList.add("hidden");
+          await refreshCustomerPurchaseStatus(purchaseId, accessToken);
+          return;
+        }
+        if (data.status === "EXPIRED" || data.status === "CANCELLED") {
+          if (ceGwCountdownTimer) { clearInterval(ceGwCountdownTimer); ceGwCountdownTimer = null; }
+          const bar = document.getElementById("gwLiveBar");
+          const txt = document.getElementById("gwLiveText");
+          const tmr = document.getElementById("gwTimerBadge");
+          if (bar) bar.classList.add("is-expired");
+          if (tmr) { tmr.textContent = "00:00"; tmr.classList.add("is-exp"); }
+          if (txt) txt.textContent = data.status === "CANCELLED"
+            ? "Payment session cancelled. Generate a fresh QR to pay."
+            : "Session expired — generate a fresh QR (late payments recover automatically).";
+        }
+      } catch (e) {}
+    }
+    async function ceInitFamGatewayFlow(purchaseId, accessToken, forceNew = false) {
+      ceStopGwTimers();
+      ceBindGwButtons();
+      const bar = document.getElementById("gwLiveBar");
+      const txt = document.getElementById("gwLiveText");
+      const acts = document.getElementById("gwActions");
+      if (!forceNew) {
+        const cached = ceLoadGwSession(purchaseId);
+        if (cached && cached.expiresAt && Date.parse(cached.expiresAt) > Date.now() + 5000) {
+          ceApplyGwSessionToUi(cached, purchaseId);
+          ceStartGwCountdown(cached.expiresAt);
+          ceCheckGwStatus(purchaseId, accessToken, cached.orderId);
+          ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, cached.orderId), 3500);
+          return;
+        }
+      }
+      if (bar) { bar.classList.remove("hidden", "is-expired"); }
+      if (txt) txt.textContent = "Creating instant UPI payment session...";
+      if (acts) acts.classList.add("hidden");
+      try {
+        if (!supabaseReady || !supabase) throw new Error("Supabase unavailable");
+        const { data, error } = await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
+          body: { action: "create", purchase_id: purchaseId, access_token: accessToken, device_id: ceGetDeviceId() }
+        });
+        if (error || !data?.ok) throw error || new Error(data?.error || "Gateway session failed");
+        if (data.alreadyPaid) {
+          ceStopGwTimers();
+          await refreshCustomerPurchaseStatus(purchaseId, accessToken);
+          return;
+        }
+        const order = data.order;
+        ceSaveGwSession(purchaseId, order);
+        ceApplyGwSessionToUi(order, purchaseId);
+        ceStartGwCountdown(order.expiresAt);
+        ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, order.orderId), 3500);
+      } catch (err) {
+        console.warn("FamApp gateway edge function unavailable:", err);
+        if (bar) { bar.classList.remove("hidden"); bar.classList.add("is-expired"); }
+        if (txt) txt.textContent = "Auto-verification gateway connecting — deploy the famapp-payment Edge Function to enable instant QR sessions.";
+        const tmr = document.getElementById("gwTimerBadge");
+        if (tmr) tmr.textContent = "RETRY";
+        if (acts) acts.classList.remove("hidden");
+      }
+    }
+
     function storedOrderTotal(purchaseId) { try { const v = Number(localStorage.getItem('crazyebook-order-total:' + purchaseId)); return v > 0 ? v : null; } catch (e) { return null; } }
     function openSavedPurchasePayment(purchaseId, accessToken) {
       rememberOverlay("buy");
@@ -6770,10 +7453,11 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       if (latestPurchasePrice != null) document.getElementById("modalPrice").textContent = money2(latestPurchasePrice);
       renderUpiQr(latestPurchasePrice, purchaseId);
       const verify = document.getElementById("verifyTelegram");
-      if (verify && selectedBook) { verify.href = telegramPaymentLink(selectedBook, purchaseId); verify.classList.remove("hidden"); }
+      if (verify) { if (selectedBook) verify.href = telegramPaymentLink(selectedBook, purchaseId); verify.classList.add("hidden"); }
       const modal = document.getElementById("buyModal");
       modal.classList.remove("hidden"); modal.classList.add("flex");
       document.body.classList.add("modal-open");
+      ceInitFamGatewayFlow(purchaseId, accessToken, false);
     }
     async function refreshCustomerPurchaseStatus(purchaseId, accessToken = latestPurchaseAccessToken) {
       if (!supabase || !purchaseId || !accessToken) return;
@@ -6798,12 +7482,21 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           ["paymentCollectBox", "payNowBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
         }
       }
+      if (approved || declined) {
+        ceStopGwTimers();
+        const gwBar = document.getElementById("gwLiveBar"); if (gwBar) gwBar.classList.add("hidden");
+        const gwActs = document.getElementById("gwActions"); if (gwActs) gwActs.classList.add("hidden");
+      }
       const noticeState = approved ? "approved" : declined ? "declined" : "pending";
       document.getElementById("pendingPaymentInfo").classList.toggle("hidden", approved || declined);
-      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.toggle("hidden", !approved); const tyR = document.getElementById("tyWriteReviewBtn"); if (tyR) tyR.classList.toggle("hidden", !approved); } /* v225 (Akki): small thank-you line under Continue shopping after approval */
+      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.toggle("hidden", !approved); const tyR = document.getElementById("tyWriteReviewBtn"); if (tyR) tyR.classList.toggle("hidden", !approved); } /* v225 (Akki): small thank-you line under Continue shopping after verification */
       ["paymentCollectBox", "payNowBtn", "paymentError"].forEach(id => { const el = document.getElementById(id); if (el && (approved || declined)) el.classList.add("hidden"); });
       const savedMessage = document.getElementById("checkoutSavedMessage");
-      if (savedMessage) savedMessage.textContent = `Order ${purchaseId} saved. Payment status: ${approved ? "Approved" : declined ? "Rejected" : "Pending"}.`;
+      if (savedMessage) savedMessage.textContent = approved
+        ? `Order ${purchaseId} · Payment Verified Automatically — Access Unlocked ✓`
+        : declined
+          ? `Order ${purchaseId} · Payment not completed or expired.`
+          : `Order ${purchaseId} · Waiting for payment confirmation...`;
       const approvedItems = data.filter(item => safeHrefOrBlank(item.delivery_url).startsWith("https://"));
       const notificationKey = `crazyebook-notification-dismissed:${purchaseId}:${noticeState}`;
       const dismissed = localStorage.getItem(notificationKey) === "true";
@@ -6812,11 +7505,11 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const notificationBox = document.getElementById("customerPurchaseStatusCardContent");
       notificationBox.replaceChildren();
       const note = document.createElement("p");
-      note.className = `font-bold ${approved ? "text-amber-800" : declined ? "text-rose-800" : "text-amber-900"}`;
-      note.textContent = approved ? "Payment Approved ✓\nEbook is ready." : declined ? "Order Declined\nYour payment was not approved." : "Payment Pending\nWaiting for verification.";
+      note.className = `font-bold ${approved ? "text-emerald-800" : declined ? "text-rose-800" : "text-sky-900"}`;
+      note.textContent = approved ? "Payment Verified Automatically ✓\nAccess Unlocked — ebook is ready." : declined ? "Order Expired / Declined\nPayment was not completed." : "Waiting for payment confirmation...\nAuto-verifying via UPI.";
       notificationBox.append(note);
       if (!approved && !declined) {
-        const pay = document.createElement("button"); pay.textContent = "Continue to payment"; pay.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950";
+        const pay = document.createElement("button"); pay.textContent = "Complete payment"; pay.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950";
         pay.addEventListener("click", () => openSavedPurchasePayment(purchaseId, accessToken));
         notificationBox.append(pay);
       }
@@ -6834,16 +7527,18 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const box = document.getElementById("customerOrderStatus");
       box.classList.remove("hidden"); box.replaceChildren();
       if (approved) {
-        box.className = "mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-800";
-        box.append(document.createTextNode("Payment approved. Your ebook is ready."));
-        approvedItems.forEach(item => { const link = document.createElement("a"); link.href = window.ceReaderUrl(safeHrefOrBlank(item.delivery_url), item.book_title); link.textContent = `Open ${item.book_title}`; link.className = "mt-3 block rounded-xl bg-amber-400 px-4 py-3 text-center font-extrabold text-slate-950"; box.append(link); const dl = document.createElement("a"); dl.href = window.ceDownloadUrl(safeHrefOrBlank(item.delivery_url)); dl.setAttribute("data-ce-title", item.book_title); dl.textContent = `Download ${item.book_title}`; dl.className = "mt-2 block rounded-xl border border-amber-400 px-4 py-3 text-center font-extrabold"; box.append(dl); });
-        if (!approvedItems.length) { const pendingLink = document.createElement("p"); pendingLink.className = "mt-2 font-medium"; pendingLink.textContent = "Your payment is approved, but delivery is not available yet. Please contact support."; box.append(pendingLink); }
+        box.className = "ce-gw-success";
+        const ico = document.createElement("div"); ico.className = "ce-gw-success-ico"; ico.textContent = "✓"; box.append(ico);
+        const h = document.createElement("div"); h.className = "text-base font-black"; h.textContent = "Payment Verified Automatically — Access Unlocked"; box.append(h);
+        const sub = document.createElement("p"); sub.className = "mt-1 text-xs font-semibold opacity-85"; sub.textContent = "Your UPI payment succeeded. Open or download your ebook right away below (also saved in My Library)."; box.append(sub);
+        approvedItems.forEach(item => { const link = document.createElement("a"); link.href = window.ceReaderUrl(safeHrefOrBlank(item.delivery_url), item.book_title); link.textContent = `Open ${item.book_title}`; link.className = "mt-3 block rounded-xl bg-amber-400 px-4 py-3 text-center text-sm font-extrabold text-slate-950"; box.append(link); const dl = document.createElement("a"); dl.href = window.ceDownloadUrl(safeHrefOrBlank(item.delivery_url)); dl.setAttribute("data-ce-title", item.book_title); dl.textContent = `Download ${item.book_title}`; dl.className = "mt-2 block rounded-xl border border-emerald-500 px-4 py-3 text-center text-sm font-extrabold"; box.append(dl); });
+        if (!approvedItems.length) { const pendingLink = document.createElement("p"); pendingLink.className = "mt-2 text-xs font-semibold"; pendingLink.textContent = "Payment verified! Your download link is syncing — check My Library in a moment or contact support."; box.append(pendingLink); }
       } else if (declined) {
         box.className = "mt-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800";
-        box.textContent = "Payment was not approved. Your order has been declined.";
+        box.textContent = "Payment was not completed or expired. Please try again.";
       } else {
-        box.className = "mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-900";
-        box.textContent = "Payment Pending. Your payment is waiting for verification.";
+        box.className = "mt-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm font-bold text-sky-900";
+        box.textContent = "Waiting for payment confirmation... Your ebook unlocks automatically once payment succeeds.";
       }
       /* v668 (Akki): the 15-second status poll used to reload the whole library every time - that was the
          page jumping and scrolling on its own, and it repainted the hearts with it. Now the library only
@@ -6871,19 +7566,22 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
        the page never lost focus (an app that opened sends the browser to the background). */
     function upiLink(amount, purchaseId) {
       const pa = String(STORE.upiId || "").trim();
-      const pn = encodeURIComponent("Aditya Patel"); /* v272: payee name for the new UPI ID */
+      const pn = encodeURIComponent("Akash"); /* payee name for UPI ID */
       const tn = encodeURIComponent("Purchase " + purchaseId);
       return "upi://pay?pa=" + pa.replace(/[^A-Za-z0-9._@-]/g, "") + "&pn=" + pn + "&am=" + Number(amount || 0).toFixed(2) + "&cu=INR&tn=" + tn;
     }
     function launchUpiPayment() {
       const err = document.getElementById("paymentError");
-      if (!latestPurchaseId || !STORE.upiId || !(Number(latestPurchasePrice) > 0)) { err.classList.remove("hidden"); return; }
+      const targetUrl = ceGwActiveSession?.upiLink
+        ? ceNormalizeUpiLink(ceGwActiveSession.upiLink)
+        : (latestPurchaseId && STORE.upiId && Number(latestPurchasePrice) > 0 ? upiLink(latestPurchasePrice, latestPurchaseId) : "");
+      if (!targetUrl) { err.classList.remove("hidden"); return; }
       err.classList.add("hidden");
       let left = false;
       const mark = () => { left = true; };
       const onVis = () => { if (document.hidden) left = true; };
       window.addEventListener("blur", mark, { once: true }); window.addEventListener("pagehide", mark, { once: true }); document.addEventListener("visibilitychange", onVis);
-      window.location.href = upiLink(latestPurchasePrice, latestPurchaseId);
+      window.location.href = targetUrl;
       setTimeout(() => { document.removeEventListener("visibilitychange", onVis); if (!left && !document.hidden) err.classList.remove("hidden"); }, 2500);
     }
 
@@ -6922,13 +7620,14 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       return cv;
     }
 
-    function renderUpiQr(amount, purchaseId) {
+    function renderUpiQr(amount, purchaseId, customUpiLink = "") {
       const container = document.getElementById("upiQrDynamic");
       const fallback = document.getElementById("qrFallback");
       container.replaceChildren();
-      if (!globalThis.QRCode || !STORE.upiId) { fallback.classList.remove("hidden"); return; }
+      const qrText = customUpiLink ? ceNormalizeUpiLink(customUpiLink) : (STORE.upiId ? upiLink(amount, purchaseId) : "");
+      if (!globalThis.QRCode || !qrText) { fallback.classList.remove("hidden"); return; }
       try {
-        const cv = ceDrawUpiQr(upiLink(amount, purchaseId), 840);
+        const cv = ceDrawUpiQr(qrText, 840);
         cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "UPI payment QR code"); cv.style.cssText = "display:block;width:100%;height:auto";
         container.appendChild(cv);
         fallback.classList.add("hidden");
@@ -7290,7 +7989,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     }
     let libraryActiveTab = "books";
     let libraryTabData = { books: [], declined: [] };
-    let libraryEmptyNote = "No approved purchases are saved in this browser yet.";
+    let libraryEmptyNote = "No purchased books are saved in this browser yet.";
     function updateLibraryTabs() {
       const booksBtn = document.getElementById("libraryTabBooks");
       const declinedBtn = document.getElementById("libraryTabDeclined");
@@ -7345,14 +8044,14 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const references = getStoredPurchaseReferences();
       if (!references.length) {
         libraryTabData = { books: [], declined: [] };
-        libraryEmptyNote = "No approved purchases are saved in this browser yet.";
+        libraryEmptyNote = "No purchased books are saved in this browser yet.";
         updateLibraryTabs();
         renderLibraryItems();
         ceLibraryEmptyState(libraryEmptyNote);
         return;
       }
       if (!supabaseReady) { ceLibraryErrorState(); return; }
-      list.innerHTML = '<p class="text-sm text-slate-500 ce-book-loading" role="status">Checking approved purchases\u2026</p>';
+      list.innerHTML = '<p class="text-sm text-slate-500 ce-book-loading" role="status">Loading your purchased books\u2026</p>';
       let failedCalls = 0;
       const results = await Promise.all(references.map(async ref => {
         const { data, error } = await supabase.rpc("get_customer_purchase_items", { p_purchase_id: ref.purchaseId, p_access_token: ref.accessToken });
@@ -7396,8 +8095,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         const os = String(item.order_status || ""), ps = String(item.payment_status || "");
         if (os === "Rejected") return { label: "Declined", cls: "background:#fee2e2;color:#b91c1c", step: 0 };
         if (os === "Delivered") return { label: "Delivered", cls: "background:#d1fae5;color:#047857", step: 3 };
-        if (ps === "Paid" && ["Approved", "Paid"].includes(os)) return { label: "Paid \u00b7 being prepared", cls: "background:#e0e7ff;color:#4338ca", step: 2 };
-        return { label: "Payment pending", cls: "background:#D9EAEC;color:#2C6D74", step: 1 };
+        if (ps === "Paid" && ["Approved", "Paid"].includes(os)) return { label: "Verified \u00b7 ready", cls: "background:#d1fae5;color:#047857", step: 2 };
+        return { label: "Verifying payment\u2026", cls: "background:#e0f2fe;color:#0369a1", step: 1 };
       };
       const trackLink = item => {
         return `<a href="https://ig.me/m/crazyebooks.official" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700">Ask on Instagram</a>`;
@@ -7821,7 +8520,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const renderMetadataChips = values => values.map(value => `<span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">${escapeHtml(value)}</span>`).join(" ");
       /* Verified from the actual book PDFs (page counts via document metadata, contents from cover/TOC text). */
       const BOOK_FACTS={"TC/027":{p:65,i:"Domain, hosting, theme and pages: a live WordPress site built in a weekend",a:"beginners"},"CE/006":{p:55,i:"Hooks that hold, pacing that keeps people watching and scripts written for retention",a:"beginners"},"TC/026":{p:70,i:"Layout, hierarchy, colour and flow decisions that make an app feel easy to use",a:"beginners"},"SI/007":{p:26,i:"One small posture, voice and eye-contact habit a day for thirty days",a:"beginners"},"PF/002":{p:75,i:"How indices, mutual funds and SIPs work, and how to start investing without gambling",a:"beginners"},"PD/003":{p:60,i:"One Notion setup for clients, content calendar and invoices so nothing slips",a:"beginners"},"TC/025":{p:85,i:"Types, interfaces and generics that catch bugs before they reach production",a:"beginners"},"TC/024":{p:24,i:"45 query patterns you can copy and adapt: joins, grouping, subqueries and windows",a:"beginners"},"CE/005":{p:50,i:"Pick a niche, set a weekly rhythm, grow subscribers and turn the list into income",a:"beginners"},"TC/023":{p:85,i:"Classes, inheritance and the modern C++ you need for exams and competitive coding",a:"beginners"},"OS/006":{p:26,i:"The keystrokes that replace the mouse: navigation, selection, formulas and formatting",a:"beginners"},"CI/011":{p:65,i:"Showreel, outreach and pricing that lands YouTube and Reels clients every month",a:"beginners"},"TC/022":{p:75,i:"Prompts that get working code: debug, refactor, test and review with an AI pair",a:"beginners"},"SI/006":{p:25,i:"30 short prompts, five minutes a day, to clear your head and see what actually matters",a:"beginners"},"CM/007":{p:55,i:"Breathing, structure and rehearsal drills that make stage and seminar talks feel routine",a:"beginners"},"CM/006":{p:60,i:"Grow a list, write subject lines people open and send campaigns that keep readers",a:"beginners"},"TC/021":{p:80,i:"Documents, collections, queries and schema choices for building web apps on MongoDB",a:"beginners"},"TC/020":{p:24,i:"50 core Python snippets for quick revision, one page each",a:"beginners"},"TC/019":{p:70,i:"Utility classes, layouts and components, styling a full page without writing much CSS",a:"beginners"},"CI/010":{p:25,i:"50 fill-in formulas that turn ordinary tasks into achievement lines a recruiter remembers",a:"beginners"},"SI/005":{p:50,i:"Cut the feed, set phone rules that stick and win back the hours you lose to scrolling",a:"beginners"},"CI/009":{p:65,i:"Set up as a social media manager, pitch small businesses and keep retainer clients",a:"beginners"},"OS/005":{p:75,i:"Load raw data, build a clean model and publish interactive reports people actually read",a:"beginners"},"SG/005":{p:26,i:"Short timed sprints, real breaks and a syllabus plan that survives exam week",a:"beginners"},"LS/003":{p:55,i:"A 30-day speaking workout: daily drills, sentence patterns and phrases to say out loud",a:"beginners"},"CM/005":{p:60,i:"Pick a niche, join the right programs and write content that actually converts to commissions",a:"beginners"},"TC/018":{p:85,i:"Routes, middleware and requests, building one working REST API from an empty folder",a:"beginners"},"TC/017":{p:24,i:"The HTML tags and CSS rules you reach for most, on one page each",a:"beginners"},"TC/016":{p:80,i:"Arrays, stacks, queues and trees explained with small examples you can trace by hand",a:"beginners"},"AP/004":{p:26,i:"100 ready prompts for a sharper resume, a tailored cover letter and interview practice",a:"beginners"},"CM/004":{p:55,i:"WhatsApp broadcast lists and Instagram posts that turn local followers into paying customers",a:"beginners"},"SI/004":{p:50,i:"A 14-day plan: spot the trigger, start in two minutes and keep the streak going",a:"beginners"},"OS/004":{p:70,i:"Formulas that fill themselves, forms that feed the sheet, and a dashboard that stays clean",a:"beginners"},"SG/004":{p:28,i:"50 shortcuts for multiplication, percentages and squares, with practice examples",a:"beginners"},"OB/007":{p:65,i:"Design printable templates in Canva, package them and sell them on autopilot",a:"beginners"},"CI/008":{p:60,i:"Find clients, pitch, price per word and deliver articles that get repeat work",a:"beginners"},"TC/015":{p:85,i:"Components, state and hooks, building one small interactive app as you go",a:"beginners"},"TC/014":{p:24,i:"The 40 git commands and workflows you actually use, one per card",a:"beginners"},"CE/004":{p:55,i:"Mic setup on a budget, a clean edit, and the publish-and-promote steps for your first episodes",a:"beginners"},"AP/003":{p:25,i:"25 free tools for notes, writing, code and design, with what each one is actually good at",a:"beginners"},"TC/013":{p:60,i:"Files, folders, pipes and permissions: the terminal commands a developer actually uses",a:"beginners"},"CI/007":{p:50,i:"Price the work, name a package and answer the pushback without dropping your rate",a:"beginners"},"OS/003":{p:75,i:"Clean the data, summarise it with pivot tables and turn it into charts and a dashboard that reads at a glance",a:"beginners"},"SG/003":{p:26,i:"Read faster with chunking and previews, then keep it with recall and a memory palace",a:"beginners"},"OB/006":{p:70,i:"Pick a niche, check demand, publish pages that rank and track which ones actually earn",a:"beginners"},"TC/012":{p:85,i:"Java from scratch: OOP, classes, inheritance and the beginner errors that trip everyone up",a:"beginners"},"SEOBASICS":{p:65,i:"One phrase, one page, one honest review each month",a:"beginners"},"VSCODETIPS":{p:24,i:"The settings, shortcuts and extensions that save the most time",a:"beginners"},"CPROGMADESIMPLE":{p:85,i:"Logic, pointers and core concepts, typed out one program at a time",a:"beginners"},"DROPSHIPPING":{p:75,i:"One product, one supplier, one test order before you scale",a:"beginners"},"PORTFOLIOBLUEPRINT":{p:70,i:"Three pieces of work, one page that proves them, one clear ask",a:"beginners"},"VIDEOEDITING":{p:65,i:"Cut clean reels and shorts on a phone, from first clip to export",a:"beginners"},"COPYWRITING":{p:60,i:"Hooks, offers and clear asks, written to be acted on",a:"beginners"},"INTERVIEWANSWERS":{p:55,i:"Forty HR and fresher questions with answers you can say out loud",a:"beginners"},"PITCHDECKDESIGN":{p:50,i:"One idea per slide, a clean build, and a deck that reads without you",a:"beginners"},"CYBERSECURITYGUIDE":{p:28,i:"Lock the accounts you already have, in the order that matters",a:"beginners"},"MINDSETSHIFTS":{p:25,i:"One short reflection a day, written to be read in two minutes",a:"beginners"},"GOOGLEDRIVEDOCS":{p:24,i:"The keys and clicks that save the most time in Docs and Drive",a:"beginners"},"FIGMAUI":{p:85,i:"Frames, components and a first clickable prototype",a:"beginners"},"PERSONALBRAND":{p:65,i:"One clear promise, repeated in public, with proof",a:"beginners"},"TIMEMANAGEMENT":{p:60,i:"Fewer tasks, a start time and a stop time for each",a:"beginners"},"SQLINFIVEDAYS":{p:80,i:"Five days, one query habit a day, from SELECT to joins",a:"beginners"},"FACELESSYOUTUBE":{p:70,i:"One promise per video, no face, every step written down",a:"beginners"},"KEYBOARDSHORTCUTS":{p:24,i:"Every shortcut worth memorising, on one page per app",a:"beginners"},"LINKEDINPROFILE":{p:55,i:"One clear photo, one plain headline, one proof with a number",a:"beginners"},"PROFESSIONALEMAIL":{p:45,i:"Short mails that get answered, ready to adapt",a:"beginners"},"ENGLISHWORDS200":{p:28,i:"Two hundred words that lift your writing and speech",a:"beginners"},"COLDOUTREACH40":{p:26,i:"Forty messages that get a reply, with the follow-up",a:"beginners"},"CHATGPTAISHORTCUTS":{p:29,i:"Shortcuts that save hours in study and work",a:"beginners"},"RESUMETHATGETSHIRED":{p:47,i:"One page that survives the filter and gets the call",a:"beginners"},"EXCELFORMULASPOCKET":{p:30,i:"The formulas students and offices use every day",a:"beginners"},"HTMLCSSWEEKEND":{p:75,i:"Build and style your first page in two days",a:"beginners"},"INSTAGRAMGROWTH":{p:67,i:"Hooks, posts and numbers that actually grow a page",a:"beginners"},"ENGLISHGRAMMARFIX":{p:55,i:"The grammar mistakes that cost marks, fixed in order",a:"beginners"},"MORNINGROUTINEMINI":{p:29,i:"A twenty minute start that you can keep",a:"beginners"},"SIDEHUSTLESSTUDENTS":{p:72,i:"Real ways to earn beside your course, with the maths",a:"beginners"},"JAVASCRIPTBASICS":{p:85,i:"Variables, functions and the DOM without the jargon",a:"beginners"},"NOTIONFORSTUDENTS":{p:50,i:"Notes, tasks and revision in one workspace",a:"beginners"},"ZEROTOFIRSTCLIENT":{p:80,i:"Find your first paying client and deliver the work",a:"beginners"},"DEEPFOCUSPROTOCOL":{p:60,i:"A repeatable routine for deep study blocks",a:"beginners"},"PYTHONIN7DAYS":{p:63,i:"Seven days from first line to a working program",a:"beginners"},"GITANDGITHUB":{p:47,i:"Branches, commits and pull requests without the confusion",a:"beginners"},"DIGITALPRODUCTKIT":{p:70,i:"Make and sell your first digital product",a:"beginners"},"MONEYINYOUR20S":{p:75,i:"Budget, save and start investing early",a:"beginners"},"SPEAKWITHCONFIDENCE":{p:66,i:"Say it clearly in class, at work and on stage",a:"beginners"},"CANVAANDCONTENT":{p:50,i:"Design posts, stories and thumbnails in Canva",a:"beginners"},"HABITRESET30":{p:60,i:"Thirty small days that rebuild a routine",a:"beginners"},"AIPROMPTPLAYBOOK":{p:65,i:"100+ prompts for study, work and side hustles, with a note on when to use each",a:"beginners"},"FIGMAFIRSTAPP":{p:112,i:"First app design in Figma, frames, components and prototype",a:"beginners"},"FIREBASEAPPS":{p:113,i:"Firebase login and database added to an app step by step",a:"beginners"},"BUILD5APPS":{p:113,i:"Build five Android apps from first screen to release",a:"beginners"},"FLUTTERUI":{p:113,i:"Flutter UI projects built screen by screen",a:"beginners"},"APPWIREFRAMES":{p:111,i:"App ideas and wireframes for student projects",a:"beginners"},"APPUIBASICS":{p:113,i:"Mobile app UI design basics with layout and states",a:"beginners"},"SDLCNOTES":{p:110,i:"Software engineering and SDLC notes for exams",a:"beginners"},"CNNOTESDIAG":{p:110,i:"Computer networks notes with diagrams for exams",a:"beginners"},"OSNOTESDIAG":{p:111,i:"Operating system notes with diagrams for exams",a:"beginners"},"DSACEXAM50":{p:114,i:"DSA with C notes and fifty solved programs for exams",a:"beginners"},"JAVAINTERVIEW100":{p:112,i:"Java interview questions with answers you can say aloud",a:"beginners"},"FRESHERHR":{p:111,i:"Resume and HR interview answers for freshers",a:"beginners"},"PYINTERVIEW100":{p:113,i:"Python interview questions with answers you can say aloud",a:"beginners"},"CANVA30_HI":{p:108,i:"साइज़, रंग, टाइप, निकासी"},"CANVA30_EN":{p:108,i:"size, colour, type, export"},"CHATGPT30_HI":{p:108,i:"संदर्भ, जाँच, अपने शब्द"},"CHATGPT30_EN":{p:108,i:"context, check, your own words"},"DESIGN10":{p:113,i:"The rules that make a page readable, in the order the eye reads it",a:"beginners"},"DESIGN09":{p:113,i:"A five page studio workflow for short films, from media pool to delivery",a:"beginners"},"DESIGN08":{p:113,i:"Cut, caption, balance and export a short video on your phone",a:"beginners"},"DESIGN07":{p:115,i:"Shapes, nodes and clean exports for logos, stickers and posters",a:"beginners"},"DESIGN06":{p:115,i:"Six tools and one order that finishes the file, from crop to export",a:"beginners"},"DESIGN05":{p:114,i:"A five step phone edit, the three problem photos and a week of finished results",a:"beginners"},"DESIGN04":{p:114,i:"Selections, layers, masks and retouching in a free browser editor, taught as a short repeatable method",a:"beginners"},"DESIGN03":{p:114,i:"A five slide deck and a one page resume built from one structure, one idea, one claim, one page",a:"beginners"},"DESIGN02":{p:114,i:"Posters, feed posts, stories and thumbnails with one hierarchy, one grid and a set that repeats",a:"beginners"},"DESIGN01":{p:114,i:"The Canva screen, sizes, type, colour and export taught as a repeatable method for beginners",a:"beginners"},"CUET10":{p:114,i:"How to run a mock that counts, read the score correctly and write a timing plan for the hall",a:"beginners"},"CUET09":{p:114,i:"Micro and macro in one method, with precise definitions, labelled diagrams and one line reasoning",a:"beginners"},"CUET08":{p:113,i:"Algebra, calculus, coordinate geometry and probability as method, with a formula card and a daily set",a:"beginners"},"CUET07":{p:114,i:"Series, arrangements, syllogisms and data sufficiency taught as rules you can name and diagrams you can draw",a:"beginners"},"CUET06":{p:114,i:"A fifteen minute daily routine, two trusted sources and a monthly page you can revise",a:"beginners"},"CUET05":{p:114,i:"Static GK by area, a fifteen minute current affairs routine and a revision schedule that keeps facts",a:"beginners"},"CUET04":{p:125,i:"Percentages, ratios, speed and work, number systems and data, taught as method with a timed routine",a:"beginners"},"CUET03":{p:125,i:"Synonyms, idioms and one-word substitutions with a method, plus the grammar errors that cost marks",a:"beginners"},"CUET02":{p:128,i:"Question types, wrong-option patterns and a four-move routine for reading a passage under the clock",a:"beginners"},"CUET01":{p:114,i:"The exam pattern in plain numbers, a plan built backwards from the date, and a practice routine you can keep",a:"beginners"},"SQLINTERVIEW":{p:88,i:"interview Q&A + query practice + MCQs",a:"job seekers"},"BCAFYP":{p:108,i:"idea to report + viva questions + checklist",a:"bca final year"},"PROMPTPACK":{p:69,i:"prompts for study, coding and design",a:"students"},"CANVASTUDENTS":{p:68,i:"step-by-step projects + design basics",a:"students"},"EXCELSTUDENTS":{p:68,i:"30 daily lessons + practice tasks",a:"beginners"},"DBMSQUICK":{p:88,i:"quick revision notes + MCQs with answers",a:"bca students"},"PYTHON00123":{p:108,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets",a:"beginners"},"PYTHON_WITH_BOLT":{p:78,i:"Thirty illustrated days, each with a written explanation, the code and a task",a:"beginners"},"C_PROGRAMMING-30-DAY-PLAN":{p:112,i:"Start from zero, type real C programs and build three small projects",a:"beginners"},"C-PROGRAMMING_WITH_BOLT":{p:80,i:"Thirty C lessons, each with a written explanation, the code and a task",a:"beginners"},"CPPPROGRAMMING":{p:108,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets",a:"beginners"},"CPPBOLT":{p:81,i:"Thirty C++ lessons, each with a written explanation, the code and a task",a:"beginners"},"CSS30":{p:108,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets",a:"beginners"},"CSSWB":{p:52,i:"Style a responsive handbook shelf with selectors, layout, colour, and keyboard checks.",a:"beginners"},"DART30":{p:108,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets",a:"beginners"},"DARTWITHBOLT":{p:53,i:"Learn Dart through runnable examples and build a tested inventory report.",a:"beginners"},"FLUTTER30":{p:114,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + widget catalogue",a:"beginners"},"FLUTTERWITHBOLT":{p:54,i:"Build a Flutter city guide with search, saved stops, navigation, and widget tests.",a:"beginners"},"GIT30":{p:112,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + rescue recipes",a:"beginners"},"GITWITHBOLT":{p:55,i:"Track a trail log, resolve a merge conflict, and exchange changes between two local copies.",a:"beginners"},"GITHUB30":{p:110,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + README recipes",a:"beginners"},"GITHUBWITHBOLT":{p:59,i:"comic story format",a:"beginners"},"HTML30":{p:113,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + element index",a:"beginners"},"HTMLWITHBOLT":{p:59,i:"comic story format",a:"beginners"},"JAVA30":{p:111,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + annotations and records",a:"beginners"},"JAVAWITHBOLT":{p:59,i:"comic story format",a:"beginners"},"JAVASCRIPT30":{p:109,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + async patterns",a:"beginners"},"JAVASCRIPTWITHBOLT":{p:59,i:"comic story format",a:"beginners"},"KOTLIN30":{p:115,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + Compose gallery",a:"beginners"},"KOTLINWITHBOLT":{p:59,i:"comic story format",a:"beginners"},"SQLANDDATABASE30":{p:116,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + query patterns",a:"beginners"},"SQLANDDATABASEWITHBOLT":{p:59,i:"comic story format",a:"beginners"},"MOTIVATIONAL_HI":{p:113,i:"Hindi edition, seven chapters on solitude as a practice, the quiet hour, what surfaces, doing things alone, staying connected, when alone becomes too much, and a life you chose",a:"beginners"},"MOTIVATIONAL_EN":{p:113,i:"Seven chapters on solitude as a skill, a quiet hour, what surfaces, doing things alone, staying connected, when alone becomes too much, and a life you can be with",a:"beginners"},"SELF_IMPROVEMENT_NTT_HI":{p:108,i:"सात छोटे अध्याय, सात दिन का अभ्यास, ट्रैकर, फिर शुरू करने के वाक्य और बारह अगर-तो योजनाएँ",a:"everyone"},"SELF_IMPROVEMENT_NTT_EN":{p:110,i:"7 short chapters on starting today, a 7-day practice, trackers, restart scripts and 12 if-then plans",a:"everyone"},"SELF_IMPROVEMENT_FOCUS_HI":{p:113,i:"सात छोटे अध्याय, सात दिन का अभ्यास, रिकॉर्ड और अगले महीने का प्लान",a:"everyone"},"SELF_IMPROVEMENT_FOCUS_EN":{p:112,i:"7 short chapters on attention, a 7-day practice, a seven-day record and short answers to the usual questions",a:"everyone"},"SELF_IMPROVEMENT_PEOPLE_SAY_HI":{p:112,i:"सात छोटे अध्याय, सात दिन का अभ्यास, रिकॉर्ड और अगले महीने के दो काम",a:"everyone"},"SELF_IMPROVEMENT_PEOPLE_SAY_EN":{p:111,i:"7 short chapters on the imagined jury, a 7-day practice, a seven-day record and short answers",a:"everyone"},"SELF_IMPROVEMENT_FALLING_HI":{p:112,i:"Seven chapters, practical exercises, and a seven-day reset in Hindi",a:"beginners"},"SELF_IMPROVEMENT_FALLING_EN":{p:111,i:"7 short chapters on failing well, a 7-day practice of small deliberate misses, a record and short answers",a:"everyone"},"SELF_IMPROVEMENT_TTM_EN":{p:113,i:"Seven chapters on making decisions, taking a first step, and keeping a practice",a:"beginners"},"SELF_IMPROVEMENT_TTM_HI":{p:113,i:"Seven chapters on naming the loop, making a visible first move, giving choices a finish rule, testing small, setting up cues, restarting after a slip, and keeping a short evidence loop",a:"beginners"},"SELF_IMPROVEMENT_SHB_EN":{p:113,i:"Seven chapters on starting small, attaching habits to existing anchors, making the first minute easy, keeping a one-line record, restarting after a miss, changing the room, and reviewing what the habit changed",a:"beginners"},"SELF_IMPROVEMENT_SHB_HI":{p:113,i:"Seven chapters on starting small, attaching habits to existing anchors, making the first minute easy, a one-line record, returning after a miss, changing the place, and an honest review",a:"beginners"},"SELF_IMPROVEMENT_TCT_EN":{p:113,i:"Seven chapters on separating a fact from a verdict, reading edited highlights, measuring your own line, using envy as information, choosing your audience, borrowing the method, and quieting the feed",a:"beginners"},"SELF_IMPROVEMENT_TCT_HI":{p:113,i:"Seven chapters on separating a fact from a verdict, edited highlights, measuring your own line, envy as information, choosing your audience, borrowing the method, and a quieter feed",a:"beginners"},"SELF_IMPROVEMENT_MFD_EN":{p:113,i:"Seven chapters on separating mood from task, making the start cheap, keeping a rule, a short record, protecting the plan on a bad day, asking for specific help, and keeping the reason in sight",a:"beginners"},"SELF_IMPROVEMENT_MFD_HI":{p:113,i:"Seven chapters on separating mood from task, a cheap start, a rule instead of a feeling, a short record, protecting the plan on a bad day, specific help, and keeping the reason in sight",a:"beginners"},"SELF_IMPROVEMENT_PSN_EN":{p:113,i:"Seven chapters on pricing a yes, refusing in one sentence, small commitments that accumulate, boundaries with people who push, trade-offs at work, keeping the relationship, and reviewing what you carry",a:"beginners"},"SELF_IMPROVEMENT_PSN_HI":{p:113,i:"Seven chapters on pricing a yes, refusing in one sentence, small commitments, boundaries with people who push, trade-offs at work, keeping the relationship, and reviewing commitments",a:"beginners"},"CANVA30_EN":{p:108,i:"size, colour, type, export"},"CHATGPT30_HI":{p:108,i:"संदर्भ, जाँच, अपने शब्द"},"PROMPTS300_EN":{p:48,i:"300 prompts"},"PROMPTS300_HI":{p:48,i:"300 प्रॉम्प्ट"},"EXCEL30_EN":{p:108,i:"7 chapters"},"EXCEL30_HI":{p:108,i:"7 अध्याय"},"VIDEOS_AI_EN":{p:108,i:"30 days"},"VIDEOS_AI_HI":{p:108,i:"24 चैप्टर"},"BCA_VIVA_EN":{p:68},"BCA_VIVA_HI":{p:68},"DSA_CPP30_EN":{p:117,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + pattern index",a:"beginners"},"DSA_CPP30_HI":{p:44},"PYPROJ20_EN":{p:118,i:"30 days + 20 mini projects + 11 reference pages + 4 capstone projects + 8 practice sets",a:"beginners"},"PYPROJ20_HI":{p:34},"GEMNLM_EN":{p:68},"GEMNLM_HI":{p:68},"RESKIT_EN":{p:113,i:"One-page resume chapters, 48 fresher interview questions with short answers and follow-ups, checklists, and a seven-day plan",a:"beginners"},"RESKIT_HI":{p:113,i:"Resume chapters, 48 fresher interview questions with short answers and follow-ups, checklists, and a seven-day plan",a:"beginners"},"CAPCUT30_EN":{p:110,i:"Learn CapCut in 30 short daily lessons with the free app, from cuts to captions and hooks",a:"beginners"},"CAPCUT30_HI":{p:110,i:"Learn CapCut in 30 short daily lessons with the free app, in Hindi, from cuts to captions and hooks",a:"beginners"},"PHOTOPEA30_EN":{p:110,i:"Learn Photoshop basics with free Photopea in 30 short daily lessons, from layers to finished pieces",a:"beginners"},"PHOTOPEA30_HI":{p:110,i:"Learn Photoshop basics with free Photopea in 30 short daily lessons, in Hindi, from layers to finished pieces",a:"beginners"},"CLAUDE_EN":{p:111,i:"Paste the material, ask precisely, then check every claim",a:"beginners"},"CLAUDE_HI":{p:111,i:"Claude AI se padhai aur coding, Hindi mein, jaanch ke saath",a:"beginners"},"CCC30_EN":{p:113,i:"The syllabus the software and the practice that scores",a:"beginners"},"CCC30_HI":{p:108},"TALLY30_EN":{p:115,i:"Masters vouchers tax and reports done in the software",a:"beginners"},"TALLY30_HI":{p:110},"REACT30_EN":{p:119,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + hooks reference",a:"beginners"},"REACT30_HI":{p:44},"WEBAI_EN":{p:111,i:"Plan, write, publish and share your own site free with AI",a:"beginners"},"WEBAI_HI":{p:111,i:"Plan karein, likhein, publish karein, link share karein",a:"beginners"},"FREELANCE_EN":{p:111,i:"Earn your first money online as a student, from samples to a paid invoice",a:"beginners"},"FREELANCE_HI":{p:111,i:"Pehli kamaai ka practical plan, samples se paid invoice tak",a:"beginners"},"NIMCET_EN":{p:86},"NIMCET_HI":{p:86},"AIBOLT_EN":{p:69},"AIBOLT_HI":{p:13},"PROMPTENG":{p:111,i:"Context, task, format and limits, then check the answer",a:"beginners"},"GPTCHEAT":{p:111,i:"Prompts for study, work, code and admin, plus what to check",a:"beginners"},"GEMGUIDE":{p:111,i:"Ask precisely, paste real files, then check every claim",a:"beginners"},"AIIMAGES":{p:110,i:"Describe it precisely, fix it in an editor, label it honestly",a:"beginners"},"AISTUDY":{p:111,i:"Paste the real page, make cards, then test yourself",a:"beginners"},"AIRESEARCH":{p:112,i:"Fix the question, find real sources, then check every claim",a:"beginners"},"AIRESUME":{p:111,i:"Read the ad, cut to one page, and defend every line",a:"beginners"},"COPILOTOFF":{p:110,i:"Brief it precisely, then check every number it gives you",a:"beginners"},"AITOOLS100":{p:111,i:"Test every free tool on your own work before you trust it",a:"beginners"},"HOWAIWORKS":{p:110,i:"Understand what the tool is, then judge it by its answers",a:"beginners"},"AIVOICE":{p:111,i:"Write for the ear, edit every clip, keep every licence",a:"beginners"},"FACELESSYT":{p:111,i:"One answer per video, no face, every promise paid early",a:"beginners"},"AICODING":{p:111,i:"Read the diff, run the test, keep the undo",a:"beginners"},"BUILDAPPS":{p:112,i:"One problem, one screen, one release at a time",a:"beginners"},"AIEARN":{p:111,i:"One paid task, delivered on a date, repeated",a:"beginners"},"CANVAGRAM":{p:112,i:"Instagram posts, stories and reel covers designed in Canva",a:"beginners"},"CANVAPRES":{p:110,i:"Build clean, confident presentations in Canva, from first slide to export",a:"beginners"},"CANVACHEAT":{p:110,i:"Practical Canva projects for a small shop, from posts and menus to cards and boards",a:"beginners"},"CANVABIZ":{p:111,i:"Fifty Canva projects for small business, from posts to print",a:"beginners"},"PSCHEAT":{p:110,i:"A working reference to the tools, panels, shortcuts and settings a beginner actually uses",a:"beginners"},"PHOTOMOB":{p:111,i:"Photo editing on a phone, from light and colour to a consistent look",a:"beginners"},"THUMBDESIGN":{p:110,i:"Design thumbnails that earn the click and keep the promise, using free tools",a:"beginners"},"LOGODESIGN":{p:110,i:"Design your first logos from the brief to the final file set, with tests that keep them working",a:"beginners"},"FIGMAUX":{p:112,i:"UI and UX design in Figma, from problem to tested screens",a:"beginners"},"DESIGNBASIC":{p:110,i:"Learn the rules behind clean layouts, colour and type, and use them on real work",a:"beginners"},"VECTORART":{p:112,i:"Vector graphics in Illustrator or Inkscape, shapes to finished art",a:"beginners"},"BLENDER3D":{p:112,i:"3D modelling in Blender, from first scene to finished render",a:"beginners"},"FREELANCEKIT":{p:110,i:"Start freelancing as a designer with an offer, a rate and clients who pay on time",a:"beginners"},"CAPCUTSHEET":{p:113,i:"Every button, gesture and shortcut you need for a fast phone edit",a:"beginners"},"VNEDITOR":{p:113,i:"A clean six step phone edit, from the first cut to the final export",a:"beginners"},"DAVINCI":{p:112,i:"Your first film in Resolve, from one project to one export",a:"beginners"},"PREMIERE":{p:112,i:"Project, sequence, rough cut, export in Premiere Pro",a:"beginners"},"YTCHANNEL":{p:112,i:"One viewer, one promise, ten videos and a schedule you can keep",a:"beginners"},"REELSGROWTH":{p:113,i:"Hooks, retention and the numbers that decide whether a reel travels",a:"beginners"},"VIRALHOOKS":{p:112,i:"Ten hook patterns, five script templates and a way to test them",a:"beginners"},"PHONEVIDEO":{p:112,i:"Light, sound, framing and a shooting day that ends with a backup",a:"beginners"},"YTSEO":{p:113,i:"The phrase people type, the pair they click, and the numbers to read after",a:"beginners"},"ALIGHTMOTION":{p:112,i:"Keyframes, easing and simple shapes that make a phone edit look designed",a:"beginners"},"PODCAST":{p:111,i:"One listener, one promise and a room that sounds right",a:"beginners"},"CONTENTCAL":{p:113,i:"One grid, one rhythm and a month of posts you can keep",a:"beginners"},"COPYRIGHT":{p:111,i:"What you own, what you may use and the record that proves both",a:"beginners"},"DSAPY":{p:120,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + pattern index",a:"beginners"},"PYAUTOMATE":{p:121,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + automation recipes",a:"beginners"},"COMPPROG":{p:122,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + contest templates",a:"beginners"},"PATTERNS":{p:107,i:"30 daily lessons + 10 reference pages + 4 projects + 8 practice sets + pattern formulas",a:"beginners"},"SHELLSCRIPT":{p:124,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + shell recipes",a:"beginners"},"CPROGBCA":{p:106,i:"30 daily lessons + 9 reference pages + 4 projects + 8 practice sets + lab program set",a:"beginners"},"JAVAOOP":{p:125,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + design patterns and SOLID",a:"beginners"},"DSAJAVA":{p:126,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + Java pattern index",a:"beginners"},"GO30":{p:127,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + Go idioms and concurrency patterns",a:"beginners"},"TS30":{p:128,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + utility types and generics",a:"beginners"},"PHP30":{p:129,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + security and PDO recipes",a:"beginners"},"CSHARP30":{p:120,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + LINQ, keyword and error reference",a:"beginners"},"RUST30":{p:119,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + ownership, iterator and error reference",a:"beginners"},"RSTATS":{p:119,i:"30 daily lessons + 11 reference pages + 4 projects + 8 practice sets + statistics, tests and ggplot reference",a:"beginners"},"INTERVIEWQA":{p:84,i:"30 interview topics + answer frames + practice sets + cheat sheets + 20 question quiz",a:"job seekers"},"BOOTSTRAP":{p:110,i:"Build responsive pages with Bootstrap, from the starter page to a live site",a:"beginners"},"WORDPRESS":{p:111,i:"WordPress sites built step by step without code",a:"beginners"},"RESTAPIS":{p:110,i:"Understand REST APIs from the first request to a live endpoint you built yourself",a:"beginners"},"PLAYSTORE":{p:110,i:"Take an app from a signed bundle to a live Play Store listing, and keep it healthy after launch",a:"beginners"},"PWA":{p:110,i:"Turn a website into an installable app that opens offline and updates cleanly",a:"beginners"},"TAILWIND30":{p:109,i:"Learn Tailwind in thirty short lessons, from the first utility to a shipped page",a:"beginners"},"NODEEXPRESS":{p:113,i:"Build backend servers and APIs with Node.js and Express, from the first route to a deploy",a:"beginners"},"MONGODB":{p:113,i:"Learn MongoDB from the first document to a deployment you can trust, with queries, indexes and reports",a:"beginners"},"NEXTJS30":{p:113,i:"Learn Next.js in thirty short lessons, from the first route to a deploy you can measure",a:"beginners"},"MERNPROJ":{p:113,i:"Build a full MERN project step by step, from the first route to a live deploy you can show",a:"beginners"},"SUPABASEFB":{p:112,i:"Add accounts, a database, files and rules to your app without running a server, on either platform",a:"beginners"},"FLUTTERFLOW":{p:111,i:"Build real mobile apps without writing code, from the first screen to a store listing",a:"beginners"},"PHPMYSQL":{p:111,i:"Build PHP and MySQL projects like login systems and CRUD apps, step by step",a:"beginners"},"WEBPORTFOLIO":{p:111,i:"Build web projects that make your portfolio stand out to recruiters",a:"beginners"},"REACTNATIVE":{p:111,i:"Build mobile apps with React Native from setup to working screens",a:"beginners"},"KOTLINPROJ":{p:111,i:"Build Android apps with Kotlin through practical projects",a:"beginners"},"PYCHEAT":{p:34,i:"8 sections + syntax reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"JSCHEAT":{p:34,i:"8 sections + syntax reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"JAVACHEAT":{p:36,i:"8 sections + syntax and collection reference + 3 practice sets + cheat cards + 16 question quiz",a:"beginners"},"CCHEAT":{p:34,i:"8 sections + pointer and library reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"CPPCHEAT":{p:36,i:"8 sections + syntax and library reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"SQLCHEAT":{p:37,i:"8 sections + syntax and operator reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"HTMLCHEAT":{p:35,i:"8 sections + tag and attribute reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"CSSCHEAT":{p:36,i:"8 sections + selector and property reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"GITCHEAT":{p:35,i:"8 sections + command and rescue reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"GITHUBCHEAT":{p:37,i:"8 sections + repo settings reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"DARTCHEAT":{p:36,i:"8 sections + syntax and null safety reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"FLUTCHEAT":{p:36,i:"8 sections + widget and state reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"KOTLINCHEAT":{p:37,i:"8 sections + null safety and collection reference + practice sets + cheat cards + 16 question quiz",a:"beginners"},"PYMINI10":{p:119,i:"10 complete projects, 5 days each + reference, practice, cheat cards, 20 question quiz",a:"beginners"},"CPROG100":{p:119,i:"100 complete C programs in 10 sections + reference, practice, cheat cards, 16 question quiz",a:"beginners"},"STATSIMPLE":{p:111,i:"Count first, then compute.",a:"beginners"},"PYDATA":{p:112,i:"Load it, look at it, then compute.",a:"beginners"},"LINUX30":{p:111,i:"Read the prompt, then type.",a:"beginners"},"EXCELDATA":{p:112,i:"One clean table, then the numbers.",a:"beginners"},"CYBERSAFE":{p:110,i:"Slow down, then check who is asking.",a:"beginners"},"CYBERBASICS":{p:111,i:"Name the asset, rank the risk, test the control.",a:"beginners"},"NETWORKS":{p:111,i:"Draw it, address it, then test it.",a:"beginners"},"CLOUDBASICS":{p:111,i:"Rent it small, secure it, then delete it.",a:"beginners"},"POWERBI30":{p:111,i:"One question, one page, one number defined once.",a:"beginners"},"TABLEAU":{p:111,i:"Clean the source, then draw one answer.",a:"beginners"},"MLBEGIN":{p:110,i:"Clean the data, then fit one model.",a:"beginners"},"ANALYSTMAP":{p:111,i:"Write the question, then check the total.",a:"beginners"},"AWSBEGIN":{p:110,i:"One region, one alarm, one small thing built.",a:"beginners"},"DOCKER":{p:110,i:"One image, one volume, one request that proves it.",a:"beginners"},"DEVOPSMAP":{p:110,i:"Shorten the path from change to user.",a:"beginners"},"COMPBASICS":{p:114,i:"The machine the files and the tasks explained without jargon",a:"beginners"},"EXCELFORMULAS":{p:111,i:"The formulas that do most of the work written out plainly",a:"beginners"},"EXCELSHORT":{p:111,i:"The keys that save the most time learned five at a time",a:"beginners"},"EXCELADV":{p:113,i:"Clean data lookups pivots and a dashboard a manager reads",a:"beginners"},"MSWORD":{p:111,i:"Clean pages styles tables and long documents that stay in order",a:"beginners"},"POWERPOINT":{p:111,i:"One idea per slide a clean build and a rehearsal that lands",a:"beginners"},"GSHEETSDOCS":{p:111,i:"Files in the browser a clean document and a sheet that adds up",a:"beginners"},"TYPING30":{p:111,i:"Ten minutes a day two numbers a week and hands that stop looking",a:"beginners"},"WINTIPS":{p:111,i:"Settings shortcuts and small fixes that make a machine behave",a:"beginners"},"PCBUILD":{p:111,i:"Choose the parts assemble them safely and repair what breaks",a:"beginners"},"NOTIONSTUDENT":{p:111,i:"Notes tasks and revision in one workspace you can navigate",a:"beginners"},"EMAILOFFICE":{p:111,i:"Short mails that get answered and inboxes you can finish",a:"beginners"},"BCASEM1":{p:112,i:"Attend, note in five lines, practise under time",a:"beginners"},"DSNIGHT":{p:111,i:"Draw it, trace it, state the cost",a:"beginners"},"DBMSNIGHT":{p:111,i:"Define it, draw it, name the key",a:"beginners"},"OSNIGHT":{p:112,i:"Trace it, draw it, name the cost",a:"beginners"},"CNNIGHT":{p:112,i:"Place it, split it, trace it",a:"beginners"},"SENIGHT":{p:110,i:"Model it, grade it, test it",a:"beginners"},"DIGITALELEC":{p:110,i:"Table it, simplify it, draw it",a:"beginners"},"DISCRETEMATHS":{p:110,i:"Name it, work it, draw it",a:"beginners"},"COMPORG":{p:111,i:"Draw it, trace it, name the signal.",a:"beginners"},"CBCAEXAM":{p:111,i:"Dry run it, then write it.",a:"beginners"},"FYPIDEAS":{p:112,i:"Small, finished, and it runs.",a:"beginners"},"PROJREPORT":{p:111,i:"Fixed order, labelled, honest.",a:"beginners"},"MINIPROJ":{p:111,i:"Two screens, one action, done.",a:"beginners"},"BCAROADMAP":{p:111,i:"A dated plan, one semester at a time.",a:"beginners"},"MCACET30":{p:110,i:"Read the brochure, then take one baseline mock.",a:"beginners"},"CUETPGMCA":{p:110,i:"Read the bulletin, then take one baseline mock.",a:"beginners"},"COMPAWARE":{p:110,i:"Know the parts, then practise the words.",a:"beginners"},"APTITUDE":{p:110,i:"Write the base, draw the figure, keep the error book.",a:"beginners"},"HRINTERVIEW":{p:110,i:"Write five stories, say them short, keep the money answer plain.",a:"beginners"},"LINKEDIN":{p:110,i:"One clear photo, one plain headline, one proof with a number.",a:"beginners"},"GITHUBPORT":{p:110,i:"One finished project, one clear readme, one screenshot that runs.",a:"beginners"},"INTERNSHIP":{p:110,i:"One page of proof, five lines of message, one finished small task.",a:"beginners"},"SPOKENIT":{p:110,i:"One point, one example, said slowly enough to be followed.",a:"beginners"},"OFFCAMPUS":{p:110,i:"One page the filter can read, five lines a person will answer.",a:"beginners"},"GOVTBCA":{p:110,i:"Two exams, one dated plan, one monthly file.",a:"beginners"},"TECHCAREERS":{p:110,i:"One finished project, one honest resume, one door at a time.",a:"beginners"},"TESTING":{p:110,i:"One reproducible report, one boundary case, one suite that runs itself.",a:"beginners"},"GDSKILLS":{p:110,i:"One claim, one bridge, one closing summary.",a:"beginners"},"STUDYSMART":{p:111,i:"Study less, remember more, and walk into the exam with a plan",a:"beginners"},"DIGITALDETOX":{p:111,i:"A calmer phone, deeper study blocks and a sleep routine that holds",a:"beginners"},"TIMEMGMT":{p:111,i:"Fewer tasks finished, with a start time and a stop time",a:"beginners"},"CONFIDENCE":{p:111,i:"Small acts repeated, with the evidence written down",a:"beginners"},"PUBLICSPEAK":{p:112,i:"One message, four points, and a close said slowly",a:"beginners"},"HABITS30":{p:112,i:"Small versions, anchors, ticks, and never two misses in a row",a:"beginners"},"MORNINGROUTINE":{p:111,i:"Water, light, movement, one page, one timer, before class",a:"beginners"},"COMMSKILLS":{p:112,i:"Listen first, one sentence, one ask, then the difficult line",a:"beginners"},"GOALSDISCIPLINE":{p:111,i:"One goal, one number, three blocks, and a same day restart",a:"beginners"},"LEARNFAIL":{p:111,i:"One factual sentence, three columns, one date for the next attempt",a:"beginners"},"HOSTELLIFE":{p:111,i:"Settle the room, agree the rules, fix the early hour, write the term",a:"beginners"},"CALMEXAMS":{p:111,i:"Name the fear, plan the week, pack the night, rehearse the hall",a:"beginners"},"DIGIMARKET":{p:110,i:"One page, one offer, one test at a time.",a:"beginners"},"SEOBEGIN":{p:110,i:"One phrase list, one page per question, one monthly review.",a:"beginners"},"AFFILIATE":{p:110,i:"One program, one honest review, one tracking sheet.",a:"beginners"},"INSTABIZ":{p:110,i:"One clear offer, nine planned posts, one order sheet.",a:"beginners"},"METAADS":{p:110,i:"One audience, one creative, one cost per result.",a:"beginners"},"FIVERRUPWORK":{p:19},"ZEROBIZ":{p:19},"PERSONALFIN":{p:19},"BLOGEARN":{p:19},"SELLDESIGNS":{p:19},"CHANNELGROWTH":{p:19},"EXCELWITHBOLT":{p:68},"CYBERSAFETYWITHBOLT":{p:68},"COMPUTERBASICSWITHBOLT":{p:68},"INTERNETWITHBOLT":{p:68},"DSAWITHBOLT":{p:68},"DBMSWITHBOLT":{p:68},"OSWITHBOLT":{p:68},"NETWORKSWITHBOLT":{p:68},"LINUXWITHBOLT":{p:68},"CLOUDWITHBOLT":{p:69},"CANVAWITHBOLT":{p:68},"TALLYCHEATSHEET":{p:111,i:"Tally Prime keys, vouchers and reports in short cases",a:"beginners"},"NIELITOLEVEL":{p:111,i:"NIELIT O Level modules, practical file and study plan",a:"beginners"}};
-      const bookFacts = ["Format: PDF ebook (mobile-friendly)", "Access: opens in My Library after payment approval"];
+      const bookFacts = ["Format: PDF ebook (mobile-friendly)", "Access: unlocks instantly in My Library after UPI payment"];
       const pdfFacts = BOOK_FACTS[String(book.bookCode || "").toUpperCase()];
       if (pdfFacts) {
         bookFacts.push(`Pages: ${pdfFacts.p}`);
@@ -7885,6 +8584,12 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const verify = document.getElementById("verifyTelegram");
       verify.classList.add("hidden");
       document.getElementById("payNowBtn").classList.toggle("hidden", isFree);
+      const gwBar = document.getElementById("gwLiveBar"); if (gwBar) gwBar.classList.add("hidden");
+      const gwActs = document.getElementById("gwActions"); if (gwActs) gwActs.classList.add("hidden");
+      const gwPaise = document.getElementById("gwPaiseNote"); if (gwPaise) gwPaise.classList.add("hidden");
+      const gwSid = document.getElementById("gwSessionBadge"); if (gwSid) gwSid.classList.add("hidden");
+      ceStopGwTimers();
+      ceGwActiveSession = null;
       if (isFree) {
         const sample = bookSampleHref(selectedBook);
         const freeLink = document.getElementById("freeAccessLink");
@@ -7892,7 +8597,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         freeLink.href = sample || "https://ig.me/m/crazyebooks.official";
         freeLink.classList.remove("hidden");
       } else {
-        verify.textContent = "Verify on Telegram";
+        verify.textContent = "Need help? Contact Support";
         verify.href = telegramPaymentLink(selectedBook);
       }
 
@@ -7908,6 +8613,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const modal = document.getElementById("buyModal");
       if (modal.classList.contains("hidden")) return;
       if (!fromHistory && popOverlayHistory("buy")) return;
+      ceStopGwTimers();
       modal.classList.add("hidden");
       modal.classList.remove("flex");
       if ([...Object.values(transientOverlayIds), "adminModal"].every(id => document.getElementById(id).classList.contains("hidden"))) document.body.classList.remove("modal-open");
@@ -8083,7 +8789,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         if (!eligible.size) {
           closeTransientOverlay("reviewSubmit");
           reviewModalReturnFocus?.focus();
-          const message = pendingMatch ? "Your purchase is still pending. Reviews unlock after payment is confirmed and the book appears in your Library." : rejectedMatch ? "This purchase was not approved. Reviews unlock after an approved purchase appears in your Library." : "Want to share your experience? Purchase this book and access it in your Library to unlock the review option.";
+          const message = pendingMatch ? "Your UPI payment is still confirming. Reviews unlock automatically once access is unlocked in My Library." : rejectedMatch ? "This payment was not completed. Reviews unlock automatically after a verified purchase." : "Want to share your experience? Purchase this book and access it in your Library to unlock the review option.";
           showToast(message, 3800, true);
           return;
         }
@@ -8091,7 +8797,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         submit.disabled = false;
         updateCustomerReviewName();
         if (pendingMatch) {
-          status.textContent = "Pending purchases are not reviewable yet. Reviews unlock after confirmation and Library access.";
+          status.textContent = "Confirming purchases are not reviewable yet. Reviews unlock automatically after instant verification.";
           status.className = "text-sm font-bold text-amber-800";
         }
         document.getElementById("customerReviewRating").focus();
@@ -8140,7 +8846,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     }
 
     const faqs = [
-      { q: "How do I get my ebook?", a: "Create a purchase through checkout, pay using the UPI ID or QR, and wait while payment is checked manually. After an administrator approves the purchase, open My Library to access the ebook." },
+      { q: "How do I get my ebook?", a: "Start checkout, pay the exact amount shown using the generated UPI QR code or payment link, and wait just a few seconds. Your payment is verified automatically and your ebook unlocks immediately on screen and in My Library." },
       { q: "Can I print the ebook?", a: "Yes, you may print the ebook for your own personal study and use, provided the specific ebook's terms allow printing. However, you may not redistribute, resell, upload, or share the printed/digital content commercially." },
       { q: "Will it work on my phone?", a: "Yes. The ebooks are intended for common mobile and desktop PDF readers unless a product specifically says otherwise." },
       { q: "What file format will I receive?", a: "Digital products are generally delivered as PDF files." }
@@ -8593,6 +9299,17 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       let visitorPicked = null;
       try { visitorPicked = localStorage.getItem(THEME_KEY); } catch {}
       if (visitorPicked !== "dark" && visitorPicked !== "light") applyTheme(defaultTheme);
+      // Apply admin-selected default navigation bar style for visitors who haven't customized it
+      try {
+        const sd = STORE.siteDefaults && typeof STORE.siteDefaults === "object" ? STORE.siteDefaults : null;
+        if (sd && sd["ce-nav-style-v1"] && localStorage.getItem("ce-nav-style-user-v1") !== "1") {
+          const ns = String(sd["ce-nav-style-v1"]);
+          localStorage.setItem("ce-nav-style-v1", ns);
+          if (ns === "default") delete document.documentElement.dataset.navStyle;
+          else document.documentElement.dataset.navStyle = ns;
+          if (typeof window.ceMoveNavGlow === "function") setTimeout(window.ceMoveNavGlow, 30);
+        }
+      } catch (e) {}
     }
 
     /* ---- Scheduled offers: admin list and form ---- */
@@ -8703,6 +9420,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
        one "Save as default" that writes STORE.siteDefaults for the whole site. */
     const CE_DS = [
       { id: "theme", label: "Theme / dark mode", opts: [["light", "Light"], ["dark", "Dark"]] },
+      { id: "ce-nav-style-v1", label: "Navigation bar", opts: [["glass-glow", "Glass Pill Glow"], ["glass-spot", "Spotlight Beam"], ["glass-wave", "Liquid Wave Orb"], ["glass-stem", "Rising Bubble"], ["classic", "Classic"], ["glow", "Glow underline"], ["pill", "Floating pill"], ["compact", "Compact"], ["icons", "Icons only"], ["segment", "Segmented"], ["square", "Square edges"], ["dock", "Floating dock"]] },
       { id: "ce-pattern-v1", label: "Background pattern", opts: [["default", "None"], ["dots", "Dots"], ["grid", "Grid"], ["lines", "Diagonal lines"], ["cross", "Crosshatch"], ["waves", "Waves"], ["hex", "Hexagons"], ["stars", "Stars"], ["noise", "Noise"], ["circles", "Circles"], ["zigzag", "Zigzag"]] },
       { id: "ce-font-v1", label: "Font", opts: [["default", "Site default"], ["serif", "Serif"], ["rounded", "Rounded"], ["mono", "Mono"], ["poppins", "Poppins"], ["nunito", "Nunito"], ["quicksand", "Quicksand"], ["merri", "Merriweather"], ["playfair", "Playfair"], ["caveat", "Handwritten"]] },
       { id: "ce-text-size-v1", label: "Text size", range: [80, 140, 5] },
@@ -8756,6 +9474,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       try { localStorage.setItem("ce-site-defaults-v1", JSON.stringify(out)); } catch (e) {}
       /* the admin's own view follows the new default right away */
       try {
+        localStorage.removeItem("ce-nav-style-user-v1");
         Object.keys(out).forEach(k => { localStorage.setItem(k, out[k]); });
         localStorage.setItem("ce-defaults-v473", "1");
       } catch (e) {}
@@ -10165,21 +10884,133 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         }
       }
       window.ceShowWindow = ceShowWindow;
-      /* v69: slide the shared glow indicator under the active tab. */
-      function ceMoveNavGlow() {
+      /* v69: slide the shared glow indicator under the active tab + seamless molded SVG silhouette for glass-wave / glass-stem. */
+      var __ceLastNavEl = null;
+      var __ceMorphCx = null;
+      var __ceMorphRaf = 0;
+      var __ceMorphPopStart = 0;
+      function ceBuildMorphPath(W, H, cx, hw, bh, cr) {
+        var T = 40; /* top bleed headroom inside the morph SVG/blur box */
+        var R = Math.min(H / 2, W >= 520 ? 32 : 26);
+        var yT = T, yB = T + H;
+        cx = Math.max(R * 0.8 + 8, Math.min(W - R * 0.8 - 8, cx));
+        var bxL = cx - hw, bxR = cx + hw;
+        var p = [];
+        p.push("M 0," + (yT + R).toFixed(2));
+        if (bxL <= R) {
+          /* Left edge tab (e.g. Home): curve seamlessly straight up from the rounded left shoulder into the crest */
+          p.push("C 0," + (yT + R * 0.15).toFixed(2) + " " + Math.max(2, cx - cr * 1.15).toFixed(2) + "," + (yT - bh).toFixed(2) + " " + cx.toFixed(2) + "," + (yT - bh).toFixed(2));
+        } else {
+          p.push("Q 0," + yT + " " + R.toFixed(2) + "," + yT);
+          p.push("L " + bxL.toFixed(2) + "," + yT);
+          p.push("C " + (bxL + hw * 0.50).toFixed(2) + "," + yT + " " + (cx - cr * 0.90).toFixed(2) + "," + (yT - bh).toFixed(2) + " " + cx.toFixed(2) + "," + (yT - bh).toFixed(2));
+        }
+        if (bxR >= W - R) {
+          /* Right edge tab (e.g. Settings): curve seamlessly down into the rounded right shoulder */
+          p.push("C " + Math.min(W - 2, cx + cr * 1.15).toFixed(2) + "," + (yT - bh).toFixed(2) + " " + W.toFixed(2) + "," + (yT + R * 0.15).toFixed(2) + " " + W.toFixed(2) + "," + (yT + R).toFixed(2));
+        } else {
+          p.push("C " + (cx + cr * 0.90).toFixed(2) + "," + (yT - bh).toFixed(2) + " " + (bxR - hw * 0.50).toFixed(2) + "," + yT + " " + bxR.toFixed(2) + "," + yT);
+          p.push("L " + (W - R).toFixed(2) + "," + yT);
+          p.push("Q " + W.toFixed(2) + "," + yT + " " + W.toFixed(2) + "," + (yT + R).toFixed(2));
+        }
+        p.push("L " + W.toFixed(2) + "," + (yB - R).toFixed(2));
+        p.push("Q " + W.toFixed(2) + "," + yB.toFixed(2) + " " + (W - R).toFixed(2) + "," + yB.toFixed(2));
+        p.push("L " + R.toFixed(2) + "," + yB.toFixed(2));
+        p.push("Q 0," + yB.toFixed(2) + " 0," + (yB - R).toFixed(2));
+        p.push("Z");
+        return p.join(" ");
+      }
+      function cePaintMorph(nav, cx, bhExtra) {
+        var svg = document.getElementById("ceBnMorphSvg");
+        var pathEl = document.getElementById("ceBnMorphPath");
+        var sheenEl = document.getElementById("ceBnMorphSheen");
+        var blurEl = document.getElementById("ceBnMorphBlur");
+        if (!nav || !svg || !pathEl) return;
+        var st = document.documentElement.dataset.navStyle || "";
+        if (st !== "glass-wave" && st !== "glass-stem") return;
+        var W = nav.offsetWidth, H = nav.offsetHeight;
+        if (!W || !H) return;
+        var wide = W >= 520;
+        var hw = st === "glass-stem" ? (wide ? 50 : 40) : (wide ? 52 : 42);
+        var bh = (st === "glass-stem" ? (wide ? 22 : 20) : (wide ? 23 : 21)) + (bhExtra || 0);
+        var cr = st === "glass-stem" ? (wide ? 26 : 22) : (wide ? 28 : 23);
+        if (bhExtra > 2) { hw -= Math.min(8, bhExtra * 0.45); }
+        svg.setAttribute("viewBox", "0 0 " + W + " " + (H + 40));
+        var d = ceBuildMorphPath(W, H, cx, hw, bh, cr);
+        pathEl.setAttribute("d", d);
+        if (sheenEl) sheenEl.setAttribute("d", d);
+        if (blurEl) {
+          var cp = 'path("' + d + '")';
+          blurEl.style.webkitClipPath = cp;
+          blurEl.style.clipPath = cp;
+        }
+      }
+      function ceAnimateMorph(nav, targetCx, pop) {
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (__ceMorphRaf) { cancelAnimationFrame(__ceMorphRaf); __ceMorphRaf = 0; }
+        if (__ceMorphCx === null || reduce) {
+          __ceMorphCx = targetCx;
+          cePaintMorph(nav, targetCx, 0);
+          return;
+        }
+        var startCx = __ceMorphCx;
+        var startT = performance.now();
+        var dur = pop ? 540 : 420;
+        __ceMorphPopStart = pop ? startT : 0;
+        function step(now) {
+          var t = Math.min(1, (now - startT) / dur);
+          var ease = 1 - Math.pow(1 - t, 3);
+          var curCx = startCx + (targetCx - startCx) * ease;
+          var extra = 0;
+          if (__ceMorphPopStart) {
+            extra = Math.sin(t * Math.PI) * Math.pow(1 - t * 0.35, 1.2) * 14;
+          }
+          __ceMorphCx = curCx;
+          cePaintMorph(nav, curCx, extra);
+          if (t < 1) {
+            __ceMorphRaf = requestAnimationFrame(step);
+          } else {
+            __ceMorphRaf = 0;
+            __ceMorphCx = targetCx;
+            cePaintMorph(nav, targetCx, 0);
+          }
+        }
+        __ceMorphRaf = requestAnimationFrame(step);
+      }
+      function ceMoveNavGlow(snap) {
         var nav = document.querySelector(".ce-bottom-nav");
         var glow = document.getElementById("ceBnGlow");
         if (!nav || !glow) return;
         var active = nav.querySelector(".ce-bn-item.is-active");
-        if (!active) { glow.classList.remove("is-on"); return; }
+        if (!active) { glow.classList.remove("is-on"); __ceLastNavEl = null; return; }
         glow.style.width = active.offsetWidth + "px";
         glow.style.transform = "translateX(" + active.offsetLeft + "px)";
         glow.classList.add("is-on");
+        var st = document.documentElement.dataset.navStyle || "";
+        var changed = !!(__ceLastNavEl && __ceLastNavEl !== active);
+        if (st === "glass-wave" || st === "glass-stem") {
+          var targetCx = active.offsetLeft + active.offsetWidth / 2;
+          if (snap === true) __ceMorphCx = null;
+          ceAnimateMorph(nav, targetCx, !snap && changed && st === "glass-stem");
+        }
+        if (!snap && changed && st === "glass-stem") {
+          nav.classList.remove("is-stem-pop");
+          void nav.offsetWidth;
+          nav.classList.add("is-stem-pop");
+        }
+        __ceLastNavEl = active;
       }
       window.ceMoveNavGlow = ceMoveNavGlow;
-      window.addEventListener("resize", ceMoveNavGlow);
-      window.addEventListener("orientationchange", ceMoveNavGlow);
-      window.addEventListener("load", ceMoveNavGlow);
+      function ceSnapNavGlow() { ceMoveNavGlow(true); }
+      window.addEventListener("resize", ceSnapNavGlow);
+      window.addEventListener("orientationchange", ceSnapNavGlow);
+      window.addEventListener("load", ceSnapNavGlow);
+      if (window.ResizeObserver) {
+        try {
+          var __ceNavEl = document.querySelector(".ce-bottom-nav");
+          if (__ceNavEl) new ResizeObserver(ceSnapNavGlow).observe(__ceNavEl);
+        } catch (e) {}
+      }
 
       window.ceWinBack = function () { ceShowWindow("home"); }; /* v79c: cross/back controls always return to Home */
 
@@ -10487,14 +11318,22 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         }
         document.querySelectorAll(optSel).forEach(function (b) {
           b.addEventListener('click', function () {
-            try { localStorage.setItem(key, b.getAttribute('data-font') || b.getAttribute('data-navs') || 'default'); } catch (e) {}
+            var val = b.getAttribute('data-font') || b.getAttribute('data-navs') || 'default';
+            try {
+              localStorage.setItem(key, val);
+              if (key === 'ce-nav-style-v1') localStorage.setItem('ce-nav-style-user-v1', '1');
+            } catch (e) {}
             paint();
+            if (key === 'ce-nav-style-v1' && typeof window.ceMoveNavGlow === 'function') {
+              requestAnimationFrame(window.ceMoveNavGlow);
+              setTimeout(window.ceMoveNavGlow, 80);
+            }
           });
         });
         paint();
       }
       makePicker('ce-font-v1', { default: 'Default', serif: 'Serif', rounded: 'Rounded', mono: 'Mono', poppins: 'Poppins', nunito: 'Nunito', quicksand: 'Quicksand', merri: 'Merriweather', playfair: 'Playfair elegant', caveat: 'Handwritten' }, 'font', 'ceFontState', '#ceFontOptions [data-font]');
-      makePicker('ce-nav-style-v1', { default: 'Classic', classic: 'Classic', glow: 'Glow underline', raised: 'Raised centre', notch: 'Notch', pill: 'Floating pill', compact: 'Compact', icons: 'Icons only', segment: 'Segmented', square: 'Square edges', dock: 'Floating dock' }, 'navStyle', 'ceNavState', '#ceNavOptions [data-navs]');
+      makePicker('ce-nav-style-v1', { 'glass-glow': 'Glass Pill Glow', 'glass-spot': 'Spotlight Beam', 'glass-wave': 'Liquid Wave Orb', 'glass-stem': 'Rising Bubble', default: 'Classic', classic: 'Classic', glow: 'Glow underline', pill: 'Floating pill', compact: 'Compact', icons: 'Icons only', segment: 'Segmented', square: 'Square edges', dock: 'Floating dock' }, 'navStyle', 'ceNavState', '#ceNavOptions [data-navs]');
     })();
   </script>
   <script>
@@ -10655,7 +11494,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
 <script>
 /* v142: accent color, button shape, card style, animations, background pattern, tap size */
 (function(){
-  var G=[['ceBgOptions','bgt','ce-bg-tone-v1','bgTone'],['ceAccentOptions','acc','ce-accent-v1','accent'],['ceBtnOptions','btn','ce-btnshape-v1','btnShape'],['ceCardOptions','card','ce-cardstyle-v1','cardStyle'],['ceAnimOptions','anim','ce-anim-v1','anim'],['cePatOptions','pat','ce-pattern-v1','pattern'],['ceDensityOptions','den','ce-density-v1','density'],['ceGlassOptions','gls','ce-glass-v1','glass'],['ceLineOptions','lin','ce-line-v1','line'],['ceCartBgOptions','cartbg','ce-cart-bg-v1','cartBg'],['ceCardSizeOptions','cardsz','ce-cardsize-v1','cardSize']];
+  var G=[['ceBgOptions','bgt','ce-bg-tone-v1','bgTone'],['ceAccentOptions','acc','ce-accent-v1','accent'],['ceBtnOptions','btn','ce-btnshape-v1','btnShape'],['ceCardOptions','card','ce-cardstyle-v1','cardStyle'],['ceAnimOptions','anim','ce-anim-v1','anim'],['cePatOptions','pat','ce-pattern-v1','pattern'],['ceDensityOptions','den','ce-density-v1','density'],['ceGlassOptions','gls','ce-glass-v1','glass'],['ceLineOptions','lin','ce-line-v1','line'],['ceCardSizeOptions','cardsz','ce-cardsize-v1','cardSize']];
   function g(k){try{return localStorage.getItem(k)||'default';}catch(e){return 'default';}}
   G.forEach(function(r){
     var box=document.getElementById(r[0]); var ds=document.documentElement.dataset;
@@ -11067,10 +11906,12 @@ var BTN={default:'border-radius:7px',pill:'border-radius:999px',square:'border-r
 var CARD={default:'box-shadow:0 3px 8px rgba(0,0,0,.4)',flat:'box-shadow:none',outlined:'box-shadow:none;border:2px solid #14b8a6',soft:'border-radius:10px',sharp:'border-radius:1px',glow:'box-shadow:0 0 8px #14b8a6',double:'border:3px double #14b8a6'};
 var PAT={cross:'background:repeating-linear-gradient(45deg,#14b8a6 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#14b8a6 0 1px,transparent 1px 6px)',waves:'background:radial-gradient(circle at 50% 0,transparent 4px,#14b8a6 5px,transparent 6px) 0 0/10px 8px',hex:'background:linear-gradient(60deg,#14b8a6 1px,transparent 1px) 0 0/9px 9px,linear-gradient(120deg,#14b8a6 1px,transparent 1px) 0 0/9px 9px',stars:'background:radial-gradient(#14b8a6 1.5px,transparent 2px) 0 0/8px 8px,radial-gradient(#14b8a6 .8px,transparent 1.2px) 4px 4px/8px 8px',noise:'background:repeating-conic-gradient(#14b8a6 0 8deg,transparent 8deg 30deg) 0 0/6px 6px',circles:'background:radial-gradient(circle,transparent 3px,#14b8a6 3.5px,transparent 4.5px) 0 0/10px 10px',zigzag:'background:linear-gradient(135deg,#14b8a6 25%,transparent 25%) 0 0/8px 8px,linear-gradient(225deg,#14b8a6 25%,transparent 25%) 0 0/8px 8px',default:'',dots:'background:radial-gradient(#14b8a6 1.5px,transparent 2px) 0 0/7px 7px',grid:'background:linear-gradient(#14b8a6 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,#14b8a6 1px,transparent 1px) 0 0/7px 7px',lines:'background:repeating-linear-gradient(45deg,#14b8a6 0 1px,transparent 1px 6px)'};
 function lbl(b){return (b.textContent||'').replace(/\s+/g,' ').trim();}
+var NAVP={'glass-glow':'background:rgba(18,24,38,.88);border:1px solid rgba(34,211,238,.55);border-radius:999px;box-shadow:inset 0 2px 0 rgba(34,211,238,.9)','glass-spot':'background:linear-gradient(180deg,rgba(34,211,238,.75) 0%,rgba(18,24,38,.9) 68%);border-radius:999px;border:1px solid rgba(255,255,255,.25)','glass-wave':'background:radial-gradient(circle at 50% 0%,#22d3ee 0 22%,#0f172a 24%);border-radius:999px;border:1px solid rgba(255,255,255,.28)','glass-stem':'background:linear-gradient(180deg,#ead7c5 0%,#c9ae95 100%);border-radius:999px;border:1px solid rgba(255,255,255,.7)'};
 function deco(kind,key){
   if(kind==='bgt')return '<span class="ce-ps-dot" style="background:'+(BG[key]||'#d8f1f5')+'"></span>';
   if(kind==='acc')return '<span class="ce-ps-dot" style="background:'+(ACC[key]||'#14b8a6')+'"></span>';
   if(kind==='uit')return '<span class="ce-ps-prev" style="'+(UIP[key]||'')+'"></span>';
+  if(kind==='navs')return '<span class="ce-ps-prev" style="'+(NAVP[key]||'background:#1e293b;border-radius:999px;border:1px solid rgba(148,163,184,.5)')+'"></span>';
   if(kind==='cor')return '<span class="ce-ps-prev" style="background:#14b8a6;'+(COR[key]||'')+'"></span>';
   if(kind==='btn')return '<span class="ce-ps-prev" style="background:#14b8a6;height:16px;'+(BTN[key]||'')+'"></span>';
   if(kind==='card')return '<span class="ce-ps-prev" style="background:#1e293b;'+(CARD[key]||'')+'"></span>';
@@ -11083,7 +11924,7 @@ var GROUPS=[
   ['Dark mode','sw','themeToggleBtn',function(){var b=$('themeToggleBtn');return b&&b.getAttribute('aria-pressed')==='true';}],
   ['UI theme','uit','ceUiOptions','data-uit'],
   ['Font','font','ceFontOptions','data-font'],
-  ['Cart background','cartbg','ceCartBgOptions','data-cartbg']]],
+  ['Navigation bar','navs','ceNavOptions','data-navs']]],
  ['Text and layout',[
   ['Text size','range','ceTextSize','ceTextSizeVal'],
   ['Line spacing','lin','ceLineOptions','data-lin'],
@@ -11760,7 +12601,7 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
     if(ready(it)){
       return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<button type="button" class="ce-heart'+(favs.indexOf(k)>-1?' on':'')+'" data-fav="'+esc(k)+'" aria-label="Favourite" aria-pressed="'+(favs.indexOf(k)>-1?'true':'false')+'" style="color:#e11d48">'+heartSvg(favs.indexOf(k)>-1)+'</button><h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><div class="ce-lb"><a class="ce-dl ce-open" href="'+esc(window.ceReaderUrl(it.delivery_url,it.book_title))+'" target="_blank" rel="noopener noreferrer">Open</a><a class="ce-dl ce-dn" href="'+esc(dlUrl(it.delivery_url))+'" download="'+esc(it.book_title)+'.pdf" data-ce-title="'+esc(it.book_title)+'">Download</a></div></article>';
     }
-    return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><span class="ce-pill">Waiting for approval</span></article>';
+    return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><span class="ce-pill">Verifying payment\u2026</span></article>';
   }
   function render(){
     if(busy) return; if(typeof libraryActiveTab==='undefined'||libraryActiveTab!=='books') return;
@@ -11772,7 +12613,7 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
       var h='';
       if(fv.length) h+='<div class="ce-lh">Favourites</div><div class="ce-lg">'+fv.map(card).join('')+'</div>';
       if(rest.length) h+='<div class="ce-lh">Ready to read</div><div class="ce-lg">'+rest.map(card).join('')+'</div>';
-      if(pend.length) h+='<div class="ce-lh">Waiting for approval</div><div class="ce-lg">'+pend.map(card).join('')+'</div>';
+      if(pend.length) h+='<div class="ce-lh">Verifying payment</div><div class="ce-lg">'+pend.map(card).join('')+'</div>';
       li.classList.add('ce-lib-on'); li.innerHTML=h;
     }catch(e){}
     setTimeout(function(){ busy=false; },0);
@@ -12252,8 +13093,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 "ce-bg-tone-v1": "default",
 "ce-accent-v1": "cyan",
 "ce-font-v1": "rounded",
-"ce-nav-style-v1": "compact",
-"ce-cart-bg-v1": "clean",
+"ce-nav-style-v1": "glass-glow",
 "ce-cardsize-v1": "compact",
 "ce-text-size-v1": "100",
 "ce-line-v1": "default",
@@ -12273,6 +13113,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 "ce-sound-vol-v1": "50"
 };
       try {
+        localStorage.removeItem('ce-nav-style-user-v1');
+        localStorage.removeItem('ce-cart-bg-v1');
         for (var k in D) localStorage.setItem(k, D[k]);
       } catch (e) {}
       location.reload();

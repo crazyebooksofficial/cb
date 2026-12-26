@@ -407,13 +407,13 @@
 
   /* ----- fixed FAQ answers ----- */
   function howToBuy() {
-    return "Buying is easy:\n1. Open a book and tap Buy Now\n2. Pay by UPI (scan the QR or use the UPI ID)\n3. After you pay, we approve the order\n4. Once approved, the book opens in My Library\n" + saleLine() + "\n\nWhich book do you want to buy? Type its name and I will show the buy button.";
+    return "Buying is easy:\n1. Open a book and tap Buy Now\n2. Pay by UPI (scan the QR or tap Open UPI App & Pay)\n3. Payment is verified automatically in seconds\n4. Your ebook unlocks immediately in My Library\n" + saleLine() + "\n\nWhich book do you want to buy? Type its name and I will show the buy button.";
   }
   function whenWhere() {
-    return "Your book appears in My Library after the payment is approved (Library in the bottom bar). Tap 'Open Ebook' next to your order there. Approval can take a little time.\n\nIf your Library is empty or the order is Pending, please wait a bit. If it still does not show, send a request.";
+    return "Your book unlocks automatically in My Library (Library in the bottom bar) right after your UPI payment is verified — usually within seconds. Tap 'Open Ebook' next to your order there.\n\nIf you just paid and it is still confirming, wait a few seconds. If it still does not unlock, send a support request with your order ID.";
   }
   function linkProblem() {
-    return "If a link or PDF will not open, try this:\n1. Check in My Library that your order is approved\n2. Tap 'Open Ebook' in the Library\n3. If it does not open on your phone, open it in Chrome or use a PDF viewer app\n\nIf there is still a problem, you can get a replacement. Send a request and we will check and give you a new link.";
+    return "If a link or PDF will not open, try this:\n1. Check My Library to confirm your payment is verified and unlocked\n2. Tap 'Open Ebook' in the Library\n3. If it does not open on your phone, open it in Chrome or use a PDF viewer app\n\nIf there is still a problem, you can get a replacement. Send a request and we will check and give you a new link.";
   }
   function policyText() {
     return "This is a digital product, so there are no refunds after payment. You can see a Free Sample of every book before you buy. If there is a problem with a book's link or file, a replacement is given.\n\nWould you like to see a free sample?";
@@ -563,7 +563,7 @@
     if (/(refer|dost|friend|invite|dosto)/.test(q)) return reply("Refer offer: send a friend to Crazy E-Book. You and your friend both get \u20B910 off a book. To claim it, send a request below and the team will talk to you on WhatsApp and apply the offer. Do not forget to tell us your friend's name.", supportActions().slice(0, 1).concat(topicActions().slice(2)));
     if (/(offer|discount|coupon|code|deal|sale|combo|bundle)/.test(q) && !/bca/.test(q)) return reply(offersText(), topicActions().slice(0, 2));
     if (/(payment|pay|upi|qr|kaise kharid|kharid kaise|order kaise|how to buy|purchase)/.test(q) && !/nahi|failed|fail|deducted|kat/.test(q)) return reply(howToBuy(), topicActions().slice(0, 2));
-    if (/(payment|pay).*(nahi|failed|fail|deducted|kat|pending|atka)/.test(q)) return reply("If the order shows Pending after payment, wait for approval. We check and approve it. If the money was deducted and the order does not show, send a request and keep your payment screenshot ready.", supportActions());
+    if (/(payment|pay).*(nahi|failed|fail|deducted|kat|pending|atka)/.test(q)) return reply("UPI payments are verified automatically within seconds — no manual approval needed. Keep the checkout screen open for a moment, or check My Library once confirmation completes. If money was deducted and the order still did not unlock after a couple of minutes, send a support request with your order ID.", supportActions());
     if (/(language|bhasha|hindi|english)/.test(q)) {
       var lf = searchBooks(q.replace(/hindi|english|language|bhasha/g, " "));
       if (lf.length) return showBooks("I found these books:", lf, "You can choose Hindi or English on the book card. Want to see a free sample?");

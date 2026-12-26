@@ -1,0 +1,189 @@
+// Supabase Edge Function: famapp-payment
+// Proxies Crazy E-Book checkout to FamApp UPI Payment Gateway without exposing FAMAPP_API_KEY
+// to the public frontend, and automatically marks verified Supabase purchases as Paid/Approved
+// so private delivery links unlock immediately.
+//
+// Required Supabase Secrets:
+//   FAMAPP_GATEWAY_URL = https://famapp-gateway-46f4.onrender.com
+//   FAMAPP_API_KEY     = <your gateway API_KEY>
+// Automatically provided by Supabase:
+//   SUPABASE_URL
+//   SUPABASE_SERVICE_ROLE_KEY
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+
+const GATEWAY_URL = (Deno.env.get("FAMAPP_GATEWAY_URL") || "https://famapp-gateway-46f4.onrender.com").replace(/\/+$/, "");
+const GATEWAY_API_KEY = Deno.env.get("FAMAPP_API_KEY") || "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+
+const ALLOWED_ORIGINS = new Set([
+  "https://crazyebooksofficial.github.io",
+  "http://127.0.0.1:8765",
+  "http://localhost:8765",
+  "http://localhost:3000",
+]);
+
+function corsHeaders(origin: string | null) {
+  const allow = origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://crazyebooksofficial.github.io";
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Content-Type": "application/json",
+  };
+}
+
+function json(data: unknown, status: number, origin: string | null) {
+  return new Response(JSON.stringify(data), { status, headers: corsHeaders(origin) });
+}
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get("origin");
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders(origin) });
+  }
+  if (req.method !== "POST") {
+    return json({ ok: false, error: "Method not allowed" }, 405, origin);
+  }
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    return json({ ok: false, error: "Supabase service credentials not configured" }, 500, origin);
+  }
+
+  let body: Record<string, unknown> = {};
+  try {
+    body = await req.json();
+  } catch {
+    return json({ ok: false, error: "Invalid JSON body" }, 400, origin);
+  }
+
+  const action = String(body.action || "").toLowerCase();
+  const purchaseId = String(body.purchase_id || "").trim();
+  const accessToken = String(body.access_token || "").trim();
+  const gatewayOrderId = String(body.gateway_order_id || "").trim().toUpperCase();
+  const deviceId = String(body.device_id || "").trim().slice(0, 80) || null;
+
+  const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  // Cancel does not require unlocking DB rows — just validates format and forwards to gateway
+  if (action === "cancel") {
+    if (!/^FAM_[A-F0-9]{8}$/.test(gatewayOrderId)) {
+      return json({ ok: false, error: "Invalid gateway_order_id" }, 400, origin);
+    }
+    const resp = await fetch(`${GATEWAY_URL}/api/orders/${encodeURIComponent(gatewayOrderId)}/cancel`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+    });
+    const data = await resp.json().catch(() => ({ ok: false, error: "Gateway cancel failed" }));
+    return json(data, resp.status, origin);
+  }
+
+  // Create & Status require valid purchase_id + access_token verified by existing Supabase RPC
+  if (!/^CEB-[0-9]{8}-[A-F0-9]{16}$/.test(purchaseId) || !/^[a-f0-9]{64}$/.test(accessToken)) {
+    return json({ ok: false, error: "Invalid purchase reference" }, 400, origin);
+  }
+
+  const { data: items, error: rpcErr } = await supabaseAdmin.rpc("get_customer_purchase_items", {
+    p_purchase_id: purchaseId,
+    p_access_token: accessToken,
+  });
+  if (rpcErr || !Array.isArray(items) || !items.length) {
+    return json({ ok: false, error: "Purchase not found or token invalid" }, 404, origin);
+  }
+
+  // Compute authoritative total from the database purchase row (never trust client amount)
+  const { data: parentRow } = await supabaseAdmin
+    .from("purchases")
+    .select("price, payment_status, order_status")
+    .eq("purchase_id", purchaseId)
+    .maybeSingle();
+
+  const dbPrice = Number(parentRow?.price ?? (items.length === 1 ? items[0].price : items.reduce((s, i) => s + Number(i.price || 0), 0)));
+  const alreadyApproved =
+    parentRow?.payment_status === "Paid" &&
+    ["Approved", "Paid", "Delivered"].includes(String(parentRow?.order_status || ""));
+
+  if (action === "create") {
+    if (alreadyApproved) {
+      return json({ ok: true, alreadyPaid: true, status: "PAID" }, 200, origin);
+    }
+    if (!Number.isFinite(dbPrice) || dbPrice <= 0) {
+      return json({ ok: false, error: "Order has no payable amount" }, 400, origin);
+    }
+    if (!GATEWAY_API_KEY) {
+      return json({ ok: false, error: "FAMAPP_API_KEY secret is not configured in Supabase" }, 500, origin);
+    }
+
+    const gwResp = await fetch(`${GATEWAY_URL}/api/orders`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": GATEWAY_API_KEY,
+      },
+      body: JSON.stringify({
+        amount: Math.round(dbPrice * 100) / 100,
+        uniquePaise: true,
+        deviceId: deviceId || purchaseId,
+        metadata: { purchaseId },
+      }),
+    });
+
+    const gwData = await gwResp.json().catch(() => null);
+    if (!gwResp.ok || !gwData?.ok || !gwData?.order?.orderId) {
+      return json(
+        { ok: false, error: gwData?.error || `Gateway returned HTTP ${gwResp.status}` },
+        gwResp.status >= 400 ? gwResp.status : 502,
+        origin
+      );
+    }
+
+    return json({ ok: true, order: gwData.order }, 201, origin);
+  }
+
+  if (action === "status") {
+    if (alreadyApproved) {
+      return json({ ok: true, status: "PAID", paid: true, approved: true }, 200, origin);
+    }
+    if (!/^FAM_[A-F0-9]{8}$/.test(gatewayOrderId)) {
+      return json({ ok: false, error: "Invalid gateway_order_id" }, 400, origin);
+    }
+
+    const gwResp = await fetch(`${GATEWAY_URL}/api/orders/${encodeURIComponent(gatewayOrderId)}`);
+    const gwData = await gwResp.json().catch(() => null);
+    if (!gwResp.ok || !gwData?.ok) {
+      return json(
+        { ok: false, error: gwData?.error || `Gateway status returned HTTP ${gwResp.status}` },
+        gwResp.status >= 400 ? gwResp.status : 502,
+        origin
+      );
+    }
+
+    let approved = false;
+    if (gwData.paid === true || gwData.status === "PAID") {
+      // Verify paid amount covers the database order total (allowing +.00 to +.99 unique paise)
+      const gwAmount = Number(gwData.baseAmount ?? gwData.amount ?? 0);
+      const exactEnough = gwAmount + 0.01 >= dbPrice && Math.abs(gwAmount - dbPrice) < 1.0;
+      if (!exactEnough) {
+        return json({ ok: false, error: "Paid amount mismatch with order total", status: gwData.status }, 400, origin);
+      }
+
+      const { error: updErr } = await supabaseAdmin
+        .from("purchases")
+        .update({ payment_status: "Paid", order_status: "Approved" })
+        .eq("purchase_id", purchaseId)
+        .eq("payment_status", "Pending");
+
+      if (!updErr) {
+        approved = true;
+      } else {
+        return json({ ok: false, error: `Could not unlock purchase: ${updErr.message}` }, 500, origin);
+      }
+    }
+
+    return json({ ...gwData, approved }, 200, origin);
+  }
+
+  return json({ ok: false, error: "Unknown action" }, 400, origin);
+});
