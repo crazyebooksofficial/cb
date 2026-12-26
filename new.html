@@ -7564,7 +7564,10 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         const { data, error } = await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
           body: { action: "create", purchase_id: purchaseId, access_token: accessToken, device_id: ceGetDeviceId() }
         });
-        if (error || !data?.ok) throw error || new Error(data?.error || "Gateway session failed");
+        if (error || !data?.ok) {
+          const msg = (data && data.error) || (error && (error.context?.body?.error || error.message)) || "Gateway session failed";
+          throw new Error(String(msg));
+        }
         if (data.alreadyPaid) {
           ceStopGwTimers();
           await refreshCustomerPurchaseStatus(purchaseId, accessToken);
@@ -7576,9 +7579,16 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         ceStartGwCountdown(order.expiresAt);
         ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, order.orderId), 3500);
       } catch (err) {
-        console.warn("FamApp gateway edge function unavailable:", err);
+        console.warn("FamApp gateway error:", err);
+        const errText = String((err && err.message) || err || "");
         if (bar) { bar.classList.remove("hidden"); bar.classList.add("is-expired"); }
-        if (txt) txt.textContent = "Auto-verification gateway connecting — deploy the famapp-payment Edge Function to enable instant QR sessions.";
+        if (/FAMAPP_API_KEY/i.test(errText)) {
+          if (txt) txt.textContent = "Almost ready: add FAMAPP_API_KEY in Supabase Edge Function Secrets, then tap RETRY.";
+        } else if (/non-2xx|500|502|503/i.test(errText)) {
+          if (txt) txt.textContent = "Payment gateway setup incomplete (check FAMAPP_API_KEY secret in Supabase) — tap RETRY after saving.";
+        } else {
+          if (txt) txt.textContent = `Could not start instant QR session (${errText || "network error"}). Tap RETRY.`;
+        }
         const tmr = document.getElementById("gwTimerBadge");
         if (tmr) tmr.textContent = "RETRY";
         if (acts) acts.classList.remove("hidden");
