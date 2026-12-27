@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Crazy E-Books Admin</string>
+    <string name="login_subtitle">Owner-only live console connected to Supabase</string>
+    <string name="alerts_on">Alerts ON</string>
+    <string name="alerts_off">Alerts OFF</string>
+</resources>

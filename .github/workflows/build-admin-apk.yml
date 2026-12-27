@@ -1,0 +1,47 @@
+name: Build Crazy E-Books Admin APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'admin-android-app/**'
+      - '.github/workflows/build-admin-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: admin-android-app
+        run: gradle assembleDebug --stacktrace --no-daemon
+
+      - name: Rename APK
+        run: cp admin-android-app/app/build/outputs/apk/debug/app-debug.apk crazy-ebooks-admin.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: crazy-ebooks-admin-apk
+          path: crazy-ebooks-admin.apk
+          retention-days: 30

@@ -1,0 +1,70 @@
+package com.crazyebooks.admin
+
+import android.content.Context
+import org.json.JSONObject
+
+class SessionStore(context: Context) {
+    private val prefs = context.getSharedPreferences("ce_admin_session", Context.MODE_PRIVATE)
+
+    var accessToken: String?
+        get() = prefs.getString("access_token", null)
+        set(v) = prefs.edit().putString("access_token", v).apply()
+
+    var refreshToken: String?
+        get() = prefs.getString("refresh_token", null)
+        set(v) = prefs.edit().putString("refresh_token", v).apply()
+
+    var email: String?
+        get() = prefs.getString("email", null)
+        set(v) = prefs.edit().putString("email", v).apply()
+
+    var expiresAtMs: Long
+        get() = prefs.getLong("expires_at_ms", 0L)
+        set(v) = prefs.edit().putLong("expires_at_ms", v).apply()
+
+    var alertsEnabled: Boolean
+        get() = prefs.getBoolean("alerts_enabled", true)
+        set(v) = prefs.edit().putBoolean("alerts_enabled", v).apply()
+
+    var seeded: Boolean
+        get() = prefs.getBoolean("orders_seeded", false)
+        set(v) = prefs.edit().putBoolean("orders_seeded", v).apply()
+
+    fun isLoggedIn(): Boolean =
+        !accessToken.isNullOrBlank() && email.equals(SupabaseApi.ADMIN_EMAIL, ignoreCase = true)
+
+    fun saveAuth(token: String, refresh: String, userEmail: String, expiresInSec: Long) {
+        prefs.edit()
+            .putString("access_token", token)
+            .putString("refresh_token", refresh)
+            .putString("email", userEmail.lowercase().trim())
+            .putLong("expires_at_ms", System.currentTimeMillis() + (expiresInSec - 60).coerceAtLeast(60) * 1000L)
+            .apply()
+    }
+
+    fun getSeenStatuses(): MutableMap<String, String> {
+        val raw = prefs.getString("seen_order_statuses", null) ?: return mutableMapOf()
+        return try {
+            val obj = JSONObject(raw)
+            val map = mutableMapOf<String, String>()
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                map[k] = obj.optString(k, "")
+            }
+            map
+        } catch (_: Exception) {
+            mutableMapOf()
+        }
+    }
+
+    fun saveSeenStatuses(map: Map<String, String>) {
+        val obj = JSONObject()
+        for ((k, v) in map) obj.put(k, v)
+        prefs.edit().putString("seen_order_statuses", obj.toString()).putBoolean("orders_seeded", true).apply()
+    }
+
+    fun clear() {
+        prefs.edit().clear().apply()
+    }
+}

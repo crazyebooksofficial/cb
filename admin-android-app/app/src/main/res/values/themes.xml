@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CrazyEBooksAdmin" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/ce_cyan</item>
+        <item name="colorSecondary">@color/ce_emerald</item>
+        <item name="android:windowBackground">@color/ce_bg</item>
+        <item name="android:statusBarColor">@color/ce_bg</item>
+        <item name="android:navigationBarColor">@color/ce_bg</item>
+    </style>
+</resources>

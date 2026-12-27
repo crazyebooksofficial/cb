@@ -1,0 +1,321 @@
+package com.crazyebooks.admin
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
+
+data class AuthResult(
+    val ok: Boolean,
+    val accessToken: String = "",
+    val refreshToken: String = "",
+    val email: String = "",
+    val expiresIn: Long = 3600L,
+    val error: String = ""
+)
+
+data class PurchaseOrder(
+    val purchaseId: String,
+    val bookTitle: String,
+    val price: Double,
+    val customerName: String,
+    val whatsapp: String,
+    val telegram: String,
+    val paymentStatus: String,
+    val orderStatus: String,
+    val couponCode: String,
+    val createdAt: String
+)
+
+data class PaymentConfig(
+    val activeGateway: String,
+    val naviUpiId: String,
+    val naviPayeeName: String,
+    val source: String = "payment_settings"
+)
+
+object SupabaseApi {
+    const val SUPABASE_URL = "https://ikrrdcyoeyzwedebgzbn.supabase.co"
+    const val SUPABASE_ANON_KEY = "sb_publishable_pTvzDVljJoxdSdJeTh5CKg_jsPfSIMH"
+    const val ADMIN_EMAIL = "crazyebooks.official@gmail.com"
+
+    private val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .build()
+
+    suspend fun signInAdmin(email: String, password: String): AuthResult = withContext(Dispatchers.IO) {
+        val normEmail = email.trim().lowercase()
+        if (normEmail != ADMIN_EMAIL) {
+            return@withContext AuthResult(ok = false, error = "This account is not authorized for Crazy E-Books Admin.")
+        }
+        try {
+            val body = JSONObject().put("email", normEmail).put("password", password).toString()
+            val req = Request.Builder()
+                .url("$SUPABASE_URL/auth/v1/token?grant_type=password")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Content-Type", "application/json")
+                .post(body.toRequestBody(JSON_TYPE))
+                .build()
+            client.newCall(req).execute().use { resp ->
+                val raw = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) {
+                    val msg = try {
+                        val j = JSONObject(raw)
+                        j.optString("error_description", j.optString("msg", "Invalid email or password."))
+                    } catch (_: Exception) {
+                        "Sign-in failed (HTTP ${resp.code})."
+                    }
+                    return@withContext AuthResult(ok = false, error = msg)
+                }
+                val j = JSONObject(raw)
+                val userEmail = j.optJSONObject("user")?.optString("email")?.lowercase()?.trim().orEmpty()
+                if (userEmail != ADMIN_EMAIL) {
+                    return@withContext AuthResult(ok = false, error = "Unauthorized account.")
+                }
+                AuthResult(
+                    ok = true,
+                    accessToken = j.getString("access_token"),
+                    refreshToken = j.optString("refresh_token", ""),
+                    email = userEmail,
+                    expiresIn = j.optLong("expires_in", 3600L)
+                )
+            }
+        } catch (e: Exception) {
+            AuthResult(ok = false, error = e.message ?: "Network error while signing in.")
+        }
+    }
+
+    suspend fun ensureFreshToken(store: SessionStore): String? = withContext(Dispatchers.IO) {
+        val token = store.accessToken ?: return@withContext null
+        if (System.currentTimeMillis() < store.expiresAtMs) return@withContext token
+        val refresh = store.refreshToken ?: return@withContext token
+        try {
+            val body = JSONObject().put("refresh_token", refresh).toString()
+            val req = Request.Builder()
+                .url("$SUPABASE_URL/auth/v1/token?grant_type=refresh_token")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Content-Type", "application/json")
+                .post(body.toRequestBody(JSON_TYPE))
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return@withContext token
+                val j = JSONObject(resp.body?.string().orEmpty())
+                val newTok = j.optString("access_token", "")
+                if (newTok.isNotBlank()) {
+                    store.saveAuth(
+                        newTok,
+                        j.optString("refresh_token", refresh),
+                        store.email ?: ADMIN_EMAIL,
+                        j.optLong("expires_in", 3600L)
+                    )
+                    return@withContext newTok
+                }
+            }
+        } catch (_: Exception) {
+        }
+        token
+    }
+
+    suspend fun fetchPurchases(accessToken: String): Result<List<PurchaseOrder>> = withContext(Dispatchers.IO) {
+        try {
+            val url = "$SUPABASE_URL/rest/v1/purchases?select=purchase_id,book_title,price,customer_name,whatsapp,telegram,payment_status,order_status,coupon_code,created_at&order=created_at.desc&limit=150"
+            val req = Request.Builder()
+                .url(url)
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Authorization", "Bearer $accessToken")
+                .get()
+                .build()
+            client.newCall(req).execute().use { resp ->
+                val raw = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) return@withContext Result.failure(RuntimeException("Orders HTTP ${resp.code}: $raw"))
+                val arr = JSONArray(raw)
+                val out = mutableListOf<PurchaseOrder>()
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    out.add(
+                        PurchaseOrder(
+                            purchaseId = o.optString("purchase_id", ""),
+                            bookTitle = o.optString("book_title", "Ebook"),
+                            price = o.optDouble("price", 0.0),
+                            customerName = o.optString("customer_name", "Customer"),
+                            whatsapp = o.optString("whatsapp", "").takeIf { it != "null" }.orEmpty(),
+                            telegram = o.optString("telegram", "").takeIf { it != "null" }.orEmpty(),
+                            paymentStatus = o.optString("payment_status", "Pending"),
+                            orderStatus = o.optString("order_status", "Pending"),
+                            couponCode = o.optString("coupon_code", "").takeIf { it != "null" }.orEmpty(),
+                            createdAt = o.optString("created_at", "")
+                        )
+                    )
+                }
+                Result.success(out)
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateOrderStatus(
+        accessToken: String,
+        purchaseId: String,
+        paymentStatus: String,
+        orderStatus: String
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val encId = URLEncoder.encode(purchaseId, "UTF-8")
+            val body = JSONObject()
+                .put("payment_status", paymentStatus)
+                .put("order_status", orderStatus)
+                .toString()
+            val req = Request.Builder()
+                .url("$SUPABASE_URL/rest/v1/purchases?purchase_id=eq.$encId")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Authorization", "Bearer $accessToken")
+                .header("Content-Type", "application/json")
+                .header("Prefer", "return=minimal")
+                .patch(body.toRequestBody(JSON_TYPE))
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    val err = resp.body?.string().orEmpty()
+                    return@withContext Result.failure(RuntimeException("Update failed (HTTP ${resp.code}): $err"))
+                }
+                Result.success(Unit)
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun fetchPaymentConfig(accessToken: String?): PaymentConfig = withContext(Dispatchers.IO) {
+        // Primary: dedicated payment_settings table
+        try {
+            val reqBuilder = Request.Builder()
+                .url("$SUPABASE_URL/rest/v1/payment_settings?id=eq.1&select=active_gateway,navi_upi_id,navi_payee_name")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .get()
+            if (!accessToken.isNullOrBlank()) reqBuilder.header("Authorization", "Bearer $accessToken")
+            client.newCall(reqBuilder.build()).execute().use { resp ->
+                if (resp.isSuccessful) {
+                    val arr = JSONArray(resp.body?.string().orEmpty())
+                    if (arr.length() > 0) {
+                        val o = arr.getJSONObject(0)
+                        val gw = if (o.optString("active_gateway") == "navi") "navi" else "fampay"
+                        return@withContext PaymentConfig(
+                            activeGateway = gw,
+                            naviUpiId = o.optString("navi_upi_id", "akki2009@naviaxis"),
+                            naviPayeeName = o.optString("navi_payee_name", "Akash"),
+                            source = "payment_settings"
+                        )
+                    }
+                }
+            }
+        } catch (_: Exception) {
+        }
+
+        // Fallback: storefront_public.data.activePaymentGateway
+        try {
+            val req = Request.Builder()
+                .url("$SUPABASE_URL/rest/v1/storefront_public?id=eq.1&select=data")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .get()
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) {
+                    val arr = JSONArray(resp.body?.string().orEmpty())
+                    if (arr.length() > 0) {
+                        val d = arr.getJSONObject(0).optJSONObject("data")
+                        val gw = if (d?.optString("activePaymentGateway") == "navi") "navi" else "fampay"
+                        return@withContext PaymentConfig(
+                            activeGateway = gw,
+                            naviUpiId = d?.optString("upiId", "akki2009@naviaxis") ?: "akki2009@naviaxis",
+                            naviPayeeName = "Akash",
+                            source = "storefront_public"
+                        )
+                    }
+                }
+            }
+        } catch (_: Exception) {
+        }
+
+        PaymentConfig("fampay", "akki2009@naviaxis", "Akash", "default")
+    }
+
+    suspend fun setActiveGateway(
+        accessToken: String,
+        gateway: String,
+        naviUpiId: String = "akki2009@naviaxis",
+        naviPayeeName: String = "Akash"
+    ): Result<String> = withContext(Dispatchers.IO) {
+        val target = if (gateway == "navi") "navi" else "fampay"
+        // 1) Update dedicated payment_settings table (row id=1 pre-seeded with least-privilege UPDATE RLS)
+        try {
+            val isoNow = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US).apply {
+                timeZone = java.util.TimeZone.getTimeZone("UTC")
+            }.format(java.util.Date())
+            val body = JSONObject()
+                .put("active_gateway", target)
+                .put("navi_upi_id", naviUpiId)
+                .put("navi_payee_name", naviPayeeName)
+                .put("updated_at", isoNow)
+                .toString()
+            val req = Request.Builder()
+                .url("$SUPABASE_URL/rest/v1/payment_settings?id=eq.1")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Authorization", "Bearer $accessToken")
+                .header("Content-Type", "application/json")
+                .header("Prefer", "return=minimal")
+                .patch(body.toRequestBody(JSON_TYPE))
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) return@withContext Result.success("payment_settings")
+            }
+        } catch (_: Exception) {
+        }
+
+        // 2) Fallback: update activePaymentGateway inside storefront_public.data
+        try {
+            val getReq = Request.Builder()
+                .url("$SUPABASE_URL/rest/v1/storefront_public?id=eq.1&select=data")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Authorization", "Bearer $accessToken")
+                .get()
+                .build()
+            client.newCall(getReq).execute().use { getResp ->
+                if (!getResp.isSuccessful) {
+                    return@withContext Result.failure(RuntimeException("Run 20261227_payment_settings.sql in Supabase SQL Editor first."))
+                }
+                val arr = JSONArray(getResp.body?.string().orEmpty())
+                if (arr.length() == 0) {
+                    return@withContext Result.failure(RuntimeException("storefront_public row missing."))
+                }
+                val dataObj = arr.getJSONObject(0).getJSONObject("data")
+                dataObj.put("activePaymentGateway", target)
+                val patchBody = JSONObject().put("data", dataObj).toString()
+                val patchReq = Request.Builder()
+                    .url("$SUPABASE_URL/rest/v1/storefront_public?id=eq.1")
+                    .header("apikey", SUPABASE_ANON_KEY)
+                    .header("Authorization", "Bearer $accessToken")
+                    .header("Content-Type", "application/json")
+                    .header("Prefer", "return=minimal")
+                    .patch(patchBody.toRequestBody(JSON_TYPE))
+                    .build()
+                client.newCall(patchReq).execute().use { pResp ->
+                    if (!pResp.isSuccessful) {
+                        return@withContext Result.failure(RuntimeException("Switch failed (HTTP ${pResp.code})."))
+                    }
+                    return@withContext Result.success("storefront_public")
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}
