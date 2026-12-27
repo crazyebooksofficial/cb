@@ -5311,6 +5311,36 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
               </div>
             </div>
           </div>
+          <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="2025–26–27 Bundle Offer">
+            <div class="deep-promo-card promo-bundle-2627">
+              <div class="pb26-inner">
+                <div class="pb26-left">
+                  <div class="pb26-badges">
+                    <span class="pb26-badge-gold">★ FLAT 30% OFF WITH BUNDLE</span>
+                    <span class="pb26-badge-red">SESSION 2026–27</span>
+                  </div>
+                  <h2 class="deep-promo-title pb26-title">2025–26–27 <span>BUNDLE OFFER</span></h2>
+                  <p class="deep-promo-text pb26-sub">Complete Class 10 &amp; Class 12 notes + zero-gap formula cheat-sheets bundle — Physics, Chemistry, Maths, Bio, English, SST &amp; Hindi. Built for CBSE Board Exams.</p>
+                  <div class="pb26-chips">
+                    <span>✓ Zero Deleted Topics</span>
+                    <span>✓ Vector KaTeX PDFs</span>
+                    <span>✓ Instant UPI Delivery</span>
+                  </div>
+                  <div class="deep-promo-row pb26-cta-row">
+                    <button type="button" class="deep-promo-btn pb26-btn" id="promoBundle2627Cta">Explore Bundle Offer →</button>
+                    <span class="pb26-price">Single <b>₹19</b> · Bundle <b>₹49</b></span>
+                  </div>
+                </div>
+                <div class="pb26-right" aria-hidden="true">
+                  <div class="pb26-stack">
+                    <div class="pb26-mini pb26-m1">CLASS 12<br/><b>5 Books</b><small>PCM + Bio + Eng</small></div>
+                    <div class="pb26-mini pb26-m2">FLAT<br/><b>30% OFF</b><small>COMPLETE BUNDLE</small></div>
+                    <div class="pb26-mini pb26-m3">CLASS 10<br/><b>5 Books</b><small>All Core Subjects</small></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
           
         </div>
       </div>
@@ -5319,8 +5349,55 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       <div class="promo-dots" role="tablist" aria-label="Choose offer slide">
         <button type="button" class="promo-dot" id="promoDot1" aria-label="Slide 1: Free samples" aria-current="false"></button>
         <button type="button" class="promo-dot" id="promoDot2" aria-label="Slide 2: Ask assistant help" aria-current="false"></button>
+        <button type="button" class="promo-dot" id="promoDotBundle2627" aria-label="Slide 3: 2025-26-27 Bundle Offer 30% Off" aria-current="false"></button>
       </div>
     </section>
+
+    <style id="promoBundle2627Css">
+      #deepOffer .promo-bundle-2627 {
+        display: block !important;
+        background:
+          radial-gradient(circle at 86% 20%, rgba(255,30,66,.28), transparent 46%),
+          radial-gradient(circle at 14% 88%, rgba(255,215,0,.16), transparent 42%),
+          linear-gradient(145deg, #0A0A0C 0%, #141219 58%, #1C0D13 100%) !important;
+        border: 1.5px solid rgba(255,215,0,.42) !important;
+        color: #FFFFFF;
+        padding: 1.15rem 1.2rem !important;
+        box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      }
+      .pb26-inner { display: grid; grid-template-columns: 1fr; gap: 1rem; align-items: center; }
+      .pb26-badges { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+      .pb26-badge-gold { background: linear-gradient(135deg,#FFD700,#F2B705); color: #0A0A0C; font-weight: 900; font-size: .64rem; letter-spacing: .09em; padding: .28rem .65rem; border-radius: 999px; }
+      .pb26-badge-red { background: rgba(255,30,66,.2); color: #FF8DA0; border: 1px solid rgba(255,30,66,.55); font-weight: 800; font-size: .64rem; letter-spacing: .09em; padding: .25rem .6rem; border-radius: 999px; }
+      .pb26-title { color: #FFFFFF !important; margin-top: .5rem !important; font-size: 1.48rem !important; line-height: 1.05; text-align: center; }
+      .pb26-title span { color: #FFD700; }
+      .pb26-sub { color: #D4D4E0 !important; font-size: .8rem !important; line-height: 1.45; text-align: center; margin-top: .42rem !important; }
+      .pb26-chips { display: flex; flex-wrap: wrap; gap: .38rem; justify-content: center; margin-top: .55rem; }
+      .pb26-chips span { font-size: .65rem; font-weight: 700; color: #F5F5FA; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: .2rem .55rem; }
+      .pb26-cta-row { justify-content: center !important; align-items: center !important; gap: .6rem !important; margin-top: .78rem !important; flex-wrap: wrap; }
+      .pb26-btn { background: linear-gradient(135deg,#FF1E42,#C40E2C) !important; color: #FFFFFF !important; border: 0 !important; font-weight: 900 !important; box-shadow: 0 8px 22px rgba(255,30,66,.38); }
+      .pb26-btn:hover { filter: brightness(1.08); }
+      .pb26-price { font-size: .78rem; color: #E2E2EC; }
+      .pb26-price b { color: #FFD700; }
+      .pb26-right { display: flex; justify-content: center; }
+      .pb26-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; width: 100%; max-width: 340px; }
+      .pb26-mini { border-radius: .8rem; padding: .6rem .45rem; text-align: center; font-size: .62rem; font-weight: 800; letter-spacing: .06em; line-height: 1.25; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #E4E4EE; }
+      .pb26-mini b { display: block; font-size: 1rem; margin: .18rem 0; color: #FFFFFF; letter-spacing: 0; }
+      .pb26-mini small { display: block; font-size: .56rem; font-weight: 600; color: #B4B4C6; }
+      .pb26-m2 { background: linear-gradient(155deg, rgba(255,215,0,.22), rgba(255,30,66,.22)); border-color: rgba(255,215,0,.65); transform: translateY(-4px); }
+      .pb26-m2 b { color: #FFD700; font-size: 1.08rem; }
+      @media (min-width: 768px) {
+        #deepOffer .promo-bundle-2627 { padding: 1.75rem 2.25rem !important; }
+        .pb26-inner { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.8rem; text-align: left; }
+        .pb26-badges, .pb26-chips, .pb26-cta-row { justify-content: flex-start !important; }
+        .pb26-title, .pb26-sub { text-align: left; }
+        .pb26-title { font-size: 2.05rem !important; }
+        .pb26-sub { font-size: .9rem !important; }
+        .pb26-mini { padding: .95rem .65rem; font-size: .68rem; }
+        .pb26-mini b { font-size: 1.25rem; }
+        .pb26-m2 b { font-size: 1.35rem; }
+      }
+    </style>
 
     <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals" hidden>
 
@@ -5371,6 +5448,15 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         if (askCta) askCta.addEventListener("click", function () {
           var fab = document.getElementById("cecbFab");
           if (fab) fab.click();
+        });
+        var b26Cta = document.getElementById("promoBundle2627Cta");
+        if (b26Cta) b26Cta.addEventListener("click", function () {
+          var bs = document.getElementById("bundleSection");
+          var target = (bs && !bs.hidden && bs.offsetParent !== null) ? bs : document.getElementById("books");
+          if (target) {
+            if (target.id === "books") { location.hash = "#books"; }
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else { location.hash = "#books"; }
         });
         document.getElementById("promoPrev").addEventListener("click", function () { userGo(i - 1); });
         document.getElementById("promoNext").addEventListener("click", function () { userGo(i + 1); });
