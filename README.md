@@ -67,5 +67,4 @@ Admin sign-in uses **Supabase Auth**. To change the admin password, update the u
 
 - **Brand:** Crazy E-Book (by Akash)
 - **Instagram:** [@crazyebooks.official](https://www.instagram.com/crazyebooks.official)
-- **Telegram:** [@crazyebookofficial](https://t.me/crazyebookofficial)
 - **Support Email:** `crazyebooks.official@gmail.com`

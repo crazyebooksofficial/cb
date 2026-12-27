@@ -2,10 +2,9 @@
    CRAZY E-BOOK - CUSTOM CHATBOT (v3, 2026-11-10)
    Floating "Ask" assistant -> full dark chat screen with
    orange quick-topic chips (Tia-style reference from owner).
-   Rule-based bot: answers come from the live site store
-   (STORE.books / STORE config) and fixed site info. With the
-   on-screen disclosure, the chat transcript is also sent to the
-   team's private Telegram channel through our own edge function.
+   Rule-based fallback answers come from the live site store
+   (STORE.books / STORE config) and fixed site info. Primary replies
+   come from the live Gemini AI Edge Function (ai-chat).
 
    Owner-tunable settings are at the top:
    - AVATAR_URL: bot image. Drop the chatbot image at this
@@ -22,8 +21,8 @@
     avatarEmoji: "CE",
     greetingTitle: "Hello there!",
     greetingSub: "Ask me a question or two!",
-    disclosure: "Powered by live AI · chat may be shared with support.",
-    relayUrl: "https://ikrrdcyoeyzwedebgzbn.supabase.co/functions/v1/send-chat-telegram",
+    disclosure: "Powered by live AI.",
+    relayUrl: "",
     aiUrl: "https://ikrrdcyoeyzwedebgzbn.supabase.co/functions/v1/ai-chat",
     supportContacts: [
       { label: "Request a call", call: true }
@@ -614,8 +613,7 @@
   /* ---------- call request flow ----------
      Third support option: the visitor leaves a 10-digit Indian mobile
      number; the team calls that number back. The number is stored in
-     the Supabase call_requests table and, like the rest of the chat,
-     relayed to the team's disclosed Telegram channel. */
+     the Supabase call_requests table. */
   var callAwaiting = false;
   var callMode = "call";
   var callSaving = false;
