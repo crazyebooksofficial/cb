@@ -82,7 +82,14 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
   <meta name="msvalidate.01" content="24D9566BEB7CD94CE57DACA5322157E0" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
 <!-- Categories tab removed: categories are picked as pills inside Books. -->
-<meta name="ce-build" content="1096">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<meta name="ce-build" content="20261227">
+<link rel="preload" as="font" type="font/woff2" href="site/fonts/gf/plus-jakarta-sans-200_800.woff2" crossorigin />
+<link rel="preload" as="font" type="font/woff2" href="site/fonts/gf/inter-100_900.woff2" crossorigin />
+<link rel="preload" as="font" type="font/woff2" href="site/fonts/gf/comic-relief-700.woff2" crossorigin />
+<style id="ce-critical-fouc">html{background:#070B12;color:#E6EDF7}html[data-theme="light"]{background:#EEF7F9;color:#0F2A30}body{margin:0;background:inherit;color:inherit}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
@@ -114,19 +121,16 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
   <script>try { var __ceTheme = localStorage.getItem("crazyebook-theme-v1"); if (__ceTheme !== "dark" && __ceTheme !== "light") { var __ceCfg = null; try { __ceCfg = JSON.parse(localStorage.getItem("crazyebook-site-config-v1") || "null"); } catch (e2) {} __ceTheme = (__ceCfg && __ceCfg.defaultTheme === "light") ? "light" : "dark"; } document.documentElement.dataset.theme = __ceTheme; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
   <script>try{localStorage.removeItem("ce-site")}catch(e){}</script>
 <script>try { var de = document.documentElement; de.dataset.uiTheme = localStorage.getItem("ce-ui-theme-v1") || "neon"; de.dataset.bgTone = localStorage.getItem("ce-bg-tone-v1") || "default"; de.dataset.fxParallax = localStorage.getItem("ce-fx-parallax-v1") !== "0" ? "1" : "0"; de.dataset.fxHover = localStorage.getItem("ce-fx-hover-v1") !== "0" ? "1" : "0"; } catch (e) {}</script>
-  <link rel="manifest" href="manifest.json?v=699" />
-<link rel="icon" href="site/icons/favicon.ico?v=699" sizes="any" />
-  <link rel="icon" type="image/png" sizes="48x48" href="site/icons/favicon-48.png?v=699" />
-  <link rel="icon" type="image/png" sizes="96x96" href="site/icons/favicon-96.png?v=699" />
-  <link rel="icon" type="image/png" sizes="144x144" href="site/icons/favicon-144.png?v=699" />
-  <link rel="icon" type="image/png" sizes="192x192" href="site/icons/icon-192.png?v=699" />
-  <link rel="icon" type="image/png" sizes="512x512" href="site/icons/icon-512.png?v=699" />
-  <link rel="apple-touch-icon" sizes="180x180" href="site/icons/apple-touch-icon.png?v=699" />
+  <link rel="manifest" href="manifest.json?v=20261227" />
+<link rel="icon" href="site/icons/favicon.ico?v=20261227" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="site/icons/favicon-48.png?v=20261227" />
+  <link rel="icon" type="image/png" sizes="96x96" href="site/icons/favicon-96.png?v=20261227" />
+  <link rel="icon" type="image/png" sizes="144x144" href="site/icons/favicon-144.png?v=20261227" />
+  <link rel="icon" type="image/png" sizes="192x192" href="site/icons/icon-192.png?v=20261227" />
+  <link rel="icon" type="image/png" sizes="512x512" href="site/icons/icon-512.png?v=20261227" />
+  <link rel="apple-touch-icon" sizes="180x180" href="site/icons/apple-touch-icon.png?v=20261227" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&family=Merriweather:wght@400;700;900&family=Caveat:wght@600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&family=Merriweather:wght@400;700;900&family=Caveat:wght@600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" /></noscript>
+  <!-- Async Google Fonts stylesheet removed (v20261227) to eliminate 0.3-1s legacy font-swap FOUC; self-hosted preloaded .woff2 fonts render cleanly from frame 1 -->
   <title>Crazy E-Book | Student ebooks from ₹9: coding, comics and self-improvement</title>
 
   <!-- Tailwind CSS CDN -->
@@ -221,8 +225,7 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
     @media (hover: hover) and (pointer: fine) {
       .book-card:hover, .book-card:focus-within { box-shadow: 0 20px 36px rgba(15,23,42,.16); }
     }
-    .customer-status-toast { max-height: 20vh; overflow: auto; }
-    .customer-status-toast p { white-space: pre-line; }
+    /* Corner mini-popup (.customer-status-toast) removed in v20261227 */
     @media (max-width: 640px) {
       .admin-panel { max-height: 96vh; }
       .book-card:active { transform: scale(.99); }
@@ -239,8 +242,6 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
       .book-card-content .book-actions { grid-template-columns: minmax(0,.9fr) minmax(0,1.3fr); }
       .book-card-content .book-actions button, .book-card-content .book-actions a { min-width: 0; min-height: 2.35rem; padding: .4rem .25rem; font-size: .62rem; line-height: 1rem; }
       .book-card-content .book-actions .add-cart-btn { padding: .35rem .2rem; font-size: .58rem; line-height: .85rem; }
-      .customer-status-toast { left: .75rem; right: .75rem; bottom: .75rem; width: auto; max-height: 18vh; }
-      .customer-status-toast p { white-space: pre-line; }
     }
     @media (max-width: 639px) {
       /* v55: banner shows brand; legacy hide removed */
@@ -1512,8 +1513,8 @@ html[data-theme="dark"] .ce-rs-warn{color:#FFD28A}
 @media (max-width: 360px) { #filterPills .category-btn { font-size: 11px; padding-left: 6px; padding-right: 6px; } }
 </style>
 <style id="ce-desk-v170">
-@font-face{font-family:'Comic Neue';font-style:normal;font-weight:400;font-display:swap;src:url(site/fonts/ComicNeue-Regular.ttf) format('truetype')}
-@font-face{font-family:'Comic Neue';font-style:normal;font-weight:700 900;font-display:swap;src:url(site/fonts/ComicNeue-Bold.ttf) format('truetype')}
+@font-face{font-family:'Comic Neue';font-style:normal;font-weight:400;font-display:optional;src:url(site/fonts/ComicNeue-Regular.ttf) format('truetype')}
+@font-face{font-family:'Comic Neue';font-style:normal;font-weight:700 900;font-display:optional;src:url(site/fonts/ComicNeue-Bold.ttf) format('truetype')}
 
 @media (min-width:900px){
   html body #filterPills{flex-wrap:wrap !important;overflow:visible !important;overflow-x:visible !important;row-gap:.5rem}
@@ -1651,13 +1652,13 @@ html[data-theme][data-theme][data-theme][data-theme] #siteCreators.ce-banner-sub
 }
 </style>
 <style id="ce-fonts-v1">
-@font-face{font-family:'Comic Relief';font-style:normal;font-weight:400;font-display:swap;src:url(site/fonts/gf/comic-relief-400.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Comic Relief';font-style:normal;font-weight:700;font-display:swap;src:url(site/fonts/gf/comic-relief-700.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:200 800;font-display:swap;src:url(site/fonts/gf/plus-jakarta-sans-200_800.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Playfair Display';font-style:normal;font-weight:400 900;font-display:swap;src:url(site/fonts/gf/playfair-display-400_900.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(site/fonts/gf/inter-100_900.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'CE Rupee';font-style:normal;font-weight:400;font-display:swap;src:url(site/fonts/gf/rupee-400.woff2) format('woff2');unicode-range:U+20B9}
-@font-face{font-family:'CE Rupee';font-style:normal;font-weight:700;font-display:swap;src:url(site/fonts/gf/rupee-700.woff2) format('woff2');unicode-range:U+20B9}
+@font-face{font-family:'Comic Relief';font-style:normal;font-weight:400;font-display:optional;src:url(site/fonts/gf/comic-relief-400.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Comic Relief';font-style:normal;font-weight:700;font-display:block;src:url(site/fonts/gf/comic-relief-700.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:200 800;font-display:block;src:url(site/fonts/gf/plus-jakarta-sans-200_800.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:400 900;font-display:optional;src:url(site/fonts/gf/playfair-display-400_900.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:block;src:url(site/fonts/gf/inter-100_900.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'CE Rupee';font-style:normal;font-weight:400;font-display:block;src:url(site/fonts/gf/rupee-400.woff2) format('woff2');unicode-range:U+20B9}
+@font-face{font-family:'CE Rupee';font-style:normal;font-weight:700;font-display:block;src:url(site/fonts/gf/rupee-700.woff2) format('woff2');unicode-range:U+20B9}
 </style>
 <style id="cePhStyle">.ce-ph{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;border-radius:10px;border:1px solid rgba(148,163,184,.22);overflow:hidden;background:#0b1220 url("uploads/images/cover-placeholder.webp") center/cover no-repeat}.ce-ph-t{position:absolute;left:8%;right:8%;bottom:8%;color:#e8f4f7;font-weight:800;font-size:clamp(10px,1.5vw,14px);line-height:1.25;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.75)}.ce-ph-trend{width:82px;height:123px;flex:0 0 auto;cursor:pointer}</style>
 <style id="ce-skel-first-paint">/* v148: the book grid paints a full-width skeleton in the very first frame. The wrapper carries its own complete grid CSS (same 2/3/5 columns and 24px gap as the real grid), so the first frame already matches the final layout. It is removed as soon as real cards exist. */
@@ -2468,12 +2469,32 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
     #adminTabBooks tbody td:nth-child(5) button { width:100%; min-height:48px; font-size:14px; border-radius:14px; }
     #adminTabBooks .feature-btn { text-align:left; min-height:0; padding:0; }
     #adminTabBooks .admin-cover-preview, #adminTabBooks tbody td:nth-child(1) .grid.h-\[108px\] { width:64px; height:86px; flex:none; }
-    /* order cards and filters */
-    #adminTabPurchases article { padding:14px; border-radius:18px; }
-    #adminTabPurchases article button, #adminTabPurchases article a.rounded-xl { min-height:46px; }
-    #adminTabPurchases article .flex.flex-wrap button { flex:1 1 calc(50% - 8px); }
-    #adminTabPurchases, #adminTabCoupons, #adminTabReviews { overflow-x:hidden; }
-    #adminTabPurchases > div.flex button, #adminTabPurchases [data-purchase-filter] { min-height:40px; padding-left:14px; padding-right:14px; }
+    /* order cards and filters — clean responsive alignment (v20261227) */
+    #adminTabPurchases, #adminTabCoupons, #adminTabReviews { overflow-x:hidden; max-width:100%; }
+    #adminTabPurchases > div.flex button, #adminTabPurchases [data-purchase-filter] { min-height:38px; padding-left:14px; padding-right:14px; }
+    #purchasesList { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+    #purchasesList .ce-ord-card { min-width:0; max-width:100%; overflow:hidden; border-radius:18px; border:1px solid #cbd5e1; background:#ffffff; padding:14px 16px; box-shadow:0 2px 10px rgba(15,23,42,.05); }
+    html[data-theme="dark"] #purchasesList .ce-ord-card { border-color:rgba(148,163,184,.25); background:#11192d; }
+    #purchasesList .ce-ord-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:8px; padding-bottom:10px; border-bottom:1px solid rgba(148,163,184,.22); }
+    #purchasesList .ce-ord-id-wrap { min-width:0; flex:1 1 180px; }
+    #purchasesList .ce-ord-id { display:block; font-size:13.5px; font-weight:900; line-height:1.25; overflow-wrap:anywhere; word-break:break-word; }
+    #purchasesList .ce-ord-date { display:block; margin-top:2px; font-size:11px; color:#64748b; }
+    html[data-theme="dark"] #purchasesList .ce-ord-date { color:#94a3b8; }
+    #purchasesList .ce-ord-badges { display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex:0 0 auto; }
+    #purchasesList .ce-ord-badge { display:inline-flex; align-items:center; border-radius:999px; padding:3px 10px; font-size:10.5px; font-weight:900; letter-spacing:.02em; white-space:nowrap; }
+    #purchasesList .ce-ord-badge.ok { background:#d1fae5; color:#065f46; }
+    #purchasesList .ce-ord-badge.warn { background:#fef3c7; color:#92400e; }
+    #purchasesList .ce-ord-badge.info { background:#cffafe; color:#155e75; }
+    #purchasesList .ce-ord-badge.err { background:#ffe4e6; color:#9f1239; }
+    #purchasesList .ce-ord-grid { margin-top:10px; display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:6px 14px; font-size:12.5px; line-height:1.4; }
+    #purchasesList .ce-ord-grid p { margin:0; min-width:0; overflow-wrap:anywhere; word-break:break-word; }
+    #purchasesList .ce-ord-actions { margin-top:12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:8px; }
+    #purchasesList .ce-ord-actions button { min-height:38px; padding:7px 10px; border-radius:10px; font-size:12px; font-weight:800; line-height:1.15; text-align:center; white-space:normal; word-break:normal; cursor:pointer; }
+    @media (max-width:520px) {
+      #purchasesList .ce-ord-card { padding:12px; border-radius:14px; }
+      #purchasesList .ce-ord-grid { grid-template-columns:minmax(0,1fr); }
+      #purchasesList .ce-ord-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
     /* long text and tables never push the page sideways */
     #adminDashboardView { overflow-x:hidden; }
     #adminDashboardView table { max-width:100%; }
@@ -5989,9 +6010,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     </div>
   </div>
 
-  <div id="customerPurchaseStatusCard" class="customer-status-toast hidden fixed bottom-4 right-4 z-[80] w-[min(24rem,calc(100vw-2rem))] rounded-xl bg-white shadow-2xl">
-    <div id="customerPurchaseStatusCardContent" class="rounded-xl border border-slate-200 p-3 text-sm" aria-live="polite"></div>
-  </div>
+  <!-- Floating corner customerPurchaseStatusCard removed (v20261227) -->
 
   <div id="reviewReadModal" class="fixed inset-0 z-[90] hidden items-end justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="reviewReadTitle">
     <div class="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl"><div class="flex items-start gap-3"><div class="ce-traffic" style="margin-top:.35rem"><button id="closeReviewRead" type="button" class="ce-tl ce-tl-r" aria-label="Close full review"></button></div><div><p id="reviewReadRating" class="text-sm font-black text-amber-500"></p><h2 id="reviewReadTitle" class="mt-1 text-lg font-black"></h2></div></div><p id="reviewReadBook" class="mt-2 text-xs font-bold text-amber-700"></p><p id="reviewReadComment" class="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700"></p><button id="closeReviewReadFooter" type="button" class="mt-5 rounded-xl border px-4 py-2.5 text-sm font-bold">Close</button></div>
@@ -6492,7 +6511,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       // Relaxed fallback poll (60s) now that Supabase Realtime pushes new orders & payments instantly
       setInterval(() => {
         const purchasesTab = document.getElementById("adminTabPurchases");
-        if (!document.hidden && adminAuthenticated && purchasesTab && !purchasesTab.classList.contains("hidden")) loadPurchases();
+        if (!document.hidden && adminAuthenticated && purchasesTab && !purchasesTab.classList.contains("hidden")) loadPurchases(true);
       }, 60000);
       const { data, error } = await supabase.from("storefront_public").select("data").eq("id", 1).maybeSingle();
       if (error) throw error;
@@ -7877,32 +7896,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           ? `Order ${purchaseId} · Payment not completed or expired.`
           : `Order ${purchaseId} · Waiting for payment confirmation...`;
       const approvedItems = data.filter(item => safeHrefOrBlank(item.delivery_url).startsWith("https://"));
-      const notificationKey = `crazyebook-notification-dismissed:${purchaseId}:${noticeState}`;
-      const dismissed = localStorage.getItem(notificationKey) === "true";
-      const notification = document.getElementById("customerPurchaseStatusCard");
-      notification.classList.toggle("hidden", dismissed);
-      const notificationBox = document.getElementById("customerPurchaseStatusCardContent");
-      notificationBox.replaceChildren();
-      const note = document.createElement("p");
-      note.className = `font-bold ${approved ? "text-emerald-800" : declined ? "text-rose-800" : "text-sky-900"}`;
-      note.textContent = approved ? "Payment Verified Automatically ✓\nAccess Unlocked — ebook is ready." : declined ? "Order Expired / Declined\nPayment was not completed." : "Waiting for payment confirmation...\nAuto-verifying via UPI.";
-      notificationBox.append(note);
-      if (!approved && !declined) {
-        const pay = document.createElement("button"); pay.textContent = "Complete payment"; pay.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950";
-        pay.addEventListener("click", () => openSavedPurchasePayment(purchaseId, accessToken));
-        notificationBox.append(pay);
-      }
-      const minimize = document.createElement("button"); minimize.textContent = declined ? "Dismiss" : "Minimize"; minimize.className = "mt-2 rounded-lg border px-3 py-2 text-xs font-bold";
-      minimize.addEventListener("click", () => { localStorage.setItem(notificationKey, "true"); notification.classList.add("hidden"); });
-      if (approved && approvedItems.length) {
-        if (approvedItems.length === 1) {
-          const lib = document.createElement("button"); lib.type = "button"; lib.textContent = "Library"; lib.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950"; lib.addEventListener("click", openMyLibrary); notificationBox.append(lib);
-          const dn = document.createElement("a"); dn.href = window.ceDownloadUrl(safeHrefOrBlank(approvedItems[0].delivery_url)); dn.setAttribute("data-ce-title","Download"); dn.textContent = "Download"; dn.className = "mt-2 mr-2 inline-block rounded-lg border border-amber-400 px-3 py-2 text-xs font-bold"; notificationBox.append(dn);
-        } else {
-          const open = document.createElement("button"); open.textContent = "Library"; open.className = "mt-2 mr-2 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950"; open.addEventListener("click", openMyLibrary); notificationBox.append(open);
-        }
-      }
-      notificationBox.append(minimize);
+      /* Corner mini-popup (#customerPurchaseStatusCard / "Complete payment" / "Minimize") removed (v20261227) */
       const box = document.getElementById("customerOrderStatus");
       box.classList.remove("hidden"); box.replaceChildren();
       if (approved) {
@@ -8022,6 +8016,13 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
 
     let purchaseFilter = "All";
     let adminPurchases = [];
+    function ceOrdBadgeCls(val) {
+      const s = String(val || "").toLowerCase();
+      if (s === "paid" || s === "approved") return "ok";
+      if (s === "delivered") return "info";
+      if (s === "rejected" || s === "declined" || s === "failed") return "err";
+      return "warn";
+    }
     function renderPurchases() {
       ceBindAdminGwButtons();
       cePaintGatewayToggle();
@@ -8029,7 +8030,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const orderQ = ((document.getElementById("orderSearchInput") || {}).value || "").trim().toLowerCase();
       const visible = adminPurchases.filter(p => !orderQ || [p.purchase_id, p.customer_name, p.book_title, p.book_id, p.whatsapp, p.telegram].some(v => String(v || "").toLowerCase().includes(orderQ))).filter(p => purchaseFilter === "All" || (purchaseFilter === "Pending" ? p.payment_status === "Pending" : purchaseFilter === "Paid" ? p.payment_status === "Paid" && p.order_status !== "Delivered" : purchaseFilter === "Delivered" ? p.order_status === "Delivered" : p.payment_status === "Rejected" || p.order_status === "Rejected"));
       if (!visible.length) { list.innerHTML = '<p class="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">No purchases in this view.</p>'; return; }
-      list.innerHTML = visible.map(p => `<article class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"><div class="flex flex-wrap justify-between gap-2 flex-shrink-0"><strong>${escapeHtml(p.purchase_id)}</strong><span class="text-xs text-slate-500">${new Date(p.created_at).toLocaleString()}</span></div><div class="mt-3 grid gap-1 text-sm sm:grid-cols-2"><p><b>Book:</b> ${escapeHtml(p.book_title)} (${escapeHtml(p.book_id)})</p><p><b>Price:</b> ${money(p.price)}</p><p><b>Customer:</b> ${escapeHtml(p.customer_name)}</p>${p.whatsapp ? `<p><b>WhatsApp:</b> ${escapeHtml(p.whatsapp)} · <a class="font-bold text-amber-700 underline" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(p.whatsapp.replace(/\D/g,''))}">Open WhatsApp</a></p>` : ''}${p.telegram ? `<p><b>Telegram:</b> ${escapeHtml(p.telegram)} · <a class="font-bold text-indigo-700 underline" target="_blank" rel="noopener" href="https://t.me/${encodeURIComponent(p.telegram.replace(/^@/,''))}">Open Telegram</a></p>` : ''}<p><b>Payment:</b> ${escapeHtml(p.payment_status)}</p><p><b>Order:</b> ${escapeHtml(p.order_status)}</p><p><b>Telegram alert:</b> ${escapeHtml(p.telegram_notification_status)}</p></div><div class="mt-4 flex flex-wrap gap-2"><button data-view-purchase="${p.id}" class="purchase-view rounded-lg border px-3 py-2 text-xs font-bold">View details</button><button data-copy-purchase="${p.id}" class="purchase-copy rounded-lg border px-3 py-2 text-xs font-bold">Copy order details</button>${p.payment_status === 'Pending' ? `<button data-purchase-action="approve" data-id="${p.id}" class="purchase-action rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950">Approve payment</button><button data-purchase-action="reject" data-id="${p.id}" class="purchase-action rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700">Decline order</button>` : ''}${p.order_status !== 'Delivered' && p.payment_status === 'Paid' ? `<button data-purchase-action="deliver" data-id="${p.id}" class="purchase-action rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950">Mark as delivered</button>` : ''}${p.payment_status === 'Paid' && privateLinks[String(p.book_key)] ? `<button data-copy-delivery="${p.id}" class="copy-delivery rounded-lg border px-3 py-2 text-xs font-bold">Copy delivery link</button>` : ''}<button data-delete-purchase="${p.id}" class="purchase-delete rounded-lg border border-rose-200 px-4 py-3 text-sm font-bold text-rose-700">Delete order</button></div></article>`).join('');
+      list.innerHTML = visible.map(p => `<article class="ce-ord-card"><div class="ce-ord-head"><div class="ce-ord-id-wrap"><strong class="ce-ord-id">${escapeHtml(p.purchase_id)}</strong><span class="ce-ord-date">${new Date(p.created_at).toLocaleString()}</span></div><div class="ce-ord-badges"><span class="ce-ord-badge ${ceOrdBadgeCls(p.payment_status)}">Pay: ${escapeHtml(p.payment_status)}</span><span class="ce-ord-badge ${ceOrdBadgeCls(p.order_status)}">${escapeHtml(p.order_status)}</span></div></div><div class="ce-ord-grid"><p><b>Book:</b> ${escapeHtml(p.book_title)}${p.book_id ? ` <span class="opacity-70">(${escapeHtml(p.book_id)})</span>` : ''}</p><p><b>Amount:</b> ${money(p.price)}${p.coupon_code ? ` <span class="opacity-70">· ${escapeHtml(p.coupon_code)}</span>` : ''}</p><p><b>Customer:</b> ${escapeHtml(p.customer_name)}</p>${p.whatsapp ? `<p><b>WhatsApp:</b> ${escapeHtml(p.whatsapp)} · <a class="font-bold text-amber-600 underline" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(p.whatsapp.replace(/\D/g,''))}">Chat</a></p>` : ''}${p.telegram ? `<p><b>Telegram:</b> ${escapeHtml(p.telegram)} · <a class="font-bold text-indigo-600 underline" target="_blank" rel="noopener" href="https://t.me/${encodeURIComponent(p.telegram.replace(/^@/,''))}">Open</a></p>` : ''}</div><div class="ce-ord-actions"><button data-view-purchase="${p.id}" class="purchase-view border border-slate-300 bg-transparent">Details</button><button data-copy-purchase="${p.id}" class="purchase-copy border border-slate-300 bg-transparent">Copy Info</button>${p.payment_status === 'Pending' ? `<button data-purchase-action="approve" data-id="${p.id}" class="purchase-action bg-amber-400 text-slate-950">Approve</button><button data-purchase-action="reject" data-id="${p.id}" class="purchase-action border border-rose-300 text-rose-600">Decline</button>` : ''}${p.order_status !== 'Delivered' && p.payment_status === 'Paid' ? `<button data-purchase-action="deliver" data-id="${p.id}" class="purchase-action bg-emerald-500 text-slate-950">Mark Delivered</button>` : ''}${p.payment_status === 'Paid' && privateLinks[String(p.book_key)] ? `<button data-copy-delivery="${p.id}" class="copy-delivery border border-cyan-400 text-cyan-700">Copy Link</button>` : ''}<button data-delete-purchase="${p.id}" class="purchase-delete border border-rose-200 text-rose-600">Delete</button></div></article>`).join('');
       document.querySelectorAll('.purchase-action').forEach(btn => btn.addEventListener('click', async () => {
         const p = adminPurchases.find(row => row.id === btn.dataset.id); if (!p) return;
         const action = btn.dataset.purchaseAction;
@@ -8050,7 +8051,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         }
         if (telegramSyncFailed) showAdminToast('Purchase updated. Telegram message could not be refreshed.');
         else showAdminToast(action === 'approve' ? 'Payment approved and marked Paid' : action === 'reject' ? 'Payment rejected; order declined' : 'Order marked Delivered');
-        await loadPurchases();
+        await loadPurchases(true);
       }));
       document.querySelectorAll('.copy-delivery').forEach(btn => btn.addEventListener('click', async () => { const p=adminPurchases.find(row=>row.id===btn.dataset.copyDelivery); const link=p&&privateLinks[String(p.book_key)]; if(!link)return; try{await navigator.clipboard.writeText(link);showAdminToast('Private delivery link copied');}catch{showAdminToast('Could not access clipboard');} }));
       document.querySelectorAll('.purchase-view').forEach(btn => btn.addEventListener('click', () => { const p = adminPurchases.find(row => row.id === btn.dataset.viewPurchase); if (p) alert(`Purchase ${p.purchase_id}\nBook: ${p.book_title} (${p.book_id})\nPrice: ${money(p.price)}\nCustomer: ${p.customer_name}\nWhatsApp: ${p.whatsapp || '—'}\nTelegram: ${p.telegram || '—'}\nPayment: ${p.payment_status}\nOrder: ${p.order_status}\nCreated: ${new Date(p.created_at).toLocaleString()}`); }));
@@ -8062,22 +8063,39 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         btn.disabled = true;
         const { error } = await supabase.from('purchases').delete().eq('id', p.id);
         if (error) { btn.disabled = false; showAdminToast('Could not delete the order.'); return; }
-        showAdminToast('Purchase deleted'); await loadPurchases();
+        showAdminToast('Purchase deleted'); await loadPurchases(true);
       }));
     }
-    async function loadPurchases() {
-      if (!supabase || !adminAuthenticated || !document.getElementById("purchasesList")) return;
-      const list = document.getElementById("purchasesList"); list.innerHTML = '<p class="text-sm text-slate-500 ce-book-loading" role="status">Loading purchases…</p>';
-      const { data, error } = await supabase.from("purchases").select("*").order("created_at", { ascending: false });
-      if (error) { list.innerHTML = '<p class="text-sm text-rose-600">Could not load purchases. Check the SQL policies.</p>'; return; }
-      const rows = data || [];
-      const ids = rows.map(purchase => purchase.id);
-      let items = [];
-      if (ids.length) { const { data: savedItems } = await supabase.from("purchase_items").select("parent_id,book_id,book_title,price,position").in("parent_id", ids); items = savedItems || []; }
-      adminPurchases = rows.map(purchase => {
-        const purchaseItems = items.filter(item => item.parent_id === purchase.id).sort((a,b) => a.position - b.position);
-        return purchaseItems.length ? { ...purchase, book_title: purchaseItems.map(item => item.book_title).join(" · "), book_id: purchaseItems.map(item => item.book_id).join(", ") } : purchase;
-      }); renderPurchases();
+    let __cePurchasesInFlight = false;
+    async function loadPurchases(silent = false) {
+      if (!supabase || !adminAuthenticated || !document.getElementById("purchasesList") || __cePurchasesInFlight) return;
+      __cePurchasesInFlight = true;
+      const list = document.getElementById("purchasesList");
+      const rbtn = document.getElementById("refreshPurchasesBtn");
+      if (rbtn) { rbtn.disabled = true; rbtn.textContent = "Refreshing…"; }
+      if (!silent && !adminPurchases.length) {
+        list.innerHTML = '<p class="text-sm text-slate-500 ce-book-loading" role="status">Loading purchases…</p>';
+      }
+      try {
+        const { data, error } = await supabase.from("purchases").select("*").order("created_at", { ascending: false });
+        if (error) {
+          if (!adminPurchases.length) list.innerHTML = '<p class="text-sm text-rose-600">Could not load purchases. Check the SQL policies.</p>';
+          else showAdminToast("Could not refresh orders right now");
+          return;
+        }
+        const rows = data || [];
+        const ids = rows.map(purchase => purchase.id);
+        let items = [];
+        if (ids.length) { const { data: savedItems } = await supabase.from("purchase_items").select("parent_id,book_id,book_title,price,position").in("parent_id", ids); items = savedItems || []; }
+        adminPurchases = rows.map(purchase => {
+          const purchaseItems = items.filter(item => item.parent_id === purchase.id).sort((a,b) => a.position - b.position);
+          return purchaseItems.length ? { ...purchase, book_title: purchaseItems.map(item => item.book_title).join(" · "), book_id: purchaseItems.map(item => item.book_id).join(", ") } : purchase;
+        });
+        renderPurchases();
+      } finally {
+        __cePurchasesInFlight = false;
+        if (rbtn) { rbtn.disabled = false; rbtn.textContent = "Refresh"; }
+      }
     }
 
     document.getElementById("orderSearchInput").addEventListener("input", () => renderPurchases());
@@ -8443,7 +8461,20 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         window.__ceLibLoadedAt = Date.now();
         return;
       }
-      if (!supabaseReady) { ceLibraryErrorState(); return; }
+      if (!supabaseReady) {
+        if (list && !list.querySelector(".ce-lc")) {
+          list.innerHTML = '<p class="text-sm text-slate-500 ce-book-loading" role="status">Loading your purchased books\u2026</p>';
+        }
+        if (window.__ceSupabaseInitPromise) {
+          try {
+            await Promise.race([
+              window.__ceSupabaseInitPromise,
+              new Promise((_, rej) => setTimeout(() => rej(new Error("init_timeout")), 12000))
+            ]);
+          } catch {}
+        }
+        if (!supabaseReady) { ceLibraryErrorState(); return; }
+      }
       const alreadyRendered = !!(list && list.querySelector(".ce-lc"));
       if (!alreadyRendered) list.innerHTML = '<p class="text-sm text-slate-500 ce-book-loading" role="status">Loading your purchased books\u2026</p>';
       let failedCalls = 0;
@@ -8526,7 +8557,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     function openMyLibrary() {
       libraryActiveTab = "books";
       window.ceShowWindow("library");
-      setTimeout(ceLibraryWatchdog, 2500);
+      setTimeout(ceLibraryWatchdog, 15000);
     }
     function loadCart() { try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch { return []; } }
     function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cartItems)); } catch {} renderCart(); }
@@ -10831,7 +10862,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       }
       if (retriesLeft > 0) {
         if (STORE.books.length) { ceApplyComingSoon(); renderBooks(); renderBundle(); renderHero(); if (typeof window.renderCollections === "function") window.renderCollections(); }
-        setTimeout(() => { Promise.race([initializeSupabase(), catalogueTimeout()]).then(onCatalogueReady).catch(e2 => onCatalogueError(e2, retriesLeft - 1)); }, 4000);
+        setTimeout(() => { window.__ceSupabaseInitPromise = initializeSupabase(); Promise.race([window.__ceSupabaseInitPromise, catalogueTimeout()]).then(onCatalogueReady).catch(e2 => onCatalogueError(e2, retriesLeft - 1)); }, 4000);
         return;
       }
       catalogueReady = true;
@@ -10843,7 +10874,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       else document.getElementById("featuredBook")?.classList.add("hidden");
       document.getElementById("adminLoginError").textContent = "Could not connect to Supabase. Check your project configuration and SQL setup.";
     };
-    Promise.race([initializeSupabase(), catalogueTimeout()]).then(onCatalogueReady).catch(error => onCatalogueError(error, 2));
+    window.__ceSupabaseInitPromise = initializeSupabase();
+    Promise.race([window.__ceSupabaseInitPromise, catalogueTimeout()]).then(onCatalogueReady).catch(error => onCatalogueError(error, 2));
     renderBooks();
     renderReviews();
     renderFaq();
@@ -10958,7 +10990,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
 
     })();
   </script>
-  <script type="module" src="site/js/hero-3d.js?v=699"></script>
+  <script type="module" src="site/js/hero-3d.js?v=20261227"></script>
 
   <!-- Local tap audio and desktop window controls. No account or payment state changes. -->
   
@@ -11796,7 +11828,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       paintText(); paintCorner(); paintSnow();
     })();
   </script>
-  <script src="site/js/chatbot.js?v=699" defer></script>
+  <script src="site/js/chatbot.js?v=20261227" defer></script>
 
   
 

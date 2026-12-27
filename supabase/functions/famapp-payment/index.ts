@@ -38,6 +38,13 @@ function json(data: unknown, status: number, origin: string | null) {
   return new Response(JSON.stringify(data), { status, headers: corsHeaders(origin) });
 }
 
+function timingSafeEqual(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") {
@@ -67,6 +74,48 @@ Deno.serve(async (req) => {
   const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  // Server-to-server webhook pushed directly from Render famapp-gateway the instant Gmail matches!
+  // Unlocks the order even if the customer closed their browser or switched tabs.
+  if (action === "gateway_webhook") {
+    const providedKey = String(req.headers.get("x-gateway-key") || "").trim();
+    if (!GATEWAY_API_KEY || !timingSafeEqual(providedKey, GATEWAY_API_KEY)) {
+      return json({ ok: false, error: "Unauthorized webhook" }, 401, origin);
+    }
+    if (!/^CEB-[0-9]{8}-[A-F0-9]{16}$/.test(purchaseId) || !/^FAM_[A-F0-9]{8}$/.test(gatewayOrderId)) {
+      return json({ ok: false, error: "Invalid webhook order reference" }, 400, origin);
+    }
+
+    const { data: parentRow, error: rowErr } = await supabaseAdmin
+      .from("purchases")
+      .select("price, payment_status, order_status")
+      .eq("purchase_id", purchaseId)
+      .maybeSingle();
+
+    if (rowErr || !parentRow) {
+      return json({ ok: false, error: "Purchase not found" }, 404, origin);
+    }
+    if (parentRow.payment_status === "Paid" && ["Approved", "Paid", "Delivered"].includes(String(parentRow.order_status || ""))) {
+      return json({ ok: true, alreadyPaid: true, approved: false }, 200, origin);
+    }
+
+    const dbPrice = Number(parentRow.price ?? 0);
+    const gwAmount = Number(body.base_amount ?? body.amount ?? 0);
+    if (!Number.isFinite(gwAmount) || !(gwAmount + 0.01 >= dbPrice && Math.abs(gwAmount - dbPrice) < 1.0)) {
+      return json({ ok: false, error: "Amount mismatch" }, 400, origin);
+    }
+
+    const { error: updErr } = await supabaseAdmin
+      .from("purchases")
+      .update({ payment_status: "Paid", order_status: "Approved" })
+      .eq("purchase_id", purchaseId)
+      .eq("payment_status", "Pending");
+
+    if (updErr) {
+      return json({ ok: false, error: `DB unlock failed: ${updErr.message}` }, 500, origin);
+    }
+    return json({ ok: true, approved: true, purchase_id: purchaseId, gateway_order_id: gatewayOrderId }, 200, origin);
+  }
 
   // Cancel does not require unlocking DB rows — just validates format and forwards to gateway
   if (action === "cancel") {

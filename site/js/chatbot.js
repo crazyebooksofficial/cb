@@ -22,8 +22,9 @@
     avatarEmoji: "CE",
     greetingTitle: "Hello there!",
     greetingSub: "Ask me a question or two!",
-    disclosure: "This chat is sent to the support team.",
+    disclosure: "Powered by live AI · chat may be shared with support.",
     relayUrl: "https://ikrrdcyoeyzwedebgzbn.supabase.co/functions/v1/send-chat-telegram",
+    aiUrl: "https://ikrrdcyoeyzwedebgzbn.supabase.co/functions/v1/ai-chat",
     supportContacts: [
       { label: "Request a call", call: true }
     ]
@@ -715,7 +716,7 @@
     var msgs = el("div", "cecb-msgs"); msgs.id = "cecbMsgs";
 
     var chips = el("div", "cecb-chips");
-    [["Suggest a book", "Suggest a book for me"], ["Under Rs 49", "Under 49"], ["BCA bundle", "Show BCA books"], ["Show free sample", "Show free sample"], ["Payment", "How do I pay?"], ["Offers", "Offers"], ["Refer a friend", "I want to claim the refer offer"], ["Combos", "Show combo offers"], ["Download", "How do I download my book?"], ["Support", "Support"]].forEach(function (c) {
+    [["Suggest a book", "Suggest a book for me"], ["Class 10 / 12", "Show Class 10 and Class 12 Session 2026-27 books"], ["Under Rs 20", "Under 20"], ["Free sample", "Show free sample"], ["Instant UPI Pay", "How does UPI payment work?"], ["Offers", "Offers"], ["Download", "How do I open and download my book?"], ["Support", "Support"]].forEach(function (c) {
       var chip = el("button", "cecb-chip", c[0]); chip.type = "button";
       chip.addEventListener("click", function () { send(c[1]); });
       chips.appendChild(chip);
@@ -790,18 +791,73 @@
         ? "Sure! Type your 10-digit WhatsApp number here. The team will message you on that number on WhatsApp.\n(Type 'cancel' to cancel.)"
         : "Sure! Type your 10-digit mobile number here and the team will call you back soon on that number.\n(Type 'cancel' to cancel.)");
     }
+    var aiHistory = [];
+    function actionsForBookIds(ids) {
+      if (!Array.isArray(ids) || !ids.length) return [];
+      var list = [];
+      var live = activeBooks();
+      ids.forEach(function (id) {
+        var found = live.find(function (b) { return String(b.id) === String(id); });
+        if (found) list.push(found);
+      });
+      return list.length ? bookActions(list.slice(0, 3), list.length === 1) : [];
+    }
+    function finishBotReply(row, userText, text, actions) {
+      row.remove();
+      addMsg(text, false, actions || []);
+      aiHistory.push({ role: "user", text: userText });
+      aiHistory.push({ role: "model", text: text });
+      if (aiHistory.length > 10) aiHistory = aiHistory.slice(-10);
+      afterLookup(function () { relay("bot", text); });
+    }
     function botReply(userText) {
       var row = el("div", "cecb-row");
       row.appendChild(avatarNode("cecb-mini"));
       var bub = el("div", "cecb-bub");
       var dots = el("span", "cecb-typing"); dots.innerHTML = "<i></i><i></i><i></i>";
       bub.appendChild(dots); row.appendChild(bub); msgs.appendChild(row); scrollDown();
-      setTimeout(function () {
+
+      var fallbackRun = function () {
         var ans = answer(userText);
-        row.remove();
-        addMsg(ans.text, false, ans.actions);
-        afterLookup(function () { relay("bot", ans.text); });
-      }, 500 + Math.random() * 400);
+        finishBotReply(row, userText, ans.text, ans.actions);
+      };
+
+      if (!CONFIG.aiUrl || callAwaiting || ctx.flow) {
+        setTimeout(fallbackRun, 350);
+        return;
+      }
+
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var to = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000) : null;
+      var headers = { "Content-Type": "application/json" };
+      if (typeof SUPABASE_ANON_KEY !== "undefined" && SUPABASE_ANON_KEY) {
+        headers["apikey"] = SUPABASE_ANON_KEY;
+        headers["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
+      }
+      fetch(CONFIG.aiUrl, {
+        method: "POST",
+        headers: headers,
+        signal: ctrl ? ctrl.signal : undefined,
+        body: JSON.stringify({
+          message: userText,
+          history: aiHistory.slice(-6),
+          buyer_name: buyerName || undefined
+        })
+      }).then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) {
+          if (to) clearTimeout(to);
+          if (res.ok && data && data.ok && data.reply) {
+            var acts = actionsForBookIds(data.book_ids);
+            if (!acts.length && /(support|contact|call|whatsapp|complaint|dikkat)/i.test(userText)) acts = supportActions();
+            finishBotReply(row, userText, String(data.reply), acts);
+          } else {
+            fallbackRun();
+          }
+        });
+      }).catch(function () {
+        if (to) clearTimeout(to);
+        fallbackRun();
+      });
     }
     function send(text) {
       var t = String(text || "").trim();
