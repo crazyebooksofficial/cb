@@ -5220,7 +5220,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
                 <div class="hero-scene-actions">
                   <span id="heroShowcaseMrp" class="text-[10px] font-bold text-slate-400 line-through"></span>
                   <span id="heroShowcasePrice" class="mr-auto text-sm font-black text-slate-950"></span>
-                  <a id="heroSampleBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden rounded-lg border border-slate-300 text-center text-[10px] font-extrabold text-slate-700">Free Sample</a>
+                  <a id="heroSampleBtn" href="#" class="hidden rounded-lg border border-slate-300 text-center text-[10px] font-extrabold text-slate-700">Free Sample</a>
                   <button id="heroBuyBtn" type="button" class="rounded-lg bg-amber-400 text-[10px] font-extrabold text-slate-950">Buy Now</button>
                 </div>
               </div>
@@ -5908,7 +5908,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       </div>
       <div class="ce-details-actions">
         <div class="ce-detail-total"><span>YOUR PRICE</span><span id="detailsBarPrice"></span></div>
-        <div class="ce-detail-buttons"><div id="detailsEditionSamples"></div><a id="detailsSample" href="#" target="_blank" rel="noopener noreferrer" class="hidden">Free Sample ↗</a><button id="detailsCart" type="button">+ Add to Cart</button><button id="detailsBuy" type="button" class="bg-amber-400 text-slate-950">Buy Now →</button></div>
+        <div class="ce-detail-buttons"><div id="detailsEditionSamples"></div><a id="detailsSample" href="#" class="hidden">Free Sample ↗</a><button id="detailsCart" type="button">+ Add to Cart</button><button id="detailsBuy" type="button" class="bg-amber-400 text-slate-950">Buy Now →</button></div>
       </div>
     </div>
   </div>
@@ -5929,7 +5929,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         </div>
       </div>
 
-      <form id="purchaseForm" class="mt-5 space-y-3 rounded-2xl border border-slate-200 p-4"><p id="checkoutStepLabel" class="text-xs font-black uppercase tracking-widest text-indigo-600">Step 1 of 3 · Your details</p><div id="checkoutStepDetails" class="space-y-3"><div><label for="customerName" class="text-xs font-bold">Your name *</label><input id="customerName" required maxlength="120" autocomplete="name" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerWhatsapp" class="text-xs font-bold">WhatsApp number</label><input id="customerWhatsapp" type="tel" maxlength="40" autocomplete="tel" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerTelegram" class="text-xs font-bold">Telegram username or ID <span class="font-normal opacity-70">(optional)</span></label><input id="customerTelegram" maxlength="100" placeholder="@username" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><p class="text-xs opacity-70">Add at least one: WhatsApp number or Telegram.</p><p id="detailsError" class="hidden text-sm font-bold text-rose-600"></p><button id="checkoutNextBtn" type="button" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Next</button></div><div id="checkoutStepReview" class="hidden space-y-3"><div id="reviewItems" class="space-y-2"></div><div id="reviewOffer" class="space-y-2"></div><fieldset id="discountModeBox" class="hidden space-y-2 rounded-xl border border-slate-200 p-3"><legend class="px-1 text-xs font-black">Choose one discount</legend><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="combo" class="h-4 w-4"><span id="modeComboText">Combo saving</span></label><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="coupon" class="h-4 w-4"><span>Use a coupon code instead</span></label></fieldset><section id="couponSection" class="rounded-xl border border-slate-200 bg-slate-50 p-3" aria-label="Coupon discount"><label for="couponCodeInputCheckout" class="text-xs font-bold">Coupon code</label><div class="mt-1 flex gap-2"><input id="couponCodeInputCheckout" maxlength="32" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase" placeholder="Enter code"><button id="applyCouponBtn" type="button" class="rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white">Apply</button><button id="clearCouponBtn" type="button" class="hidden rounded-lg border px-3 py-2 text-xs font-bold">Clear</button></div><p id="couponStatus" class="mt-1 hidden text-xs font-bold" role="status" aria-live="polite"></p><div id="couponTotals" class="mt-2 space-y-1 border-t border-slate-200 pt-2 text-xs"><div class="flex justify-between"><span>Normal price</span><span id="couponOriginalTotal"></span></div><div id="comboSavingRow" class="hidden flex justify-between" style="color:#34d399"><span>Combo saving</span><span id="comboSavingTotal"></span></div><div id="couponDiscountRow" class="hidden flex justify-between text-amber-700"><span>Discount</span><span id="couponDiscountTotal"></span></div><div class="flex justify-between font-black"><span>You pay</span><span id="couponFinalTotal"></span></div></div></section><p id="purchaseFormError" class="hidden text-sm font-bold text-rose-600"></p><div class="flex gap-2"><button id="checkoutBackBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold">Back</button><button id="createPurchaseBtn" class="flex-1 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Create order and continue</button></div></div></form><a id="freeAccessLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-4 w-full rounded-xl bg-slate-950 px-5 py-3.5 text-center text-sm font-extrabold text-white">Open Free Book</a><div id="purchasePayment" class="hidden"><div id="checkoutSavedMessage" class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-900"></div>
+      <form id="purchaseForm" class="mt-5 space-y-3 rounded-2xl border border-slate-200 p-4"><p id="checkoutStepLabel" class="text-xs font-black uppercase tracking-widest text-indigo-600">Step 1 of 3 · Your details</p><div id="checkoutStepDetails" class="space-y-3"><div><label for="customerName" class="text-xs font-bold">Your name *</label><input id="customerName" required maxlength="120" autocomplete="name" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerWhatsapp" class="text-xs font-bold">WhatsApp number</label><input id="customerWhatsapp" type="tel" maxlength="40" autocomplete="tel" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerTelegram" class="text-xs font-bold">Telegram username or ID <span class="font-normal opacity-70">(optional)</span></label><input id="customerTelegram" maxlength="100" placeholder="@username" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><p class="text-xs opacity-70">Add at least one: WhatsApp number or Telegram.</p><p id="detailsError" class="hidden text-sm font-bold text-rose-600"></p><button id="checkoutNextBtn" type="button" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Next</button></div><div id="checkoutStepReview" class="hidden space-y-3"><div id="reviewItems" class="space-y-2"></div><div id="reviewOffer" class="space-y-2"></div><fieldset id="discountModeBox" class="hidden space-y-2 rounded-xl border border-slate-200 p-3"><legend class="px-1 text-xs font-black">Choose one discount</legend><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="combo" class="h-4 w-4"><span id="modeComboText">Combo saving</span></label><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="coupon" class="h-4 w-4"><span>Use a coupon code instead</span></label></fieldset><section id="couponSection" class="rounded-xl border border-slate-200 bg-slate-50 p-3" aria-label="Coupon discount"><label for="couponCodeInputCheckout" class="text-xs font-bold">Coupon code</label><div class="mt-1 flex gap-2"><input id="couponCodeInputCheckout" maxlength="32" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase" placeholder="Enter code"><button id="applyCouponBtn" type="button" class="rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white">Apply</button><button id="clearCouponBtn" type="button" class="hidden rounded-lg border px-3 py-2 text-xs font-bold">Clear</button></div><p id="couponStatus" class="mt-1 hidden text-xs font-bold" role="status" aria-live="polite"></p><div id="couponTotals" class="mt-2 space-y-1 border-t border-slate-200 pt-2 text-xs"><div class="flex justify-between"><span>Normal price</span><span id="couponOriginalTotal"></span></div><div id="comboSavingRow" class="hidden flex justify-between" style="color:#34d399"><span>Combo saving</span><span id="comboSavingTotal"></span></div><div id="couponDiscountRow" class="hidden flex justify-between text-amber-700"><span>Discount</span><span id="couponDiscountTotal"></span></div><div class="flex justify-between font-black"><span>You pay</span><span id="couponFinalTotal"></span></div></div></section><p id="purchaseFormError" class="hidden text-sm font-bold text-rose-600"></p><div class="flex gap-2"><button id="checkoutBackBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold">Back</button><button id="createPurchaseBtn" class="flex-1 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Create order and continue</button></div></div></form><a id="freeAccessLink" href="#" class="hidden mt-4 w-full rounded-xl bg-slate-950 px-5 py-3.5 text-center text-sm font-extrabold text-white">Open Free Book</a><div id="purchasePayment" class="hidden"><div id="checkoutSavedMessage" class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-900"></div>
       <div id="gwLiveBar" class="ce-gw-livebar hidden" role="status" aria-live="polite">
         <span class="ce-gw-live-left"><span class="ce-gw-dot" aria-hidden="true"></span><span id="gwLiveText">Waiting for payment confirmation...</span></span>
         <span id="gwTimerBadge" class="ce-gw-timer">05:00</span>
@@ -6739,7 +6739,10 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         }
       }
       const raw = safeHrefOrBlank(book?.sampleLink || book?.previewLink);
-      const dm = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+      const dm = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/)
+        || raw.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([A-Za-z0-9_-]+)/)
+        || raw.match(/drive\.usercontent\.google\.com\/download\?[^#]*\bid=([A-Za-z0-9_-]+)/)
+        || raw.match(/docs\.google\.com\/(?:document|presentation|spreadsheets)\/d\/([A-Za-z0-9_-]+)/);
       if (dm) return "reader.html?v=1025&id=" + dm[1] + "&n=" + __n;
       return raw;
     }
@@ -6960,8 +6963,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
             <h3 class="mt-2 break-words text-base font-black tracking-tight sm:text-lg"${editionSiblings(book).length ? ` data-edition-title="${escapeHtml(book.id)}"` : ''}>${escapeHtml(editionSiblings(book).length && book.editionTitle ? book.editionTitle : book.title)}</h3>
             <div class="book-price-line mt-2">${offText ? `<span class="ce-off-pct"${editionMode ? ` data-edition-off="${escapeHtml(book.id)}"` : ''}>${offText}</span>` : (editionMode ? `<span class="ce-off-pct" data-edition-off="${escapeHtml(book.id)}" hidden></span>` : '')}<span class="ce-price-now"><span class="book-price text-xl font-black text-slate-950" ${editionSiblings(book).length ? `data-edition-price="${escapeHtml(book.id)}"` : ''}>${editionSiblings(book).length ? editionPriceText(book) : money(book.price)}</span>${editionSiblings(book).length ? `<span class="book-mrp" data-edition-mrp="${escapeHtml(book.id)}">${editionMrpText(book)}</span>` : (Number(book.mrp) > Number(book.price) && Number.isFinite(Number(book.mrp)) ? `<span class="book-mrp" aria-label="MRP ${money(book.mrp)}">${money(book.mrp)}</span>` : '')}</span></div>
             ${saleChipHtml(book)}
-            ${book.comingSoon ? `<div class="mt-3 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 px-3 py-3 text-center text-xs font-extrabold text-amber-700">Coming soon</div>${sample && ceHasPreviewOnly(book) ? `<a href="${escapeHtml(sample)}" target="_blank" rel="noopener noreferrer" class="sample-btn mt-2 block rounded-xl border border-amber-400 px-2 py-2.5 text-center text-xs font-extrabold leading-tight text-amber-700 transition hover:border-amber-500 hover:bg-amber-50">Free Sample</a>` : ""}` : `<div class="book-actions mt-3 grid grid-cols-2 gap-2">
-              ${editionSiblings(book).length ? `<div data-edition-sample="${escapeHtml(book.id)}">${editionSampleInner(book, false)}</div>` : sample ? `<a href="${escapeHtml(sample)}" target="_blank" rel="noopener noreferrer" class="sample-btn rounded-xl border border-amber-400 px-2 py-2.5 text-center text-xs font-extrabold leading-tight text-amber-700 transition hover:border-amber-500 hover:bg-amber-50">Free Sample</a>` : `<button type="button" disabled title="Sample unavailable for this book" aria-label="Sample unavailable for ${escapeHtml(book.title)}" class="sample-btn cursor-not-allowed rounded-xl border border-slate-300 px-2 py-2.5 text-xs font-extrabold text-slate-400 opacity-60">No sample</button>`}
+            ${book.comingSoon ? `<div class="mt-3 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 px-3 py-3 text-center text-xs font-extrabold text-amber-700">Coming soon</div>${sample && ceHasPreviewOnly(book) ? `<a href="${escapeHtml(sample)}" class="sample-btn mt-2 block rounded-xl border border-amber-400 px-2 py-2.5 text-center text-xs font-extrabold leading-tight text-amber-700 transition hover:border-amber-500 hover:bg-amber-50">Free Sample</a>` : ""}` : `<div class="book-actions mt-3 grid grid-cols-2 gap-2">
+              ${editionSiblings(book).length ? `<div data-edition-sample="${escapeHtml(book.id)}">${editionSampleInner(book, false)}</div>` : sample ? `<a href="${escapeHtml(sample)}" class="sample-btn rounded-xl border border-amber-400 px-2 py-2.5 text-center text-xs font-extrabold leading-tight text-amber-700 transition hover:border-amber-500 hover:bg-amber-50">Free Sample</a>` : `<button type="button" disabled title="Sample unavailable for this book" aria-label="Sample unavailable for ${escapeHtml(book.title)}" class="sample-btn cursor-not-allowed rounded-xl border border-slate-300 px-2 py-2.5 text-xs font-extrabold text-slate-400 opacity-60">No sample</button>`}
               <button type="button" data-add-cart="${escapeHtml(book.id)}" aria-label="Add ${escapeHtml(book.title)} to cart" class="add-cart-btn rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-2.5 text-[10px] font-extrabold text-indigo-800">+ Add to Cart</button>
             </div>
             <button type="button" data-buy="${escapeHtml(book.id)}" class="buy-btn mt-2 w-full rounded-xl bg-amber-400 px-3 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300">${book.free ? 'Get Free' : 'Buy Now'}</button>`}
@@ -8590,7 +8593,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         const href = bookSampleHref(b);
         const twoLine = (top, bottom) => `<span class="block leading-tight">${escapeHtml(top)}</span><span class="block leading-tight">${escapeHtml(bottom)}</span>`;
         return href
-          ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="sample-btn block ${cls} text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">${twoLine(b.editionLang, "Free Sample")}</a>`
+          ? `<a href="${escapeHtml(href)}" class="sample-btn block ${cls} text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">${twoLine(b.editionLang, "Free Sample")}</a>`
           : `<button type="button" disabled title="${escapeHtml(b.editionLang)} sample unavailable" class="sample-btn block w-full cursor-not-allowed ${cls} text-slate-400 opacity-60">${twoLine(b.editionLang, "No sample")}</button>`;
       };
       return sel.length > 1 ? `<div class="grid gap-1.5">${sel.map(mk).join("")}</div>` : mk(sel[0]);
@@ -8937,6 +8940,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         const freeLink = document.getElementById("freeAccessLink");
         freeLink.textContent = sample ? "Open Free Book" : "Message on Instagram";
         freeLink.href = sample || "https://ig.me/m/crazyebooks.official";
+        if (sample) { freeLink.removeAttribute("target"); freeLink.removeAttribute("rel"); }
+        else { freeLink.setAttribute("target", "_blank"); freeLink.setAttribute("rel", "noopener noreferrer"); }
         freeLink.classList.remove("hidden");
       } else {
         verify.textContent = "Need help? Contact Support";
@@ -11933,41 +11938,70 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
 </script>
 
 <script id="ce-reader-helper">
-/* Reader links: Open = in-site reader (reader.html), Download = straight file download from Drive */
+/* Reader links: Open = in-site reader (reader.html), Download = direct PDF file save to device */
 (function(){
-  function did(u){ u=String(u||''); var m=/drive\.google\.com\/file\/d\/([^\/?#]+)/.exec(u)||/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([^&#]+)/.exec(u); return m?m[1]:''; }
-  window.ceReaderUrl=function(u,title){ var d=did(u); return d?('reader.html?id='+encodeURIComponent(d)+'&n='+encodeURIComponent(String(title||'').slice(0,120))):String(u||''); };
-  /* v1023 (Akki): Download saves the PDF into the buyer's storage, it must never open a Drive page.
-     The usercontent endpoint answers signed out and confirm=t skips Drive's virus-scan interstitial. */
-  window.ceDownloadUrl=function(u){ var d=did(u); return d?('https://drive.usercontent.google.com/download?id='+encodeURIComponent(d)+'&export=download&confirm=t'):String(u||''); };
+  var DRIVE_KEY="AIzaSyAqici9qngGcxjGyxZZTWUUQ62AkFV8OwE";
+  function did(u){
+    u=String(u||'');
+    var m=/drive\.google\.com\/file\/d\/([^\/?#]+)/.exec(u)
+      ||/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([^&#]+)/.exec(u)
+      ||/drive\.usercontent\.google\.com\/download\?[^#]*\bid=([^&#]+)/.exec(u)
+      ||/docs\.google\.com\/(?:document|presentation|spreadsheets)\/d\/([^\/?#]+)/.exec(u);
+    return m?m[1]:'';
+  }
+  window.ceReaderUrl=function(u,title){ var d=did(u); return d?('reader.html?v=1025&id='+encodeURIComponent(d)+'&n='+encodeURIComponent(String(title||'').slice(0,120))):String(u||''); };
+  window.ceDownloadUrl=function(u){ var d=did(u); return d?('https://drive.google.com/uc?export=download&id='+encodeURIComponent(d)):String(u||''); };
   window.ceDriveViewUrl=function(u){ var d=did(u); return d?('https://drive.google.com/file/d/'+encodeURIComponent(d)+'/view'):String(u||''); };
   function toast(msg,viewUrl){
     var t=document.getElementById('ceDlToast');
     if(!t){ t=document.createElement('div'); t.id='ceDlToast'; t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:14px;background:#0e7c8a;color:#fff;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center;display:none'; document.body.appendChild(t); }
     t.textContent=msg;
     if(viewUrl){ var a=document.createElement('a'); a.href=viewUrl; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=' Open in Drive'; a.style.cssText='color:#fff;text-decoration:underline'; t.appendChild(a); }
-    t.style.display='block'; clearTimeout(t.__t); t.__t=setTimeout(function(){ t.style.display='none'; }, viewUrl?20000:5000);
+    t.style.display='block'; clearTimeout(t.__t); t.__t=setTimeout(function(){ t.style.display='none'; }, viewUrl?12000:4500);
   }
-  /* The browser saves the file itself: the anchor points at Drive's download endpoint, which answers
-     signed out with Content-Disposition: attachment, so no Drive page is ever opened. */
-  window.ceSaveBook=function(url,title){
+  function saveBlob(blob,name){
+    var blobUrl=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=blobUrl; a.download=name; a.rel='noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ try{ URL.revokeObjectURL(blobUrl); }catch(e){} },10000);
+  }
+  /* Direct file save: tries CORS fetch -> Blob -> same-origin <a download> so mobile & desktop
+     always save the .pdf file straight to disk without opening Drive in a new tab. */
+  window.ceSaveBook=function(url,title,btnEl){
+    var d=did(url);
     var direct=window.ceDownloadUrl(url), view=window.ceDriveViewUrl(url);
     var name=(String(title||'book').replace(/[\\/:*?"<>|\r\n]+/g,' ').replace(/\s+/g,' ').trim()||'book');
     if(!/\.pdf$/i.test(name)) name+='.pdf';
     if(!direct){ toast('Could not start the download', view); return; }
-    var a=document.createElement('a');
-    a.href=direct; a.download=name; a.rel='noopener';
-    document.body.appendChild(a); a.click(); a.remove();
-    toast('Downloading '+name, view);
+    var corsUrl=d?('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(d)+'?alt=media&key='+encodeURIComponent(DRIVE_KEY)):direct;
+    var oldTxt=btnEl?btnEl.textContent:'';
+    if(btnEl){ btnEl.dataset.busy='1'; btnEl.textContent='Saving…'; }
+    toast('Downloading '+name+'…');
+    fetch(corsUrl).then(function(r){
+      if(!r.ok) throw new Error('http '+r.status);
+      return r.blob();
+    }).then(function(blob){
+      saveBlob(blob,name);
+      toast('Saved '+name+' ✓');
+    }).catch(function(){
+      var a=document.createElement('a');
+      a.href=direct; a.download=name; a.rel='noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('Downloading '+name, d?view:'');
+    }).then(function(){
+      if(btnEl){ btnEl.dataset.busy='0'; btnEl.textContent=oldTxt||'Download'; }
+    });
   };
-  /* Fire on the real anchor, never preventDefault: the browser must handle the download natively. */
   document.addEventListener('click',function(e){
     var a=e.target&&e.target.closest?e.target.closest('a.ce-dn'):null;
     if(!a) return;
     var href=a.getAttribute('href')||'';
-    if(!/drive\.google\.com|usercontent\.google\.com/.test(href)) return;
+    if(!/drive\.google\.com|usercontent\.google\.com|\.pdf(\?|$)/i.test(href)) return;
+    e.preventDefault();
+    if(a.dataset.busy==='1') return;
     var t=a.getAttribute('data-ce-title')||String(a.textContent||'').replace(/^\s*Download\s*/i,'');
-    setTimeout(function(){ try{ toast('Downloading '+((t||'your book').replace(/\.pdf$/i,''))+'.pdf', window.ceDriveViewUrl(href)); }catch(e){} },400);
+    window.ceSaveBook(href, t, a);
   },false);
 })();
 </script>
@@ -12020,7 +12054,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     var b = e.target.closest && e.target.closest("[data-ce-ao-id]"); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     if (!isAdmin()) return;
-    var u = linkFor(b.getAttribute("data-ce-ao-id")); if (u) { var bk = null; try { bk = STORE.books.find(function (x) { return Number(x.id) === Number(b.getAttribute("data-ce-ao-id")); }); } catch (e2) {} window.open(window.ceReaderUrl(u, bk && bk.title), "_blank", "noopener"); }
+    var u = linkFor(b.getAttribute("data-ce-ao-id")); if (u) { var bk = null; try { bk = STORE.books.find(function (x) { return Number(x.id) === Number(b.getAttribute("data-ce-ao-id")); }); } catch (e2) {} location.href = window.ceReaderUrl(u, bk && bk.title); }
   }, true);
   var t = null;
   function later() { if (t) return; t = requestAnimationFrame(function () { t = null; sync(); }); }
@@ -12923,8 +12957,8 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
   function jget(k,d){ try{ return JSON.parse(localStorage.getItem(k)||'')||d; }catch(e){ return d; } }
   function jset(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function driveId(u){ var m=/drive\.google\.com\/file\/d\/([^\/?#]+)/.exec(u)||/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([^&#]+)/.exec(u)||/docs\.google\.com\/(?:document|presentation|spreadsheets)\/d\/([^\/?#]+)/.exec(u); return m?m[1]:''; }
-  function dlUrl(u){ var d=driveId(u); return d?'https://drive.usercontent.google.com/download?id='+encodeURIComponent(d)+'&export=download&confirm=t':u; }
+  function driveId(u){ var m=/drive\.google\.com\/file\/d\/([^\/?#]+)/.exec(u)||/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([^&#]+)/.exec(u)||/drive\.usercontent\.google\.com\/download\?[^#]*\bid=([^&#]+)/.exec(u)||/docs\.google\.com\/(?:document|presentation|spreadsheets)\/d\/([^\/?#]+)/.exec(u); return m?m[1]:''; }
+  function dlUrl(u){ var d=driveId(u); return d?'https://drive.google.com/uc?export=download&id='+encodeURIComponent(d):u; }
   /* v696 (Akki): the heart carries its own colour on the svg AND the path, so no theme, cached
    stylesheet or inherited grey can repaint it. Not saved = red outline, saved = red fill. */
   function heartSvg(on){
@@ -12945,7 +12979,7 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
     var k=keyOf(it),favs=jget(FAV,[]),cover=(typeof coverUrl==='function'?coverUrl(safeHrefOrBlank(it.cover_image)):''),img=cover?'<img src="'+esc(cover)+'" alt="" loading="lazy">':cePh(it.title||it.name||'');
     var d=''; try{ d=new Date(it.created_at).toLocaleDateString(); }catch(e){}
     if(ready(it)){
-      return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<button type="button" class="ce-heart'+(favs.indexOf(k)>-1?' on':'')+'" data-fav="'+esc(k)+'" aria-label="Favourite" aria-pressed="'+(favs.indexOf(k)>-1?'true':'false')+'" style="color:#e11d48">'+heartSvg(favs.indexOf(k)>-1)+'</button><h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><div class="ce-lb"><a class="ce-dl ce-open" href="'+esc(window.ceReaderUrl(it.delivery_url,it.book_title))+'" target="_blank" rel="noopener noreferrer">Open</a><a class="ce-dl ce-dn" href="'+esc(dlUrl(it.delivery_url))+'" download="'+esc(it.book_title)+'.pdf" data-ce-title="'+esc(it.book_title)+'">Download</a></div></article>';
+      return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<button type="button" class="ce-heart'+(favs.indexOf(k)>-1?' on':'')+'" data-fav="'+esc(k)+'" aria-label="Favourite" aria-pressed="'+(favs.indexOf(k)>-1?'true':'false')+'" style="color:#e11d48">'+heartSvg(favs.indexOf(k)>-1)+'</button><h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><div class="ce-lb"><a class="ce-dl ce-open" href="'+esc(window.ceReaderUrl(it.delivery_url,it.book_title))+'">Open</a><a class="ce-dl ce-dn" href="'+esc(dlUrl(it.delivery_url))+'" download="'+esc(it.book_title)+'.pdf" data-ce-title="'+esc(it.book_title)+'">Download</a></div></article>';
     }
     return '<article class="ce-lc" data-k="'+esc(k)+'">'+img+'<h3>'+esc(it.book_title)+'</h3><small>'+esc(d)+'</small><span class="ce-pill">Verifying payment\u2026</span></article>';
   }
