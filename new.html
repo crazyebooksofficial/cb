@@ -666,9 +666,9 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
 </style>
   <style id="ce-site2-design">
     body { padding-bottom: 86px; }
-    .ce-glass-bar { background: rgba(255,255,255,.55); backdrop-filter: blur(20px) saturate(1.7); -webkit-backdrop-filter: blur(20px) saturate(1.7); border-bottom: 1px solid rgba(255,255,255,.35); box-shadow: 0 8px 30px rgba(15,23,42,.08), inset 0 1px 0 rgba(255,255,255,.45); }
+    .ce-glass-bar { background: rgba(255,255,255,.55); backdrop-filter: blur(12px) saturate(1.5); -webkit-backdrop-filter: blur(12px) saturate(1.5); border-bottom: 1px solid rgba(255,255,255,.35); box-shadow: 0 8px 30px rgba(15,23,42,.08), inset 0 1px 0 rgba(255,255,255,.45); }
     html[data-theme="dark"] .ce-glass-bar, html[data-theme="dark"] header.ce-glass-bar { background: rgba(23,31,70,.55) !important; border-bottom-color: rgba(255,255,255,.10); box-shadow: 0 8px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07); }
-    .ce-glass { background: rgba(255,255,255,.6); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.4); box-shadow: 0 10px 34px rgba(15,23,42,.10), inset 0 1px 0 rgba(255,255,255,.5); }
+    .ce-glass { background: rgba(255,255,255,.6); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); border: 1px solid rgba(255,255,255,.4); box-shadow: 0 10px 34px rgba(15,23,42,.10), inset 0 1px 0 rgba(255,255,255,.5); }
     html[data-theme="dark"] .ce-glass { background: rgba(23,31,70,.92); border-color: rgba(255,255,255,.12); box-shadow: 0 10px 34px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08); }
     .ce-tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
     @media (min-width: 640px) { .ce-tiles { grid-template-columns: repeat(8, minmax(0,1fr)); } }
@@ -2086,6 +2086,14 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
     html[data-theme="light"] #ceWindowState { background:#F3F9F9; color:#1e293b; }
     html[data-theme="light"] .ce-window-card { background:#fff; }
     #ceWindowNotice { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); z-index:99999; max-width:90vw; background:#1e293b; color:#fff; padding:12px 18px; border-radius:14px; font-size:13px; }
+    #ceSirenBanner{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translate3d(-50%,0,0);z-index:2147483645;width:min(460px,calc(100vw - 20px));background:linear-gradient(135deg,#7f1d1d,#b91c1c);color:#fff;border:2px solid #fde047;border-radius:18px;padding:14px 16px;box-shadow:0 18px 48px rgba(0,0,0,.55);display:none;animation:ceSirenPulse .7s ease-in-out infinite alternate;will-change:transform}
+    #ceSirenBanner.on{display:block}
+    @keyframes ceSirenPulse{from{border-color:#fde047;transform:translate3d(-50%,0,0) scale(1)}to{border-color:#ffffff;transform:translate3d(-50%,0,0) scale(1.015)}}
+    #ceSirenBanner .ce-sr-ttl{font-size:15px;font-weight:900;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+    #ceSirenBanner .ce-sr-msg{margin-top:4px;font-size:12.5px;font-weight:600;color:#fef2f2;line-height:1.4}
+    #ceSirenBanner .ce-sr-btns{margin-top:11px;display:flex;flex-wrap:wrap;gap:8px}
+    #ceSirenStopBtn{flex:1;min-width:170px;background:#facc15;color:#111827;border:0;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:900;cursor:pointer}
+    #ceSirenViewBtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:11px 14px;font-size:12px;font-weight:800;cursor:pointer}
   </style>
 <style>
     #ceBookCursor { display:none; position:fixed; left:0; top:0; width:36px; height:36px; z-index:2147483647; pointer-events:none; will-change:transform; contain:layout style; transform:translate3d(-100px,-100px,0); }
@@ -6182,7 +6190,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           <p class="mt-5 text-xs leading-5 text-slate-500">Recent visit records are kept for 5 days and then deleted automatically; daily totals remain.  At most 120 visits per minute are saved. These limits help reduce spam; automated traffic can still affect counts.</p>
         </section>
 
-        <section id="adminTabPurchases" class="admin-tab-panel hidden pt-6"><div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4"><div class="min-w-0"><p class="text-[11px] font-black uppercase tracking-widest text-emerald-700">Active Payment Gateway</p><p id="gwAdminStatusOrders" class="mt-0.5 text-sm font-black text-slate-900">FamPay (Primary) · Automated Verification</p></div><div class="flex flex-wrap gap-2"><button type="button" data-set-gw="fampay" class="ce-gw-sw-btn rounded-xl border border-emerald-500 bg-emerald-600 px-3.5 py-2 text-xs font-black text-white">FamPay (Primary)</button><button type="button" data-set-gw="navi" class="ce-gw-sw-btn rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-black text-slate-700">Navi UPI (Backup)</button></div></div><div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Order management</p><h3 class="mt-1 text-2xl font-black">Orders</h3><p class="mt-2 text-sm text-slate-500">FamPay orders auto-verify. Use Approve/Reject for Backup Navi UPI orders, and Mark Delivered for tracking.</p></div><button id="refreshPurchasesBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div><div class="mt-4 flex flex-wrap gap-2" id="purchaseFilters"><button class="purchase-filter rounded-full bg-slate-950 px-3 py-2 text-xs font-bold text-white" data-filter="All">All</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Pending">Pending</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Paid">Paid</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Delivered">Delivered</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Rejected">Rejected</button></div><input id="orderSearchInput" type="search" placeholder="Search orders by name, book, order ID, phone" autocomplete="off" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base"><div id="purchasesList" class="mt-5 grid gap-4"></div></section>
+        <section id="adminTabPurchases" class="admin-tab-panel hidden pt-6"><div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4"><div class="min-w-0"><p class="text-[11px] font-black uppercase tracking-widest text-emerald-700">Active Payment Gateway</p><p id="gwAdminStatusOrders" class="mt-0.5 text-sm font-black text-slate-900">FamPay (Primary) · Automated Verification</p></div><div class="flex flex-wrap gap-2"><button type="button" data-set-gw="fampay" class="ce-gw-sw-btn rounded-xl border border-emerald-500 bg-emerald-600 px-3.5 py-2 text-xs font-black text-white">FamPay (Primary)</button><button type="button" data-set-gw="navi" class="ce-gw-sw-btn rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-black text-slate-700">Navi UPI (Backup)</button></div></div><div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Order management</p><h3 class="mt-1 text-2xl font-black">Orders</h3><p class="mt-2 text-sm text-slate-500">FamPay orders auto-verify. Use Approve/Reject for Backup Navi UPI orders, and Mark Delivered for tracking.</p></div><div class="flex flex-wrap gap-2"><button id="ceTestSirenBtn" type="button" class="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm font-bold text-rose-700 hover:bg-rose-100">&#128266; Test Siren</button><button id="refreshPurchasesBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div></div><div class="mt-4 flex flex-wrap gap-2" id="purchaseFilters"><button class="purchase-filter rounded-full bg-slate-950 px-3 py-2 text-xs font-bold text-white" data-filter="All">All</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Pending">Pending</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Paid">Paid</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Delivered">Delivered</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Rejected">Rejected</button></div><input id="orderSearchInput" type="search" placeholder="Search orders by name, book, order ID, phone" autocomplete="off" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base"><div id="purchasesList" class="mt-5 grid gap-4"></div></section>
         <section id="adminTabReviews" class="admin-tab-panel hidden pt-6"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Admin-created featured comments</p><h3 class="mt-1 text-2xl font-black">Reviews</h3><p class="mt-2 text-sm text-slate-500">These are admin-managed comments, not verified purchase reviews.</p></div><form id="reviewForm" class="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><input id="reviewId" type="hidden"><label class="text-xs font-bold">Name<input id="reviewName" required maxlength="100" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Rating<select id="reviewRating" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label class="text-xs font-bold sm:col-span-2">Comment<textarea id="reviewComment" required maxlength="1000" rows="3" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></textarea></label><label class="flex items-center gap-2 text-sm font-bold"><input id="reviewVisible" type="checkbox" checked> Visible publicly</label><div class="flex gap-2"><button class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white" type="submit">Save review</button><button class="rounded-xl border px-4 py-2.5 text-sm font-bold" id="cancelReviewEdit" type="button">Clear</button></div></form><div id="adminReviewsList" class="mt-5 grid gap-3"></div></section>
 
         <section id="adminTabSettings" class="admin-tab-panel hidden pt-6"><h3 class="text-2xl font-black">Business Settings</h3><p class="mt-2 text-sm text-slate-500">Update the active payment gateway, public contact, and payment details stored in Supabase.</p><div class="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5"><p class="text-xs font-black uppercase tracking-widest text-emerald-700">Active Payment Gateway (Live Switch — No Redeploy)</p><p id="gwAdminStatusSettings" class="mt-1 text-base font-black text-slate-900">FamPay (Primary) · Automated Verification</p><p class="mt-1 text-xs text-slate-600">Switch to Navi UPI (Backup) anytime if your FamPay limit is reached. Checkout updates immediately for all buyers.</p><div class="mt-3 flex flex-wrap items-center gap-2"><button type="button" data-set-gw="fampay" class="ce-gw-sw-btn rounded-xl border border-emerald-500 bg-emerald-600 px-4 py-2.5 text-xs font-black text-white">FamPay (Primary)</button><span class="text-xs font-black text-slate-400">&lt;--&gt;</span><button type="button" data-set-gw="navi" class="ce-gw-sw-btn rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-700">Navi UPI (Backup)</button></div><p id="gwAdminMsg" class="mt-2 text-xs font-bold text-emerald-700"></p></div><form id="settingsForm" class="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><label class="text-xs font-bold">Brand<input id="settingBrand" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Creators<input id="settingCreators" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Backup Navi UPI ID<input id="settingUpi" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support email<input id="settingEmail" type="email" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support Telegram URL<input id="settingTelegram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Instagram URL<input id="settingInstagram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><button class="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white sm:col-span-2" type="submit">Save Settings</button><p class="text-xs text-amber-800 sm:col-span-2">The FamApp API key, bot token, and notification channel ID are secrets configured in Supabase and are never saved here.</p></form></section>
@@ -6477,13 +6485,15 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         adminAuthenticated = isAdminEmail(session?.user?.email);
         try { ceApplyAdminNos(); } catch (e) {}
         try { if (adminAuthenticated) localStorage.setItem('ce-admin-device', '1'); } catch (e) {}
+        try { if (window.ceSyncAdminSiren) window.ceSyncAdminSiren(); } catch (e) {}
         if (!adminAuthenticated) privateLinks = {};
         refreshAdminView();
       });
+      // Relaxed fallback poll (60s) now that Supabase Realtime pushes new orders & payments instantly
       setInterval(() => {
         const purchasesTab = document.getElementById("adminTabPurchases");
         if (!document.hidden && adminAuthenticated && purchasesTab && !purchasesTab.classList.contains("hidden")) loadPurchases();
-      }, 30000);
+      }, 60000);
       const { data, error } = await supabase.from("storefront_public").select("data").eq("id", 1).maybeSingle();
       if (error) throw error;
       if (data?.data && Array.isArray(data.data.books)) STORE = mergeStore(data.data);
@@ -6492,7 +6502,10 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       renderCart();
       await loadPublicReviews();
       await loadBookPairs();
-      if (adminAuthenticated) await loadPrivateLinks();
+      if (adminAuthenticated) {
+        await loadPrivateLinks();
+        try { if (window.ceSyncAdminSiren) window.ceSyncAdminSiren(); } catch (e) {}
+      }
       const savedPurchaseId = localStorage.getItem("crazyebook-latest-purchase");
       const savedAccessToken = savedPurchaseId ? localStorage.getItem(`crazyebook-purchase-token:${savedPurchaseId}`) : null;
       if (/^CEB-[0-9]{8}-[A-F0-9]{16}$/.test(savedPurchaseId || "") && /^[a-f0-9]{64}$/.test(savedAccessToken || "")) {
@@ -13999,6 +14012,198 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
     setTimeout(function(){ setPush(0); base=window.innerHeight||base; }, 300);
   });
   setTimeout(sync, 400);
+})();
+</script>
+<div id="ceSirenBanner" role="alertdialog" aria-live="assertive" aria-label="New order alert">
+  <div class="ce-sr-ttl">&#128680; <span id="ceSirenTitle">New Order Received!</span></div>
+  <div class="ce-sr-msg" id="ceSirenMsg">Check Admin Portal Orders immediately.</div>
+  <div class="ce-sr-btns">
+    <button type="button" id="ceSirenStopBtn">&#128263; Stop Siren / Acknowledge Order</button>
+    <button type="button" id="ceSirenViewBtn">View Orders</button>
+  </div>
+</div>
+<script id="ce-admin-siren">
+(function () {
+  var audioEl = null;
+  var audioCtx = null;
+  var oscTimer = null;
+  var sirenChannel = null;
+  var audioUnlocked = false;
+  var isRinging = false;
+  var seenPaidIds = new Set();
+
+  function getAudio() {
+    if (!audioEl) {
+      audioEl = document.createElement('audio');
+      audioEl.src = 'site/assets/order-siren.wav';
+      audioEl.loop = true;
+      audioEl.preload = 'auto';
+      audioEl.volume = 1.0;
+    }
+    return audioEl;
+  }
+
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      var a = getAudio();
+      var p = a.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () { a.pause(); a.currentTime = 0; }).catch(function () {});
+      }
+    } catch (e) {}
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !audioCtx) audioCtx = new AC();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+    } catch (e) {}
+  }
+
+  function startOscFallback() {
+    stopOscFallback();
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+      var hi = true;
+      var beep = function () {
+        if (!isRinging || !audioCtx) return;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(hi ? 1420 : 780, audioCtx.currentTime);
+        hi = !hi;
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.32, audioCtx.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.48);
+      };
+      beep();
+      oscTimer = setInterval(beep, 500);
+    } catch (e) {}
+  }
+
+  function stopOscFallback() {
+    if (oscTimer) { clearInterval(oscTimer); oscTimer = null; }
+  }
+
+  function playSiren(title, msg) {
+    isRinging = true;
+    var b = document.getElementById('ceSirenBanner');
+    var t = document.getElementById('ceSirenTitle');
+    var m = document.getElementById('ceSirenMsg');
+    if (t) t.textContent = title || 'New Order Received!';
+    if (m) m.textContent = msg || 'Open Admin Portal \u2192 Orders to view.';
+    if (b) b.classList.add('on');
+    try {
+      if (window.CEAdminNative && typeof window.CEAdminNative.triggerSiren === 'function') {
+        window.CEAdminNative.triggerSiren(String(title || 'New Order!'), String(msg || ''));
+      }
+    } catch (e) {}
+    try {
+      var a = getAudio();
+      a.volume = 1.0;
+      a.currentTime = 0;
+      var p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(function () { startOscFallback(); });
+    } catch (e) {
+      startOscFallback();
+    }
+    try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 600]); } catch (e) {}
+  }
+
+  function stopSiren() {
+    isRinging = false;
+    var b = document.getElementById('ceSirenBanner');
+    if (b) b.classList.remove('on');
+    try { if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; } } catch (e) {}
+    stopOscFallback();
+    try {
+      if (window.CEAdminNative && typeof window.CEAdminNative.stopSiren === 'function') {
+        window.CEAdminNative.stopSiren();
+      }
+    } catch (e) {}
+  }
+
+  function formatMoney(v) {
+    var n = Number(v || 0);
+    return '\u20B9' + (Number.isFinite(n) ? (Math.round(n * 100) / 100) : '0');
+  }
+
+  function handleRealtimeRow(eventType, row) {
+    if (!row || typeof adminAuthenticated === 'undefined' || !adminAuthenticated) return;
+    var pid = String(row.purchase_id || 'Order');
+    var amt = formatMoney(row.price);
+    var book = String(row.book_title || 'Ebook');
+    var cust = String(row.customer_name || 'Customer');
+    var paid = String(row.payment_status || '').toLowerCase() === 'paid';
+    if (eventType === 'INSERT') {
+      if (paid) seenPaidIds.add(pid);
+      playSiren((paid ? 'Payment Received: ' : 'New Order: ') + amt, '#' + pid + ' \u00B7 ' + book + ' (' + cust + ')');
+      try { if (typeof loadPurchases === 'function') loadPurchases(); } catch (e) {}
+    } else if (eventType === 'UPDATE' && paid && !seenPaidIds.has(pid)) {
+      seenPaidIds.add(pid);
+      playSiren('Payment Verified: ' + amt, '#' + pid + ' \u00B7 ' + book + ' (' + cust + ')');
+      try { if (typeof loadPurchases === 'function') loadPurchases(); } catch (e) {}
+    }
+  }
+
+  function syncAdminSiren() {
+    var isAuthed = (typeof adminAuthenticated !== 'undefined' && adminAuthenticated === true);
+    var sb = (typeof supabase !== 'undefined') ? supabase : null;
+    if (!isAuthed || !sb) {
+      if (sirenChannel && sb) {
+        try { sb.removeChannel(sirenChannel); } catch (e) {}
+        sirenChannel = null;
+      }
+      return;
+    }
+    if (sirenChannel) return;
+    try {
+      sirenChannel = sb.channel('ce-admin-order-siren')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'purchases' }, function (payload) {
+          handleRealtimeRow('INSERT', payload && payload.new);
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'purchases' }, function (payload) {
+          handleRealtimeRow('UPDATE', payload && payload.new);
+        })
+        .subscribe();
+    } catch (e) {}
+  }
+
+  window.ceSyncAdminSiren = syncAdminSiren;
+  window.cePlayOrderSiren = playSiren;
+  window.ceStopOrderSiren = stopSiren;
+
+  document.addEventListener('pointerdown', unlockAudio, { passive: true, once: true });
+  document.addEventListener('keydown', unlockAudio, { passive: true, once: true });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#ceSirenStopBtn')) {
+      stopSiren();
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest('#ceSirenViewBtn')) {
+      stopSiren();
+      try {
+        if (typeof openAdminModal === 'function') openAdminModal();
+        setTimeout(function () {
+          var tBtn = document.querySelector('[data-admin-tab="purchases"], [data-tab="purchases"]');
+          if (tBtn) tBtn.click();
+          if (typeof loadPurchases === 'function') loadPurchases();
+        }, 250);
+      } catch (err) {}
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest('#ceTestSirenBtn')) {
+      unlockAudio();
+      playSiren('Test Siren Alert: \u20B949', 'Audio works! Tap Stop Siren / Acknowledge Order to silence.');
+    }
+  });
 })();
 </script>
 </body>
