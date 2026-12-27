@@ -5935,7 +5935,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         <span id="gwTimerBadge" class="ce-gw-timer">05:00</span>
       </div>
       <div id="paymentCollectBox" class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
-        <div class="mb-3"><span class="ce-gw-badge">&#9889; Instant Automated Verification</span></div>
+        <div class="mb-3"><span id="gwTrustBadge" class="ce-gw-badge">&#9889; FamPay &middot; Instant Automated Verification</span></div>
         <div class="text-xs font-bold uppercase tracking-widest text-slate-400">Amount to pay</div>
         <div id="modalPrice" class="mt-1 text-3xl font-black tracking-tight text-slate-950"></div>
         <p id="gwPaiseNote" class="ce-gw-paise-note hidden"></p>
@@ -6182,10 +6182,10 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           <p class="mt-5 text-xs leading-5 text-slate-500">Recent visit records are kept for 5 days and then deleted automatically; daily totals remain.  At most 120 visits per minute are saved. These limits help reduce spam; automated traffic can still affect counts.</p>
         </section>
 
-        <section id="adminTabPurchases" class="admin-tab-panel hidden pt-6"><div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Order management</p><h3 class="mt-1 text-2xl font-black">Orders</h3><p class="mt-2 text-sm text-slate-500">Mark Paid only after checking payment. Mark Delivered after sending the ebook.</p></div><button id="refreshPurchasesBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div><div class="mt-4 flex flex-wrap gap-2" id="purchaseFilters"><button class="purchase-filter rounded-full bg-slate-950 px-3 py-2 text-xs font-bold text-white" data-filter="All">All</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Pending">Pending</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Paid">Paid</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Delivered">Delivered</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Rejected">Rejected</button></div><input id="orderSearchInput" type="search" placeholder="Search orders by name, book, order ID, phone" autocomplete="off" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base"><div id="purchasesList" class="mt-5 grid gap-4"></div></section>
+        <section id="adminTabPurchases" class="admin-tab-panel hidden pt-6"><div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4"><div class="min-w-0"><p class="text-[11px] font-black uppercase tracking-widest text-emerald-700">Active Payment Gateway</p><p id="gwAdminStatusOrders" class="mt-0.5 text-sm font-black text-slate-900">FamPay (Primary) · Automated Verification</p></div><div class="flex flex-wrap gap-2"><button type="button" data-set-gw="fampay" class="ce-gw-sw-btn rounded-xl border border-emerald-500 bg-emerald-600 px-3.5 py-2 text-xs font-black text-white">FamPay (Primary)</button><button type="button" data-set-gw="navi" class="ce-gw-sw-btn rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-black text-slate-700">Navi UPI (Backup)</button></div></div><div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Order management</p><h3 class="mt-1 text-2xl font-black">Orders</h3><p class="mt-2 text-sm text-slate-500">FamPay orders auto-verify. Use Approve/Reject for Backup Navi UPI orders, and Mark Delivered for tracking.</p></div><button id="refreshPurchasesBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div><div class="mt-4 flex flex-wrap gap-2" id="purchaseFilters"><button class="purchase-filter rounded-full bg-slate-950 px-3 py-2 text-xs font-bold text-white" data-filter="All">All</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Pending">Pending</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Paid">Paid</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Delivered">Delivered</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Rejected">Rejected</button></div><input id="orderSearchInput" type="search" placeholder="Search orders by name, book, order ID, phone" autocomplete="off" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base"><div id="purchasesList" class="mt-5 grid gap-4"></div></section>
         <section id="adminTabReviews" class="admin-tab-panel hidden pt-6"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Admin-created featured comments</p><h3 class="mt-1 text-2xl font-black">Reviews</h3><p class="mt-2 text-sm text-slate-500">These are admin-managed comments, not verified purchase reviews.</p></div><form id="reviewForm" class="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><input id="reviewId" type="hidden"><label class="text-xs font-bold">Name<input id="reviewName" required maxlength="100" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Rating<select id="reviewRating" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label class="text-xs font-bold sm:col-span-2">Comment<textarea id="reviewComment" required maxlength="1000" rows="3" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></textarea></label><label class="flex items-center gap-2 text-sm font-bold"><input id="reviewVisible" type="checkbox" checked> Visible publicly</label><div class="flex gap-2"><button class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white" type="submit">Save review</button><button class="rounded-xl border px-4 py-2.5 text-sm font-bold" id="cancelReviewEdit" type="button">Clear</button></div></form><div id="adminReviewsList" class="mt-5 grid gap-3"></div></section>
 
-        <section id="adminTabSettings" class="admin-tab-panel hidden pt-6"><h3 class="text-2xl font-black">Business Settings</h3><p class="mt-2 text-sm text-slate-500">Update the public contact and payment details stored with your Supabase storefront.</p><form id="settingsForm" class="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><label class="text-xs font-bold">Brand<input id="settingBrand" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Creators<input id="settingCreators" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">UPI ID<input id="settingUpi" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support email<input id="settingEmail" type="email" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support Telegram URL<input id="settingTelegram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Instagram URL<input id="settingInstagram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><button class="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white sm:col-span-2" type="submit">Save Settings</button><p class="text-xs text-amber-800 sm:col-span-2">The bot token and notification channel ID are secrets configured in Supabase and are never saved here.</p></form></section>
+        <section id="adminTabSettings" class="admin-tab-panel hidden pt-6"><h3 class="text-2xl font-black">Business Settings</h3><p class="mt-2 text-sm text-slate-500">Update the active payment gateway, public contact, and payment details stored in Supabase.</p><div class="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5"><p class="text-xs font-black uppercase tracking-widest text-emerald-700">Active Payment Gateway (Live Switch — No Redeploy)</p><p id="gwAdminStatusSettings" class="mt-1 text-base font-black text-slate-900">FamPay (Primary) · Automated Verification</p><p class="mt-1 text-xs text-slate-600">Switch to Navi UPI (Backup) anytime if your FamPay limit is reached. Checkout updates immediately for all buyers.</p><div class="mt-3 flex flex-wrap items-center gap-2"><button type="button" data-set-gw="fampay" class="ce-gw-sw-btn rounded-xl border border-emerald-500 bg-emerald-600 px-4 py-2.5 text-xs font-black text-white">FamPay (Primary)</button><span class="text-xs font-black text-slate-400">&lt;--&gt;</span><button type="button" data-set-gw="navi" class="ce-gw-sw-btn rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-700">Navi UPI (Backup)</button></div><p id="gwAdminMsg" class="mt-2 text-xs font-bold text-emerald-700"></p></div><form id="settingsForm" class="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><label class="text-xs font-bold">Brand<input id="settingBrand" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Creators<input id="settingCreators" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Backup Navi UPI ID<input id="settingUpi" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support email<input id="settingEmail" type="email" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support Telegram URL<input id="settingTelegram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Instagram URL<input id="settingInstagram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><button class="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white sm:col-span-2" type="submit">Save Settings</button><p class="text-xs text-amber-800 sm:col-span-2">The FamApp API key, bot token, and notification channel ID are secrets configured in Supabase and are never saved here.</p></form></section>
 
         <section id="adminTabShowcase" class="admin-tab-panel hidden pt-6">
           <div>
@@ -6487,6 +6487,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const { data, error } = await supabase.from("storefront_public").select("data").eq("id", 1).maybeSingle();
       if (error) throw error;
       if (data?.data && Array.isArray(data.data.books)) STORE = mergeStore(data.data);
+      await ceLoadPaymentSettings();
       applySiteConfig();
       renderCart();
       await loadPublicReviews();
@@ -7334,7 +7335,6 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           try { await supabase.functions.invoke("send-purchase-telegram", { body: { purchase_id: latestPurchaseId } }); } catch (notifyError) { console.warn("Telegram notification could not be sent; purchase remains saved.", notifyError); }
           return;
         }
-        renderUpiQr(latestPurchasePrice, latestPurchaseId);
         try { localStorage.setItem('ce-customer-details', JSON.stringify({ name, whatsapp, telegram })); } catch (e) {}
         rememberPurchaseReference(latestPurchaseId, accessToken);
         try { localStorage.setItem("crazyebook-latest-purchase", latestPurchaseId); } catch {}
@@ -7345,7 +7345,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           saveCart();
         }
         document.getElementById("modalPrice").textContent = money2(latestPurchasePrice);
-        document.getElementById("checkoutSavedMessage").textContent = `Order ${latestPurchaseId} created — ready for instant UPI payment.`;
+        document.getElementById("checkoutSavedMessage").textContent = `Order ${latestPurchaseId} created — preparing payment...`;
         document.getElementById("purchaseForm").classList.add("hidden");
         document.getElementById("purchasePayment").classList.remove("hidden");
         document.getElementById("payNowBtn").classList.remove("hidden");
@@ -7356,7 +7356,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           verify.classList.add("hidden");
         }
         startCustomerPurchaseStatus(latestPurchaseId, latestPurchaseAccessToken);
-        /* Create live FamApp UPI Gateway session (5-min expiry, unique paise anti-mismatch, auto-polling every 3.5s) */
+        /* Dynamically reads Supabase payment_settings (FamPay primary by default, Navi UPI backup) */
         ceInitFamGatewayFlow(latestPurchaseId, latestPurchaseAccessToken, false);
         try {
           const { error: notifyError } = await supabase.functions.invoke("send-purchase-telegram", { body: { purchase_id: latestPurchaseId } });
@@ -7393,6 +7393,139 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     let ceGwPollTimer = null;
     let ceGwCountdownTimer = null;
     let ceGwActiveSession = null;
+    /* Dynamic payment gateway config loaded from Supabase payment_settings (fallback: STORE.activePaymentGateway, default: fampay) */
+    let cePaymentSettings = {
+      active_gateway: "fampay",
+      navi_upi_id: "akki2009@naviaxis",
+      navi_payee_name: "Akash"
+    };
+
+    function ceActiveUpiId() {
+      if (cePaymentSettings.active_gateway === "navi") {
+        return cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis";
+      }
+      const el = document.getElementById("upiIdText");
+      const txt = el ? el.textContent.trim() : "";
+      if (txt && txt.includes("@")) return txt;
+      if (ceGwActiveSession?.upiLink) {
+        const m = ceNormalizeUpiLink(ceGwActiveSession.upiLink).match(/[?&]pa=([^&]+)/i);
+        if (m) return decodeURIComponent(m[1]);
+      }
+      return "";
+    }
+    async function ceLoadPaymentSettings() {
+      let gw = (STORE.activePaymentGateway === "navi") ? "navi" : "fampay";
+      let naviUpi = STORE.upiId || "akki2009@naviaxis";
+      let naviName = "Akash";
+      if (supabaseReady && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from("payment_settings")
+            .select("active_gateway, navi_upi_id, navi_payee_name")
+            .eq("id", 1)
+            .maybeSingle();
+          if (!error && data) {
+            if (data.active_gateway === "navi" || data.active_gateway === "fampay") gw = data.active_gateway;
+            if (data.navi_upi_id) naviUpi = String(data.navi_upi_id).trim();
+            if (data.navi_payee_name) naviName = String(data.navi_payee_name).trim();
+          }
+        } catch (e) {}
+      }
+      cePaymentSettings = { active_gateway: gw, navi_upi_id: naviUpi, navi_payee_name: naviName };
+      cePaintGatewayToggle();
+      return cePaymentSettings;
+    }
+    function cePaintGatewayToggle() {
+      const isNavi = cePaymentSettings.active_gateway === "navi";
+      const label = isNavi
+        ? "Navi UPI (Backup) · Active"
+        : "FamPay (Primary) · Automated Verification Active";
+      ["gwAdminStatusOrders", "gwAdminStatusSettings"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+      document.querySelectorAll(".ce-gw-sw-btn").forEach(btn => {
+        const on = btn.dataset.setGw === cePaymentSettings.active_gateway;
+        if (on) {
+          btn.className = "ce-gw-sw-btn rounded-xl border border-emerald-500 bg-emerald-600 px-3.5 py-2 text-xs font-black text-white shadow-sm";
+        } else {
+          btn.className = "ce-gw-sw-btn rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-black text-slate-700 hover:bg-slate-50";
+        }
+      });
+    }
+    async function ceSaveActiveGateway(mode) {
+      if (!adminAuthenticated || !supabaseReady || !supabase) return;
+      const target = mode === "navi" ? "navi" : "fampay";
+      const msg = document.getElementById("gwAdminMsg");
+      if (msg) msg.textContent = "Switching active gateway...";
+      let savedViaTable = false;
+      try {
+        const { error } = await supabase
+          .from("payment_settings")
+          .update({
+            active_gateway: target,
+            navi_upi_id: cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis",
+            navi_payee_name: cePaymentSettings.navi_payee_name || "Akash",
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", 1);
+        if (!error) savedViaTable = true;
+      } catch (e) {}
+      STORE.activePaymentGateway = target;
+      let savedViaStore = false;
+      try { savedViaStore = await saveStore(); } catch (e) {}
+      if (savedViaTable || savedViaStore) {
+        cePaymentSettings.active_gateway = target;
+        cePaintGatewayToggle();
+        const label = target === "navi" ? "Navi UPI (Backup)" : "FamPay (Primary)";
+        if (msg) msg.textContent = `Saved! Live checkout now uses ${label}.`;
+        showAdminToast(`Switched to ${label}`);
+      } else {
+        if (msg) msg.textContent = "Could not save gateway switch. Run 20261227_payment_settings.sql in Supabase SQL Editor.";
+        showAdminToast("Gateway switch failed");
+      }
+    }
+    function ceBindAdminGwButtons() {
+      document.querySelectorAll(".ce-gw-sw-btn").forEach(btn => {
+        if (btn.dataset.gwBound) return;
+        btn.dataset.gwBound = "1";
+        btn.addEventListener("click", () => ceSaveActiveGateway(btn.dataset.setGw));
+      });
+    }
+    function ceApplyNaviBackupUi(purchaseId, amount) {
+      ceStopGwTimers();
+      ceGwActiveSession = null;
+      const badge = document.getElementById("gwTrustBadge");
+      if (badge) badge.textContent = "Navi UPI · Backup Gateway";
+      const bar = document.getElementById("gwLiveBar");
+      if (bar) bar.classList.add("hidden");
+      const pNote = document.getElementById("gwPaiseNote");
+      if (pNote) pNote.classList.add("hidden");
+      const sidEl = document.getElementById("gwSessionBadge");
+      if (sidEl) sidEl.classList.add("hidden");
+      const acts = document.getElementById("gwActions");
+      if (acts) acts.classList.add("hidden");
+      const naviId = cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis";
+      const naviName = encodeURIComponent(cePaymentSettings.navi_payee_name || "Akash");
+      const tn = encodeURIComponent("Purchase " + purchaseId);
+      const naviLink = `upi://pay?pa=${naviId.replace(/[^A-Za-z0-9._@-]/g, "")}&pn=${naviName}&am=${Number(amount || 0).toFixed(2)}&cu=INR&tn=${tn}`;
+      ceGwActiveSession = { upiLink: naviLink, isBackupNavi: true };
+      const upiEl = document.getElementById("upiIdText");
+      if (upiEl) upiEl.textContent = naviId;
+      const copyBtn = document.getElementById("copyUpiBtn");
+      if (copyBtn) copyBtn.disabled = false;
+      const savedMsg = document.getElementById("checkoutSavedMessage");
+      if (savedMsg) savedMsg.textContent = `Order ${purchaseId} · Backup Navi UPI active.`;
+      const info = document.getElementById("pendingPaymentInfo");
+      if (info) {
+        info.className = "mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900";
+        info.textContent = "Backup Navi UPI is active. Pay the exact amount above via any UPI app — your ebook unlocks in My Library once payment is confirmed.";
+        info.classList.remove("hidden");
+      }
+      const verify = document.getElementById("verifyTelegram");
+      if (verify) verify.classList.remove("hidden");
+      if (Number(amount) > 0) renderUpiQr(amount, purchaseId, naviLink);
+    }
 
     function ceGetDeviceId() {
       try {
@@ -7561,9 +7694,29 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     async function ceInitFamGatewayFlow(purchaseId, accessToken, forceNew = false) {
       ceStopGwTimers();
       ceBindGwButtons();
+      /* Always check latest active payment gateway from Supabase so switches take effect immediately */
+      const settings = await ceLoadPaymentSettings();
+      if (settings.active_gateway === "navi") {
+        const amt = latestPurchasePrice || storedOrderTotal(purchaseId) || 0;
+        ceApplyNaviBackupUi(purchaseId, amt);
+        return;
+      }
+      /* FamPay (Primary / Default): never flash Navi UPI ID or Navi QR */
+      const badge = document.getElementById("gwTrustBadge");
+      if (badge) badge.textContent = "⚡ FamPay · Instant Automated Verification";
+      const info = document.getElementById("pendingPaymentInfo");
+      if (info) {
+        info.className = "mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900";
+        info.innerHTML = "<strong>Instant Automated Verification:</strong> Pay the exact amount above using any UPI app. Confirmation is checked automatically every few seconds and your ebook unlocks right here immediately.";
+        info.classList.remove("hidden");
+      }
+      const verify = document.getElementById("verifyTelegram");
+      if (verify) verify.classList.add("hidden");
       const bar = document.getElementById("gwLiveBar");
       const txt = document.getElementById("gwLiveText");
       const acts = document.getElementById("gwActions");
+      const upiEl = document.getElementById("upiIdText");
+      const qrBox = document.getElementById("upiQrDynamic");
       if (!forceNew) {
         const cached = ceLoadGwSession(purchaseId);
         if (cached && cached.expiresAt && Date.parse(cached.expiresAt) > Date.now() + 5000) {
@@ -7574,8 +7727,13 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           return;
         }
       }
+      if (upiEl) upiEl.textContent = "Loading FamPay UPI…";
+      const copyBtn = document.getElementById("copyUpiBtn"); if (copyBtn) copyBtn.disabled = true;
+      if (qrBox) qrBox.innerHTML = '<div class="py-10 text-xs font-bold text-slate-500">Generating FamPay QR…</div>';
+      const savedMsg = document.getElementById("checkoutSavedMessage");
+      if (savedMsg) savedMsg.textContent = `Order ${purchaseId} created — ready for instant FamPay UPI payment.`;
       if (bar) { bar.classList.remove("hidden", "is-expired"); }
-      if (txt) txt.textContent = "Creating instant UPI payment session...";
+      if (txt) txt.textContent = "Creating instant FamPay UPI session...";
       if (acts) acts.classList.add("hidden");
       try {
         if (!supabaseReady || !supabase) throw new Error("Supabase unavailable");
@@ -7592,6 +7750,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           return;
         }
         const order = data.order;
+        if (copyBtn) copyBtn.disabled = false;
         ceSaveGwSession(purchaseId, order);
         ceApplyGwSessionToUi(order, purchaseId);
         ceStartGwCountdown(order.expiresAt);
@@ -7599,6 +7758,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       } catch (err) {
         console.warn("FamApp gateway error:", err);
         const errText = String((err && err.message) || err || "");
+        if (upiEl) upiEl.textContent = "Retry to load FamPay UPI";
+        if (qrBox) qrBox.innerHTML = '<div class="py-10 text-xs font-bold text-rose-600">FamPay QR unavailable — tap RETRY</div>';
         if (bar) { bar.classList.remove("hidden"); bar.classList.add("is-expired"); }
         if (/FAMAPP_API_KEY/i.test(errText)) {
           if (txt) txt.textContent = "Almost ready: add FAMAPP_API_KEY in Supabase Edge Function Secrets, then tap RETRY.";
@@ -7628,10 +7789,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.add("hidden"); }
       document.getElementById("payNowBtn").classList.remove("hidden");
       document.getElementById("paymentCollectBox").classList.remove("hidden");
-      document.getElementById("upiIdText").textContent = STORE.upiId || "";
       { const st = storedOrderTotal(purchaseId); if (st != null) latestPurchasePrice = st; else if (latestPurchaseId !== purchaseId) latestPurchasePrice = null; }
       if (latestPurchasePrice != null) document.getElementById("modalPrice").textContent = money2(latestPurchasePrice);
-      renderUpiQr(latestPurchasePrice, purchaseId);
       const verify = document.getElementById("verifyTelegram");
       if (verify) { if (selectedBook) verify.href = telegramPaymentLink(selectedBook, purchaseId); verify.classList.add("hidden"); }
       const modal = document.getElementById("buyModal");
@@ -7652,11 +7811,14 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         const orderTotal = storedOrderTotal(purchaseId) ?? (data.length === 1 && Number(p.price) > 0 ? Number(p.price) : null);
         if (orderTotal != null) latestPurchasePrice = orderTotal; else if (latestPurchaseId !== purchaseId || data.length > 1) latestPurchasePrice = null;
         if (!selectedBook && p.book_key) selectedBook = bookById(p.book_key) || selectedBook;
-        const upiEl = document.getElementById("upiIdText"); if (upiEl) upiEl.textContent = STORE.upiId || "";
         const priceEl = document.getElementById("modalPrice");
         if (latestPurchasePrice != null) {
-          if (priceEl) priceEl.textContent = money2(latestPurchasePrice);
-          renderUpiQr(latestPurchasePrice, purchaseId);
+          if (cePaymentSettings.active_gateway === "navi" && ceGwActiveSession?.isBackupNavi) {
+            if (priceEl) priceEl.textContent = money2(latestPurchasePrice);
+            ceApplyNaviBackupUi(purchaseId, latestPurchasePrice);
+          } else if (priceEl && !ceGwActiveSession?.orderId) {
+            priceEl.textContent = money2(latestPurchasePrice);
+          }
           ["paymentCollectBox", "payNowBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("hidden"); });
         } else {
           ["paymentCollectBox", "payNowBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
@@ -7817,6 +7979,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     let purchaseFilter = "All";
     let adminPurchases = [];
     function renderPurchases() {
+      ceBindAdminGwButtons();
+      cePaintGatewayToggle();
       const list = document.getElementById("purchasesList");
       const orderQ = ((document.getElementById("orderSearchInput") || {}).value || "").trim().toLowerCase();
       const visible = adminPurchases.filter(p => !orderQ || [p.purchase_id, p.customer_name, p.book_title, p.book_id, p.whatsapp, p.telegram].some(v => String(v || "").toLowerCase().includes(orderQ))).filter(p => purchaseFilter === "All" || (purchaseFilter === "Pending" ? p.payment_status === "Pending" : purchaseFilter === "Paid" ? p.payment_status === "Paid" && p.order_status !== "Delivered" : purchaseFilter === "Delivered" ? p.order_status === "Delivered" : p.payment_status === "Rejected" || p.order_status === "Rejected"));
@@ -8758,8 +8922,12 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const isFree = !!selectedBook.free || Number(selectedBook.price) === 0;
       document.getElementById("modalPrice").textContent = isFree ? "Free" : money(cartCheckout ? cartBooks.reduce((sum, book) => sum + Number(book.price || 0), 0) : selectedBook.price);
       renderCheckoutCouponTotals();
-      document.getElementById("upiIdText").textContent = STORE.upiId || "";
-      document.getElementById("copyUpiBtn").disabled = isFree || !STORE.upiId;
+      const _isNaviBk = cePaymentSettings.active_gateway === "navi";
+      const _naviUpi = cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis";
+      document.getElementById("upiIdText").textContent = isFree ? "" : (_isNaviBk ? _naviUpi : "Generated on checkout");
+      document.getElementById("copyUpiBtn").disabled = isFree || !_isNaviBk;
+      const _gwBadge = document.getElementById("gwTrustBadge");
+      if (_gwBadge) _gwBadge.textContent = _isNaviBk ? "Navi UPI · Backup Gateway" : "FamPay · Instant Auto-Verify";
 
       const verify = document.getElementById("verifyTelegram");
       verify.classList.add("hidden");
@@ -9871,6 +10039,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     function loadSettingsForm() {
       const fields = {settingBrand: STORE.brandName, settingCreators: STORE.creators, settingUpi: STORE.upiId, settingEmail: STORE.supportEmail, settingTelegram: STORE.telegramLink, settingInstagram: STORE.instagramLink};
       Object.entries(fields).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value || ""; });
+      ceBindAdminGwButtons();
+      ceLoadPaymentSettings();
     }
     async function saveSettings(event) {
       event.preventDefault();
@@ -10018,14 +10188,16 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
 
     document.getElementById("copyUpiBtn").addEventListener("click", async () => {
       if (!selectedBook || selectedBook.free) return;
+      const activeId = ceActiveUpiId();
+      if (!activeId) return;
       try {
-        await navigator.clipboard.writeText(STORE.upiId || "");
+        await navigator.clipboard.writeText(activeId);
         const button = document.getElementById("copyUpiBtn");
         const original = button.textContent;
         button.textContent = "Copied";
         setTimeout(() => button.textContent = original, 1400);
       } catch {
-        alert(`Copy failed. UPI ID: ${STORE.upiId || ""}`);
+        alert(`Copy failed. UPI ID: ${activeId}`);
       }
     });
 
