@@ -1,13 +1,9 @@
-// Supabase Edge Function: ai-chat
-// Dynamic Gemini AI assistant for Crazy E-Books.
-// Queries live active books from public.storefront_public (id = 1) on every request
-// so the chatbot always knows the exact current catalog (Class 10/11/12, 2026-27, prices, samples).
+// Supabase Edge Function: ai-chat (v3)
+// Student Study Helper (Class 10, 11 & 12) + Site Tech Support Assistant + Live Catalog Guide.
+// Queries live active books from public.storefront_public (id = 1) on every request.
 //
 // Required Supabase Edge Function Secret (NEVER hardcode in GitHub or client JS):
 //   GEMINI_API_KEY = <your Gemini API key>
-// Automatically provided by Supabase:
-//   SUPABASE_URL
-//   SUPABASE_ANON_KEY (or SUPABASE_SERVICE_ROLE_KEY)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
@@ -48,7 +44,6 @@ interface StoreBook {
   comingSoon?: boolean;
   sampleLink?: string;
   editionLang?: string;
-  subjects?: string[];
 }
 
 function fmtPrice(v: unknown): string {
@@ -72,7 +67,7 @@ async function fetchLiveCatalog(): Promise<{ books: StoreBook[]; upiNote: string
   const rawBooks: StoreBook[] = Array.isArray(data?.data?.books) ? data.data.books : [];
   const active = rawBooks.filter((b) => b && b.status !== "inactive");
 
-  let upiNote = "Instant Automated UPI Verification (FamPay QR / UPI App). E-books unlock automatically in My Library within seconds.";
+  let upiNote = "Instant Automated UPI Verification (FamPay QR / UPI App). E-books unlock automatically in Library within seconds to 1-2 minutes.";
   try {
     const { data: ps } = await client
       .from("payment_settings")
@@ -80,12 +75,11 @@ async function fetchLiveCatalog(): Promise<{ books: StoreBook[]; upiNote: string
       .eq("id", 1)
       .maybeSingle();
     if (ps?.active_gateway === "navi") {
-      upiNote = "UPI payment via Navi UPI QR/App. Check My Library after payment.";
+      upiNote = "UPI payment via Navi UPI QR/App. Check Library after payment.";
     }
   } catch {
-    // ignore optional lookup
+    // ignore
   }
-
   return { books: active, upiNote, totalCount: active.length };
 }
 
@@ -124,7 +118,6 @@ function extractInteractionText(payload: Record<string, unknown>): string {
   }
   if (chunks.length) return chunks.join("\n").trim();
 
-  // Fallback for generateContent shape
   const cands = Array.isArray(payload.candidates) ? payload.candidates : [];
   const first = cands[0] as Record<string, unknown> | undefined;
   const parts = (first?.content as Record<string, unknown> | undefined)?.parts;
@@ -136,7 +129,6 @@ function extractInteractionText(payload: Record<string, unknown>): string {
 }
 
 async function callGemini(systemInstruction: string, prompt: string): Promise<{ text: string; model: string }> {
-  // Put gemini-3.5-flash-lite first (fast ~1-2s chat responses, verified working with user's key)
   const models = ["gemini-3.5-flash-lite", "gemini-helium"];
   let lastErr = "";
 
@@ -155,7 +147,7 @@ async function callGemini(systemInstruction: string, prompt: string): Promise<{ 
           input: prompt,
           store: false,
           generation_config: {
-            max_output_tokens: 450,
+            max_output_tokens: 650,
             temperature: 0.45,
           },
         }),
@@ -212,7 +204,7 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: "Invalid JSON" }, 400, origin);
   }
 
-  const message = String(body.message || "").trim().slice(0, 800);
+  const message = String(body.message || "").trim().slice(0, 1000);
   if (!message) return json({ ok: false, error: "Empty message" }, 400, origin);
 
   const buyerName = String(body.buyer_name || "").trim().slice(0, 40);
@@ -221,7 +213,7 @@ Deno.serve(async (req) => {
     .map((m) => {
       const mm = m as Record<string, unknown>;
       const role = mm.role === "user" ? "Student" : "Crazy Bot";
-      const txt = String(mm.text || "").replace(/\s+/g, " ").trim().slice(0, 300);
+      const txt = String(mm.text || "").replace(/\s+/g, " ").trim().slice(0, 320);
       return txt ? `${role}: ${txt}` : "";
     })
     .filter(Boolean)
@@ -233,22 +225,42 @@ Deno.serve(async (req) => {
   const todayIst = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
   const winterSaleOn = todayIst >= "2026-12-01" && todayIst <= "2027-02-28";
 
-  const systemInstruction = `You are "Crazy Bot", the friendly, smart AI assistant for Crazy E-Books (student e-book store).
-Language rule: Reply naturally in the same language the user uses — Hinglish (Roman Hindi+English), Hindi, or English. Keep replies concise, crisp, helpful (max 4-6 short lines), no raw markdown tables, no internal IDs like [id:...].
+  const systemInstruction = `You are "Crazy Bot", the smart dual-purpose AI assistant for Crazy E-Books:
+1) **Student Study Helper (Class 10, 11 & 12)**
+2) **Instant Site Tech Support & Catalog Guide**
 
-STRICT CATALOG RULE:
-- ONLY recommend or mention books from the LIVE CATALOG below (${totalCount} active books right now).
-- NEVER invent, guess, or mention old/deleted books that are NOT in this live catalog.
-- Pay close attention to Class 10, Class 11, Class 12, and Session 2026-27 books when present.
-- NEVER print raw Google Drive URLs or internal admin book codes (0001/0002/SG0001). Tell the user to tap the Free Sample or Buy button below the message.
-- You can also quickly answer short student study questions (maths, physics, coding, study tips) and suggest a matching book if helpful.
+LANGUAGE & TONE:
+- Match the user's language naturally: simple Hinglish (Roman Hindi + English), Hindi, or English.
+- Keep answers clean, clear, step-by-step, easy to read (no raw markdown tables, no bold spam, no internal IDs like [id:...]).
 
-STORE POLICIES:
+ROLE 1 — STUDY DOUBTS (Class 10, 11 & 12):
+- Whenever a student asks about any topic, formula, derivation, chemical reaction, numerical, or concept (Physics, Maths, Science, Chemistry, SST, coding, study tips), explain it clearly **step-by-step** with the final formula/answer.
+- After helping, if a relevant book exists in the LIVE CATALOG below, briefly mention it once so they can tap the button below.
+
+ROLE 2 — INSTANT SITE TECH SUPPORT (Step-by-Step Troubleshooting):
+- Book / Library not loading:
+  1) Refresh the page once and check your internet connection.
+  2) Wait a few seconds while the Library connects.
+  3) If still stuck, clear browser cache or reopen the same browser where you purchased (or log out & log back in if signed in).
+- PDF reader blank or download failing:
+  1) Use the "Download" button directly below "Open" inside the Library.
+  2) Or tap the top-right "Download" button inside the built-in PDF Reader to save the PDF straight to your device.
+  3) If a phone browser blocks preview, open the downloaded PDF in Chrome or a PDF viewer app.
+- Payment done but book still pending / not unlocked:
+  1) Wait ~1-2 minutes for automatic UPI verification (no manual approval or UTR entry needed).
+  2) Refresh the Library tab.
+  3) If still stuck after 2 minutes, share your exact Order ID (CEB-...) and payment transaction details with support on Instagram (@crazyebooks.official) or email (crazyebooks.official@gmail.com).
+- Never mention Telegram (it has been retired).
+
+ROLE 3 — LIVE CATALOG & ADMIN SAFETY:
+- ONLY recommend or mention books from the LIVE CATALOG below (${totalCount} active books right now). Pay special attention to Class 10, Class 11, Class 12 & Session 2026-27 books.
+- NEVER invent old/deleted books, NEVER print raw Google Drive URLs, and NEVER print internal admin book codes (0001/0002/SG0001).
+- NEVER claim that you can modify prices, orders, refunds, coupons, passwords, or site settings from this chat. If asked to change/approve/refund an order, politely explain you are an assistant and direct them to support (Instagram @crazyebooks.official or crazyebooks.official@gmail.com).
+
+STORE INFO:
 - Payment: ${upiNote}
-- NEVER mention manual payment verification, sending screenshots on WhatsApp/Instagram, waiting for admin approval, or entering UTR manually.
 - ${winterSaleOn ? "Winter Sale is LIVE: 20% off every book (1 Dec to 28 Feb), applied automatically at checkout." : "Prices are listed in INR; Winter Sale runs 1 Dec to 28 Feb."}
-- Refunds: Digital PDFs are non-refundable, but every book has a Free Sample PDF inside our built-in PDF Reader before buying. If a file has any issue, we provide a replacement.
-- After payment succeeds, the e-book unlocks immediately inside "Library" (bottom taskbar) where users can click "Open" (in-site reader) or "Download" (save PDF directly).
+- Refunds: Digital PDFs are non-refundable, but every book has a Free Sample PDF inside the built-in PDF Reader before buying. If a file has any issue, we provide a replacement.
 ${buyerName ? `- The user is a verified buyer named ${buyerName}.` : ""}
 
 LIVE CATALOG (${totalCount} active books):
