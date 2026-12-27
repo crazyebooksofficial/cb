@@ -2088,7 +2088,7 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
     #ceWindowNotice { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); z-index:99999; max-width:90vw; background:#1e293b; color:#fff; padding:12px 18px; border-radius:14px; font-size:13px; }
   </style>
 <style>
-    #ceBookCursor { display:none; position:fixed; left:0; top:0; width:36px; height:36px; z-index:2147483647; pointer-events:none; filter:drop-shadow(0 2px 3px #0006); }
+    #ceBookCursor { display:none; position:fixed; left:0; top:0; width:36px; height:36px; z-index:2147483647; pointer-events:none; will-change:transform; contain:layout style; transform:translate3d(-100px,-100px,0); }
     html.ce-book-cursor, html.ce-book-cursor * { cursor:none !important; }
     html.ce-book-cursor #ceBookCursor { display:block; }
   </style>
@@ -7395,6 +7395,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     let customerStatusTimer = null;
     let ceGwPollTimer = null;
     let ceGwCountdownTimer = null;
+    let ceGwServerOffsetMs = 0;
+    let ceGwPollSeq = 0;
     let ceGwActiveSession = null;
     /* Dynamic payment gateway config loaded from Supabase payment_settings (fallback: STORE.activePaymentGateway, default: fampay) */
     let cePaymentSettings = {
@@ -7559,6 +7561,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       try { if (purchaseId) localStorage.removeItem("ce-fam-session:" + purchaseId); } catch (e) {}
     }
     function ceStopGwTimers() {
+      ceGwPollSeq++;
       if (ceGwPollTimer) { clearInterval(ceGwPollTimer); ceGwPollTimer = null; }
       if (ceGwCountdownTimer) { clearInterval(ceGwCountdownTimer); ceGwCountdownTimer = null; }
     }
@@ -7631,16 +7634,23 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       if (acts) acts.classList.remove("hidden");
       ceBindGwButtons();
     }
-    function ceStartGwCountdown(expiresAt, onExpire) {
+    function ceStartGwCountdown(expiresAt, onExpire, serverTime) {
       if (ceGwCountdownTimer) { clearInterval(ceGwCountdownTimer); ceGwCountdownTimer = null; }
       const bar = document.getElementById("gwLiveBar");
       const txt = document.getElementById("gwLiveText");
       const tmr = document.getElementById("gwTimerBadge");
       if (bar) { bar.classList.remove("hidden", "is-expired"); }
       if (txt) txt.textContent = "Waiting for payment confirmation...";
-      const endMs = expiresAt ? Date.parse(expiresAt) : (Date.now() + 5 * 60 * 1000);
+      if (serverTime) {
+        const sMs = Date.parse(serverTime);
+        if (Number.isFinite(sMs)) ceGwServerOffsetMs = sMs - Date.now();
+      }
+      const parsedExp = expiresAt ? Date.parse(expiresAt) : NaN;
+      const nowAdj = Date.now() + ceGwServerOffsetMs;
+      // Guarantee full 5-min window if server/device clock skew produces an invalid or already-past expiry on a fresh session
+      const endMs = (Number.isFinite(parsedExp) && parsedExp > nowAdj) ? parsedExp : (nowAdj + 5 * 60 * 1000);
       const tick = () => {
-        const left = endMs - Date.now();
+        const left = endMs - (Date.now() + ceGwServerOffsetMs);
         if (tmr) {
           tmr.textContent = ceFormatCountdown(left);
           tmr.classList.toggle("is-warn", left > 0 && left <= 60000);
@@ -7657,15 +7667,24 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       tick();
       ceGwCountdownTimer = setInterval(tick, 1000);
     }
-    async function ceCheckGwStatus(purchaseId, accessToken, gatewayOrderId) {
+    async function ceCheckGwStatus(purchaseId, accessToken, gatewayOrderId, reqSeq) {
       if (!gatewayOrderId) return;
+      if (reqSeq !== undefined && reqSeq !== ceGwPollSeq) return;
+      if (ceGwActiveSession && ceGwActiveSession.orderId && ceGwActiveSession.orderId !== gatewayOrderId) return;
       try {
         if (!supabaseReady || !supabase) return;
         const res = await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
           body: { action: "status", purchase_id: purchaseId, access_token: accessToken, gateway_order_id: gatewayOrderId }
         });
+        // Ignore stale in-flight poll responses after user clicks "Generate Fresh QR" or switches order
+        if (reqSeq !== undefined && reqSeq !== ceGwPollSeq) return;
+        if (ceGwActiveSession && ceGwActiveSession.orderId && ceGwActiveSession.orderId !== gatewayOrderId) return;
         if (res.error || !res.data || !res.data.ok) return;
         const data = res.data;
+        if (data.serverTime) {
+          const sMs = Date.parse(data.serverTime);
+          if (Number.isFinite(sMs)) ceGwServerOffsetMs = sMs - Date.now();
+        }
         if (data.paid === true || data.approved === true || data.status === "PAID") {
           ceStopGwTimers();
           ceClearGwSession(purchaseId);
@@ -7676,7 +7695,9 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           return;
         }
         if (data.status === "EXPIRED" || data.status === "CANCELLED") {
+          // Only mark expired if the server explicitly reports this ACTIVE orderId is expired/cancelled
           if (ceGwCountdownTimer) { clearInterval(ceGwCountdownTimer); ceGwCountdownTimer = null; }
+          if (ceGwPollTimer) { clearInterval(ceGwPollTimer); ceGwPollTimer = null; }
           const bar = document.getElementById("gwLiveBar");
           const txt = document.getElementById("gwLiveText");
           const tmr = document.getElementById("gwTimerBadge");
@@ -7716,14 +7737,17 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const qrBox = document.getElementById("upiQrDynamic");
       if (!forceNew) {
         const cached = ceLoadGwSession(purchaseId);
-        if (cached && cached.expiresAt && Date.parse(cached.expiresAt) > Date.now() + 5000) {
+        if (cached && cached.expiresAt && Date.parse(cached.expiresAt) > (Date.now() + ceGwServerOffsetMs) + 15000) {
+          const seq = ceGwPollSeq;
           ceApplyGwSessionToUi(cached, purchaseId);
-          ceStartGwCountdown(cached.expiresAt);
-          ceCheckGwStatus(purchaseId, accessToken, cached.orderId);
-          ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, cached.orderId), 2500);
+          ceStartGwCountdown(cached.expiresAt, null, cached.serverTime);
+          ceCheckGwStatus(purchaseId, accessToken, cached.orderId, seq);
+          ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, cached.orderId, seq), 2500);
           return;
         }
       }
+      if (forceNew) ceClearGwSession(purchaseId);
+      const createSeq = ceGwPollSeq;
       if (upiEl) upiEl.textContent = "Loading FamPay UPI…";
       const copyBtn = document.getElementById("copyUpiBtn"); if (copyBtn) copyBtn.disabled = true;
       if (qrBox) qrBox.innerHTML = '<div class="py-10 text-xs font-bold text-slate-500">Generating FamPay QR…</div>';
@@ -7735,8 +7759,9 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       try {
         if (!supabaseReady || !supabase) throw new Error("Supabase unavailable");
         const { data, error } = await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
-          body: { action: "create", purchase_id: purchaseId, access_token: accessToken, device_id: ceGetDeviceId() }
+          body: { action: "create", purchase_id: purchaseId, access_token: accessToken, device_id: ceGetDeviceId(), force_new: !!forceNew }
         });
+        if (createSeq !== ceGwPollSeq) return;
         if (error || !data?.ok) {
           const msg = (data && data.error) || (error && (error.context?.body?.error || error.message)) || "Gateway session failed";
           throw new Error(String(msg));
@@ -7747,11 +7772,13 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           return;
         }
         const order = data.order;
+        if (data.serverTime || order.serverTime) order.serverTime = data.serverTime || order.serverTime;
         if (copyBtn) copyBtn.disabled = false;
         ceSaveGwSession(purchaseId, order);
+        const pollSeq = ceGwPollSeq;
         ceApplyGwSessionToUi(order, purchaseId);
-        ceStartGwCountdown(order.expiresAt);
-        ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, order.orderId), 2500);
+        ceStartGwCountdown(order.expiresAt, null, order.serverTime);
+        ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, order.orderId, pollSeq), 2500);
       } catch (err) {
         console.warn("FamApp gateway error:", err);
         const errText = String((err && err.message) || err || "");
@@ -7882,10 +7909,17 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       /* v668 (Akki): the 15-second status poll used to reload the whole library every time - that was the
          page jumping and scrolling on its own, and it repainted the hearts with it. Now the library only
          reloads when the order state actually changed, never on a timer. */
+      const prevOrderState = window.__ceLastOrderState;
       window.__ceLastOrderState = noticeState;
       if (document.documentElement.getAttribute("data-ce-view") === "library") {
         const libSig = noticeState + "|" + data.length + "|" + approvedItems.length;
-        if (window.__ceLibSig !== libSig) { window.__ceLibSig = libSig; loadMyLibrary(); }
+        // Only reload library when order status actually transitions (e.g. pending -> approved), never on initial load
+        if (prevOrderState && prevOrderState !== noticeState && window.__ceLibSig !== libSig) {
+          window.__ceLibSig = libSig;
+          loadMyLibrary(true);
+        } else if (!window.__ceLibSig) {
+          window.__ceLibSig = libSig;
+        }
       }
     }
     function startCustomerPurchaseStatus(purchaseId, accessToken = latestPurchaseAccessToken) {
@@ -8379,8 +8413,12 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       if (!list) return;
       if (list.querySelector(".ce-book-loading")) ceLibraryEmptyState(libraryEmptyNote);
     }
-    async function loadMyLibrary() {
+    async function loadMyLibrary(force = false) {
       const list = document.getElementById("libraryItems");
+      // Prevent duplicate back-to-back reloads (fixes jarring ~2s double refresh glitch)
+      if (!force && window.__ceLibLoading) return window.__ceLibLoading;
+      if (!force && window.__ceLibLoadedAt && (Date.now() - window.__ceLibLoadedAt < 2500) && list && !list.querySelector(".ce-book-loading")) return;
+      const run = (async () => {
       try {
       const references = getStoredPurchaseReferences();
       if (!references.length) {
@@ -8389,10 +8427,12 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         updateLibraryTabs();
         renderLibraryItems();
         ceLibraryEmptyState(libraryEmptyNote);
+        window.__ceLibLoadedAt = Date.now();
         return;
       }
       if (!supabaseReady) { ceLibraryErrorState(); return; }
-      list.innerHTML = '<p class="text-sm text-slate-500 ce-book-loading" role="status">Loading your purchased books\u2026</p>';
+      const alreadyRendered = !!(list && list.querySelector(".ce-lc"));
+      if (!alreadyRendered) list.innerHTML = '<p class="text-sm text-slate-500 ce-book-loading" role="status">Loading your purchased books\u2026</p>';
       let failedCalls = 0;
       const results = await Promise.all(references.map(async ref => {
         const { data, error } = await supabase.rpc("get_customer_purchase_items", { p_purchase_id: ref.purchaseId, p_access_token: ref.accessToken });
@@ -8421,10 +8461,15 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       libraryEmptyNote = "No purchases found for this browser yet.";
       updateLibraryTabs();
       renderLibraryItems();
+      window.__ceLibLoadedAt = Date.now();
       } catch (err) {
         libraryTabData = { books: [], declined: [] };
         ceLibraryErrorState();
       }
+      })();
+      window.__ceLibLoading = run;
+      run.finally(() => { if (window.__ceLibLoading === run) window.__ceLibLoading = null; });
+      return run;
     }
     function renderLibraryItems() {
       /* v653 (Akki): ONE renderer. The hearts renderer (ce-lib-v217) owns the books tab;
@@ -8469,7 +8514,6 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       libraryActiveTab = "books";
       window.ceShowWindow("library");
       setTimeout(ceLibraryWatchdog, 2500);
-      loadMyLibrary();
     }
     function loadCart() { try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch { return []; } }
     function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cartItems)); } catch {} renderCart(); }
@@ -9300,15 +9344,18 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     const CE_SERIALS = {"1791223333053":"0026","1791228059852":"0001","1791287349925":"0027","1791291487862":"0002","1791292234714":"0028","1791292481262":"0003","1791292872825":"0029","1791293345028":"0004","1791304841256":"0030","1791306643823":"0005","1791307027785":"0031","1791307350954":"0006","1791307654138":"0032","1791307990368":"0007","1791390313426":"0033","1791390524185":"0008","1791390755809":"0034","1791391038498":"0009","1791391235643":"0035","1791391517991":"0010","1791391808822":"0036","1791393078698":"0011","1791393291788":"0037","1791393522487":"0012","1791394074072":"0038","1791394361475":"0013","1793722220241":"0072","1793722233697":"0072","1793724003164":"0073","1793724007840":"0073","1793979084138":"0074","1793979087446":"0074","1793979090752":"0075","1793979094058":"0075","1793979097364":"0076","1793979100669":"0076","1794201566132":"0077","1794201568340":"0077","1794201570547":"0078","1794201572754":"0078","1794201574960":"0079","1794201577166":"0079","1794201579372":"0080","1794201581579":"0080","1794201583785":"0081","1794201585993":"0081","1796120525452":"0187","1796120535471":"0188","1796120538210":"0189","1796120540942":"0190","1796120543628":"0191","1796120546329":"0192","1796120549034":"0193","1796120551734":"0194","1796120554479":"0195","1796120557185":"0196","1796120559877":"0118","1796120562611":"0119","1796120565391":"0120","1796120568081":"0121","1796120570808":"0122","1796120573517":"0123","1796120576216":"0124","1796120578956":"0125","1796120581684":"0126","1796120584375":"0127","1796126543361":"0096","1796126576792":"0096","1796135075963":"0128","1796135086776":"0128","1796135473927":"0097","1796135484725":"0097","1796136301162":"0146","1796136457651":"0146","1796136937239":"0098","1796136948042":"0098","1796137287335":"0164","1796137298120":"0164","1796138295798":"0039","1796138655845":"0040","1796139327397":"0099","1796139338211":"0099","1796141207818":"0082","1796141218755":"0082","1796141949748":"0129","1796141960556":"0129","1796142665120":"0130","1796142675926":"0130","1796142903583":"0100","1796142914401":"0100","1796143667802":"0147","1796143678590":"0147","1796144172380":"0148","1796144183194":"0148","1796145076708":"0041","1796154830451":"0101","1796154841260":"0101","1796159367087":"0083","1796159377907":"0083","1796188289272":"0165","1796188300050":"0165","1796192339018":"0014","1796215004549":"0102","1796215030486":"0103","1796215032202":"0104","1796215033931":"0105","1796215035639":"0106","1796215037317":"0107","1796215090278":"0108","1796215091975":"0109","1796215093672":"0110","1796215095374":"0111","1796215097088":"0112","1796215098787":"0113","1796215103225":"0114","1796215104918":"0115","1796215106619":"0116","1796215108330":"0131","1796215110044":"0132","1796215111670":"0133","1796215116198":"0134","1796215117937":"0135","1796215119641":"0136","1796215121322":"0137","1796215123049":"0138","1796215124798":"0139","1796215130165":"0140","1796215131888":"0141","1796215133593":"0142","1796215135305":"0143","1796215391645":"0197","1796215393343":"0198","1796215395050":"0199","1796215396751":"0200","1796215398500":"0201","1796215400216":"0202","1796215401910":"0203","1796215406315":"0204","1796215408029":"0205","1796215409734":"0206","1796215411314":"0207","1796215413001":"0208","1796215414677":"0209","1796215688983":"0042","1796215691858":"0043","1796215694752":"0044","1796215697538":"0045","1796215700393":"0046","1796215703282":"0047","1796215706111":"0048","1796215711493":"0049","1796215714340":"0050","1796215717085":"0051","1796215719938":"0052","1796215722820":"0053","1796215725652":"0054","1796215728464":"0055","1796215731289":"0056","1796215735970":"0210","1796215738830":"0211","1796215741671":"0212","1796215744513":"0213","1796215747374":"0214","1796215750213":"0215","1796215753018":"0216","1796215755837":"0217","1796215761711":"0218","1796215764525":"0219","1796215767357":"0220","1796215770157":"0221","1796215773017":"0222","1796215775841":"0223","1796215778659":"0224","1796215781463":"0225","1796219592001":"0057","1796219601189":"0058","1796219608316":"0059","1796219611020":"0060","1796219613713":"0061","1796219616409":"0062","1796219619115":"0063","1796219621806":"0064","1796219624510":"0065","1796219627206":"0066","1796219629946":"0067","1796219632651":"0068","1796219635346":"0069","1796219638057":"0231","1796219640754":"0232","1796219643462":"0233","1796219646157":"0234","1796219648871":"0235","1796219651577":"0236","1796219654277":"0237","1796219656962":"0238","1796219659675":"0239","1796219666818":"0240","1796219669530":"0241","1796219672228":"0242","1796219674947":"0243","1796219677663":"0244","1796219680354":"0245","1796219683043":"0149","1796219685752":"0150","1796219688452":"0151","1796219691180":"0152","1796219693895":"0153","1796219696589":"0154","1796219699281":"0155","1796219702019":"0156","1796219704720":"0157","1796219707425":"0158","1796219710145":"0159","1796219712868":"0160","1796219715631":"0166","1796219718440":"0167","1796219721137":"0168","1796219723842":"0169","1796219726549":"0170","1796219729254":"0171","1796219736148":"0172","1796219738852":"0173","1796219741548":"0174","1796219744264":"0175","1796219746999":"0176","1796219749709":"0177","1796219752415":"0178","1796219755127":"0179","1796219757833":"0246","1796219760550":"0247","1796219763254":"0248","1796219765949":"0249","1796219768636":"0250","1796219771320":"0251","1796219774008":"0252","1796219776704":"0253","1796219779405":"0254","1796219782107":"0255","1796219784801":"0256","1796219787542":"0257","1796219790244":"0258","1796219792966":"0259","1796221756400":"0084","1796221759139":"0085","1796221765201":"0086","1796221767904":"0087","1796221770663":"0088","1796221773581":"0089","1796221776279":"0090","1796221778975":"0091","1796221781674":"0092","1796221784381":"0093","1796221787091":"0094","1796221789793":"0095","1796221792478":"0263","1796221795225":"0264","1796221797932":"0265","1796221800620":"0266","1796221803324":"0267","1796221806086":"0268","1796221808901":"0269","1796221811606":"0270","1796221814399":"0271","1796221817237":"0272","1796221819948":"0273","1796310000001":"0015","1796310000002":"0016","1796310000003":"0017","1796310000004":"0018","1796310000005":"0019","1796310000006":"0020","1796310000007":"0021","1796310000008":"0022","1796310000009":"0023","1796310000010":"0024","1796310000011":"0025","1796310000012":"0161","1796310000013":"0162","1796811573843":"0226","1796811573844":"0227","1796811573845":"0228","1796811573846":"0229","1796811573850":"0260","1796811573851":"0180","1796811573852":"0070","1796811573853":"0261","1796811573854":"0262","1796811573855":"0071","1796811573856":"0181","1796811573857":"0182","1796811573858":"0183","1796811573859":"0144","1796811573860":"0230","1796842732193":"0184","1796843291621":"0185","1796843398922":"0186","1796843422215":"0117","1796843443660":"0145","1796843464746":"0163","1797065400001":"001","1797712312789":"001","1797712312790":"001","1797712312791":"001","1797712312792":"002","1797712312793":"001","1797712312794":"001","1797712312795":"001","1797712312796":"001","1797712312797":"001","1797712534828":"002","1797712534829":"002","1797712534830":"001","1797712534831":"003","1797712534832":"001","1797712534833":"001","1797712534834":"002","1797712534835":"003","1797712534836":"004","1797712534837":"001","1797716575814":"005","1797716575815":"004","1797716575816":"002","1797716575817":"002","1797716575818":"005","1797718366813":"006","1797718366814":"002","1797718503158":"002","1797718622051":"002","1797718763670":"007","1797719500859":"002","1797719604364":"003","1797719743361":"009","1797719865048":"002","1797719986587":"006","1797720108437":"003","1797720230654":"003","1797720352525":"003","1797720474077":"004","1797720657063":"010","1797723218997":"011","1797723371132":"005","1797733653909":"012","1797733691077":"006","1797733832414":"003","1797733976221":"003","1797734095751":"007","1797734214625":"013","1797734333821":"003","1797734459881":"004","1797735087934":"014","1797735729824":"015","1797735881975":"008","1797736306347":"007","1797736791623":"004","1797737308319":"004","1797737704677":"004","1797738072274":"004","1797738250691":"004","1797738672391":"016","1797738857390":"017","1797739128721":"018","1797739365373":"005","1797739568075":"003","1797739703007":"005","1797739950630":"005","1797740366587":"009","1797740638531":"005","1797740828438":"010","1797741143730":"019","1797741297259":"020","1797741608518":"021","1797741940098":"006","1797742232144":"007","1797742420117":"006","1797742728933":"022","1797743084321":"011","1797743222744":"006","1797743602568":"023","1797743883743":"005","1797744048265":"024","1797744389530":"025","1797744762546":"003","1797745114182":"002","1797745354579":"007","1797745814601":"026","1797746115894":"006","1797746402150":"027"};;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     /* v757 (Akki): admin-only badge shows the new category code (C/0001, WAD/0001, PL/0012) instead of the old Drive serial. */
     const CE_CODES = {"1791223333053": "PL/0001", "1791228059852": "C/0001", "1791287349925": "PL/0002", "1791291487862": "C/0002", "1791292234714": "PL/0003", "1791292481262": "C/0003", "1791292872825": "PL/0004", "1791293345028": "C/0004", "1791304841256": "PL/0005", "1791306643823": "C/0005", "1791307027785": "PL/0006", "1791307350954": "C/0006", "1791307654138": "PL/0007", "1791307990368": "C/0007", "1791390313426": "PL/0008", "1791390524185": "C/0008", "1791390755809": "PL/0009", "1791391038498": "C/0009", "1791391235643": "PL/0010", "1791391517991": "C/0010", "1791391808822": "PL/0011", "1791393078698": "C/0011", "1791393291788": "PL/0012", "1791393522487": "C/0012", "1791394074072": "PL/0013", "1791394361475": "C/0013", "1793722220241": "0072", "1793722233697": "0072", "1793724003164": "SI/0001", "1793724007840": "SI/0001", "1793979084138": "SI/0002", "1793979087446": "SI/0002", "1793979090752": "SI/0003", "1793979094058": "SI/0003", "1793979097364": "SI/0004", "1793979100669": "SI/0004", "1794201566132": "SI/0005", "1794201568340": "SI/0005", "1794201570547": "SI/0006", "1794201572754": "SI/0006", "1794201574960": "SI/0007", "1794201577166": "SI/0007", "1794201579372": "SI/0008", "1794201581579": "SI/0008", "1794201583785": "SI/0009", "1794201585993": "SI/0009", "1796120525452": "CUETP/0001", "1796120535471": "CUETP/0002", "1796120538210": "CUETP/0003", "1796120540942": "CUETP/0004", "1796120543628": "CUETP/0005", "1796120546329": "CUETP/0006", "1796120549034": "CUETP/0007", "1796120551734": "CUETP/0008", "1796120554479": "CUETP/0009", "1796120557185": "CUETP/0010", "1796120559877": "DST/0001", "1796120562611": "DST/0002", "1796120565391": "DST/0003", "1796120568081": "DST/0004", "1796120570808": "DST/0005", "1796120573517": "DST/0006", "1796120576216": "DST/0007", "1796120578956": "DST/0008", "1796120581684": "DST/0009", "1796120584375": "DST/0010", "1796126543361": "AT/0001", "1796126576792": "AT/0001", "1796135075963": "DST/0011", "1796135086776": "DST/0011", "1796135473927": "AT/0002", "1796135484725": "AT/0002", "1796136301162": "CBO/0001", "1796136457651": "CBO/0001", "1796136937239": "AT/0003", "1796136948042": "AT/0003", "1796137287335": "BCS/0001", "1796137298120": "BCS/0001", "1796138295798": "PL/0014", "1796138655845": "PL/0015", "1796139327397": "AT/0004", "1796139338211": "AT/0004", "1796141207818": "SI/0010", "1796141218755": "SI/0010", "1796141949748": "DST/0012", "1796141960556": "DST/0012", "1796142665120": "DST/0013", "1796142675926": "DST/0013", "1796142903583": "AT/0005", "1796142914401": "AT/0005", "1796143667802": "CBO/0002", "1796143678590": "CBO/0002", "1796144172380": "CBO/0003", "1796144183194": "CBO/0003", "1796145076708": "PL/0016", "1796154830451": "AT/0006", "1796154841260": "AT/0006", "1796159367087": "SI/0011", "1796159377907": "SI/0011", "1796188289272": "BCS/0002", "1796188300050": "BCS/0002", "1796192339018": "C/0014", "1796215004549": "AT/0007", "1796215030486": "AT/0008", "1796215032202": "AT/0009", "1796215033931": "AT/0010", "1796215035639": "AT/0011", "1796215037317": "AT/0012", "1796215090278": "AT/0013", "1796215091975": "AT/0014", "1796215093672": "AT/0015", "1796215095374": "AT/0016", "1796215097088": "AT/0017", "1796215098787": "AT/0018", "1796215103225": "AT/0019", "1796215104918": "AT/0020", "1796215106619": "AT/0021", "1796215108330": "DST/0014", "1796215110044": "DST/0015", "1796215111670": "DST/0016", "1796215116198": "DST/0017", "1796215117937": "DST/0018", "1796215119641": "DST/0019", "1796215121322": "DST/0020", "1796215123049": "DST/0021", "1796215124798": "DST/0022", "1796215130165": "DST/0023", "1796215131888": "DST/0024", "1796215133593": "DST/0025", "1796215135305": "DST/0026", "1796215391645": "VC/0001", "1796215393343": "VC/0002", "1796215395050": "VC/0003", "1796215396751": "VC/0004", "1796215398500": "VC/0005", "1796215400216": "VC/0006", "1796215401910": "VC/0007", "1796215406315": "VC/0008", "1796215408029": "VC/0009", "1796215409734": "VC/0010", "1796215411314": "VC/0011", "1796215413001": "VC/0012", "1796215414677": "VC/0013", "1796215688983": "PL/0017", "1796215691858": "PL/0018", "1796215694752": "PL/0019", "1796215697538": "PL/0020", "1796215700393": "PL/0021", "1796215703282": "PL/0022", "1796215706111": "PL/0023", "1796215711493": "PL/0024", "1796215714340": "PL/0025", "1796215717085": "PL/0026", "1796215719938": "PL/0027", "1796215722820": "PL/0028", "1796215725652": "PL/0029", "1796215728464": "PL/0030", "1796215731289": "PL/0031", "1796215735970": "WAD/0001", "1796215738830": "WAD/0002", "1796215741671": "WAD/0003", "1796215744513": "WAD/0004", "1796215747374": "WAD/0005", "1796215750213": "WAD/0006", "1796215753018": "WAD/0007", "1796215755837": "WAD/0008", "1796215761711": "WAD/0009", "1796215764525": "WAD/0010", "1796215767357": "WAD/0011", "1796215770157": "WAD/0012", "1796215773017": "WAD/0013", "1796215775841": "WAD/0014", "1796215778659": "WAD/0015", "1796215781463": "WAD/0016", "1796219592001": "PL/0032", "1796219601189": "PL/0033", "1796219608316": "PL/0034", "1796219611020": "PL/0035", "1796219613713": "PL/0036", "1796219616409": "PL/0037", "1796219619115": "PL/0038", "1796219621806": "PL/0039", "1796219624510": "PL/0040", "1796219627206": "PL/0041", "1796219629946": "PL/0042", "1796219632651": "PL/0043", "1796219635346": "PL/0044", "1796219638057": "DCC/0001", "1796219640754": "DCC/0002", "1796219643462": "DCC/0003", "1796219646157": "DCC/0004", "1796219648871": "DCC/0005", "1796219651577": "DCC/0006", "1796219654277": "DCC/0007", "1796219656962": "DCC/0008", "1796219659675": "DCC/0009", "1796219666818": "DCC/0010", "1796219669530": "DCC/0011", "1796219672228": "DCC/0012", "1796219674947": "DCC/0013", "1796219677663": "DCC/0014", "1796219680354": "DCC/0015", "1796219683043": "CBO/0004", "1796219685752": "CBO/0005", "1796219688452": "CBO/0006", "1796219691180": "CBO/0007", "1796219693895": "CBO/0008", "1796219696589": "CBO/0009", "1796219699281": "CBO/0010", "1796219702019": "CBO/0011", "1796219704720": "CBO/0012", "1796219707425": "CBO/0013", "1796219710145": "CBO/0014", "1796219712868": "CBO/0015", "1796219715631": "BCS/0003", "1796219718440": "BCS/0004", "1796219721137": "BCS/0005", "1796219723842": "BCS/0006", "1796219726549": "BCS/0007", "1796219729254": "BCS/0008", "1796219736148": "BCS/0009", "1796219738852": "BCS/0010", "1796219741548": "BCS/0011", "1796219744264": "BCS/0012", "1796219746999": "BCS/0013", "1796219749709": "BCS/0014", "1796219752415": "BCS/0015", "1796219755127": "BCS/0016", "1796219757833": "CP/0001", "1796219760550": "CP/0002", "1796219763254": "CP/0003", "1796219765949": "CP/0004", "1796219768636": "CP/0005", "1796219771320": "CP/0006", "1796219774008": "CP/0007", "1796219776704": "CP/0008", "1796219779405": "CP/0009", "1796219782107": "CP/0010", "1796219784801": "CP/0011", "1796219787542": "CP/0012", "1796219790244": "CP/0013", "1796219792966": "CP/0014", "1796221756400": "SI/0012", "1796221759139": "SI/0013", "1796221765201": "SI/0014", "1796221767904": "SI/0015", "1796221770663": "SI/0016", "1796221773581": "SI/0017", "1796221776279": "SI/0018", "1796221778975": "SI/0019", "1796221781674": "SI/0020", "1796221784381": "SI/0021", "1796221787091": "SI/0022", "1796221789793": "SI/0023", "1796221792478": "OIB/0001", "1796221795225": "OIB/0002", "1796221797932": "OIB/0003", "1796221800620": "OIB/0004", "1796221803324": "OIB/0005", "1796221806086": "OIB/0006", "1796221808901": "OIB/0007", "1796221811606": "OIB/0008", "1796221814399": "OIB/0009", "1796221817237": "OIB/0010", "1796221819948": "OIB/0011", "1796310000001": "C/0015", "1796310000002": "C/0016", "1796310000003": "C/0017", "1796310000004": "C/0018", "1796310000005": "C/0019", "1796310000006": "C/0020", "1796310000007": "C/0021", "1796310000008": "C/0022", "1796310000009": "C/0023", "1796310000010": "C/0024", "1796310000011": "C/0025", "1796310000012": "CBO/0016", "1796310000013": "CBO/0017", "1796811573843": "WAD/0017", "1796811573844": "WAD/0018", "1796811573845": "WAD/0019", "1796811573846": "WAD/0020", "1796811573850": "CP/0015", "1796811573851": "BCS/0017", "1796811573852": "PL/0045", "1796811573853": "CP/0016", "1796811573854": "CP/0017", "1796811573855": "PL/0046", "1796811573856": "BCS/0018", "1796811573857": "BCS/0019", "1796811573858": "BCS/0020", "1796811573859": "DST/0027", "1796811573860": "WAD/0021", "1796842732193": "BCS/0021", "1796843291621": "BCS/0022", "1796843398922": "BCS/0023", "1796843422215": "AT/0022", "1796843443660": "DST/0028", "1796843464746": "CBO/0018", "1797065400001": "AP/001", "1797712312789": "CI/001", "1797712312790": "SG/001", "1797712312791": "TC/001", "1797712312792": "TC/002", "1797712312793": "OB/001", "1797712312794": "PF/001", "1797712312795": "CM/001", "1797712312796": "CE/001", "1797712312797": "SI/001", "1797712534828": "AP/002", "1797712534829": "CI/002", "1797712534830": "OS/001", "1797712534831": "TC/003", "1797712534832": "SM/001", "1797712534833": "LS/001", "1797712534834": "SI/002", "1797712534835": "CI/003", "1797712534836": "TC/004", "1797712534837": "PD/001", "1797716575814": "TC/005", "1797716575815": "CI/004", "1797716575816": "CM/002", "1797716575817": "LS/002", "1797716575818": "CI/005", "1797718366813": "TC/006", "1797718366814": "CE/002", "1797718503158": "SG/002", "1797718622051": "OB/002", "1797718763670": "TC/007", "1797719500859": "PD/002", "1797719604364": "SI/003", "1797719743361": "TC/009", "1797719865048": "OS/002", "1797719986587": "CI/006", "1797720108437": "CM/003", "1797720230654": "CE/003", "1797720352525": "OB/003", "1797720474077": "OB/004", "1797720657063": "TC/010", "1797723218997": "TC/011", "1797723371132": "OB/005", "1797733653909": "TC/012", "1797733691077": "OB/006", "1797733832414": "SG/003", "1797733976221": "OS/003", "1797734095751": "CI/007", "1797734214625": "TC/013", "1797734333821": "AP/003", "1797734459881": "CE/004", "1797735087934": "TC/014", "1797735729824": "TC/015", "1797735881975": "CI/008", "1797736306347": "OB/007", "1797736791623": "SG/004", "1797737308319": "OS/004", "1797737704677": "SI/004", "1797738072274": "CM/004", "1797738250691": "AP/004", "1797738672391": "TC/016", "1797738857390": "TC/017", "1797739128721": "TC/018", "1797739365373": "CM/005", "1797739568075": "LS/003", "1797739703007": "SG/005", "1797739950630": "OS/005", "1797740366587": "CI/009", "1797740638531": "SI/005", "1797740828438": "CI/010", "1797741143730": "TC/019", "1797741297259": "TC/020", "1797741608518": "TC/021", "1797741940098": "CM/006", "1797742232144": "CM/007", "1797742420117": "SI/006", "1797742728933": "TC/022", "1797743084321": "CI/011", "1797743222744": "OS/006", "1797743602568": "TC/023", "1797743883743": "CE/005", "1797744048265": "TC/024", "1797744389530": "TC/025", "1797744762546": "PD/003", "1797745114182": "PF/002", "1797745354579": "SI/007", "1797745814601": "TC/026", "1797746115894": "CE/006", "1797746402150": "TC/027"};;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; /* admin-only: Drive folder serial per book */
-    /* Admin-only book code (the book's Unique Book ID). Shown at the top-left corner of each card, in the details sheet and on a single-book checkout, only while the admin is signed in. */
+    /* Admin-only Drive serial code (0001, 0002, 0003...). Hidden from all public visitors. */
     function ceBookCodeFor(id) {
-      const key = String(id == null ? "" : id);
+      const key = String(id == null ? "" : id).trim();
       try {
         const book = (typeof STORE !== "undefined" && STORE.books) ? STORE.books.find(b => String(b.id) === key) : null;
-        const own = book && book.bookCode ? String(book.bookCode).trim().toUpperCase() : "";
-        if (own) return own;
+        const customSerial = book && book.serialCode ? String(book.serialCode).trim() : "";
+        if (/^\d+$/.test(customSerial)) return customSerial.padStart(4, "0");
+        if (customSerial) return customSerial;
+        if (/^\d{1,6}$/.test(key)) return key.padStart(4, "0");
       } catch (e) {}
-      return CE_CODES[key] || (CE_SERIALS[key] ? ("No. " + CE_SERIALS[key]) : "");
+      if (CE_SERIALS[key]) return String(CE_SERIALS[key]).padStart(4, "0");
+      return "";
     }
     function ceApplyAdminNos() {
       try {
@@ -9374,8 +9421,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
               }
               <div>
                 <div class="font-black">${escapeHtml(book.title)}</div>
-                <div class="mt-1 text-xs text-slate-500">${escapeHtml(book.category)} · ${escapeHtml(book.bookCode || "")}</div>
-                <div class="mt-1 text-[10px] font-black uppercase tracking-widest text-indigo-600">${book.free ? "FREE" : escapeHtml(book.tag || "Book")} · ${book.status === "inactive" ? "UNAVAILABLE" : "ACTIVE"}</div>${CE_SERIALS[book.id] ? `<div class="mt-1 text-[10px] font-black text-slate-500">Code ${CE_CODES[book.id] || CE_SERIALS[book.id]}</div>` : ""}<div class="mt-1 text-[10px] text-slate-400">Created ${book.createdAt ? new Date(book.createdAt).toLocaleDateString() : "before date tracking"}</div>
+                <div class="mt-1 text-xs text-slate-500">${escapeHtml(book.category)} · Serial ${escapeHtml(ceBookCodeFor(book.id) || "—")}</div>
+                <div class="mt-1 text-[10px] font-black uppercase tracking-widest text-indigo-600">${book.free ? "FREE" : escapeHtml(book.tag || "Book")} · ${book.status === "inactive" ? "UNAVAILABLE" : "ACTIVE"}</div><div class="mt-1 text-[10px] text-slate-400">Created ${book.createdAt ? new Date(book.createdAt).toLocaleDateString() : "before date tracking"}</div>
               </div>
             </div>
           </td>
@@ -11067,12 +11114,24 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       syncState();
     });
     syncState();
-    document.addEventListener('pointermove', function (e) {
-      if (!enabled() || !fine.matches || e.pointerType !== 'mouse' || e.target.closest('input,textarea,[contenteditable="true"]')) { hide(); return; }
-      // The little gold bookmark tip is the click point.
-      cursor.style.transform = 'translate(' + (e.clientX - 26) + 'px,' + (e.clientY - 33) + 'px)';
-      root.classList.add('ce-book-cursor');
-    }, { passive:true });
+    var ceCurX = -100, ceCurY = -100, ceCurRaf = 0, ceCurVisible = false;
+    function cePaintCursor() {
+      ceCurRaf = 0;
+      if (!ceCurVisible) { hide(); return; }
+      cursor.style.transform = 'translate3d(' + (ceCurX - 26) + 'px,' + (ceCurY - 33) + 'px,0)';
+      if (!root.classList.contains('ce-book-cursor')) root.classList.add('ce-book-cursor');
+    }
+    if (fine.matches) {
+      document.addEventListener('pointermove', function (e) {
+        if (!enabled() || e.pointerType !== 'mouse' || (e.target && e.target.closest && e.target.closest('input,textarea,[contenteditable="true"]'))) {
+          ceCurVisible = false;
+          if (!ceCurRaf) ceCurRaf = requestAnimationFrame(cePaintCursor);
+          return;
+        }
+        ceCurX = e.clientX; ceCurY = e.clientY; ceCurVisible = true;
+        if (!ceCurRaf) ceCurRaf = requestAnimationFrame(cePaintCursor);
+      }, { passive:true });
+    }
     document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') hide(); }, { passive:true });
     document.documentElement.addEventListener('pointerleave', hide);
     window.addEventListener('blur', hide);
@@ -11228,7 +11287,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
            with the static "Loading your library..." and never call loadMyLibrary. */
         if (name === "library" && typeof window.loadMyLibrary === "function") {
           var ceLibNow = Date.now();
-          if (!window.__ceLibViewAt || ceLibNow - window.__ceLibViewAt > 600) {
+          if (!window.__ceLibViewAt || ceLibNow - window.__ceLibViewAt > 2500) {
             window.__ceLibViewAt = ceLibNow;
             try { window.loadMyLibrary(); } catch (e) {}
           }
@@ -12743,8 +12802,10 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
   var art=document.getElementById('ceHeroArt'),tick=false,rx=0,ry=0;
   function paint(){tick=false;var y=Math.min(window.scrollY||0,400);if(art){art.style.setProperty('--ce-rx',rx.toFixed(1)+'deg');art.style.setProperty('--ce-ry',ry.toFixed(1)+'deg');art.style.setProperty('--ce-ty',(-y*.06).toFixed(1)+'px');}}
   function req(){if(!tick){tick=true;requestAnimationFrame(paint);}}
-  if(art){
-    window.addEventListener('pointermove',function(e){var w=window.innerWidth||1,hh=window.innerHeight||1;ry=((e.clientX/w)-.5)*10;rx=-((e.clientY/hh)-.5)*8;req();},{passive:true});
+  if(art && matchMedia('(hover:hover) and (pointer:fine)').matches){
+    window.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;var w=window.innerWidth||1,hh=window.innerHeight||1;ry=((e.clientX/w)-.5)*10;rx=-((e.clientY/hh)-.5)*8;req();},{passive:true});
+    window.addEventListener('scroll',req,{passive:true});
+  } else if(art) {
     window.addEventListener('scroll',req,{passive:true});
   }
   /* 3. slide-in sections (not the fan section) + 4. count-up */
@@ -12880,16 +12941,21 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
     else { var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ bd.classList.add('in'); io.disconnect(); } }); },{threshold:.5}); io.observe(card); }
   }
   if(rm) return;
-  /* 1 sparkle trail (Home only) */
-  var pool=[],pi=0,last=0,lx=-99,ly=-99;
-  for(var s=0;s<14;s++){ var e=document.createElement('span'); e.className='ce-sp'; e.setAttribute('aria-hidden','true'); document.body.appendChild(e); pool.push(e); }
-  function onHome(){ if(!hero) return false; var r=hero.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight&&hero.offsetParent!==null; }
-  function emit(x,y){
-    var n=performance.now(); if(n-last<45||Math.hypot(x-lx,y-ly)<12||!onHome()) return;
-    last=n;lx=x;ly=y; var el=pool[pi++%pool.length]; el.style.left=x+'px'; el.style.top=y+'px'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  var isFinePtr = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(isFinePtr){
+    /* 1 sparkle trail (Home only, GPU translate3d, zero forced reflow) */
+    var pool=[],pi=0,last=0,lx=-99,ly=-99;
+    for(var s=0;s<10;s++){ var e=document.createElement('span'); e.className='ce-sp'; e.style.cssText+=';left:0;top:0;will-change:transform,opacity;'; e.setAttribute('aria-hidden','true'); document.body.appendChild(e); pool.push(e); }
+    function onHome(){ if(!hero) return false; var r=hero.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight&&hero.offsetParent!==null; }
+    function emit(x,y){
+      var n=performance.now(); if(n-last<60||Math.hypot(x-lx,y-ly)<18||!onHome()) return;
+      last=n;lx=x;ly=y; var el=pool[pi++%pool.length];
+      el.style.transform='translate3d('+x+'px,'+y+'px,0)';
+      el.classList.remove('on');
+      requestAnimationFrame(function(){ el.classList.add('on'); });
+    }
+    addEventListener('pointermove',function(ev){ if(ev.pointerType==='mouse') emit(ev.clientX,ev.clientY); },{passive:true});
   }
-  addEventListener('pointermove',function(ev){ emit(ev.clientX,ev.clientY); },{passive:true});
-  addEventListener('touchmove',function(ev){ var t=ev.touches[0]; if(t) emit(t.clientX,t.clientY); },{passive:true});
   /* 6 light parallax */
   var pr=0;
   addEventListener('scroll',function(){ if(pr) return; pr=requestAnimationFrame(function(){ pr=0; document.documentElement.style.setProperty('--ce-py',Math.min(50,(window.scrollY||0)*.07).toFixed(1)+'px'); }); },{passive:true});
@@ -13231,13 +13297,14 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 
 <script id="ce-cursor-sparkle">
 (function(){
-  /* v268 (Akki): sparkle trail. Mouse trail on PC, light finger trail on phone. Bigger, longer, visible on light and dark. Off only for reduced motion or Settings animations off. */
+  /* Lightweight GPU-friendly sparkle trail. Desktop fine pointer only; zero shadowBlur lag. */
   if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   var cv=document.createElement('canvas');cv.id='ceSparkCv';cv.setAttribute('aria-hidden','true');
-  cv.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000';
-  var ctx=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1),P=[],run=false,lx=-1,ly=-1,lt=0;
-  function size(){cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
-  size();addEventListener('resize',size);
+  cv.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000;will-change:transform';
+  var ctx=cv.getContext('2d'),dpr=1,P=[],run=false,lx=-1,ly=-1,lt=0;
+  function size(){cv.width=innerWidth;cv.height=innerHeight;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  size();addEventListener('resize',size,{passive:true});
   function add(){if(document.body&&!cv.parentNode)document.body.appendChild(cv);}
   if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
   var COL=['14,116,230','37,99,235','59,130,246','96,165,250','2,132,199','56,189,248'];
@@ -13245,23 +13312,21 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
   function star(x,y,r){ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill();}
   function frame(){
     add();ctx.clearRect(0,0,innerWidth,innerHeight);
-    for(var i=P.length-1;i>=0;i--){var p=P[i];p.life-=0.022;if(p.life<=0){P.splice(i,1);continue;}
-      p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;ctx.fillStyle='rgba('+p.c+','+Math.min(1,p.life*1.2).toFixed(2)+')';ctx.shadowColor='rgba('+p.c+',.9)';ctx.shadowBlur=8;star(p.x,p.y,p.r*(0.5+p.life*0.5));}
-    ctx.shadowBlur=0;
+    for(var i=P.length-1;i>=0;i--){var p=P[i];p.life-=0.032;if(p.life<=0){P.splice(i,1);continue;}
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;var al=Math.min(1,p.life*1.2);var rr=p.r*(0.5+p.life*0.5);
+      ctx.fillStyle='rgba('+p.c+','+(al*0.28).toFixed(2)+')';ctx.beginPath();ctx.arc(p.x,p.y,rr*1.45,0,6.283);ctx.fill();
+      ctx.fillStyle='rgba('+p.c+','+al.toFixed(2)+')';star(p.x,p.y,rr);}
     if(P.length){requestAnimationFrame(frame);}else{run=false;}
   }
-  function emit(x,y,touch){
+  function emit(x,y){
     if(off()||document.hidden) return;
-    var now=performance.now(); if(now-lt<(touch?45:24)) return;
-    var dx=x-lx,dy=y-ly; if(lx>=0&&dx*dx+dy*dy<(touch?100:25)) return;
+    var now=performance.now(); if(now-lt<36) return;
+    var dx=x-lx,dy=y-ly; if(lx>=0&&dx*dx+dy*dy<64) return;
     lx=x;ly=y;lt=now;
-    var n=touch?1:2;
-    for(var k=0;k<n&&P.length<(touch?20:48);k++){P.push({x:x+(Math.random()*8-4),y:y+(Math.random()*8-4),vx:Math.random()*1-0.5,vy:Math.random()*0.8-0.3,r:4+Math.random()*4,life:1,c:COL[(Math.random()*COL.length)|0]});}
+    if(P.length<18){P.push({x:x+(Math.random()*6-3),y:y+(Math.random()*6-3),vx:Math.random()*0.8-0.4,vy:Math.random()*0.6-0.2,r:4+Math.random()*3.5,life:1,c:COL[(Math.random()*COL.length)|0]});}
     if(!run){run=true;requestAnimationFrame(frame);}
   }
-  addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.pointerType==='pen')emit(e.clientX,e.clientY,false);},{passive:true});
-  addEventListener('mousemove',function(e){emit(e.clientX,e.clientY,false);},{passive:true});
-  addEventListener('touchmove',function(e){var t=e.touches&&e.touches[0];if(t)emit(t.clientX,t.clientY,true);},{passive:true});
+  addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.pointerType==='pen')emit(e.clientX,e.clientY);},{passive:true});
 })();
 </script>
 

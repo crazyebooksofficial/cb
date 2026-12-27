@@ -62,6 +62,7 @@ Deno.serve(async (req) => {
   const accessToken = String(body.access_token || "").trim();
   const gatewayOrderId = String(body.gateway_order_id || "").trim().toUpperCase();
   const deviceId = String(body.device_id || "").trim().slice(0, 80) || null;
+  const forceNew = Boolean(body.force_new);
 
   const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -126,6 +127,7 @@ Deno.serve(async (req) => {
         amount: Math.round(dbPrice * 100) / 100,
         uniquePaise: true,
         deviceId: deviceId || purchaseId,
+        forceNew,
         metadata: { purchaseId },
       }),
     });
@@ -139,7 +141,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    return json({ ok: true, order: gwData.order }, 201, origin);
+    return json({ ok: true, order: gwData.order, serverTime: gwData.serverTime || new Date().toISOString() }, 201, origin);
   }
 
   if (action === "status") {
@@ -182,7 +184,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return json({ ...gwData, approved }, 200, origin);
+    return json({ ...gwData, approved, serverTime: gwData.serverTime || new Date().toISOString() }, 200, origin);
   }
 
   return json({ ok: false, error: "Unknown action" }, 400, origin);
