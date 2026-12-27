@@ -67,7 +67,7 @@ html[data-theme=light] #cePop{background:var(--bar);border-color:var(--bl);color
 <header>
 <a class="btn" id="back" href="new.html" aria-label="Back to the store">Back</a>
 <div class="brand" aria-label="Crazy E-Book"><img src="uploads/images/logo-crazy-badge.png" alt="" width="34" height="34"><div class="bt"><b>CRAZY <i>E-BOOK</i></b><span>Ebooks for Students - from just ₹9</span></div></div><span id="ttl" hidden>Your book</span>
-<a class="btn pri" id="dl" href="#" target="_blank" rel="noopener noreferrer">Download</a>
+<a class="btn pri" id="dl" href="#">Download</a>
 </header>
 <iframe id="f" title="Book" allow="autoplay" referrerpolicy="no-referrer"></iframe>
 <main id="m"></main>
@@ -131,15 +131,58 @@ function initSlider(divs){
   });
   if(!id && !src){document.body.removeChild(f);dl.style.display="none";document.body.classList.remove("frame");m.innerHTML='<div class="msg">This book link is not valid. Please open it from My Library.</div>';return;}
   var direct = src ? src : "";
-  var driveDirect = id ? ("https://drive.usercontent.google.com/download?id="+encodeURIComponent(id)+"&export=download&confirm=t") : "";
+  var driveDirect = id ? ("https://drive.google.com/uc?export=download&id="+encodeURIComponent(id)) : "";
+  var driveMedia = (id && KEY) ? ("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id)+"?alt=media&key="+encodeURIComponent(KEY)) : "";
   var fileName = (String(title||"book").replace(/[\\/:*?"<>|\r\n]+/g," ").trim()||"book"); if(!/\.pdf$/i.test(fileName)) fileName+=".pdf";
+  var cachedPdfBlob = null;
   dl.href = direct || driveDirect;
   dl.setAttribute("download", fileName);
-  /* v1024 (Akki): Download saves the PDF straight to the phone, never opens Drive.
-     The anchor points at Drive's download endpoint, which answers signed out with an attachment. */
+  /* Always label top-right button as Download on both mobile and desktop */
+  function label(){ dl.textContent = "Download"; }
+  label();
 
-  function label(){ dl.textContent = window.matchMedia("(min-width:760px)").matches ? "Open" : "Download"; }
-  label(); window.addEventListener("resize",label);
+  function triggerBlobSave(blob){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = fileName; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 10000);
+  }
+  dl.addEventListener("click", function(e){
+    e.preventDefault();
+    if(dl.dataset.busy === "1") return;
+    if(cachedPdfBlob){
+      triggerBlobSave(cachedPdfBlob);
+      dl.textContent = "Saved!";
+      setTimeout(function(){ dl.textContent = "Download"; }, 2200);
+      return;
+    }
+    var fetchSrc = direct || driveMedia;
+    if(!fetchSrc){
+      var fb = document.createElement("a");
+      fb.href = driveDirect; fb.download = fileName; fb.rel = "noopener";
+      document.body.appendChild(fb); fb.click(); fb.remove();
+      return;
+    }
+    dl.dataset.busy = "1";
+    dl.textContent = "Saving…";
+    fetch(fetchSrc).then(function(r){
+      if(!r.ok) throw new Error("http " + r.status);
+      return r.blob();
+    }).then(function(blob){
+      cachedPdfBlob = blob;
+      triggerBlobSave(blob);
+      dl.textContent = "Saved!";
+      setTimeout(function(){ dl.textContent = "Download"; }, 2200);
+    }).catch(function(){
+      dl.textContent = "Download";
+      var fb = document.createElement("a");
+      fb.href = direct || driveDirect; fb.download = fileName; fb.rel = "noopener";
+      document.body.appendChild(fb); fb.click(); fb.remove();
+    }).then(function(){
+      dl.dataset.busy = "0";
+    });
+  });
 
   /* Slim escape bar: only shown when the in-page viewer cannot render. Never a timer, never over a working book. */
   var esc=document.createElement("div"); esc.id="ceEsc"; esc.hidden=true;
@@ -175,7 +218,7 @@ function initSlider(divs){
     pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"}));
     return fetch(direct || ("https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&key="+encodeURIComponent(KEY)));
   }).then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.arrayBuffer(); })
-  .then(function(buf){ return pdfjsLib.getDocument({data:buf}).promise; })
+  .then(function(buf){ try{ cachedPdfBlob = new Blob([buf], {type:"application/pdf"}); }catch(e){} return pdfjsLib.getDocument({data:buf}).promise; })
   .then(function(pdf){
     m.innerHTML="";
     hideEsc();
