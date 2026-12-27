@@ -7657,19 +7657,13 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     async function ceCheckGwStatus(purchaseId, accessToken, gatewayOrderId) {
       if (!gatewayOrderId) return;
       try {
-        let data = null;
-        if (supabaseReady && supabase) {
-          const res = await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
-            body: { action: "status", purchase_id: purchaseId, access_token: accessToken, gateway_order_id: gatewayOrderId }
-          });
-          if (!res.error && res.data) data = res.data;
-        }
-        if (!data) {
-          const resp = await fetch(`${FAMAPP_GATEWAY_URL}/api/orders/${encodeURIComponent(gatewayOrderId)}`);
-          if (resp.ok) data = await resp.json();
-        }
-        if (!data || !data.ok) return;
-        if (data.paid === true || data.status === "PAID") {
+        if (!supabaseReady || !supabase) return;
+        const res = await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
+          body: { action: "status", purchase_id: purchaseId, access_token: accessToken, gateway_order_id: gatewayOrderId }
+        });
+        if (res.error || !res.data || !res.data.ok) return;
+        const data = res.data;
+        if (data.paid === true || data.approved === true || data.status === "PAID") {
           ceStopGwTimers();
           ceClearGwSession(purchaseId);
           ceGwActiveSession = null;
@@ -7723,7 +7717,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           ceApplyGwSessionToUi(cached, purchaseId);
           ceStartGwCountdown(cached.expiresAt);
           ceCheckGwStatus(purchaseId, accessToken, cached.orderId);
-          ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, cached.orderId), 3500);
+          ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, cached.orderId), 2500);
           return;
         }
       }
@@ -7754,7 +7748,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         ceSaveGwSession(purchaseId, order);
         ceApplyGwSessionToUi(order, purchaseId);
         ceStartGwCountdown(order.expiresAt);
-        ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, order.orderId), 3500);
+        ceGwPollTimer = setInterval(() => ceCheckGwStatus(purchaseId, accessToken, order.orderId), 2500);
       } catch (err) {
         console.warn("FamApp gateway error:", err);
         const errText = String((err && err.message) || err || "");
