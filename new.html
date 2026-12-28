@@ -14402,22 +14402,21 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
 <script id="ce-apk-links-v1">
 (function(){
   var APK = "app/crazyebooks.apk";
+  var BTN = "mb-2 w-full rounded-xl bg-indigo-600 px-4 py-3 text-center text-sm font-extrabold text-white";
   function apkUrl(){ return new URL(APK, location.href).href; }
   function installSettings(){
     var list = document.getElementById("ceSetList");
     var reset = document.getElementById("ceResetDefaultsBtn");
     if (!list || !reset || document.getElementById("ceInstallApkWrap")) return;
     var wrap = document.createElement("div");
-    wrap.className = "ce-reset-wrap";
     wrap.id = "ceInstallApkWrap";
+    wrap.style.cssText = "margin:10px 0 4px;width:100%;display:flex;justify-content:center";
     var a = document.createElement("a");
     a.href = apkUrl();
     a.setAttribute("download", "crazyebooks.apk");
-    a.className = "ce-reset-btn";
-    a.textContent = "Install APK";
-    a.style.display = "inline-block";
-    a.style.textAlign = "center";
-    a.style.textDecoration = "none";
+    a.className = BTN;
+    a.textContent = "Try our APK";
+    a.style.cssText = "display:block;text-decoration:none";
     wrap.appendChild(a);
     var host = reset.parentNode;
     if (host && host.parentNode === list) { list.insertBefore(wrap, host.nextSibling); }
@@ -14430,12 +14429,13 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
       return /ask/i.test(el.getAttribute("placeholder") || "") && el.offsetParent !== null;
     })[0];
     if (!inp) return;
-    var b = document.createElement("button");
-    b.type = "button";
+    var b = document.createElement("a");
     b.id = "ceTryApkBtn";
+    b.href = apkUrl();
+    b.setAttribute("download", "crazyebooks.apk");
     b.textContent = "Try our APK";
-    b.style.cssText = "margin:8px auto 0;display:block;padding:8px 16px;border-radius:999px;font-weight:800;border:2px solid #0E1B3D;background:linear-gradient(135deg,#4FC3D8 0%,#7FD3E0 55%,#A8E6EF 100%);color:#06262B";
-    b.addEventListener("click", function(){ window.location.href = apkUrl(); });
+    b.className = BTN;
+    b.style.cssText = "display:block;margin:10px auto 0;max-width:320px;text-decoration:none";
     (inp.parentNode || inp).appendChild(b);
   }
   function run(){ try { installSettings(); installAsk(); } catch(e) {} }
