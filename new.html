@@ -14206,7 +14206,7 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
   // The order siren is off by default now that payments settle themselves and a
   // real problem reaches Telegram instead. Flip this to true to bring the sound
   // back without touching anything else; the test button always works.
-  var CE_SIREN_ENABLED = false;
+  var CE_SIREN_ENABLED = true;
   var seenPaidIds = new Set();
 
   function getAudio() {
@@ -14313,48 +14313,58 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
     return '\u20B9' + (Number.isFinite(n) ? (Math.round(n * 100) / 100) : '0');
   }
 
-  function handleRealtimeRow(eventType, row) {
-    if (!row || typeof adminAuthenticated === 'undefined' || !adminAuthenticated) return;
-    var pid = String(row.purchase_id || 'Order');
-    var amt = formatMoney(row.price);
-    var book = String(row.book_title || 'Ebook');
-    var cust = String(row.customer_name || 'Customer');
-    var paid = String(row.payment_status || '').toLowerCase() === 'paid';
-    if (eventType === 'INSERT') {
-      if (paid) seenPaidIds.add(pid);
-      playSiren((paid ? 'Payment Received: ' : 'New Order: ') + amt, '#' + pid + ' \u00B7 ' + book + ' (' + cust + ')');
-      try { if (typeof loadPurchases === 'function') loadPurchases(); } catch (e) {}
-    } else if (eventType === 'UPDATE' && paid && !seenPaidIds.has(pid)) {
-      seenPaidIds.add(pid);
-      playSiren('Payment Verified: ' + amt, '#' + pid + ' \u00B7 ' + book + ' (' + cust + ')');
-      try { if (typeof loadPurchases === 'function') loadPurchases(); } catch (e) {}
+  /* The siren has exactly one job now: tell him a Navi payment is waiting for his
+     approval. In FamPay mode it never rings, because those payments settle
+     themselves. Nothing here listens to new orders any more. */
+  var naviSirenTimer = null;
+
+  async function ceNaviPendingCount() {
+    try {
+      const { count } = await supabase
+        .from("sales_log")
+        .select("id", { count: "exact", head: true })
+        .like("gateway_order_id", "NAVI_%")
+        .eq("status", "needs_review");
+      return Number(count || 0);
+    } catch (e) {
+      return 0;
     }
   }
 
-  function syncAdminSiren() {
-    var isAuthed = (typeof adminAuthenticated !== 'undefined' && adminAuthenticated === true);
-    var sb = (typeof supabase !== 'undefined') ? supabase : null;
-    if (!isAuthed || !sb) {
-      if (sirenChannel && sb) {
-        try { sb.removeChannel(sirenChannel); } catch (e) {}
-        sirenChannel = null;
-      }
+  async function syncAdminSiren() {
+    var isAuthed = (typeof adminAuthenticated !== "undefined" && adminAuthenticated === true);
+    if (!isAuthed || !supabase) {
+      stopSiren();
       return;
     }
-    if (!CE_SIREN_ENABLED || sirenChannel) return;
     try {
-      sirenChannel = sb.channel('ce-admin-order-siren')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'purchases' }, function (payload) {
-          handleRealtimeRow('INSERT', payload && payload.new);
-        })
-        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'purchases' }, function (payload) {
-          handleRealtimeRow('UPDATE', payload && payload.new);
-        })
-        .subscribe();
+      const settings = await ceLoadPaymentSettings();
+      if (!settings || settings.active_gateway !== "navi") {
+        stopSiren();
+        return;
+      }
+      const pending = await ceNaviPendingCount();
+      if (pending > 0) {
+        playSiren(
+          "Navi payment waiting for approval",
+          pending + (pending === 1 ? " order needs" : " orders need") + " your approval in Orders."
+        );
+      } else {
+        stopSiren();
+      }
     } catch (e) {}
   }
 
-  window.ceSyncAdminSiren = syncAdminSiren;
+  function ceStartNaviSirenWatch() {
+    if (naviSirenTimer) return;
+    naviSirenTimer = setInterval(syncAdminSiren, 30000);
+    syncAdminSiren();
+  }
+
+  window.ceSyncAdminSiren = function () {
+    syncAdminSiren();
+    ceStartNaviSirenWatch();
+  };
   window.cePlayOrderSiren = playSiren;
   window.ceStopOrderSiren = stopSiren;
 
