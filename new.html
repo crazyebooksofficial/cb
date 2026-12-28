@@ -14242,6 +14242,10 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
   var sirenChannel = null;
   var audioUnlocked = false;
   var isRinging = false;
+  // The order siren is off by default now that payments settle themselves and a
+  // real problem reaches Telegram instead. Flip this to true to bring the sound
+  // back without touching anything else; the test button always works.
+  var CE_SIREN_ENABLED = false;
   var seenPaidIds = new Set();
 
   function getAudio() {
@@ -14304,7 +14308,8 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
     if (oscTimer) { clearInterval(oscTimer); oscTimer = null; }
   }
 
-  function playSiren(title, msg) {
+  function playSiren(title, msg, force) {
+    if (!CE_SIREN_ENABLED && !force) return;
     isRinging = true;
     var b = document.getElementById('ceSirenBanner');
     var t = document.getElementById('ceSirenTitle');
@@ -14375,7 +14380,7 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
       }
       return;
     }
-    if (sirenChannel) return;
+    if (!CE_SIREN_ENABLED || sirenChannel) return;
     try {
       sirenChannel = sb.channel('ce-admin-order-siren')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'purchases' }, function (payload) {
@@ -14413,7 +14418,7 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
     }
     if (e.target && e.target.closest && e.target.closest('#ceTestSirenBtn')) {
       unlockAudio();
-      playSiren('Test Siren Alert: \u20B949', 'Audio works! Tap Stop Siren / Acknowledge Order to silence.');
+      playSiren('Test Siren Alert: \u20B949', 'Audio works! Tap Stop Siren / Acknowledge Order to silence.', true);
     }
   });
 })();
