@@ -11,13 +11,23 @@ android {
         applicationId = "com.crazyebooks.admin"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.3.0"
+    }
+
+    signingConfigs {
+        create("ce") {
+            storeFile = file("ce-release.jks")
+            storePassword = "crazyebooks2026"
+            keyAlias = "crazyebooks"
+            keyPassword = "crazyebooks2026"
+        }
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ""
+            signingConfig = signingConfigs.getByName("ce")
             isMinifyEnabled = false
         }
         release {
