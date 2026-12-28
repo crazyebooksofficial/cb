@@ -1,7 +1,7 @@
 name: Build admin APK
 
-# Builds the admin app and leaves a downloadable APK on every run.
-# He does not need Android Studio: open the run, scroll to Artifacts, download.
+# Builds the admin app, and publishes the APK as a public release asset so it can
+# be downloaded without a GitHub login and without unzipping anything.
 
 on:
   workflow_dispatch:
@@ -9,6 +9,9 @@ on:
     paths:
       - "admin-android-app/**"
       - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -34,9 +37,23 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: crazyebooks-admin-debug-apk
           path: admin-android-app/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Publish APK as a release asset
+        if: github.ref == 'refs/heads/main'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cp admin-android-app/app/build/outputs/apk/debug/app-debug.apk /tmp/crazyebooks-admin.apk
+          TAG="admin-apk-${{ github.run_number }}"
+          gh release create "$TAG" /tmp/crazyebooks-admin.apk#crazyebooks-admin.apk \
+            --title "Admin app $TAG" \
+            --notes "Debug build of the Crazy E-Books admin app. Install on the phone and allow installing from this source."
+          echo "Release: https://github.com/${{ github.repository }}/releases/tag/$TAG"
