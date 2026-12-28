@@ -8151,7 +8151,12 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const fallback = document.getElementById("qrFallback");
       if (!container) return;
       container.replaceChildren();
-      const qrText = customUpiLink ? ceNormalizeUpiLink(customUpiLink) : (STORE.upiId ? upiLink(amount, purchaseId) : "");
+      /* No session, no QR. A hand-built link from STORE.upiId pays an ID the gateway
+         cannot match - that is exactly how a buyer pays and gets nothing. Only the
+         Navi backup mode may build its own link, and it always passes one in. */
+      const qrText = customUpiLink
+        ? ceNormalizeUpiLink(customUpiLink)
+        : (cePaymentSettings.active_gateway === "navi" && STORE.upiId ? upiLink(amount, purchaseId) : "");
       if (!qrText) {
         if (fallback) { fallback.textContent = "Could not build UPI payment link. Tap Generate Fresh QR to retry."; fallback.classList.remove("hidden"); }
         return;
