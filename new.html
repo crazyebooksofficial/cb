@@ -6068,21 +6068,6 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         </div>
 
         <button id="payNowBtn" type="button" class="mt-4 w-full rounded-xl bg-amber-400 px-5 py-3.5 text-sm font-extrabold text-slate-950">Open UPI App &amp; Pay</button>
-        <!-- v800: buyer recovery, always visible. Payment done, book not unlocked. -->
-        <div id="ceClaimBox" class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-left">
-          <button id="ceClaimToggle" type="button" class="w-full text-left text-xs font-black text-amber-900">Payment done, book not unlocked? Enter Order ID / UTR &#8594;</button>
-          <div id="ceClaimForm" class="mt-3 hidden">
-            <label class="block text-[11px] font-bold text-amber-900" for="ceClaimOrder">Order ID</label>
-            <input id="ceClaimOrder" autocomplete="off" maxlength="40" placeholder="CEB-20261228-A1B2C3D4E5F6A7B8" class="mt-1 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm" />
-            <label class="mt-2 block text-[11px] font-bold text-amber-900" for="ceClaimUtr">UTR / reference number</label>
-            <input id="ceClaimUtr" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="12-digit UTR from your UPI app" class="mt-1 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm" />
-            <label class="mt-2 block text-[11px] font-bold text-amber-900" for="ceClaimAmount">Amount you paid (optional)</label>
-            <input id="ceClaimAmount" inputmode="decimal" autocomplete="off" placeholder="43.00" class="mt-1 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm" />
-            <button id="ceClaimSubmit" type="button" class="mt-3 w-full rounded-lg bg-amber-500 px-3 py-2.5 text-xs font-black text-slate-950">Check my payment</button>
-            <p id="ceClaimMsg" class="mt-2 text-[11px] font-bold text-amber-900"></p>
-            <p class="mt-2 text-[10px] leading-relaxed text-amber-800">Where to find the UTR: open your UPI app, tap the payment, look for UTR / RRN / Reference. It is 12 digits.</p>
-          </div>
-        </div>
         <p id="paymentError" class="mt-2 hidden text-sm text-rose-600">Payment app could not be opened. Scan the QR code below instead.</p>
 
         <div class="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">Or scan this QR</div>
@@ -8052,53 +8037,6 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const tn = encodeURIComponent("Purchase " + purchaseId);
       return "upi://pay?pa=" + pa.replace(/[^A-Za-z0-9._@-]/g, "") + "&pn=" + pn + "&am=" + Number(amount || 0).toFixed(2) + "&cu=INR&tn=" + tn;
     }
-    /* v800: buyer recovery. Order id prefilled from the live session when we have one,
-       so the common case is: open, paste UTR, submit. */
-    (function ceBindClaimBox() {
-      const toggle = document.getElementById("ceClaimToggle");
-      const form = document.getElementById("ceClaimForm");
-      const submit = document.getElementById("ceClaimSubmit");
-      const msg = document.getElementById("ceClaimMsg");
-      const orderInput = document.getElementById("ceClaimOrder");
-      if (!toggle || !form || !submit) return;
-      toggle.addEventListener("click", () => {
-        form.classList.toggle("hidden");
-        if (!form.classList.contains("hidden") && orderInput && !orderInput.value && latestPurchaseId) orderInput.value = latestPurchaseId;
-      });
-      submit.addEventListener("click", async () => {
-        const typedOrder = String(orderInput?.value || "").trim().toUpperCase();
-        const orderId = /^CEB-[0-9]{8}-[A-F0-9]{16}$/.test(typedOrder) ? typedOrder : latestPurchaseId;
-        const utr = String(document.getElementById("ceClaimUtr").value || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-        const amt = Number(document.getElementById("ceClaimAmount").value || 0);
-        if (!orderId) { msg.textContent = "Enter the order id from your checkout screen (it starts with CEB-)."; return; }
-        if (utr.length < 6) { msg.textContent = "Enter the UTR from your UPI app. It is 12 digits."; return; }
-        if (!latestPurchaseAccessToken || orderId !== latestPurchaseId) {
-          msg.textContent = "Open My Library in the same browser you bought with, tap that order, then use this button. That is how we know the order is yours.";
-          return;
-        }
-        submit.disabled = true;
-        msg.textContent = "Checking your payment\u2026";
-        try {
-          const { data, error } = await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
-            body: { action: "claim", purchase_id: orderId, access_token: latestPurchaseAccessToken, utr, amount: amt > 0 ? amt : null }
-          });
-          if (error || !data?.ok) {
-            const body = (error && error.context?.body) || data || {};
-            msg.textContent = body.error || "Could not check it just now. Try again in a minute.";
-            submit.disabled = false;
-            return;
-          }
-          msg.textContent = data.already_unlocked
-            ? "This order is already unlocked. Open My Library and the book is there."
-            : "Got it. We are checking that UTR now, and your book unlocks automatically once it matches - usually within a few hours. Nothing else for you to do.";
-          if (data.already_unlocked) await refreshCustomerPurchaseStatus(orderId, latestPurchaseAccessToken);
-          submit.disabled = true;
-        } catch (e) {
-          msg.textContent = "Could not check it just now. Try again in a minute.";
-          submit.disabled = false;
-        }
-      });
-    })();
     function launchUpiPayment() {
       const err = document.getElementById("paymentError");
       /* v800: NEVER fall back to a hand-built UPI link. The fallback paid STORE.upiId
