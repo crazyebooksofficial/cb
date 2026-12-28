@@ -1,0 +1,42 @@
+name: Build admin APK
+
+# Builds the admin app and leaves a downloadable APK on every run.
+# He does not need Android Studio: open the run, scroll to Artifacts, download.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "admin-android-app/**"
+      - ".github/workflows/build-apk.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-android-app
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.7"
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: crazyebooks-admin-debug-apk
+          path: admin-android-app/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
