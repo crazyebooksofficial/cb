@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -91,6 +92,7 @@ class MainActivity : AppCompatActivity() {
         swipeRefresh.setColorSchemeColors(0xFF22D3EE.toInt(), 0xFF10B981.toInt())
         swipeRefresh.setProgressBackgroundColorSchemeColor(0xFF0F172A.toInt())
         swipeRefresh.setOnRefreshListener { refreshAll() }
+        wireRefreshStrip()
 
         btnRefresh.setOnClickListener { refreshAll() }
         btnLogout.setOnClickListener {
@@ -127,6 +129,39 @@ class MainActivity : AppCompatActivity() {
         paintGateway()
         ensureNotificationAndStartMonitor()
         refreshAll()
+    }
+
+    /**
+     * Bottom strip: swipe up on it (or tap it) to refresh. The list keeps its own
+     * pull-down, so the two gestures never fight each other.
+     */
+    private fun wireRefreshStrip() {
+        val strip = findViewById<View>(R.id.refreshStrip)
+        val threshold = (28 * resources.displayMetrics.density).toInt()
+        var downY = 0f
+        var alreadyFired = false
+        strip.setOnTouchListener { v, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downY = e.rawY
+                    alreadyFired = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!alreadyFired && downY - e.rawY >= threshold) {
+                        alreadyFired = true
+                        v.performClick()
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!alreadyFired) v.performClick()
+                    true
+                }
+                else -> false
+            }
+        }
+        strip.setOnClickListener { refreshAll() }
     }
 
     private fun ensureNotificationAndStartMonitor() {
