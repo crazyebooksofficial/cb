@@ -34,11 +34,7 @@ class OrderMonitorService : Service() {
 
         fun start(context: Context) {
             val intent = Intent(context, OrderMonitorService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
-            }
+            context.startService(intent)
         }
 
         fun stop(context: Context) {
@@ -58,7 +54,7 @@ class OrderMonitorService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(STATUS_NOTIF_ID, buildStatusNotification("Watching Crazy E-Books orders live"))
+        // No foreground service and no sticky notification: alerts only when a real event lands.
         if (pollJob == null || pollJob?.isActive != true) {
             pollJob = scope.launch {
                 while (isActive && store.isLoggedIn() && store.alertsEnabled) {
