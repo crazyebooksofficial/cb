@@ -4,8 +4,12 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
@@ -43,6 +47,10 @@ class MainActivity : AppCompatActivity() {
     private var currentFilter: String = "All"
     private var currentConfig = PaymentConfig("fampay", "akki2009@naviaxis", "Akash", "default")
     private val fmt = DecimalFormat("#.##")
+    private val seenPaid = mutableSetOf<String>()
+    private var toneGen: ToneGenerator? = null
+    private var sirenHandler: Handler? = null
+    private var sirenRun: Runnable? = null
 
     private val notifPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -95,6 +103,10 @@ class MainActivity : AppCompatActivity() {
         wireRefreshStrip()
 
         btnRefresh.setOnClickListener { refreshAll() }
+        findViewById<Button>(R.id.btnSirenTest).setOnClickListener {
+            toast("Siren test")
+            startSiren(6)
+        }
         btnLogout.setOnClickListener {
             OrderMonitorService.stop(this)
             store.clear()
@@ -135,6 +147,51 @@ class MainActivity : AppCompatActivity() {
      * Bottom strip: swipe up on it (or tap it) to refresh. The list keeps its own
      * pull-down, so the two gestures never fight each other.
      */
+    /** Two-tone siren, no sound file needed: alternating alert tones for [seconds]. */
+    private fun startSiren(seconds: Int = 6) {
+        stopSiren()
+        val tg = try { ToneGenerator(AudioManager.STREAM_ALARM, 95) } catch (_: Exception) { null } ?: return
+        toneGen = tg
+        val handler = Handler(Looper.getMainLooper())
+        sirenHandler = handler
+        var high = true
+        var elapsed = 0
+        val step = 350
+        val run = object : Runnable {
+            override fun run() {
+                try {
+                    tg.startTone(if (high) ToneGenerator.TONE_CDMA_HIGH_L else ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, step)
+                } catch (_: Exception) {
+                }
+                high = !high
+                elapsed += step
+                if (elapsed >= seconds * 1000) stopSiren() else handler.postDelayed(this, step.toLong())
+            }
+        }
+        sirenRun = run
+        handler.post(run)
+    }
+
+    private fun stopSiren() {
+        sirenRun?.let { sirenHandler?.removeCallbacks(it) }
+        sirenRun = null
+        try { toneGen?.stopTone() } catch (_: Exception) { }
+        try { toneGen?.release() } catch (_: Exception) { }
+        toneGen = null
+    }
+
+    /** Ring when a newly PAID order appears (not on first load). */
+    private fun ringForNewPaidOrders(orders: List<PurchaseOrder>) {
+        val paidIds = orders.filter { it.paymentStatus.equals("Paid", true) }.map { it.purchaseId }
+        if (seenPaid.isEmpty()) {
+            seenPaid.addAll(paidIds)
+            return
+        }
+        val fresh = paidIds.filter { !seenPaid.contains(it) }
+        seenPaid.addAll(paidIds)
+        if (fresh.isNotEmpty() && store.alertsEnabled) startSiren(8)
+    }
+
     private fun wireRefreshStrip() {
         val strip = findViewById<View>(R.id.refreshStrip)
         val threshold = (28 * resources.displayMetrics.density).toInt()
@@ -259,6 +316,7 @@ class MainActivity : AppCompatActivity() {
                 allOrders = orders
                 updateStats()
                 applyFilter()
+                ringForNewPaidOrders(orders)
             }.onFailure { err ->
                 toast(err.message ?: "Failed to load orders")
                 if (err.message?.contains("401") == true) {
