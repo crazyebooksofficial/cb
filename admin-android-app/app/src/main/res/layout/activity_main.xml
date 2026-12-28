@@ -352,4 +352,23 @@
             android:textSize="14sp"
             android:visibility="gone" />
     </FrameLayout>
+
+    <!-- Bottom refresh strip: swipe up here to refresh; pull-down on the list still works -->
+    <LinearLayout
+        android:id="@+id/refreshStrip"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:background="@color/ce_surface"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="&#8593;  Swipe up to refresh"
+            android:textColor="@color/ce_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
 </LinearLayout>
