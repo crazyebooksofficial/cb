@@ -7598,7 +7598,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       ceStopGwTimers();
       ceGwActiveSession = null;
       const badge = document.getElementById("gwTrustBadge");
-      if (badge) badge.textContent = "Navi UPI · Backup Gateway";
+      if (badge) badge.textContent = "Navi UPI - Manual Approval";
       const bar = document.getElementById("gwLiveBar");
       if (bar) bar.classList.add("hidden");
       const pNote = document.getElementById("gwPaiseNote");
@@ -7612,16 +7612,31 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const tn = encodeURIComponent("Purchase " + purchaseId);
       const naviLink = `upi://pay?pa=${naviId.replace(/[^A-Za-z0-9._@-]/g, "")}&pn=${naviName}&am=${Number(amount || 0).toFixed(2)}&cu=INR&tn=${tn}`;
       ceGwActiveSession = { upiLink: naviLink, isBackupNavi: true };
+      /* Tell the shop the moment a Navi order exists, so a manual payment is never
+         missed. The order also lands in the manual queue. Failure here must not
+         block the buyer: they still have the UPI ID on screen. */
+      try {
+        if (typeof FAMAPP_EDGE_FUNCTION !== "undefined" && supabase && latestPurchaseAccessToken) {
+          supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
+            body: {
+              action: "navi_order",
+              purchase_id: purchaseId,
+              access_token: latestPurchaseAccessToken,
+              amount: Number(amount || 0)
+            }
+          }).catch(function () {});
+        }
+      } catch (e) {}
       const upiEl = document.getElementById("upiIdText");
       if (upiEl) upiEl.textContent = naviId;
       const copyBtn = document.getElementById("copyUpiBtn");
       if (copyBtn) copyBtn.disabled = false;
       const savedMsg = document.getElementById("checkoutSavedMessage");
-      if (savedMsg) savedMsg.textContent = `Order ${purchaseId} · Backup Navi UPI active.`;
+      if (savedMsg) savedMsg.textContent = `Order ${purchaseId} - Navi UPI (manual approval).`;
       const info = document.getElementById("pendingPaymentInfo");
       if (info) {
         info.className = "mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900";
-        info.textContent = "Backup Navi UPI is active. Pay the exact amount above via any UPI app — your ebook unlocks in My Library once payment is confirmed.";
+        info.textContent = "Navi UPI mode is active: pay this UPI ID and the shop approves it by hand. Pay the exact amount above via any UPI app — your ebook unlocks in My Library once payment is confirmed.";
         info.classList.remove("hidden");
       }
       const qrBox = document.getElementById("upiQrDynamic");
@@ -7834,9 +7849,17 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       ceStopGwTimers();
       ceBindGwButtons();
       /* Always check latest active payment gateway from Supabase so switches take effect immediately */
-      /* v800: one gateway. The Navi backup could never auto-verify, so it is gone
-         rather than left as a trap. If the gateway is unreachable the buyer sees a
-         clear paused message and the recovery button. */
+      /* Two payment modes, and only the admin picks which one is live.
+         fampay = automatic verification (the default, unchanged).
+         navi   = a plain UPI ID with manual approval, for when FamPay is not an option.
+         The mode is read from payment_settings on every checkout, never guessed per
+         order, and never switched mid-checkout. */
+      const settings = await ceLoadPaymentSettings();
+      if (settings.active_gateway === "navi") {
+        const amt = latestPurchasePrice || storedOrderTotal(purchaseId) || 0;
+        ceApplyNaviBackupUi(purchaseId, amt);
+        return;
+      }
       /* FamPay (Primary / Default): never flash Navi UPI ID or Navi QR */
       const badge = document.getElementById("gwTrustBadge");
       if (badge) badge.textContent = "⚡ FamPay · Instant Automated Verification";
