@@ -34,6 +34,21 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Ensure signing keystore
+        if: github.ref == 'refs/heads/main'
+        working-directory: .
+        run: |
+          set -e
+          KS=admin-android-app/app/ce-release.jks
+          if [ ! -f "$KS" ]; then
+            keytool -genkeypair -v -keystore "$KS" -storepass crazyebooks2026 -keypass crazyebooks2026 -alias crazyebooks -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Crazy E-Books, OU=Admin, O=Crazy E-Books, L=Lucknow, ST=UP, C=IN"
+            git config user.email "actions@github.com"
+            git config user.name "CEB Build"
+            git add "$KS"
+            git commit -m "Add the app signing keystore (one time, never regenerate)"
+            git push || true
+          fi
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
