@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-q";
+    var BUILD = "2026-12-30-r";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -792,6 +792,30 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
       #paymentCollectBox > #ceQrHead { order: 3; }
       #paymentCollectBox > #upiQrDynamic { order: 4; }
       #paymentCollectBox > .ce-qr-tools { order: 5; }
+    }
+
+    /* Phones: plain white to the edges, and a tighter vertical rhythm. Only space changes -
+       no font size, no block removed, nothing clipped. The PC card keeps its own spacing. */
+    @media (max-width: 1023px) {
+      #buyModal > div { border-radius: 0 !important; scrollbar-width: none; }
+      #buyModal > div::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
+      #buyModal > div { padding: 10px 14px calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+      #buyModalTitle { margin-top: 2px !important; }
+      #buyModalBook { margin-top: 2px !important; }
+      #buyModal > div > div:first-child p.mt-2 { margin-top: 4px !important; }
+      #checkoutSavedMessage { margin-top: 8px !important; }
+      #gwLiveBar { margin-top: 8px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+      #paymentCollectBox { margin-top: 8px !important; padding: 12px 14px !important; }
+      #paymentCollectBox > .mb-3 { margin-bottom: 6px !important; }
+      #gwTrustBadge { padding: 3px 9px !important; }
+      .ce-amt-row { margin-top: 2px !important; }
+      #gwPaiseNote { margin-top: 4px !important; }
+      #gwSessionBadge { margin-top: 4px !important; }
+      #ceUpiIdBlock { margin-top: 8px !important; }
+      #ceInAppBanner { margin-top: 6px !important; }
+      #payNowBtn { margin-top: 10px !important; }
+      #ceQrHead { margin-top: 10px !important; }
+      #upiQrDynamic { margin-top: 6px !important; }
     }
     /* v68 (Akki): 7 nav tabs must be 7 EQUAL columns so Offers (4th) sits at the
        exact horizontal center, 3 tabs each side. Force flex-basis 0 + width 0 +
