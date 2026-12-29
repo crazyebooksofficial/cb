@@ -5140,6 +5140,8 @@ html[data-theme="dark"] .ce-copy-chip.primary{background:#f59e0b;color:#0f172a;b
 .ce-upi-fb{margin-top:12px;padding:12px;border-radius:14px;border:1px solid rgba(14,116,144,.28);background:rgba(240,249,255,.9);color:#0c4a6e;text-align:left;font-size:12px;line-height:1.45}
 html[data-theme="dark"] .ce-upi-fb{background:rgba(12,74,110,.26);border-color:rgba(56,189,248,.32);color:#e0f2fe}
 .ce-upi-fb-acts{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px}
+.ce-upi-payee-order{font-size:11px;font-weight:800;opacity:.8;align-self:center}
+.ce-upi-payee-link.is-blocked{opacity:.45;pointer-events:none;filter:grayscale(1)}
 .ce-upi-payee-link{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:10px;border:1px solid rgba(14,116,144,.38);background:#0284c7;color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;cursor:pointer}
 html[data-theme="dark"] .ce-upi-payee-link{background:#0ea5e9;color:#082f49;border-color:rgba(56,189,248,.55)}
 /* Hide internal Debug payment URI completely from normal customer checkout */
@@ -6151,6 +6153,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
           <div id="ceUpiFallbackMsg"><strong>Quick payment tip:</strong> If your UPI app didn't complete the pre-filled link, tap <em>Payee-Only Link</em> and paste the exact amount, or scan/save the QR code below.</div>
           <div class="ce-upi-fb-acts">
             <a id="cePayeeOnlyBtn" href="#" class="ce-upi-payee-link">Payee-Only Link</a>
+            <span id="cePayeeOnlyOrder" class="ce-upi-payee-order">No active session - generate a fresh QR</span>
             <button id="ceFbCopyAmtBtn" type="button" class="ce-copy-chip primary">Copy Exact Amount</button>
             <button id="ceFbCopyUpiBtn" type="button" class="ce-copy-chip">Copy UPI ID</button>
             <button id="ceFbSaveQrBtn" type="button" class="ce-copy-chip">Save QR Image</button>
@@ -7878,7 +7881,20 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       }
       banner.classList.remove("hidden");
     }
+    /* Bound once: a blocked payee-only link does nothing and says why. */
+    function ceBindPayeeOnlyGuard() {
+      const btn = document.getElementById("cePayeeOnlyBtn");
+      if (!btn || btn.dataset.guarded) return;
+      btn.dataset.guarded = "1";
+      btn.addEventListener("click", function (e) {
+        if (!ceGwSessionLive()) {
+          e.preventDefault();
+          try { showAdminToast("No active payment session. Tap Generate Fresh QR first."); } catch (_) {}
+        }
+      });
+    }
     function ceShowMobileUpiFallback(reason, uri) {
+      ceBindPayeeOnlyGuard();
       const fb = document.getElementById("ceUpiFallbackBox");
       const msg = document.getElementById("ceUpiFallbackMsg");
       const qr = document.getElementById("upiQrDynamic");
@@ -7887,13 +7903,26 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const ordEl = document.getElementById("ceClaimOrderId");
       const amtEl = document.getElementById("ceClaimAmountInput");
       const exactAmt = ceFormatUpiAmount(latestPurchasePrice || storedOrderTotal(latestPurchaseId));
-      const payeeUri = ceBuildPayeeOnlyUpiUri(uri || (ceGwActiveSession && ceGwActiveSession.upiLink) || ceActiveUpiId());
+      /* Only a live gateway session may produce this link. Never the store's own UPI ID:
+         a payment there cannot be matched to an order, which is the "paid but no book" case. */
+      const live = ceGwSessionLive();
+      const payeeUri = live ? ceBuildPayeeOnlyUpiUri(uri || live.upiLink) : "";
+      const orderLbl = document.getElementById("cePayeeOnlyOrder");
+      if (orderLbl) {
+        orderLbl.textContent = live
+          ? ("Order " + (live.orderId || latestPurchaseId || "") + " - session live")
+          : "No active session - generate a fresh QR first";
+      }
       if (payeeBtn) {
+        payeeBtn.classList.remove("hidden");
         if (payeeUri) {
           payeeBtn.href = payeeUri;
-          payeeBtn.classList.remove("hidden");
+          payeeBtn.removeAttribute("aria-disabled");
+          payeeBtn.classList.remove("is-blocked");
         } else {
-          payeeBtn.classList.add("hidden");
+          payeeBtn.href = "#";
+          payeeBtn.setAttribute("aria-disabled", "true");
+          payeeBtn.classList.add("is-blocked");
         }
       }
       if (msg) {
@@ -7963,8 +7992,34 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         return (s && s.orderId && s.upiLink) ? s : null;
       } catch (e) { return null; }
     }
+    /* Is there a session we can actually pay against, right now? */
+    function ceGwSessionLive() {
+      const s = ceGwActiveSession;
+      if (!s || !s.upiLink) return null;
+      if (s.expiresAt) {
+        const exp = Date.parse(s.expiresAt);
+        if (Number.isFinite(exp) && exp - (Date.now() + (ceGwServerOffsetMs || 0)) <= 5000) return null;
+      }
+      return s;
+    }
+    /* Wipe the QR surface: the canvas, the cached URI and the fallback note.
+       An old QR must never be left on screen for a buyer to scan. */
+    function ceResetQrSurface() {
+      const container = document.getElementById("upiQrDynamic");
+      if (container) {
+        container.replaceChildren();
+        delete container.dataset.ceQrUri;
+      }
+      const fb = document.getElementById("qrFallback");
+      if (fb) fb.classList.add("hidden");
+      const payee = document.getElementById("cePayeeOnlyBtn");
+      const lbl = document.getElementById("cePayeeOnlyOrder");
+      if (payee) { payee.href = "#"; payee.setAttribute("aria-disabled", "true"); payee.classList.add("is-blocked"); }
+      if (lbl) lbl.textContent = "No active session - generate a fresh QR";
+    }
     function ceClearGwSession(purchaseId) {
       try { if (purchaseId) localStorage.removeItem("ce-fam-session:" + purchaseId); } catch (e) {}
+      ceResetQrSurface();
     }
     function ceStopGwTimers() {
       ceGwPollSeq++;
@@ -7999,6 +8054,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
           } catch (e) {}
           ceClearGwSession(latestPurchaseId);
           ceGwActiveSession = null;
+          ceResetQrSurface();
           const bar = document.getElementById("gwLiveBar");
           const txt = document.getElementById("gwLiveText");
           const tmr = document.getElementById("gwTimerBadge");
@@ -8530,6 +8586,9 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         ? ceNormalizeUpiLink(customUpiLink)
         : (cePaymentSettings.active_gateway === "navi" && STORE.upiId ? upiLink(amount, purchaseId) : "");
       if (!qrText) {
+        /* No session, no QR. Clear whatever was there so a stale code cannot be scanned. */
+        container.replaceChildren();
+        delete container.dataset.ceQrUri;
         if (fallback) { fallback.textContent = "Could not build UPI payment link. Tap Generate Fresh QR to retry."; fallback.classList.remove("hidden"); }
         return;
       }
