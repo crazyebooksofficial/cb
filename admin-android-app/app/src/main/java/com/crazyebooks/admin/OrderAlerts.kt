@@ -45,7 +45,7 @@ object OrderAlerts {
     }
 
     fun cancel(context: Context) {
-        WorkManager.getInstance(context).cancelUniquePeriodicWork(WORK_NAME)
+        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
     }
 
     /** Run one check right now (after a push, or when the app comes to the front). */
