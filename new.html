@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-m";
+    var BUILD = "2026-12-30-n";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -774,9 +774,11 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
     /* ---- The card is one clean column: amount, QR, UPI ID, button, then everything else ---- */
     /* Full width, one column, at every size. Earlier rules made this a two-column grid and, on a wide
        screen, squeezed the whole block into a narrow strip with the QR pushed out beside it. */
-    #purchasePayment { display: block !important; width: auto !important; max-width: none !important; min-width: 0 !important; }
-    #paymentCollectBox { display: flex !important; flex-direction: column !important; gap: 10px;
-      grid-template-columns: none !important; width: auto !important; max-width: none !important; min-width: 0 !important; }
+    #purchasePayment { display: block !important; width: 440px !important; max-width: 100% !important; min-width: 0 !important;
+      margin-left: auto !important; margin-right: auto !important; }
+    #paymentCollectBox { display: flex !important; flex-direction: column !important; gap: 10px; align-items: stretch !important;
+      grid-template-columns: none !important; width: 440px !important; max-width: 100% !important; min-width: 0 !important;
+      margin-left: auto !important; margin-right: auto !important; }
     #paymentCollectBox > * { margin-top: 0 !important; margin-bottom: 0 !important; }
     #paymentCollectBox .ce-amt-row { order: 2; }
     #paymentCollectBox > .mt-5.text-xs.font-bold.uppercase.tracking-widest.text-slate-400 { order: 3; }
