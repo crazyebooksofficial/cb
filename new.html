@@ -5123,33 +5123,92 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
 }
 </style>
 <style id="ceUpiMobileFallbackCss">
-.ce-inapp-banner{margin:10px 0 0;padding:11px 12px;border-radius:14px;border:1.5px solid rgba(245,158,11,.55);background:rgba(254,243,199,.92);color:#78350f;text-align:left;font-size:12px;line-height:1.45}
-html[data-theme="dark"] .ce-inapp-banner{background:rgba(120,53,15,.35);border-color:rgba(251,191,36,.45);color:#fde68a}
+/* Calm production mobile checkout + clear bottom taskbar + persistent yellow-bordered QR box */
+.ce-inapp-banner{margin:10px 0 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(217,119,6,.42);background:rgba(254,249,195,.72);color:#713f12;text-align:left;font-size:12px;line-height:1.45}
+html[data-theme="dark"] .ce-inapp-banner{background:rgba(120,53,15,.26);border-color:rgba(251,191,36,.38);color:#fde68a}
 .ce-inapp-banner .ce-ia-acts{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
-.ce-inapp-btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:10px;font-size:11.5px;font-weight:800;text-decoration:none;cursor:pointer;border:1px solid rgba(180,83,9,.35);background:#f59e0b;color:#0f172a}
-.ce-inapp-btn.sec{background:rgba(255,255,255,.78);color:#78350f}
-html[data-theme="dark"] .ce-inapp-btn.sec{background:rgba(15,23,42,.55);color:#fde68a;border-color:rgba(251,191,36,.4)}
+.ce-inapp-btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:10px;font-size:11.5px;font-weight:800;text-decoration:none;cursor:pointer;border:1px solid rgba(180,83,9,.28);background:#f59e0b;color:#0f172a}
+.ce-inapp-btn.sec{background:rgba(255,255,255,.82);color:#713f12}
+html[data-theme="dark"] .ce-inapp-btn.sec{background:rgba(15,23,42,.55);color:#fde68a;border-color:rgba(251,191,36,.35)}
 .ce-amt-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.ce-copy-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:9px;border:1px solid rgba(100,116,139,.4);background:rgba(255,255,255,.85);color:#0f172a;font-size:11px;font-weight:800;cursor:pointer}
-html[data-theme="dark"] .ce-copy-chip{background:rgba(30,41,59,.8);color:#e2e8f0;border-color:rgba(148,163,184,.35)}
-.ce-upi-fb{margin-top:12px;padding:12px;border-radius:14px;border:1.5px solid rgba(244,63,94,.45);background:rgba(255,241,242,.92);color:#881337;text-align:left;font-size:12px;line-height:1.45}
-html[data-theme="dark"] .ce-upi-fb{background:rgba(136,19,55,.28);border-color:rgba(251,113,133,.45);color:#fecdd3}
-.ce-upi-fb-acts{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
-.ce-upi-dbg{margin-top:8px;font-size:10.5px;opacity:.8}
-.ce-upi-dbg code{display:block;margin-top:4px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,.08);word-break:break-all;font-size:10px}
-html[data-theme="dark"] .ce-upi-dbg code{background:rgba(0,0,0,.35)}
-.ce-qr-tools{margin-top:8px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.ce-utr-box{margin-top:12px;border-radius:14px;border:1px solid rgba(100,116,139,.35);background:rgba(248,250,252,.85);padding:10px 12px;text-align:left}
+.ce-copy-chip{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:10px;border:1px solid rgba(100,116,139,.35);background:rgba(255,255,255,.92);color:#0f172a;font-size:11.5px;font-weight:800;cursor:pointer;transition:transform .12s ease,background .15s ease}
+.ce-copy-chip:active{transform:scale(.96)}
+.ce-copy-chip.primary{background:#f59e0b;color:#0f172a;border-color:rgba(217,119,6,.5)}
+html[data-theme="dark"] .ce-copy-chip{background:rgba(30,41,59,.88);color:#e2e8f0;border-color:rgba(148,163,184,.32)}
+html[data-theme="dark"] .ce-copy-chip.primary{background:#f59e0b;color:#0f172a;border-color:rgba(251,191,36,.6)}
+/* Calm helper panel (no harsh red error box) */
+.ce-upi-fb{margin-top:12px;padding:12px;border-radius:14px;border:1px solid rgba(14,116,144,.28);background:rgba(240,249,255,.9);color:#0c4a6e;text-align:left;font-size:12px;line-height:1.45}
+html[data-theme="dark"] .ce-upi-fb{background:rgba(12,74,110,.26);border-color:rgba(56,189,248,.32);color:#e0f2fe}
+.ce-upi-fb-acts{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px}
+.ce-upi-payee-link{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:10px;border:1px solid rgba(14,116,144,.38);background:#0284c7;color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;cursor:pointer}
+html[data-theme="dark"] .ce-upi-payee-link{background:#0ea5e9;color:#082f49;border-color:rgba(56,189,248,.55)}
+/* Hide internal Debug payment URI completely from normal customer checkout */
+#ceUpiDebugDetails{display:none !important}
+html[data-ce-upi-debug="1"] #ceUpiDebugDetails{display:block !important;margin-top:8px;font-size:10.5px;opacity:.82}
+#ceUpiDebugDetails code{display:block;margin-top:4px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,.08);word-break:break-all;font-size:10px}
+/* Persistent yellow-bordered QR container so QR always stays visible & crisp */
+html body #paymentCollectBox #upiQrDynamic{
+  display:grid !important;
+  place-items:center !important;
+  width:min(248px,100%) !important;
+  min-height:224px !important;
+  margin:8px auto 0 !important;
+  padding:10px !important;
+  border:2.5px solid #f59e0b !important;
+  border-radius:16px !important;
+  background:#FFFFFF !important;
+  box-shadow:0 8px 22px rgba(245,158,11,.16) !important;
+  box-sizing:border-box !important;
+}
+html body #paymentCollectBox #upiQrDynamic canvas{
+  display:block !important;
+  width:100% !important;
+  max-width:224px !important;
+  height:auto !important;
+  border-radius:10px !important;
+}
+.ce-qr-tools{margin-top:9px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.ce-utr-box{margin-top:12px;border-radius:14px;border:1px solid rgba(100,116,139,.32);background:rgba(248,250,252,.88);padding:10px 12px;text-align:left}
 html[data-theme="dark"] .ce-utr-box{background:rgba(15,23,42,.55);border-color:rgba(148,163,184,.28);color:#e2e8f0}
 .ce-utr-box summary{cursor:pointer;font-size:12px;font-weight:900;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ce-utr-box summary::-webkit-details-marker{display:none}
 .ce-utr-form{margin-top:10px;display:grid;gap:8px}
 .ce-utr-form label{font-size:11px;font-weight:800;display:grid;gap:3px}
-.ce-utr-form input{width:100%;border-radius:10px;border:1px solid rgba(100,116,139,.4);background:#fff;color:#0f172a;padding:8px 10px;font-size:12.5px;font-weight:700}
+.ce-utr-form input{width:100%;border-radius:10px;border:1px solid rgba(100,116,139,.38);background:#fff;color:#0f172a;padding:8px 10px;font-size:12.5px;font-weight:700}
 html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;border-color:rgba(148,163,184,.35)}
 .ce-utr-row{display:flex;gap:6px;align-items:center}
 .ce-utr-status{font-size:11.5px;font-weight:800;margin:2px 0 0}
-.ce-qr-highlight{box-shadow:0 0 0 3px #f59e0b,0 10px 26px rgba(245,158,11,.28) !important}
+/* Taskbar stays completely clear & unobstructed while checkout modal is open (no blurred gradient strip) */
+#buyModal{
+  padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  background-color:rgba(2,6,23,.68) !important;
+}
+html.ce-modal-open .ce-bn-morph-blur,
+body.modal-open .ce-bn-morph-blur,
+html.ce-modal-open .ce-bn-morph-svg,
+body.modal-open .ce-bn-morph-svg{
+  display:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+html.ce-modal-open .ce-bottom-nav,
+body.modal-open .ce-bottom-nav{
+  z-index:60 !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  background:#ffffff !important;
+  border-top:1px solid rgba(15,23,42,.12) !important;
+}
+html[data-theme="dark"].ce-modal-open .ce-bottom-nav,
+html[data-theme="dark"] body.modal-open .ce-bottom-nav{
+  background:#0f172a !important;
+  border-top-color:rgba(148,163,184,.22) !important;
+}
+/* Stop idle blinking/ring animations inside live payment modal */
+#buyModal #gwLiveBar .ce-gw-dot{animation:none !important}
+#buyModal #payNowBtn,#buyModal #createPurchaseBtn,#buyModal #checkoutNextBtn{animation:none !important}
 </style>
 </head>
 
@@ -6086,17 +6145,18 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
         </div>
 
         <button id="payNowBtn" type="button" class="mt-4 w-full rounded-xl bg-amber-400 px-5 py-3.5 text-sm font-extrabold text-slate-950">Open UPI App &amp; Pay</button>
-        <p id="paymentError" class="mt-2 hidden text-sm text-rose-600">Payment app could not be opened. Scan or save the QR code below, or copy the UPI ID &amp; exact amount.</p>
+        <p id="paymentError" class="mt-2 hidden text-xs font-semibold text-slate-600">Pay the exact amount shown above using the QR code below, or copy the UPI ID and exact amount.</p>
 
         <div id="ceUpiFallbackBox" class="ce-upi-fb hidden" role="status" aria-live="polite">
-          <div id="ceUpiFallbackMsg"><strong>UPI app didn't complete or blocked the link?</strong> Some apps show "this type of payment not supported" for browser intent links. Save/scan the QR below, or pay by copying the UPI ID and exact amount.</div>
+          <div id="ceUpiFallbackMsg"><strong>Quick payment tip:</strong> If your UPI app didn't complete the pre-filled link, tap <em>Payee-Only Link</em> and paste the exact amount, or scan/save the QR code below.</div>
           <div class="ce-upi-fb-acts">
+            <a id="cePayeeOnlyBtn" href="#" class="ce-upi-payee-link">Payee-Only Link</a>
+            <button id="ceFbCopyAmtBtn" type="button" class="ce-copy-chip primary">Copy Exact Amount</button>
             <button id="ceFbCopyUpiBtn" type="button" class="ce-copy-chip">Copy UPI ID</button>
-            <button id="ceFbCopyAmtBtn" type="button" class="ce-copy-chip">Copy Exact Amount</button>
             <button id="ceFbSaveQrBtn" type="button" class="ce-copy-chip">Save QR Image</button>
             <button id="ceFbOpenUtrBtn" type="button" class="ce-copy-chip">Submit UTR / Order ID</button>
           </div>
-          <details id="ceUpiDebugDetails" class="ce-upi-dbg hidden">
+          <details id="ceUpiDebugDetails" class="ce-upi-dbg" hidden>
             <summary style="cursor:pointer;font-weight:800">Debug payment URI</summary>
             <code id="ceUpiDebugUri"></code>
           </details>
@@ -7701,7 +7761,7 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
       const qrBox = document.getElementById("upiQrDynamic");
       const qrFb = document.getElementById("qrFallback");
       if (qrFb) qrFb.classList.add("hidden");
-      if (qrBox) qrBox.innerHTML = '<div class="ce-qr-loading"><div class="ce-qr-spinner"></div><span>Generating fresh Navi UPI QR…</span></div>';
+      if (qrBox && (qrBox.dataset.ceQrUri !== naviLink || !qrBox.querySelector("canvas"))) qrBox.innerHTML = '<div class="ce-qr-loading"><div class="ce-qr-spinner"></div><span>Generating fresh Navi UPI QR…</span></div>';
       const verify = document.getElementById("verifySupportLink");
       if (verify) verify.classList.remove("hidden");
       ceLogUpiDebug("navi_ready", naviLink, { purchaseId, amount: ceFormatUpiAmount(amount) });
@@ -7758,14 +7818,34 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
       if (cleanTn) parts.push("tn=" + encodeURIComponent(cleanTn));
       return "upi://pay?" + parts.join("&");
     }
+    function ceBuildPayeeOnlyUpiUri(uriOrPa, pn) {
+      const raw = String(uriOrPa || "").trim();
+      let pa = raw, payee = pn || "Crazy E Books";
+      if (raw.includes("?")) {
+        const params = new URLSearchParams(raw.slice(raw.indexOf("?") + 1));
+        pa = params.get("pa") || "";
+        payee = params.get("pn") || payee;
+      }
+      const cleanPa = String(pa || "").trim().replace(/[^A-Za-z0-9._@-]/g, "");
+      if (!cleanPa || !cleanPa.includes("@")) return "";
+      const cleanPn = ceSanitizeUpiText(payee, 40) || "Crazy E Books";
+      return "upi://pay?pa=" + cleanPa + "&pn=" + encodeURIComponent(cleanPn) + "&cu=INR";
+    }
+    try {
+      if (/[?&]debug_upi=1\b/i.test(location.search)) {
+        document.documentElement.setAttribute("data-ce-upi-debug", "1");
+      }
+    } catch (e) {}
     function ceLogUpiDebug(stage, uri, extra) {
       const safeUri = String(uri || "").replace(/(access_token|api_?key|token)=[^&]*/gi, "$1=[REDACTED]");
       window.__ceLastUpiDebug = { stage, uri: safeUri, ua: (navigator.userAgent || "").slice(0, 120), at: new Date().toISOString(), extra: extra || null };
-      try { console.info("[CE-UPI]", stage, safeUri, extra || ""); } catch (e) {}
-      const dbgEl = document.getElementById("ceUpiDebugUri");
-      const dbgDet = document.getElementById("ceUpiDebugDetails");
-      if (dbgEl && safeUri) dbgEl.textContent = safeUri;
-      if (dbgDet && safeUri) dbgDet.classList.remove("hidden");
+      if (/[?&]debug_upi=1\b/i.test(location.search)) {
+        try { console.info("[CE-UPI]", stage, safeUri, extra || ""); } catch (e) {}
+        const dbgEl = document.getElementById("ceUpiDebugUri");
+        const dbgDet = document.getElementById("ceUpiDebugDetails");
+        if (dbgEl && safeUri) dbgEl.textContent = safeUri;
+        if (dbgDet && safeUri) dbgDet.hidden = false;
+      }
     }
     function ceDetectInAppBrowser() {
       const ua = String(navigator.userAgent || "");
@@ -7802,37 +7882,59 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
       const fb = document.getElementById("ceUpiFallbackBox");
       const msg = document.getElementById("ceUpiFallbackMsg");
       const qr = document.getElementById("upiQrDynamic");
+      const payeeBtn = document.getElementById("cePayeeOnlyBtn");
       const claimDet = document.getElementById("ceUtrClaimDetails");
       const ordEl = document.getElementById("ceClaimOrderId");
       const amtEl = document.getElementById("ceClaimAmountInput");
-      if (msg && reason) {
-        msg.innerHTML = `<strong>${escapeHtml(reason)}</strong><br>Scan or save the QR below, or copy the UPI ID &amp; exact amount and pay directly inside any UPI app. Already paid? Submit your UTR below.`;
+      const exactAmt = ceFormatUpiAmount(latestPurchasePrice || storedOrderTotal(latestPurchaseId));
+      const payeeUri = ceBuildPayeeOnlyUpiUri(uri || (ceGwActiveSession && ceGwActiveSession.upiLink) || ceActiveUpiId());
+      if (payeeBtn) {
+        if (payeeUri) {
+          payeeBtn.href = payeeUri;
+          payeeBtn.classList.remove("hidden");
+        } else {
+          payeeBtn.classList.add("hidden");
+        }
+      }
+      if (msg) {
+        const amtLabel = exactAmt ? ("₹" + exactAmt) : "the exact amount";
+        msg.innerHTML = `<strong>Need another way to pay?</strong> Use the QR below, or tap <em>Payee-Only Link</em> and enter exact <strong>${escapeHtml(amtLabel)}</strong> using Copy Exact Amount. Already paid? Submit your UTR below.`;
       }
       if (fb) fb.classList.remove("hidden");
       if (qr) {
-        qr.classList.add("ce-qr-highlight");
-        try { qr.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+        try { qr.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
       }
       if (ordEl && latestPurchaseId) ordEl.value = latestPurchaseId;
-      if (amtEl && !amtEl.value && Number(latestPurchasePrice) > 0) amtEl.value = ceFormatUpiAmount(latestPurchasePrice);
-      if (claimDet && reason) claimDet.open = true;
-      if (uri) ceLogUpiDebug("fallback", uri, { reason });
+      if (amtEl && !amtEl.value && exactAmt) amtEl.value = exactAmt;
+      if (claimDet && !reason) claimDet.open = false;
+      if (uri) ceLogUpiDebug("fallback", uri, { reason, hasPayeeOnly: !!payeeUri });
     }
     function ceSaveUpiQrImage() {
       const cv = document.querySelector("#upiQrDynamic canvas");
-      if (!cv) { showAdminToast("QR is still generating — try again in a second."); return; }
+      if (!cv || !cv.width || !cv.height) { showAdminToast("QR is still generating — try again in a second."); return; }
       const fname = "crazy-ebooks-upi-" + String(latestPurchaseId || "order").replace(/[^A-Za-z0-9_-]/g, "") + ".png";
-      try {
-        const url = cv.toDataURL("image/png");
+      const dl = (href, revoke) => {
         const a = document.createElement("a");
-        a.href = url;
+        a.href = href;
         a.download = fname;
+        a.rel = "noopener";
         document.body.appendChild(a);
         a.click();
         a.remove();
-        showAdminToast("QR saved! Open GPay/PhonePe/Paytm → Scan from Gallery.");
+        if (revoke) setTimeout(() => { try { URL.revokeObjectURL(href); } catch (e) {} }, 2500);
+        showAdminToast("QR saved! Open any UPI app → Scan from Gallery.");
+      };
+      try {
+        if (typeof cv.toBlob === "function") {
+          cv.toBlob((blob) => {
+            if (blob) dl(URL.createObjectURL(blob), true);
+            else { try { dl(cv.toDataURL("image/png"), false); } catch (e) { showAdminToast("Could not save QR. Take a screenshot to scan from Gallery."); } }
+          }, "image/png");
+        } else {
+          dl(cv.toDataURL("image/png"), false);
+        }
       } catch (e) {
-        showAdminToast("Could not save QR automatically. Take a screenshot and scan from Gallery.");
+        showAdminToast("Could not save QR. Take a screenshot to scan from Gallery.");
       }
     }
     function ceNormalizeUpiLink(url) {
@@ -8163,6 +8265,7 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
       const modal = document.getElementById("buyModal");
       modal.classList.remove("hidden"); modal.classList.add("flex");
       document.body.classList.add("modal-open");
+      window.__ceLastStatusDomSig = null;
       ceInitFamGatewayFlow(purchaseId, accessToken, false);
     }
     async function refreshCustomerPurchaseStatus(purchaseId, accessToken = latestPurchaseAccessToken) {
@@ -8181,8 +8284,11 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
         const priceEl = document.getElementById("modalPrice");
         if (latestPurchasePrice != null) {
           if (cePaymentSettings.active_gateway === "navi" && ceGwActiveSession?.isBackupNavi) {
-            if (priceEl) priceEl.textContent = money2(latestPurchasePrice);
-            ceApplyNaviBackupUi(purchaseId, latestPurchasePrice);
+            const expectedNaviUri = ceBuildUpiUri({ pa: cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis", pn: cePaymentSettings.navi_payee_name || "Akash", am: latestPurchasePrice, tn: "Purchase " + purchaseId });
+            if (priceEl && priceEl.textContent !== money2(latestPurchasePrice)) priceEl.textContent = money2(latestPurchasePrice);
+            if (!ceGwActiveSession || ceGwActiveSession.upiLink !== expectedNaviUri) {
+              ceApplyNaviBackupUi(purchaseId, latestPurchasePrice);
+            }
           } else if (priceEl && !ceGwActiveSession?.orderId) {
             priceEl.textContent = money2(latestPurchasePrice);
           }
@@ -8197,20 +8303,23 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
         const gwActs = document.getElementById("gwActions"); if (gwActs) gwActs.classList.add("hidden");
       }
       const noticeState = approved ? "approved" : declined ? "declined" : "pending";
-      document.getElementById("pendingPaymentInfo").classList.toggle("hidden", approved || declined);
-      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.toggle("hidden", !approved); const tyR = document.getElementById("tyWriteReviewBtn"); if (tyR) tyR.classList.toggle("hidden", !approved); }
-      { const ap = document.getElementById("ceApprovedPanel"); if (ap) ap.classList.toggle("hidden", !approved); } /* v302: the big tick only on a real approval */ /* v225 (Akki): small thank-you line under Continue shopping after verification */
-      ["paymentCollectBox", "payNowBtn", "paymentError"].forEach(id => { const el = document.getElementById(id); if (el && (approved || declined)) el.classList.add("hidden"); });
-      const savedMessage = document.getElementById("checkoutSavedMessage");
-      if (savedMessage) savedMessage.textContent = approved
-        ? `Order ${purchaseId} · Payment Verified Automatically — Access Unlocked ✓`
-        : declined
-          ? `Order ${purchaseId} · Payment not completed or expired.`
-          : `Order ${purchaseId} · Waiting for payment confirmation...`;
       const approvedItems = data.filter(item => safeHrefOrBlank(item.delivery_url).startsWith("https://"));
-      /* Corner mini-popup (#customerPurchaseStatusCard / "Complete payment" / "Minimize") removed (v20261227) */
-      const box = document.getElementById("customerOrderStatus");
-      box.classList.remove("hidden"); box.replaceChildren();
+      const domSig = [purchaseId, noticeState, approvedItems.length, cePaymentSettings.active_gateway].join("|");
+      const unchangedPending = noticeState === "pending" && window.__ceLastStatusDomSig === domSig;
+      if (!unchangedPending) {
+        window.__ceLastStatusDomSig = domSig;
+        document.getElementById("pendingPaymentInfo").classList.toggle("hidden", approved || declined);
+        { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.toggle("hidden", !approved); const tyR = document.getElementById("tyWriteReviewBtn"); if (tyR) tyR.classList.toggle("hidden", !approved); }
+        { const ap = document.getElementById("ceApprovedPanel"); if (ap) ap.classList.toggle("hidden", !approved); }
+        ["paymentCollectBox", "payNowBtn", "paymentError", "ceUpiFallbackBox", "ceInAppBanner"].forEach(id => { const el = document.getElementById(id); if (el && (approved || declined)) el.classList.add("hidden"); });
+        const savedMessage = document.getElementById("checkoutSavedMessage");
+        if (savedMessage) savedMessage.textContent = approved
+          ? `Order ${purchaseId} · Payment Verified Automatically — Access Unlocked ✓`
+          : declined
+            ? `Order ${purchaseId} · Payment not completed or expired.`
+            : `Order ${purchaseId} · Waiting for payment confirmation...`;
+        const box = document.getElementById("customerOrderStatus");
+        box.classList.remove("hidden"); box.replaceChildren();
       if (approved) {
         box.className = "ce-gw-success";
         const ico = document.createElement("div"); ico.className = "ce-gw-success-ico"; ico.textContent = "✓"; box.append(ico);
@@ -8224,6 +8333,7 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
       } else {
         box.className = "mt-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm font-bold text-sky-900";
         box.textContent = "Waiting for payment confirmation... Your ebook unlocks automatically once payment succeeds.";
+      }
       }
       /* v668 (Akki): the 15-second status poll used to reload the whole library every time - that was the
          page jumping and scrolling on its own, and it repainted the hearts with it. Now the library only
@@ -8266,7 +8376,13 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
     }
     function launchUpiPayment() {
       const err = document.getElementById("paymentError");
-      const targetUrl = ceGwActiveSession?.upiLink ? ceNormalizeUpiLink(ceGwActiveSession.upiLink) : "";
+      const exactDisplayedAm = ceFormatUpiAmount(latestPurchasePrice || storedOrderTotal(latestPurchaseId));
+      const rawSessionUrl = ceGwActiveSession?.upiLink || "";
+      let targetUrl = rawSessionUrl ? ceNormalizeUpiLink(rawSessionUrl) : "";
+      if (targetUrl && exactDisplayedAm) {
+        const qp = new URLSearchParams(targetUrl.slice(targetUrl.indexOf("?") + 1));
+        targetUrl = ceBuildUpiUri({ pa: qp.get("pa"), pn: qp.get("pn"), am: exactDisplayedAm, tr: qp.get("tr"), tn: qp.get("tn") }) || targetUrl;
+      }
       if (!targetUrl) {
         if (err) {
           err.textContent = "The payment session is not ready yet. Tap RETRY above to get a fresh QR before paying. Do not pay any other UPI ID.";
@@ -8410,15 +8526,16 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
       const container = document.getElementById("upiQrDynamic");
       const fallback = document.getElementById("qrFallback");
       if (!container) return;
-      container.replaceChildren();
-      /* No session, no QR. A hand-built link from STORE.upiId pays an ID the gateway
-         cannot match - that is exactly how a buyer pays and gets nothing. Only the
-         Navi backup mode may build its own link, and it always passes one in. */
       const qrText = customUpiLink
         ? ceNormalizeUpiLink(customUpiLink)
         : (cePaymentSettings.active_gateway === "navi" && STORE.upiId ? upiLink(amount, purchaseId) : "");
       if (!qrText) {
         if (fallback) { fallback.textContent = "Could not build UPI payment link. Tap Generate Fresh QR to retry."; fallback.classList.remove("hidden"); }
+        return;
+      }
+      // Keep mounted QR untouched if identical URI is already rendered (prevents polling flicker)
+      if (container.dataset.ceQrUri === qrText && container.querySelector("canvas")) {
+        if (fallback) fallback.classList.add("hidden");
         return;
       }
       if (!globalThis.QRCode) {
@@ -8429,8 +8546,9 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
         const cv = ceDrawUpiQr(qrText, 840);
         cv.setAttribute("role", "img");
         cv.setAttribute("aria-label", `Dynamic UPI QR code for ${money2(amount)}`);
-        cv.style.cssText = "display:block;width:100%;height:auto;border-radius:12px";
-        container.appendChild(cv);
+        cv.style.cssText = "display:block;width:100%;height:auto;border-radius:10px";
+        container.replaceChildren(cv);
+        container.dataset.ceQrUri = qrText;
         if (fallback) fallback.classList.add("hidden");
       } catch (err) {
         console.warn("Dynamic QR render failed:", err);
@@ -9561,7 +9679,7 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
 
       /* Clear any old QR immediately when opening a new checkout modal */
       const _qrClear = document.getElementById("upiQrDynamic");
-      if (_qrClear) _qrClear.replaceChildren();
+      if (_qrClear) { _qrClear.replaceChildren(); delete _qrClear.dataset.ceQrUri; }
       const _qrFbClear = document.getElementById("qrFallback");
       if (_qrFbClear) _qrFbClear.classList.add("hidden");
       const verify = document.getElementById("verifySupportLink");
@@ -9577,6 +9695,7 @@ html[data-theme="dark"] .ce-utr-form input{background:#0f172a;color:#f1f5f9;bord
       const _utrSt = document.getElementById("ceClaimStatus"); if (_utrSt) _utrSt.classList.add("hidden");
       const _utrInp = document.getElementById("ceClaimUtrInput"); if (_utrInp) _utrInp.value = "";
       const _qrHl = document.getElementById("upiQrDynamic"); if (_qrHl) _qrHl.classList.remove("ce-qr-highlight");
+      window.__ceLastStatusDomSig = null;
       ceStopGwTimers();
       ceGwActiveSession = null;
       if (isFree) {
