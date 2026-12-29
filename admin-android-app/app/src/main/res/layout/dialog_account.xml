@@ -100,7 +100,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Sign out"
-            android:textColor="@color/ce_rose_solid"
+            android:textColor="@color/ce_rose_text"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>

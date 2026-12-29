@@ -210,7 +210,10 @@
         android:layout_marginHorizontal="10dp"
         android:layout_marginTop="10dp"
         android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingBottom="0dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -218,7 +221,6 @@
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
             android:background="@drawable/bg_glass_tile"
-            android:elevation="5dp"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="12dp"
@@ -257,7 +259,6 @@
             android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:background="@drawable/bg_glass_tile"
-            android:elevation="5dp"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="12dp"
@@ -296,7 +297,6 @@
             android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:background="@drawable/bg_glass_tile"
-            android:elevation="5dp"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="12dp"
@@ -335,7 +335,6 @@
             android:layout_marginStart="3dp"
             android:layout_weight="1"
             android:background="@drawable/bg_glass_tile"
-            android:elevation="5dp"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="12dp"
@@ -523,7 +522,7 @@
                     android:minWidth="14dp"
                     android:paddingHorizontal="3dp"
                     android:text="0"
-                    android:textColor="@color/ce_on_accent"
+                    android:textColor="@color/ce_badge_text"
                     android:textSize="9sp"
                     android:textStyle="bold" />
             </FrameLayout>
@@ -572,7 +571,7 @@
                     android:minWidth="14dp"
                     android:paddingHorizontal="3dp"
                     android:text="0"
-                    android:textColor="@color/ce_on_accent"
+                    android:textColor="@color/ce_badge_text"
                     android:textSize="9sp"
                     android:textStyle="bold" />
             </FrameLayout>
@@ -621,7 +620,7 @@
                     android:minWidth="14dp"
                     android:paddingHorizontal="3dp"
                     android:text="0"
-                    android:textColor="@color/ce_on_accent"
+                    android:textColor="@color/ce_badge_text"
                     android:textSize="9sp"
                     android:textStyle="bold" />
             </FrameLayout>
@@ -670,7 +669,7 @@
                     android:minWidth="14dp"
                     android:paddingHorizontal="3dp"
                     android:text="0"
-                    android:textColor="@color/ce_on_accent"
+                    android:textColor="@color/ce_badge_text"
                     android:textSize="9sp"
                     android:textStyle="bold" />
             </FrameLayout>
@@ -719,7 +718,7 @@
                     android:minWidth="14dp"
                     android:paddingHorizontal="3dp"
                     android:text="0"
-                    android:textColor="@color/ce_on_accent"
+                    android:textColor="@color/ce_badge_text"
                     android:textSize="9sp"
                     android:textStyle="bold" />
             </FrameLayout>

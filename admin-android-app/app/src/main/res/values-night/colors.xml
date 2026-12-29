@@ -32,4 +32,6 @@
     <color name="ce_nav_bg">#D91A2350</color>
     <color name="ce_nav_stroke">#33FFFFFF</color>
     <color name="ce_sheet_bg">#F2141C3F</color>
+    <color name="ce_badge_text">#0B1026</color>
+    <color name="ce_rose_text">#FF8FB4</color>
 </resources>
