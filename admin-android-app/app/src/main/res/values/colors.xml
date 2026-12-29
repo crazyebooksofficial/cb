@@ -26,4 +26,7 @@
     <color name="ce_btn_border">#A9C9CF</color>
     <color name="ce_btn_text">#0B2230</color>
     <color name="ce_sheen">#66FFFFFF</color>
+    <color name="ce_accent_text">#0B5F68</color>
+    <color name="ce_emerald_text">#036B4E</color>
+    <color name="ce_rose_solid">#C2185B</color>
 </resources>

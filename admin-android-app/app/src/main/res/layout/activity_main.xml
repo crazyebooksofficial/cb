@@ -118,7 +118,7 @@
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
-                app:backgroundTint="@color/ce_rose"
+                app:backgroundTint="@color/ce_rose_solid"
                 app:cornerRadius="12dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -356,7 +356,7 @@
                 android:maxLines="1"
                 android:singleLine="true"
                 android:text="₹0"
-                android:textColor="@color/ce_emerald"
+                android:textColor="@color/ce_emerald_text"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
