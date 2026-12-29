@@ -113,10 +113,10 @@
                 android:paddingHorizontal="6dp"
                 android:text="Reject"
                 android:textAllCaps="false"
-                android:textColor="@color/ce_text"
+                android:textColor="#FFFFFF"
                 android:textSize="11sp"
                 android:textStyle="bold"
-                app:backgroundTint="@color/ce_rose"
+                app:backgroundTint="@color/ce_rose_solid"
                 app:cornerRadius="10dp" />
 
 
