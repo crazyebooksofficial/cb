@@ -2488,24 +2488,6 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
       #purchasesList .ce-ord-grid { grid-template-columns:minmax(0,1fr); }
       #purchasesList .ce-ord-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
-    /* v302 (Akki): on a PC each order action is its own box with its own space, never one joined strip.
-       The phone layout above is untouched. */
-    @media (min-width:521px) {
-      #purchasesList .ce-ord-actions { display:flex; flex-wrap:wrap; gap:12px; }
-      #purchasesList .ce-ord-actions button { border:1px solid #cbd5e1; background:#ffffff; border-radius:12px; padding:9px 16px; box-shadow:0 1px 2px rgba(15,23,42,.08); }
-      #purchasesList .ce-ord-actions button:hover { background:#f8fafc; }
-      #purchasesList .ce-ord-actions .purchase-action { border-color:#047857; background:#059669; color:#ffffff; }
-      #purchasesList .ce-ord-actions .purchase-action:hover { background:#047857; }
-      #purchasesList .ce-ord-actions .copy-delivery { border-color:#67e8f9; background:#ecfeff; color:#0e7490; }
-      #purchasesList .ce-ord-actions .copy-delivery:hover { background:#cffafe; }
-      #purchasesList .ce-ord-actions .purchase-delete { border-color:#fda4af; background:#fff1f2; color:#be123c; }
-      #purchasesList .ce-ord-actions .purchase-delete:hover { background:#ffe4e6; }
-      html[data-theme="dark"] #purchasesList .ce-ord-actions button { border-color:rgba(148,163,184,.45); background:#0f172a; color:#e2e8f0; }
-      html[data-theme="dark"] #purchasesList .ce-ord-actions button:hover { background:#16233c; }
-      html[data-theme="dark"] #purchasesList .ce-ord-actions .purchase-action { background:#059669; color:#ffffff; border-color:#10b981; }
-      html[data-theme="dark"] #purchasesList .ce-ord-actions .copy-delivery { background:#083344; color:#a5f3fc; border-color:#155e75; }
-      html[data-theme="dark"] #purchasesList .ce-ord-actions .purchase-delete { background:#3f1420; color:#fecdd3; border-color:#9f1239; }
-    }
     /* long text and tables never push the page sideways */
     #adminDashboardView { overflow-x:hidden; }
     #adminDashboardView table { max-width:100%; }
@@ -5067,6 +5049,27 @@ html[data-theme="dark"] .ce-gw-success {
 </style>
 <style id="ce-catalogue-visibility">
 html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt,#ceSaleStrip,#deepOffer,#bundleSection) { display:none !important; }
+</style>
+<style id="ceOrdActionsPc">
+/* v302 (Akki): the order cards are styled for the phone. On a PC each action gets its own box
+   with its own space, so Details / Copy Info / Mark Delivered / Copy Link / Delete never read as
+   one joined strip. Everything below 701px is untouched. */
+@media (min-width:701px) {
+  #purchasesList .ce-ord-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; }
+  #purchasesList .ce-ord-actions button { border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; border-radius:12px; padding:10px 18px; font-size:13px; font-weight:800; line-height:1.2; cursor:pointer; box-shadow:0 1px 2px rgba(15,23,42,.08); }
+  #purchasesList .ce-ord-actions button:hover { background:#f8fafc; }
+  #purchasesList .ce-ord-actions .purchase-action { border-color:#047857; background:#059669; color:#ffffff; }
+  #purchasesList .ce-ord-actions .purchase-action:hover { background:#047857; }
+  #purchasesList .ce-ord-actions .copy-delivery { border-color:#67e8f9; background:#ecfeff; color:#0e7490; }
+  #purchasesList .ce-ord-actions .copy-delivery:hover { background:#cffafe; }
+  #purchasesList .ce-ord-actions .purchase-delete { border-color:#fda4af; background:#fff1f2; color:#be123c; }
+  #purchasesList .ce-ord-actions .purchase-delete:hover { background:#ffe4e6; }
+  html[data-theme="dark"] #purchasesList .ce-ord-actions button { border-color:rgba(148,163,184,.45); background:#0f172a; color:#e2e8f0; }
+  html[data-theme="dark"] #purchasesList .ce-ord-actions button:hover { background:#16233c; }
+  html[data-theme="dark"] #purchasesList .ce-ord-actions .purchase-action { background:#059669; color:#ffffff; border-color:#10b981; }
+  html[data-theme="dark"] #purchasesList .ce-ord-actions .copy-delivery { background:#083344; color:#a5f3fc; border-color:#155e75; }
+  html[data-theme="dark"] #purchasesList .ce-ord-actions .purchase-delete { background:#3f1420; color:#fecdd3; border-color:#9f1239; }
+}
 </style>
 <style id="ceApprovedTickCss">
 /* v302 (Akki): the big tick that fills the checkout space once a payment is really verified.
