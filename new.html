@@ -96,15 +96,40 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
    running the old file forever - this asks a tiny no-store file what the current build is and, if it
    is newer than this page, reloads once with a cache-busting query. It can never loop: the build id it
    reloaded for is remembered for the session. */
+function ceReloadBlocked() {
+  try {
+    if (document.body && document.body.classList.contains("modal-open")) return true;
+    var m = document.getElementById("buyModal");
+    if (m && !m.classList.contains("hidden")) return true;
+    var q = document.getElementById("upiQrDynamic");
+    if (q && q.dataset && q.dataset.ceQrUri) return true;
+    if (sessionStorage.getItem("ce-checkout-in-flight") === "1") return true;
+  } catch (e) {}
+  return false;
+}
+function cePendingReload() {
+  try {
+    var b = sessionStorage.getItem("ce-pending-build");
+    if (!b) return;
+    if (ceReloadBlocked()) return;
+    sessionStorage.removeItem("ce-pending-build");
+    sessionStorage.setItem("ce-build-reloaded", b);
+    location.replace(location.pathname + "?b=" + encodeURIComponent(b) + location.hash);
+  } catch (e) {}
+}
 (function () {
   try {
-    var BUILD = "2026-12-30-d";
+    var BUILD = "2026-12-30-e";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.build || j.build === BUILD) return;
         if (sessionStorage.getItem(KEY) === j.build) return;
+        /* Never pull the rug out from under a buyer. If the checkout is open, an order exists, or a QR
+           is on screen, the new build waits: one pending reload is remembered and it fires only once the
+           card is closed. Nothing here can stack - there is a single pending key. */
+        if (ceReloadBlocked()) { sessionStorage.setItem("ce-pending-build", j.build); return; }
         sessionStorage.setItem(KEY, j.build);
         location.replace(location.pathname + "?b=" + encodeURIComponent(j.build) + location.hash);
       })
@@ -9879,6 +9904,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       modal.classList.add("flex");
       document.body.classList.add("modal-open");
       document.body.classList.add("ce-checkout-open");
+      try { sessionStorage.setItem("ce-checkout-in-flight", "1"); } catch (e) {}
       /* The winter snow canvas repaints the whole viewport every frame, right behind the checkout's
          dimmed backdrop: on a phone that shows up as flicker and the odd blank frame. Pause it while
          the card is open and put it back when the card closes. */
@@ -9895,6 +9921,9 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       if ([...Object.values(transientOverlayIds), "adminModal"].every(id => document.getElementById(id).classList.contains("hidden"))) document.body.classList.remove("modal-open");
       document.body.classList.remove("ce-checkout-open");
       try { if (window.ceSnowCtl) window.ceSnowCtl.start(); } catch (e) {}
+      try { sessionStorage.removeItem("ce-checkout-in-flight"); } catch (e) {}
+      /* A build that arrived while the card was open lands now, with nothing in flight. */
+      try { if (typeof cePendingReload === "function") setTimeout(cePendingReload, 400); } catch (e) {}
     }
 
     /* =========================================================
