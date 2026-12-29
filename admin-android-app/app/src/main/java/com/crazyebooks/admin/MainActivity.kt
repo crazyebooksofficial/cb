@@ -58,13 +58,34 @@ class MainActivity : AppCompatActivity() {
     private val notifPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted && store.alertsEnabled) {
+        if (granted) {
             OrderAlerts.schedule(this)
-            toast("Order alerts enabled")
-        } else if (!granted) {
-            store.alertsEnabled = false
-            paintAlertsButton()
-            toast("Allow notifications in Settings for instant payment alerts")
+            if (store.alertsEnabled) OrderWatchService.start(this)
+            toast("Siren ready: alerts are on")
+        } else {
+            /* A refusal is not an error: the console keeps working, the in-app siren keeps
+               working, and we say plainly what is missing instead of switching everything off. */
+            toast("Siren needs notification permission. Turn it on in Settings > Apps > Crazy E-Books Admin > Notifications.")
+        }
+        paintAlertsButton()
+    }
+
+    private fun notificationsAllowed(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+        return ContextCompat.checkSelfPermission(
+            this, Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    /** Straight to this app's notification settings, where the switch actually lives. */
+    private fun openNotificationSettings() {
+        try {
+            startActivity(
+                Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+            )
+        } catch (_: Exception) {
+            toast("Open Settings > Apps > Crazy E-Books Admin > Notifications")
         }
     }
 
@@ -139,12 +160,24 @@ class MainActivity : AppCompatActivity() {
 
         ivLogo.setOnLongClickListener { showAccountSheet(); true }
         btnToggleAlerts.setOnClickListener {
+            if (!notificationsAllowed()) {
+                /* Nothing to toggle until the permission is on: say so and open the switch. */
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    openNotificationSettings()
+                }
+                return@setOnClickListener
+            }
             store.alertsEnabled = !store.alertsEnabled
             paintAlertsButton()
             if (store.alertsEnabled) {
                 ensureNotificationAndStartMonitor()
+                OrderWatchService.start(this)
+                toast("Order alerts on")
             } else {
                 OrderAlerts.cancel(this)
+                OrderWatchService.stop(this)
                 toast("Order alerts paused")
             }
         }
@@ -172,6 +205,7 @@ class MainActivity : AppCompatActivity() {
         paintAlertsButton()
         paintGateway()
         ensureNotificationAndStartMonitor()
+        if (store.alertsEnabled && notificationsAllowed()) OrderWatchService.start(this)
         refreshAll()
     }
 
@@ -492,7 +526,27 @@ class MainActivity : AppCompatActivity() {
             "approve" -> Quad("Approve Payment?", "Mark #${order.purchaseId} (₹${fmt.format(order.price)}) as Paid & Approved?", "Paid", "Approved")
             "reject" -> Quad("Reject Order?", "Mark #${order.purchaseId} as Rejected?", "Rejected", "Rejected")
             "decline" -> Quad("Decline this payment?", "Close #${order.purchaseId} without taking the payment. The order is marked Rejected.", "Rejected", "Rejected")
+            "delete" -> Quad("Delete this order?", "Delete #${order.purchaseId} for good? This removes the row from the database and cannot be undone.", "", "")
             else -> Quad("Mark Delivered?", "Mark #${order.purchaseId} as Delivered?", "Paid", "Delivered")
+        }
+        if (action == "delete") {
+            AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(msg)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete") { _, _ ->
+                    lifecycleScope.launch {
+                        val token = SupabaseApi.ensureFreshToken(store) ?: return@launch
+                        SupabaseApi.deleteOrder(token, order.purchaseId).onSuccess {
+                            toast("Order deleted")
+                            refreshAll()
+                        }.onFailure { err ->
+                            toast(err.message ?: "Delete failed")
+                        }
+                    }
+                }
+                .show()
+            return
         }
         AlertDialog.Builder(this)
             .setTitle(title)

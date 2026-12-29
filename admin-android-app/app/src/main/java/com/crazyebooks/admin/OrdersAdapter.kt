@@ -34,6 +34,7 @@ class OrdersAdapter(
         val btnDeliver: Button = v.findViewById(R.id.btnDeliver)
         val btnDecline: Button = v.findViewById(R.id.btnDecline)
         val btnContact: Button = v.findViewById(R.id.btnContact)
+        val btnDelete: Button = v.findViewById(R.id.btnDelete)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -77,6 +78,9 @@ class OrdersAdapter(
         h.btnDecline.visibility = if (isPending) View.VISIBLE else View.GONE
         h.btnContact.visibility = if (o.whatsapp.isNotBlank() || o.telegram.isNotBlank()) View.VISIBLE else View.GONE
 
+        /* Delete is on every order, whatever its status: it is how a bad row gets removed. */
+        h.btnDelete.visibility = View.VISIBLE
+        h.btnDelete.setOnClickListener { onAction(o, "delete") }
         h.btnApprove.setOnClickListener { onAction(o, "approve") }
         h.btnReject.setOnClickListener { onAction(o, "reject") }
         h.btnDeliver.setOnClickListener { onAction(o, "deliver") }

@@ -224,6 +224,43 @@ object SupabaseApi {
         }
     }
 
+    /**
+     * Delete one order for good. The row in purchases is removed; the item rows are removed too
+     * when the table links them by parent_id. A failure to clean the item rows is ignored on
+     * purpose - the order itself is what the console shows, and a half-deleted order is worse.
+     */
+    suspend fun deleteOrder(accessToken: String, purchaseId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val encId = URLEncoder.encode(purchaseId, "UTF-8")
+            try {
+                val items = Request.Builder()
+                    .url("$SUPABASE_URL/rest/v1/purchase_items?parent_id=eq.$encId")
+                    .header("apikey", SUPABASE_ANON_KEY)
+                    .header("Authorization", "Bearer $accessToken")
+                    .header("Prefer", "return=minimal")
+                    .delete()
+                    .build()
+                client.newCall(items).execute().close()
+            } catch (_: Exception) { }
+            val req = Request.Builder()
+                .url("$SUPABASE_URL/rest/v1/purchases?purchase_id=eq.$encId")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Authorization", "Bearer $accessToken")
+                .header("Prefer", "return=minimal")
+                .delete()
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    val err = resp.body?.string().orEmpty()
+                    return@withContext Result.failure(RuntimeException("Delete failed (HTTP ${resp.code}): $err"))
+                }
+                Result.success(Unit)
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     suspend fun fetchPaymentConfig(accessToken: String?): PaymentConfig = withContext(Dispatchers.IO) {
         // Primary: dedicated payment_settings table
         try {

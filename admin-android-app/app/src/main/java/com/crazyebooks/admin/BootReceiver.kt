@@ -9,8 +9,9 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             val store = SessionStore(context)
             if (store.isLoggedIn() && store.alertsEnabled) {
-                // WorkManager, not a foreground service: nothing stays running and nothing is
-                // pinned to the notification shade.
+                // The foreground service is what keeps the siren able to ring with the app closed.
+                // The scheduled worker stays as the fallback if Android refuses to promote it.
+                OrderWatchService.start(context)
                 OrderAlerts.schedule(context)
             }
         }
