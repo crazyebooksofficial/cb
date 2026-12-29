@@ -8183,6 +8183,13 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
         if (error) throw error;
         const rows = purchases || [];
         const ids = rows.map(row => row.id).filter(id => id !== null && id !== undefined);
+        /* sales_log.purchase_id is text, so it can hold either the order code (CEB-...) or the
+           row id. Ask for both, and read the log back under whichever one it uses. */
+        const logKeys = [];
+        rows.forEach(row => {
+          if (row.id !== null && row.id !== undefined) logKeys.push(String(row.id));
+          if (row.purchase_id) logKeys.push(String(row.purchase_id));
+        });
         const titles = {};
         const logs = {};
         for (let start = 0; start < ids.length; start += 100) {
@@ -8192,6 +8199,9 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
             const key = String(item.parent_id);
             (titles[key] = titles[key] || []).push({ title: item.book_title || "", position: Number(item.position) || 0 });
           });
+        }
+        for (let start = 0; start < logKeys.length; start += 100) {
+          const chunk = logKeys.slice(start, start + 100);
           const { data: savedLogs } = await supabase.from("sales_log").select("*").in("purchase_id", chunk);
           (savedLogs || []).forEach(log => {
             const key = String(log.purchase_id);
@@ -8205,7 +8215,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
         rows.forEach(purchase => {
           const key = String(purchase.id);
           const itemTitles = (titles[key] || []).sort((a, b) => a.position - b.position).map(item => item.title).filter(Boolean).join(" \u00b7 ");
-          const log = logs[key] || null;
+          const log = logs[key] || logs[String(purchase.purchase_id || "")] || null;
           lines.push([
             purchase.customer_name || "",
             purchase.whatsapp || "",
