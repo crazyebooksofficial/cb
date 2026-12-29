@@ -6141,7 +6141,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
       <div id="adminDashboardView" class="hidden p-5 sm:p-6">
         <div id="adminTabStrip" class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
           <button class="admin-tab active rounded-xl border px-4 py-2.5 text-xs font-black" data-admin-tab="books">Books</button>
-          <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="purchases">Orders</button>
+          <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="purchases">Orders</button><button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="insights">Insights</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="visitors">Visitors</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="reviews">Reviews</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="coupons">Coupons</button>
@@ -6276,6 +6276,38 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
           </div>
         </section>
 
+        <section id="adminTabInsights" class="admin-tab-panel hidden pt-6">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Read live from the orders table</p>
+              <h3 class="mt-1 text-2xl font-black">Insights</h3>
+              <p class="mt-2 max-w-2xl text-sm text-slate-500">Every figure here comes from the same order rows and payment statuses the payment console writes. Nothing is cached and no status is recalculated: approve or reject an order in the app and this reflects it on the next load.</p>
+            </div>
+            <button id="ceInsightsRefresh" type="button" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button>
+          </div>
+
+          <div id="ceInsightsRange" class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Time range"></div>
+          <p id="ceInsightsRangeNote" class="mt-2 text-xs font-semibold text-slate-500"></p>
+
+          <div class="mt-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-lg font-black">Top books</h4>
+              <span class="text-xs font-bold text-slate-500">Ranked by copies sold</span>
+            </div>
+            <p class="mt-1 text-xs font-semibold text-slate-500">Tap a book to see its orders.</p>
+            <div id="ceTopBooksList" class="mt-4 grid gap-2"></div>
+          </div>
+
+          <div class="mt-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-lg font-black">Customers</h4>
+              <span class="text-xs font-bold text-slate-500">Ranked by total spent</span>
+            </div>
+            <p class="mt-1 text-xs font-semibold text-slate-500">Matched by phone number, because that is what the orders carry. Tap a customer for their orders.</p>
+            <div id="ceCustomerList" class="mt-4 grid gap-2"></div>
+          </div>
+        </section>
+
         <section id="adminTabVisitors" class="admin-tab-panel hidden pt-6">
           <div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Private analytics</p><h3 class="mt-1 text-2xl font-black">Visitors</h3></div><button id="refreshVisitorsBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div>
           <p class="mt-3 text-sm leading-6 text-slate-500">Approximate browsers per day, not unique people. The same browser counts once per day (IST); a different browser or incognito window counts separately. Counts start when tracking is enabled; no earlier visits are included. No names, contact details, IP addresses or location are saved in these analytics.</p>
@@ -6390,13 +6422,32 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
           <div class="ce-more-backdrop" data-more-close></div>
           <div class="ce-more-card bg-white" role="menu">
             <div class="ce-more-grip"></div>
-            <button type="button" data-nav="coupons"><b>Coupons</b><small>Discount codes</small></button>
+            <button type="button" data-nav="insights"><b>Insights</b><small>Top books and buyers</small></button><button type="button" data-nav="coupons"><b>Coupons</b><small>Discount codes</small></button>
             <button type="button" data-nav="showcase"><b>Website Management</b><small>Hero, themes, default view</small></button>
             <button type="button" data-nav="settings"><b>Settings</b><small>Brand and contact details</small></button>
             <button type="button" data-nav="data"><b>Backup / Restore</b><small>Export or import store data</small></button>
             <button type="button" data-more-logout class="ce-more-danger"><b>Log out</b><small>Sign out of the admin portal</small></button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ceBuyerDrawer" class="hidden" role="dialog" aria-modal="true" aria-labelledby="ceBuyerDrawerTitle">
+    <div class="ce-bd-back" data-bd-close></div>
+    <div class="ce-bd-card" role="document">
+      <div class="ce-bd-head">
+        <div class="min-w-0">
+          <p class="text-[11px] font-black uppercase tracking-widest text-indigo-600">Customer</p>
+          <h3 id="ceBuyerDrawerTitle" class="mt-1 text-xl font-black">Customer</h3>
+          <p id="ceBuyerDrawerSub" class="mt-1 text-xs font-bold text-slate-500"></p>
+        </div>
+        <button type="button" class="ce-bd-x" data-bd-close aria-label="Close">&#10005;</button>
+      </div>
+      <div id="ceBuyerDrawerBody" class="ce-bd-body"></div>
+      <div class="ce-bd-foot">
+        <a id="ceBuyerDrawerWa" class="ce-bd-wa" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        <button type="button" class="ce-bd-close" data-bd-close>Close</button>
       </div>
     </div>
   </div>
@@ -10407,11 +10458,13 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
       document.getElementById("adminTabBooks").classList.toggle("hidden", tab !== "books");
       document.getElementById("adminTabShowcase").classList.toggle("hidden", tab !== "showcase");
       document.getElementById("adminTabPurchases").classList.toggle("hidden", tab !== "purchases");
+      { const ins = document.getElementById("adminTabInsights"); if (ins) ins.classList.toggle("hidden", tab !== "insights"); }
       document.getElementById("adminTabReviews").classList.toggle("hidden", tab !== "reviews");
       document.getElementById("adminTabCoupons").classList.toggle("hidden", tab !== "coupons");
       document.getElementById("adminTabSettings").classList.toggle("hidden", tab !== "settings");
       if (tab === "settings") loadSettingsForm();
       if (tab === "purchases") loadPurchases(); if (tab === "reviews") renderAdminReviews();
+      if (tab === "insights" && window.ceLoadInsights) window.ceLoadInsights();
       if (tab === "coupons") renderAdminCoupons();
       document.getElementById("adminTabVisitors").classList.toggle("hidden", tab !== "visitors");
       if (tab === "visitors") loadVisitorStats();
@@ -14334,6 +14387,300 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
   setTimeout(sync, 400);
 })();
 </script>
+<style id="ceInsightsCss">
+/* v303 (Akki): Insights - top books and buyers, read live from the orders table. */
+#ceInsightsRange .ce-range-btn{border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:9999px;padding:8px 16px;font-size:12.5px;font-weight:800;cursor:pointer}
+#ceInsightsRange .ce-range-btn.on{border-color:#4f46e5;background:#4f46e5;color:#fff}
+.ce-rank-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.ce-rank-row:hover{border-color:#a5b4fc;background:#f8fafc}
+.ce-rank-row .ce-rank-no{flex:none;width:28px;height:28px;border-radius:9px;background:#eef2ff;color:#4338ca;font-weight:900;font-size:12.5px;display:grid;place-items:center}
+.ce-rank-row.top1 .ce-rank-no{background:#fef3c7;color:#92400e}
+.ce-rank-row.top2 .ce-rank-no{background:#e2e8f0;color:#334155}
+.ce-rank-row.top3 .ce-rank-no{background:#ffedd5;color:#9a3412}
+.ce-rank-main{flex:1 1 auto;min-width:0}
+.ce-rank-main b{display:block;font-size:13.5px;font-weight:900;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ce-rank-main small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ce-rank-num{flex:none;text-align:right;min-width:64px}
+.ce-rank-num b{display:block;font-size:13.5px;font-weight:900;line-height:1.2}
+.ce-rank-num small{display:block;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#94a3b8}
+.ce-rank-tag{flex:none;border-radius:9999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:3px 9px;font-size:10px;font-weight:900;white-space:nowrap}
+.ce-ins-empty{border:1px dashed #cbd5e1;border-radius:14px;padding:18px;text-align:center;font-size:12.5px;font-weight:700;color:#64748b}
+#ceBuyerDrawer{position:fixed;inset:0;z-index:85;display:flex;justify-content:flex-end}
+#ceBuyerDrawer.hidden{display:none}
+.ce-bd-back{position:absolute;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(2px)}
+.ce-bd-card{position:relative;width:min(460px,100%);height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:-18px 0 40px rgba(15,23,42,.25);animation:ceBdIn .22s ease-out both}
+@keyframes ceBdIn{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+.ce-bd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 18px 14px;border-bottom:1px solid #e2e8f0}
+.ce-bd-x{border:0;background:#f1f5f9;border-radius:10px;width:34px;height:34px;font-size:14px;font-weight:900;color:#475569;cursor:pointer}
+.ce-bd-body{flex:1 1 auto;overflow-y:auto;padding:14px 18px;display:grid;gap:10px;align-content:start}
+.ce-bd-order{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px}
+.ce-bd-order b{display:block;font-size:13px;font-weight:900;line-height:1.25}
+.ce-bd-order small{display:block;margin-top:3px;font-size:11px;font-weight:700;color:#64748b}
+.ce-bd-order .ce-bd-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ce-bd-badge{border-radius:9999px;padding:2px 9px;font-size:10px;font-weight:900;background:#f1f5f9;color:#334155}
+.ce-bd-badge.ok{background:#d1fae5;color:#065f46}
+.ce-bd-badge.warn{background:#fef3c7;color:#92400e}
+.ce-bd-badge.err{background:#ffe4e6;color:#9f1239}
+.ce-bd-foot{display:flex;gap:10px;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid #e2e8f0}
+.ce-bd-wa{flex:1 1 auto;display:block;text-align:center;border-radius:12px;background:#25d366;color:#06281a;font-weight:900;font-size:13.5px;padding:12px 14px;text-decoration:none}
+.ce-bd-wa[aria-disabled="true"]{background:#e2e8f0;color:#64748b;pointer-events:none}
+.ce-bd-close{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:12px 16px;font-weight:800;font-size:13px;cursor:pointer}
+html[data-theme="dark"] .ce-rank-row,html[data-theme="dark"] .ce-bd-card,html[data-theme="dark"] .ce-bd-order{background:#11192d;border-color:rgba(148,163,184,.3);color:#e2e8f0}
+html[data-theme="dark"] .ce-rank-row:hover{background:#16233c}
+html[data-theme="dark"] .ce-rank-main b,html[data-theme="dark"] .ce-bd-order b{color:#e2e8f0}
+html[data-theme="dark"] .ce-bd-head,html[data-theme="dark"] .ce-bd-foot{border-color:rgba(148,163,184,.3)}
+html[data-theme="dark"] #ceInsightsRange .ce-range-btn{background:#11192d;border-color:rgba(148,163,184,.4);color:#e2e8f0}
+html[data-theme="dark"] #ceInsightsRange .ce-range-btn.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+html[data-theme="dark"] .ce-bd-close{background:#11192d;border-color:rgba(148,163,184,.4);color:#e2e8f0}
+</style>
+<script id="ceInsightsJs">
+/* v303 (Akki): Insights tab. Top books by copies sold and customers by total spent, both read
+   straight from purchases + purchase_items - the same rows and statuses the payment console
+   writes. No status is recomputed here: a row counts as sold only because it is stored as Paid. */
+(function () {
+  var RANGES = [["today", "Today"], ["7", "7 days"], ["30", "30 days"], ["year", "This year"], ["all", "All time"]];
+  var range = "all";
+  var data = { purchases: [], items: [], loadedAt: null };
+  var inFlight = false;
+
+  function el(id) { return document.getElementById(id); }
+  function money(v) { try { return money2(Number(v) || 0); } catch (e) { return "\u20B9" + (Number(v) || 0).toFixed(2); } }
+  function esc(v) { try { return escapeHtml(String(v == null ? "" : v)); } catch (e) { return String(v == null ? "" : v); } }
+  function isPaid(p) { return String(p && p.payment_status || "").toLowerCase() === "paid"; }
+  function digits(v) { return String(v || "").replace(/\D/g, ""); }
+  function waNumber(v) { var d = digits(v); if (d.length === 10) d = "91" + d; return d; }
+  function istStart(offsetDays, yearStart) {
+    var now = new Date();
+    var ist = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + 19800000);
+    var y = ist.getFullYear(), m = ist.getMonth(), d = ist.getDate();
+    var startIst = yearStart ? Date.UTC(y, 0, 1) : Date.UTC(y, m, d - offsetDays);
+    return new Date(startIst - 19800000);
+  }
+  function rangeStart(key) {
+    if (key === "today") return istStart(0, false);
+    if (key === "7") return istStart(6, false);
+    if (key === "30") return istStart(29, false);
+    if (key === "year") return istStart(0, true);
+    return null;
+  }
+  function inRange(iso, from) {
+    if (!from) return true;
+    var t = Date.parse(iso);
+    return isFinite(t) && t >= from.getTime();
+  }
+  function bookCode(id) {
+    var key = String(id == null ? "" : id).trim();
+    if (!key) return "";
+    try { var c = ceBookCodeFor(key); if (c) return c; } catch (e) {}
+    return key;
+  }
+
+  function bookRows() {
+    var from = rangeStart(range);
+    var byParent = {};
+    data.items.forEach(function (it) { (byParent[it.parent_id] = byParent[it.parent_id] || []).push(it); });
+    var map = {};
+    data.purchases.forEach(function (p) {
+      if (!inRange(p.created_at, from) || !isPaid(p)) return;
+      var list = (byParent[p.id] || []).slice().sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
+      var rows = list.length
+        ? list.map(function (it) { return { key: String(it.book_id || ""), title: it.book_title || "", price: Number(it.price) || 0 }; })
+        : [{ key: String(p.book_id || ""), title: p.book_title || "", price: Number(p.price) || 0 }];
+      var sum = rows.reduce(function (acc, r) { return acc + (r.price > 0 ? r.price : 0); }, 0);
+      var total = Number(p.price);
+      if (!isFinite(total) || total <= 0) total = sum;
+      rows.forEach(function (r) {
+        var share = sum > 0 && r.price > 0 ? (r.price / sum) * total : (rows.length === 1 ? total : 0);
+        var k = r.key || r.title || "unknown";
+        var cur = map[k] || { key: k, title: r.title, copies: 0, revenue: 0 };
+        cur.copies += 1;
+        cur.revenue += share;
+        if (!cur.title && r.title) cur.title = r.title;
+        map[k] = cur;
+      });
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return b.copies - a.copies || b.revenue - a.revenue; });
+  }
+
+  function customerRows() {
+    var from = rangeStart(range);
+    var map = {};
+    data.purchases.forEach(function (p) {
+      if (!inRange(p.created_at, from)) return;
+      var phone = digits(p.whatsapp);
+      var key = phone || ("n:" + String(p.customer_name || "").trim().toLowerCase());
+      if (key === "n:") return;
+      var cur = map[key] || { key: key, phone: phone, name: p.customer_name || "", orders: [], paid: 0, spend: 0 };
+      cur.orders.push(p);
+      if (isPaid(p)) { cur.paid += 1; cur.spend += Number(p.price) || 0; }
+      if (!cur.name && p.customer_name) cur.name = p.customer_name;
+      map[key] = cur;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return b.spend - a.spend || b.orders.length - a.orders.length; });
+  }
+
+  function renderRange() {
+    var box = el("ceInsightsRange");
+    if (!box) return;
+    box.innerHTML = "";
+    RANGES.forEach(function (r) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ce-range-btn" + (range === r[0] ? " on" : "");
+      b.textContent = r[1];
+      b.addEventListener("click", function () { range = r[0]; renderRange(); renderLists(); });
+      box.appendChild(b);
+    });
+    var note = el("ceInsightsRangeNote");
+    if (note) {
+      var label = (RANGES.filter(function (r) { return r[0] === range; })[0] || [, "All time"])[1];
+      note.textContent = "Showing " + label.toLowerCase() + " · " + data.purchases.length + " orders loaded · updated " + (data.loadedAt ? data.loadedAt.toLocaleTimeString() : "not yet");
+    }
+  }
+
+  function renderLists() {
+    renderBooks();
+    renderCustomers();
+  }
+
+  function renderBooks() {
+    var box = el("ceTopBooksList");
+    if (!box) return;
+    var rows = bookRows();
+    box.innerHTML = "";
+    if (!rows.length) {
+      box.innerHTML = '<p class="ce-ins-empty">No paid orders in this range yet.</p>';
+      return;
+    }
+    rows.forEach(function (r, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ce-rank-row" + (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "");
+      b.innerHTML = '<span class="ce-rank-no">' + (i + 1) + '</span>'
+        + '<span class="ce-rank-main"><b>' + esc(r.title || "Untitled") + '</b><small>ID ' + esc(bookCode(r.key)) + '</small></span>'
+        + '<span class="ce-rank-num"><b>' + r.copies + '</b><small>copies</small></span>'
+        + '<span class="ce-rank-num"><b>' + esc(money(r.revenue)) + '</b><small>revenue</small></span>';
+      b.addEventListener("click", function () { filterOrdersTo(r); });
+      box.appendChild(b);
+    });
+  }
+
+  function renderCustomers() {
+    var box = el("ceCustomerList");
+    if (!box) return;
+    var rows = customerRows();
+    box.innerHTML = "";
+    if (!rows.length) {
+      box.innerHTML = '<p class="ce-ins-empty">No orders in this range yet.</p>';
+      return;
+    }
+    rows.forEach(function (c, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ce-rank-row" + (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "");
+      var repeat = c.paid >= 2 ? '<span class="ce-rank-tag">Repeat buyer</span>' : "";
+      b.innerHTML = '<span class="ce-rank-no">' + (i + 1) + '</span>'
+        + '<span class="ce-rank-main"><b>' + esc(c.name || "Unknown customer") + '</b><small>' + esc(c.phone || "no number") + ' · ' + c.orders.length + (c.orders.length === 1 ? " order" : " orders") + '</small></span>'
+        + '<span class="ce-rank-num"><b>' + esc(money(c.spend)) + '</b><small>spent</small></span>' + repeat;
+      b.addEventListener("click", function () { openBuyer(c); });
+      box.appendChild(b);
+    });
+  }
+
+  /* Tapping a book sends the Orders tab to that book, using the search box that is already there. */
+  function filterOrdersTo(book) {
+    try {
+      if (typeof switchAdminTab === "function") switchAdminTab("purchases");
+      setTimeout(function () {
+        var input = document.getElementById("orderSearchInput");
+        if (!input) return;
+        input.value = book.title || bookCode(book.key);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.scrollIntoView({ block: "center" });
+      }, 60);
+    } catch (e) {}
+  }
+
+  function openBuyer(c) {
+    var drawer = el("ceBuyerDrawer");
+    if (!drawer) return;
+    el("ceBuyerDrawerTitle").textContent = c.name || "Unknown customer";
+    el("ceBuyerDrawerSub").textContent = (c.phone || "no number") + " · " + c.orders.length + (c.orders.length === 1 ? " order" : " orders") + " · " + money(c.spend) + " paid";
+    var body = el("ceBuyerDrawerBody");
+    body.innerHTML = "";
+    c.orders.slice().sort(function (a, b) { return Date.parse(b.created_at) - Date.parse(a.created_at); }).forEach(function (p) {
+      var div = document.createElement("div");
+      div.className = "ce-bd-order";
+      var cls = function (v) { try { return ceOrdBadgeCls(v); } catch (e) { return ""; } };
+      div.innerHTML = '<b>' + esc(p.book_title || "Order") + '</b>'
+        + '<small>' + esc(p.purchase_id) + ' · ' + esc(new Date(p.created_at).toLocaleString()) + ' · ' + esc(money(p.price)) + '</small>'
+        + '<div class="ce-bd-badges"><span class="ce-bd-badge ' + cls(p.payment_status) + '">Pay: ' + esc(p.payment_status) + '</span>'
+        + '<span class="ce-bd-badge ' + cls(p.order_status) + '">' + esc(p.order_status) + '</span></div>';
+      body.appendChild(div);
+    });
+    var wa = el("ceBuyerDrawerWa");
+    var num = waNumber(c.phone);
+    if (num) { wa.href = "https://wa.me/" + num; wa.removeAttribute("aria-disabled"); }
+    else { wa.href = "#"; wa.setAttribute("aria-disabled", "true"); }
+    drawer.classList.remove("hidden");
+  }
+  function closeBuyer() { var d = el("ceBuyerDrawer"); if (d) d.classList.add("hidden"); }
+
+  async function load() {
+    if (inFlight) return;
+    if (typeof supabase === "undefined" || !supabase || typeof adminAuthenticated === "undefined" || !adminAuthenticated) {
+      var b = el("ceTopBooksList");
+      if (b) b.innerHTML = '<p class="ce-ins-empty">Sign in to the admin portal to see this.</p>';
+      return;
+    }
+    inFlight = true;
+    var btn = el("ceInsightsRefresh");
+    if (btn) { btn.disabled = true; btn.textContent = "Loading\u2026"; }
+    try {
+      var res = await supabase.from("purchases").select("*").order("created_at", { ascending: false });
+      if (res.error) throw res.error;
+      var purchases = res.data || [];
+      var ids = purchases.map(function (p) { return p.id; }).filter(Boolean);
+      var items = [];
+      for (var i = 0; i < ids.length; i += 100) {
+        var chunk = ids.slice(i, i + 100);
+        var ir = await supabase.from("purchase_items").select("parent_id,book_id,book_title,price,position").in("parent_id", chunk);
+        if (!ir.error && ir.data) items = items.concat(ir.data);
+      }
+      data = { purchases: purchases, items: items, loadedAt: new Date() };
+      renderRange();
+      renderLists();
+    } catch (e) {
+      var box = el("ceTopBooksList");
+      if (box) box.innerHTML = '<p class="ce-ins-empty">Could not load the orders right now. Tap Refresh.</p>';
+    } finally {
+      inFlight = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Refresh"; }
+    }
+  }
+
+  function wire() {
+    var btn = el("ceInsightsRefresh");
+    if (btn && !btn.dataset.wired) { btn.dataset.wired = "1"; btn.addEventListener("click", load); }
+    var drawer = el("ceBuyerDrawer");
+    if (drawer && !drawer.dataset.wired) {
+      drawer.dataset.wired = "1";
+      drawer.addEventListener("click", function (e) { if (e.target.closest("[data-bd-close]")) closeBuyer(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeBuyer(); });
+    }
+    if (!el("ceInsightsRange") || el("ceInsightsRange").dataset.wired) return;
+    el("ceInsightsRange").dataset.wired = "1";
+    renderRange();
+    renderLists();
+  }
+
+  window.ceLoadInsights = function () { wire(); load(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
+})();
+</script>
+
 <script id="ce-apk-links-v1">
 /* v300 (Akki): one APK link everywhere. The Settings row and the Ask chip read the same URL, and
    that URL carries the build stamp published with the served APK, so a tap always gets the newest
