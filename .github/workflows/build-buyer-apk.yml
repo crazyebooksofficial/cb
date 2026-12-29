@@ -43,9 +43,12 @@ jobs:
           set -e
           mkdir -p app
           cp buyer-android-app/app/build/outputs/apk/debug/app-debug.apk app/crazyebooks.apk
+          # Build stamp the site appends to the download link, so a tap always fetches this build
+          # and never a copy the phone cached from an earlier one.
+          echo "${{ github.run_number }}" > app/apk-version.txt
           git config user.email "actions@github.com"
           git config user.name "CEB Build"
-          git add app/crazyebooks.apk
+          git add app/crazyebooks.apk app/apk-version.txt
           if git diff --cached --quiet; then echo "APK unchanged"; else git commit -m "Update the buyer app download"; git push || true; fi
 
       - name: Upload APK artifact
