@@ -3209,6 +3209,23 @@ html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopp
 <style id="ceNoSetTitle">/* v263 (Akki): remove the small Settings title inside the Settings panel; the big page heading stays */
 #settingsWin .ce-pane-card > .flex > h2{display:none}
 </style>
+<style id="ceFanPlaceholder">/* v701: the hero shows the shape of the fan before the catalogue arrives, so the
+   first frame looks like this page settling rather than an older, emptier one. Empty cards only -
+   no covers, no titles, nothing invented. They are removed the moment the real fan is built. */
+#ceHeroArt .ce-fan-ph{position:absolute;bottom:0;width:112px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.14));
+  border:1px solid rgba(255,255,255,.45);box-shadow:0 14px 30px rgba(15,23,42,.10)}
+#ceHeroArt .ce-fan-ph:nth-child(1){left:10px;transform:rotate(-9deg);bottom:6px}
+#ceHeroArt .ce-fan-ph:nth-child(2){left:105px;transform:rotate(-3deg);bottom:14px;width:124px;z-index:2}
+#ceHeroArt .ce-fan-ph:nth-child(3){left:215px;transform:rotate(4deg);bottom:8px;z-index:1}
+#ceHeroArt .ce-fan-ph:nth-child(4){left:305px;transform:rotate(10deg);bottom:2px}
+#ceHeroArt .ce-fan-ph::after{content:"";position:absolute;inset:0;transform:translateX(-120%);
+  background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);
+  animation:ceFanSheen 1.7s ease-in-out infinite}
+@keyframes ceFanSheen{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){#ceHeroArt .ce-fan-ph::after{animation:none;opacity:.25}}
+html[data-theme="dark"] #ceHeroArt .ce-fan-ph{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border-color:rgba(255,255,255,.16)}
+</style>
 <style id="ceHeroArtFit">/* v264 (Akki): desktop hero card fan was cut at the top by the hero box. Move it down so the raised card and its float fit. */
 @media (min-width:1024px){#ceHeroArt{top:38px !important}}
 </style>
@@ -5282,7 +5299,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
           <p class="mt-2 max-w-xl text-sm font-semibold opacity-70">Coding guides, comics and self-improvement books in Hindi &amp; English - from just <span class="ce-glow9">&#8377;9</span>. Read a free sample before you buy.</p>
           <a href="#books" class="mt-4 inline-block rounded-xl bg-amber-400 px-6 py-3 text-sm font-extrabold text-slate-950">Browse books</a>
         </div>
-        <div id="ceHeroArt" aria-hidden="true"></div>
+        <div id="ceHeroArt" aria-hidden="true"><i class="ce-fan-ph"></i><i class="ce-fan-ph"></i><i class="ce-fan-ph"></i><i class="ce-fan-ph"></i></div>
         <div id="ceMarquee" class="ce-mqb" aria-hidden="true"><div class="ce-mqb-track"></div></div>
 
       </div>
@@ -13211,6 +13228,8 @@ if(document.body)go();else document.addEventListener("DOMContentLoaded",go);})()
     var src=covers();
     if(src.length<3) return false;
     built=true;
+    /* the placeholder shapes go first, so the real cards land in the same slots */
+    [].slice.call(box.querySelectorAll('.ce-fan-ph')).forEach(function(el){ el.remove(); });
     var idx=src.map(function(_,i){return i;});
     for(var a=idx.length-1;a>0;a--){var b=Math.floor(Math.random()*(a+1));var tmp=idx[a];idx[a]=idx[b];idx[b]=tmp;}
     idx.slice(0,4).forEach(function(k){
