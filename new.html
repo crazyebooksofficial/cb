@@ -9104,23 +9104,50 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         if (prCnt) prCnt.textContent = String(prs.length);
         if (umCnt) umCnt.textContent = String(ums.length);
         prList.innerHTML = prs.length
-          ? prs.map(r => `<div class="rounded-xl border border-amber-200 bg-white p-2.5"><div class="flex justify-between gap-2"><strong>${escapeHtml(r.order_code)}</strong><span class="font-black">${money2(r.payable_amount)}</span></div><div class="mt-0.5 text-[11px] opacity-75">Order: ${escapeHtml(r.purchase_id)} · ${escapeHtml(r.active_qr_profile)} · ${new Date(r.created_at).toLocaleString()}</div><div class="mt-2"><button type="button" data-approve-qr="${escapeHtml(r.id)}" data-approve-purchase="${escapeHtml(r.purchase_id)}" class="ce-qr-approve rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950">Approve &amp; Unlock</button></div></div>`).join("")
+          ? prs.map(r => `<div class="rounded-xl border border-amber-200 bg-white p-2.5"><div class="flex justify-between gap-2"><strong>${escapeHtml(r.order_code)}</strong><span class="font-black">${money2(r.payable_amount)}</span></div><div class="mt-0.5 text-[11px] opacity-75">Order: ${escapeHtml(r.purchase_id)} · ${escapeHtml(r.active_qr_profile)} · ${new Date(r.created_at).toLocaleString()}</div><div class="mt-2 flex flex-wrap gap-1.5"><button type="button" data-approve-qr="${escapeHtml(r.id)}" data-approve-purchase="${escapeHtml(r.purchase_id)}" class="ce-qr-approve rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950">Match &amp; Verify</button><button type="button" data-dismiss-qr="${escapeHtml(r.id)}" class="ce-qr-dismiss rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-bold text-slate-600">Dismiss / Ignore</button></div></div>`).join("")
           : '<p class="rounded-lg bg-white p-2.5 text-slate-500">No pending_review orders.</p>';
         umList.innerHTML = ums.length
-          ? ums.map(u => `<div class="rounded-xl border border-rose-200 bg-white p-2.5"><div class="flex justify-between gap-2"><strong>${money2(u.amount)}</strong><span class="font-semibold uppercase">${escapeHtml(u.source_profile || "unknown")}</span></div><div class="mt-0.5 text-[11px] opacity-75">TXN: ${escapeHtml(u.txn_id || "—")} · UTR: ${escapeHtml(u.utr || "—")} · ${escapeHtml(u.note || "")}</div><div class="mt-2"><button type="button" data-resolve-um="${u.id}" class="ce-um-resolve rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-bold">Mark Resolved</button></div></div>`).join("")
+          ? ums.map(u => {
+              const lateMatch = String(u.note || "").match(/late_payment_for_expired:(CEB-[A-Z0-9-]+)/i);
+              const prefill = lateMatch ? lateMatch[1] : "";
+              return `<div class="rounded-xl border border-rose-200 bg-white p-2.5"><div class="flex justify-between gap-2"><strong>${money2(u.amount)}</strong><span class="font-semibold uppercase">${escapeHtml(u.source_profile || "unknown")}</span></div><div class="mt-0.5 text-[11px] opacity-75">TXN: ${escapeHtml(u.txn_id || "—")} · UTR: ${escapeHtml(u.utr || "—")}</div>${u.note ? `<div class="mt-0.5 text-[10.5px] font-semibold text-amber-700">${escapeHtml(u.note)}</div>` : ""}<div class="mt-2 flex flex-wrap items-center gap-1.5"><input type="text" data-match-input="${u.id}" value="${escapeHtml(prefill)}" placeholder="CEB-YYYYMMDD-XXXX" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-2 py-1 text-[11px] uppercase"><button type="button" data-match-um="${u.id}" class="ce-um-match rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950">Match &amp; Verify</button><button type="button" data-ignore-um="${u.id}" class="ce-um-ignore rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-bold text-slate-600">Dismiss / Ignore</button></div></div>`;
+            }).join("")
           : '<p class="rounded-lg bg-white p-2.5 text-slate-500">No unmatched credits.</p>';
         prList.querySelectorAll(".ce-qr-approve").forEach(btn => btn.addEventListener("click", async () => {
           btn.disabled = true;
           const qid = btn.dataset.approveQr, pid = btn.dataset.approvePurchase;
-          await supabase.from("payment_orders").update({ status: "verified", verified_at: new Date().toISOString() }).eq("id", qid);
+          await supabase.from("payment_orders").update({ status: "verified", verified_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", qid);
           await supabase.from("purchases").update({ payment_status: "Paid", order_status: "Approved" }).eq("purchase_id", pid);
           showAdminToast("Order verified & unlocked");
           await loadPurchases(true);
         }));
-        umList.querySelectorAll(".ce-um-resolve").forEach(btn => btn.addEventListener("click", async () => {
+        prList.querySelectorAll(".ce-qr-dismiss").forEach(btn => btn.addEventListener("click", async () => {
           btn.disabled = true;
-          await supabase.from("unmatched_credits").update({ status: "resolved" }).eq("id", Number(btn.dataset.resolveUm));
-          showAdminToast("Marked resolved");
+          await supabase.from("payment_orders").update({ status: "expired", updated_at: new Date().toISOString() }).eq("id", btn.dataset.dismissQr);
+          showAdminToast("Pending review dismissed");
+          await ceLoadAdminReviewQueue();
+        }));
+        umList.querySelectorAll(".ce-um-match").forEach(btn => btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.matchUm);
+          const inp = umList.querySelector(`[data-match-input="${id}"]`);
+          const code = String((inp && inp.value) || "").trim().toUpperCase();
+          if (!code) { showAdminToast("Enter an order code (CEB-YYYYMMDD-XXXX) first"); return; }
+          btn.disabled = true;
+          const { data, error } = await supabase.rpc("ce_admin_match_credit", { p_credit_id: id, p_order_code: code });
+          if (error || !data || !data.ok) {
+            btn.disabled = false;
+            showAdminToast((data && data.error) || (error && error.message) || "Match failed");
+            return;
+          }
+          showAdminToast("Matched & unlocked " + data.order_code);
+          await loadPurchases(true);
+        }));
+        umList.querySelectorAll(".ce-um-ignore").forEach(btn => btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          const id = Number(btn.dataset.ignoreUm);
+          const { error } = await supabase.rpc("ce_admin_ignore_credit", { p_credit_id: id });
+          if (error) { btn.disabled = false; showAdminToast("Could not dismiss credit"); return; }
+          showAdminToast("Credit dismissed");
           await ceLoadAdminReviewQueue();
         }));
       } catch (e) {
