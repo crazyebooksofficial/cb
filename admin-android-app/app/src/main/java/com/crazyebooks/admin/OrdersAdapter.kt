@@ -45,7 +45,7 @@ class OrdersAdapter(
 
     override fun onBindViewHolder(h: VH, position: Int) {
         val o = items[position]
-        h.tvOrderId.text = o.purchaseId
+        h.tvOrderId.text = if (o.bookId.isBlank()) o.purchaseId else "${o.purchaseId}  ·  Book ${o.bookId}"
         h.tvAmount.text = "₹${fmt.format(o.price)}"
         h.tvBookTitle.text = o.bookTitle
         val contact = listOfNotNull(

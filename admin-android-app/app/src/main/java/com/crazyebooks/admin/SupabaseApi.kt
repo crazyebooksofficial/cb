@@ -23,6 +23,7 @@ data class AuthResult(
 data class PurchaseOrder(
     val purchaseId: String,
     val bookTitle: String,
+    val bookId: String,
     val price: Double,
     val customerName: String,
     val whatsapp: String,
@@ -126,7 +127,7 @@ object SupabaseApi {
 
     suspend fun fetchPurchases(accessToken: String): Result<List<PurchaseOrder>> = withContext(Dispatchers.IO) {
         try {
-            val url = "$SUPABASE_URL/rest/v1/purchases?select=purchase_id,book_title,price,customer_name,whatsapp,telegram,payment_status,order_status,coupon_code,created_at&order=created_at.desc&limit=150"
+            val url = "$SUPABASE_URL/rest/v1/purchases?select=purchase_id,book_title,book_id,price,customer_name,whatsapp,telegram,payment_status,order_status,coupon_code,created_at&order=created_at.desc&limit=150"
             val req = Request.Builder()
                 .url(url)
                 .header("apikey", SUPABASE_ANON_KEY)
@@ -144,6 +145,7 @@ object SupabaseApi {
                         PurchaseOrder(
                             purchaseId = o.optString("purchase_id", ""),
                             bookTitle = o.optString("book_title", "Ebook"),
+                            bookId = o.optString("book_id", ""),
                             price = o.optDouble("price", 0.0),
                             customerName = o.optString("customer_name", "Customer"),
                             whatsapp = o.optString("whatsapp", "").takeIf { it != "null" }.orEmpty(),
