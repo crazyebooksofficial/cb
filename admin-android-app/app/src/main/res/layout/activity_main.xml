@@ -28,10 +28,11 @@
             android:orientation="horizontal">
 
             <ImageView
+                android:id="@+id/ivLogo"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_marginEnd="10dp"
-                android:contentDescription="@string/app_name"
+                android:contentDescription="Crazy E-Books. Long press for the account and sign out."
                 android:src="@drawable/ce_logo_admin" />
 
             <LinearLayout
@@ -74,11 +75,12 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnToggleAlerts"
                 android:layout_width="0dp"
-                android:layout_height="34dp"
-                android:layout_marginEnd="5dp"
-                android:layout_weight="1"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1.7"
+                android:contentDescription="Order alerts on or off"
                 android:minWidth="0dp"
-                android:paddingHorizontal="4dp"
+                android:paddingHorizontal="6dp"
                 android:singleLine="true"
                 android:text="@string/alerts_on"
                 android:textAllCaps="false"
@@ -89,54 +91,47 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRefresh"
+                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
                 android:layout_width="0dp"
-                android:layout_height="34dp"
-                android:layout_marginEnd="5dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
+                android:contentDescription="Sync orders now"
                 android:minWidth="0dp"
-                android:paddingHorizontal="4dp"
-                android:singleLine="true"
-                android:text="Sync"
-                android:textAllCaps="false"
-                android:textColor="@color/ce_btn_text"
-                android:textSize="11sp"
                 app:backgroundTint="@color/ce_btn_bg"
-                app:cornerRadius="12dp"
-                app:strokeColor="@color/ce_btn_border"
-                app:strokeWidth="1dp" />
+                app:icon="@drawable/ic_sync"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="20dp"
+                app:iconTint="@color/ce_btn_text" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swSiren"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1.5"
+                android:contentDescription="Siren on or off. Long press to hear it."
+                android:gravity="center"
+                android:minWidth="0dp"
+                android:text=""
+                app:thumbIcon="@drawable/ic_siren_small"
+                app:thumbIconSize="16dp" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSirenTest"
+                android:id="@+id/btnThemeToggle"
+                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
                 android:layout_width="0dp"
-                android:layout_height="34dp"
-                android:layout_marginEnd="5dp"
+                android:layout_height="36dp"
                 android:layout_weight="1"
+                android:contentDescription="Switch light or dark"
                 android:minWidth="0dp"
-                android:paddingHorizontal="4dp"
-                android:singleLine="true"
-                android:text="Siren"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                app:backgroundTint="@color/ce_rose_solid"
-                app:cornerRadius="12dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSettings"
-                android:layout_width="0dp"
-                android:layout_height="34dp"
-                android:layout_weight="1"
-                android:minWidth="0dp"
-                android:paddingHorizontal="4dp"
-                android:singleLine="true"
-                android:text="Settings"
-                android:textAllCaps="false"
-                android:textColor="@color/ce_btn_text"
-                android:textSize="11sp"
                 app:backgroundTint="@color/ce_btn_bg"
-                app:cornerRadius="12dp"
-                app:strokeColor="@color/ce_btn_border"
-                app:strokeWidth="1dp" />
+                app:icon="@drawable/ic_moon"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="20dp"
+                app:iconTint="@color/ce_btn_text" />
         </LinearLayout>
     </LinearLayout>
 
@@ -319,7 +314,7 @@
                 android:maxLines="1"
                 android:singleLine="true"
                 android:text="0"
-                android:textColor="@color/ce_cyan"
+                android:textColor="@color/ce_accent_text"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -337,12 +332,14 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1.2"
-            android:background="@color/ce_surface"
+            android:layout_marginStart="3dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_glass_tile"
+            android:elevation="5dp"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingVertical="8dp">
+            android:paddingVertical="12dp"
+            android:paddingHorizontal="5dp">
 
             <TextView
                 android:id="@+id/tvStatRevenue"
@@ -444,7 +441,7 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:paddingHorizontal="12dp"
-                android:paddingBottom="18dp" />
+                android:paddingBottom="104dp" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
         <TextView

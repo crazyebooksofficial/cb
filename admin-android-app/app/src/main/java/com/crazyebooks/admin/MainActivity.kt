@@ -91,7 +91,9 @@ class MainActivity : AppCompatActivity() {
 
         btnToggleAlerts = findViewById(R.id.btnToggleAlerts)
         val btnRefresh = findViewById<Button>(R.id.btnRefresh)
-        val btnSettings = findViewById<Button>(R.id.btnSettings)
+        val btnThemeToggle = findViewById<Button>(R.id.btnThemeToggle)
+        val swSiren = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.swSiren)
+        val ivLogo = findViewById<android.widget.ImageView>(R.id.ivLogo)
         tvGwActiveLabel = findViewById(R.id.tvGwActiveLabel)
         tvGwSource = findViewById(R.id.tvGwSource)
         btnGwFamPay = findViewById(R.id.btnGwFamPay)
@@ -119,7 +121,26 @@ class MainActivity : AppCompatActivity() {
             toast("Siren test")
             startSiren(6)
         }
-        btnSettings.setOnClickListener { showSettings() }
+        btnThemeToggle.setOnClickListener { toggleTheme() }
+        val nightNow = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        btnThemeToggle.setIconResource(if (nightNow) R.drawable.ic_sun else R.drawable.ic_moon)
+
+        swSiren.isChecked = store.sirenEnabled
+        paintSirenSwitch(swSiren)
+        swSiren.setOnCheckedChangeListener { _, on ->
+            store.sirenEnabled = on
+            paintSirenSwitch(swSiren)
+            if (!on) stopSiren()
+            toast(if (on) "Siren on" else "Siren off")
+        }
+        /* Long press on the same switch plays the test siren. */
+        swSiren.setOnLongClickListener {
+            toast("Siren test")
+            startSiren(3)
+            true
+        }
+
+        ivLogo.setOnLongClickListener { showAccountSheet(); true }
         btnToggleAlerts.setOnClickListener {
             store.alertsEnabled = !store.alertsEnabled
             paintAlertsButton()
@@ -209,7 +230,7 @@ class MainActivity : AppCompatActivity() {
         }
         val fresh = paidIds.filter { !seenPaid.contains(it) }
         seenPaid.addAll(paidIds)
-        if (fresh.isNotEmpty() && store.alertsEnabled) startSiren(8)
+        if (fresh.isNotEmpty() && store.alertsEnabled && store.sirenEnabled) startSiren(8)
     }
 
     private fun wireRefreshStrip() {
@@ -377,56 +398,41 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.widget.TextView>(R.id.tvCntRejected).text = rejected.toString()
     }
 
-    /** Everything that is not an order lives here, sign-out included. */
-    private fun showSettings() {
-        val pad = (18 * resources.displayMetrics.density).toInt()
-        val box = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(pad, pad, pad, pad)
+    private fun paintSirenSwitch(sw: com.google.android.material.materialswitch.MaterialSwitch) {
+        sw.alpha = if (sw.isChecked) 1f else 0.55f
+        sw.contentDescription = if (sw.isChecked) "Siren on. Long press to hear it." else "Siren off. Long press to hear it."
+    }
+
+    private fun toggleTheme() {
+        val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        getSharedPreferences("ce_ui", MODE_PRIVATE).edit().putString("theme", if (dark) "light" else "dark").apply()
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+            if (dark) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+            else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+        )
+    }
+
+    /** Quiet account sheet: who is signed in, a test ring, and sign out. Opened by a long press on the logo. */
+    private fun showAccountSheet() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(R.layout.dialog_account)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        val w = (resources.displayMetrics.widthPixels * 0.92f).toInt()
+        dialog.window?.setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.findViewById<android.widget.TextView>(R.id.tvAccountEmail).text =
+            store.email ?: SupabaseApi.ADMIN_EMAIL
+        dialog.findViewById<android.widget.TextView>(R.id.btnAccountClose).setOnClickListener { dialog.dismiss() }
+        dialog.findViewById<android.widget.LinearLayout>(R.id.rowTestSiren).setOnClickListener {
+            toast("Siren test")
+            startSiren(3)
         }
-        val who = android.widget.TextView(this).apply {
-            text = "Signed in as " + (store.email ?: SupabaseApi.ADMIN_EMAIL)
-            setTextColor(getColor(R.color.ce_muted))
-            textSize = 12.5f
+        dialog.findViewById<android.widget.LinearLayout>(R.id.rowSignOut).setOnClickListener {
+            dialog.dismiss()
+            OrderAlerts.cancel(this)
+            store.clear()
+            goLogin()
         }
-        val alertsBtn = com.google.android.material.button.MaterialButton(this).apply {
-            text = if (store.alertsEnabled) "Order alerts: ON" else "Order alerts: OFF"
-            setOnClickListener {
-                store.alertsEnabled = !store.alertsEnabled
-                paintAlertsButton()
-                if (!store.alertsEnabled) OrderAlerts.cancel(this@MainActivity)
-                text = if (store.alertsEnabled) "Order alerts: ON" else "Order alerts: OFF"
-            }
-        }
-        val themeBtn = com.google.android.material.button.MaterialButton(this).apply {
-            text = "Switch light / dark"
-            setOnClickListener {
-                val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-                getSharedPreferences("ce_ui", MODE_PRIVATE).edit().putString("theme", if (dark) "light" else "dark").apply()
-                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
-                    if (dark) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-                    else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
-                )
-            }
-        }
-        val signOut = com.google.android.material.button.MaterialButton(this).apply {
-            text = "Sign out"
-            setTextColor(getColor(R.color.ce_rose))
-            setOnClickListener {
-                OrderAlerts.cancel(this@MainActivity)
-                store.clear()
-                goLogin()
-            }
-        }
-        box.addView(who)
-        box.addView(alertsBtn)
-        box.addView(themeBtn)
-        box.addView(signOut)
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Settings")
-            .setView(box)
-            .setNegativeButton("Close", null)
-            .show()
+        dialog.show()
     }
 
     private fun updateStats() {

@@ -18,7 +18,7 @@
     <color name="ce_glass_stroke">#33FFFFFF</color>
     <color name="ce_glass_top">#3DFFFFFF</color>
     <color name="ce_glass_bottom">#14000000</color>
-    <color name="ce_nav_bg">#F2111838</color>
+    <color name="ce_nav_bg_unused">#F2111838</color>
     <color name="ce_nav_active">#4D1FA5B3</color>
     <color name="ce_shadow">#66000000</color>
     <color name="ic_launcher_background">#1D2351</color>
@@ -29,4 +29,7 @@
     <color name="ce_accent_text">#7FD3E0</color>
     <color name="ce_emerald_text">#34D399</color>
     <color name="ce_rose_solid">#C2185B</color>
+    <color name="ce_nav_bg">#D91A2350</color>
+    <color name="ce_nav_stroke">#33FFFFFF</color>
+    <color name="ce_sheet_bg">#F2141C3F</color>
 </resources>

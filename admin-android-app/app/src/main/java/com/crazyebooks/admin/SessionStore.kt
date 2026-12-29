@@ -22,6 +22,11 @@ class SessionStore(context: Context) {
         get() = prefs.getLong("expires_at_ms", 0L)
         set(v) = prefs.edit().putLong("expires_at_ms", v).apply()
 
+    /** The siren switch in the header. On by default, like the old always-ring behaviour. */
+    var sirenEnabled: Boolean
+        get() = prefs.getBoolean("siren_enabled", true)
+        set(v) = prefs.edit().putBoolean("siren_enabled", v).apply()
+
     var alertsEnabled: Boolean
         get() = prefs.getBoolean("alerts_enabled", true)
         set(v) = prefs.edit().putBoolean("alerts_enabled", v).apply()
