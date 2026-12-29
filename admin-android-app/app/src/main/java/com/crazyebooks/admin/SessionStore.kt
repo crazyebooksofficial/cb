@@ -27,6 +27,11 @@ class SessionStore(context: Context) {
         get() = prefs.getBoolean("siren_enabled", true)
         set(v) = prefs.edit().putBoolean("siren_enabled", v).apply()
 
+    /** True while the console is on screen, so a background notification does not also ring. */
+    var appInForeground: Boolean
+        get() = prefs.getBoolean("app_foreground", false)
+        set(v) = prefs.edit().putBoolean("app_foreground", v).apply()
+
     var alertsEnabled: Boolean
         get() = prefs.getBoolean("alerts_enabled", true)
         set(v) = prefs.edit().putBoolean("alerts_enabled", v).apply()

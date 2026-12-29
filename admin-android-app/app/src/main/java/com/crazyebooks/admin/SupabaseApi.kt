@@ -125,6 +125,34 @@ object SupabaseApi {
         token
     }
 
+    /**
+     * Everything collected so far, from the same purchases table the console already reads.
+     * PostgREST adds it up server-side, so the number does not depend on how many rows the list
+     * happens to have loaded.
+     */
+    suspend fun fetchLifetimeRevenue(accessToken: String): Double? = withContext(Dispatchers.IO) {
+        try {
+            val url = "$SUPABASE_URL/rest/v1/purchases?select=total:price.sum()&payment_status=eq.Paid"
+            val req = Request.Builder()
+                .url(url)
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Authorization", "Bearer $accessToken")
+                .get()
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return@withContext null
+                val raw = resp.body?.string().orEmpty()
+                val arr = JSONArray(raw)
+                if (arr.length() == 0) return@withContext 0.0
+                val first = arr.optJSONObject(0) ?: return@withContext null
+                if (first.isNull("total")) return@withContext 0.0
+                first.optDouble("total", 0.0)
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     suspend fun fetchPurchases(accessToken: String): Result<List<PurchaseOrder>> = withContext(Dispatchers.IO) {
         try {
             val url = "$SUPABASE_URL/rest/v1/purchases?select=purchase_id,book_title,book_id,price,customer_name,whatsapp,telegram,payment_status,order_status,coupon_code,created_at&order=created_at.desc&limit=150"

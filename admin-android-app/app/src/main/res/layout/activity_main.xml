@@ -77,7 +77,7 @@
                 android:layout_width="0dp"
                 android:layout_height="36dp"
                 android:layout_marginEnd="6dp"
-                android:layout_weight="1.7"
+                android:layout_weight="1.4"
                 android:contentDescription="Order alerts on or off"
                 android:minWidth="0dp"
                 android:paddingHorizontal="6dp"
@@ -105,12 +105,33 @@
                 app:iconSize="20dp"
                 app:iconTint="@color/ce_btn_text" />
 
+            <TextView
+                android:id="@+id/tvLifetime"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1.7"
+                android:background="@drawable/bg_pill_glass"
+                android:autoSizeMaxTextSize="12.5sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:autoSizeTextType="uniform"
+                android:contentDescription="Lifetime earnings"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="6dp"
+                android:singleLine="true"
+                android:text="\u20B90"
+                android:textColor="@color/ce_emerald_text"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/swSiren"
                 android:layout_width="0dp"
                 android:layout_height="36dp"
                 android:layout_marginEnd="6dp"
-                android:layout_weight="1.5"
+                android:layout_weight="1.2"
                 android:contentDescription="Siren on or off. Long press to hear it."
                 android:gravity="center"
                 android:minWidth="0dp"

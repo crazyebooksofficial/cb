@@ -77,7 +77,7 @@ object OrderAlerts {
         nm.createNotificationChannel(ch)
     }
 
-    fun post(context: Context, id: Int, title: String, text: String) {
+    fun post(context: Context, id: Int, title: String, text: String, silent: Boolean = false) {
         createChannel(context)
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val pi = PendingIntent.getActivity(
@@ -94,6 +94,7 @@ object OrderAlerts {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
+            .setSilent(silent)
             .setContentIntent(pi)
             .build()
         nm.notify(id, n)

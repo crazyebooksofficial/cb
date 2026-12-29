@@ -49,7 +49,6 @@ class MainActivity : AppCompatActivity() {
     private var currentFilter: String = "All"
     private var currentConfig = PaymentConfig("fampay", "akki2009@naviaxis", "Akash", "default")
     private val fmt = DecimalFormat("#.##")
-    private val seenPaid = mutableSetOf<String>()
     private var toneGen: ToneGenerator? = null
     private var sirenPlayer: MediaPlayer? = null
     private var sirenHandler: Handler? = null
@@ -92,6 +91,7 @@ class MainActivity : AppCompatActivity() {
         btnToggleAlerts = findViewById(R.id.btnToggleAlerts)
         val btnRefresh = findViewById<Button>(R.id.btnRefresh)
         val btnThemeToggle = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnThemeToggle)
+        val tvLifetime = findViewById<android.widget.TextView>(R.id.tvLifetime)
         val swSiren = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.swSiren)
         val ivLogo = findViewById<android.widget.ImageView>(R.id.ivLogo)
         tvGwActiveLabel = findViewById(R.id.tvGwActiveLabel)
@@ -217,16 +217,36 @@ class MainActivity : AppCompatActivity() {
         toneGen = null
     }
 
-    /** Ring when a newly PAID order appears (not on first load). */
-    private fun ringForNewPaidOrders(orders: List<PurchaseOrder>) {
-        val paidIds = orders.filter { it.paymentStatus.equals("Paid", true) }.map { it.purchaseId }
-        if (seenPaid.isEmpty()) {
-            seenPaid.addAll(paidIds)
-            return
+    /**
+     * The siren, once per event:
+     *  - a buyer reaches the payment page (a new order appears, still unpaid) - he can watch it land;
+     *  - a payment completes (an order turns Paid).
+     * Both moments ring, one ring per event, and never two rings for the same order: a buyer who
+     * pays instantly rings once, and refreshing the page cannot re-ring anything because what has
+     * been seen is stored, not held in memory.
+     */
+    private fun ringForNewActivity(orders: List<PurchaseOrder>) {
+        val seen = store.getSeenStatuses()
+        val firstSeed = !store.seeded || seen.isEmpty()
+        var arrived = false
+        var paid = false
+        for (o in orders) {
+            val sig = "${o.paymentStatus}|${o.orderStatus}"
+            val prev = seen[o.purchaseId]
+            if (prev == null) {
+                seen[o.purchaseId] = sig
+                if (!firstSeed) {
+                    if (o.paymentStatus.equals("Paid", true)) paid = true else arrived = true
+                }
+            } else if (prev != sig) {
+                val wasPaid = prev.startsWith("Paid|", ignoreCase = true)
+                val nowPaid = o.paymentStatus.equals("Paid", true)
+                seen[o.purchaseId] = sig
+                if (!wasPaid && nowPaid) paid = true
+            }
         }
-        val fresh = paidIds.filter { !seenPaid.contains(it) }
-        seenPaid.addAll(paidIds)
-        if (fresh.isNotEmpty() && store.alertsEnabled && store.sirenEnabled) startSiren(8)
+        store.saveSeenStatuses(seen)
+        if ((arrived || paid) && store.alertsEnabled && store.sirenEnabled) startSiren(8)
     }
 
     private fun wireRefreshStrip() {
@@ -353,7 +373,14 @@ class MainActivity : AppCompatActivity() {
                 allOrders = orders
                 updateStats()
                 applyFilter()
-                ringForNewPaidOrders(orders)
+                ringForNewActivity(orders)
+                /* Lifetime earnings: summed by the database from the same purchases table,
+                   with the loaded rows as the fallback if that call fails. */
+                lifecycleScope.launch {
+                    val lifetime = SupabaseApi.fetchLifetimeRevenue(token)
+                        ?: orders.filter { it.paymentStatus.equals("Paid", true) }.sumOf { it.price }
+                    tvLifetime.text = "\u20B9" + fmt.format(lifetime)
+                }
             }.onFailure { err ->
                 toast(err.message ?: "Failed to load orders")
                 if (err.message?.contains("401") == true) {
@@ -488,6 +515,16 @@ class MainActivity : AppCompatActivity() {
     private fun goLogin() {
         startActivity(Intent(this, LoginActivity::class.java))
         finish()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        store.appInForeground = true
+    }
+
+    override fun onPause() {
+        store.appInForeground = false
+        super.onPause()
     }
 
     private fun toast(msg: String) {
