@@ -91,6 +91,26 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
 <link rel="preload" as="font" type="font/woff2" href="site/fonts/gf/comic-relief-700.woff2" crossorigin />
 <style id="ce-critical-fouc">html{background:#070B12;color:#E6EDF7}html[data-theme="light"]{background:#EEF7F9;color:#0F2A30}body{margin:0;background:inherit;color:inherit}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
+<script>/* v901: a tab that was already open when a new build shipped reloads itself once, so nobody has
+   to clear a cache by hand. GitHub Pages serves HTML with a 10-minute cache, and an open tab keeps
+   running the old file forever - this asks a tiny no-store file what the current build is and, if it
+   is newer than this page, reloads once with a cache-busting query. It can never loop: the build id it
+   reloaded for is remembered for the session. */
+(function () {
+  try {
+    var BUILD = "2026-12-30-a";
+    var KEY = "ce-build-reloaded";
+    fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.build || j.build === BUILD) return;
+        if (sessionStorage.getItem(KEY) === j.build) return;
+        sessionStorage.setItem(KEY, j.build);
+        location.replace(location.pathname + "?b=" + encodeURIComponent(j.build) + location.hash);
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();</script>
 <style id="ce-touch-v144">/* v144: stop the browser's double-tap zoom from shifting the page sideways on phones.
    Pinch-zoom still works; only the double-tap gesture is disabled, so a single tap always
    does what it looks like it does. */
@@ -5032,7 +5052,7 @@ html[data-theme="dark"] .ce-gw-timer { background: rgba(15, 23, 42, .65); color:
 }
 html[data-theme="dark"] .ce-gw-sid { background: rgba(255, 255, 255, .10); color: #cbd5e1; }
 .ce-gw-paise-note {
-  margin-top: 6px; font-size: 11px; font-weight: 700; color: #0369a1;
+  margin-top: 6px; font-size: 11px; font-weight: 700; line-height: 1.35; color: #0369a1;
 }
 html[data-theme="dark"] .ce-gw-paise-note { color: #7dd3fc; }
 .ce-gw-actions {
@@ -6170,22 +6190,6 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         <button id="payNowBtn" type="button" class="mt-4 w-full rounded-xl bg-amber-400 px-5 py-3.5 text-sm font-extrabold text-slate-950">Open UPI App &amp; Pay</button>
         <p id="paymentError" class="mt-2 hidden text-xs font-semibold text-slate-600">Pay the exact amount shown above using the QR code below, or copy the UPI ID and exact amount.</p>
 
-        <div id="ceUpiFallbackBox" class="ce-upi-fb hidden" role="status" aria-live="polite">
-          <div id="ceUpiFallbackMsg"><strong>Quick payment tip:</strong> If your UPI app didn't complete the pre-filled link, tap <em>Payee-Only Link</em> and paste the exact amount, or scan/save the QR code below.</div>
-          <div class="ce-upi-fb-acts">
-            <a id="cePayeeOnlyBtn" href="#" class="ce-upi-payee-link">Payee-Only Link</a>
-            <span id="cePayeeOnlyOrder" class="ce-upi-payee-order">No active session - generate a fresh QR</span>
-            <button id="ceFbCopyAmtBtn" type="button" class="ce-copy-chip primary">Copy Exact Amount</button>
-            <button id="ceFbCopyUpiBtn" type="button" class="ce-copy-chip">Copy UPI ID</button>
-            <button id="ceFbSaveQrBtn" type="button" class="ce-copy-chip">Save QR Image</button>
-            <button id="ceFbOpenUtrBtn" type="button" class="ce-copy-chip">Submit UTR / Order ID</button>
-          </div>
-          <details id="ceUpiDebugDetails" class="ce-upi-dbg" hidden>
-            <summary style="cursor:pointer;font-weight:800">Debug payment URI</summary>
-            <code id="ceUpiDebugUri"></code>
-          </details>
-        </div>
-
         <div class="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">Or scan this QR</div>
         <div id="upiQrDynamic" class="mx-auto mt-2 grid min-h-52 w-52 place-items-center rounded-xl border border-slate-200 bg-white p-2" aria-label="UPI payment QR code"></div>
         <div class="ce-qr-tools">
@@ -6214,6 +6218,22 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
             <p id="ceClaimStatus" class="ce-utr-status hidden" role="status" aria-live="polite"></p>
           </form>
         </details>
+        <div id="ceUpiFallbackBox" class="ce-upi-fb hidden" role="status" aria-live="polite">
+          <div id="ceUpiFallbackMsg"><strong>Quick payment tip:</strong> If your UPI app didn't complete the pre-filled link, tap <em>Payee-Only Link</em> and paste the exact amount, or scan/save the QR code below.</div>
+          <div class="ce-upi-fb-acts">
+            <a id="cePayeeOnlyBtn" href="#" class="ce-upi-payee-link">Payee-Only Link</a>
+            <span id="cePayeeOnlyOrder" class="ce-upi-payee-order">No active session - generate a fresh QR</span>
+            <button id="ceFbCopyAmtBtn" type="button" class="ce-copy-chip primary">Copy Exact Amount</button>
+            <button id="ceFbCopyUpiBtn" type="button" class="ce-copy-chip">Copy UPI ID</button>
+            <button id="ceFbSaveQrBtn" type="button" class="ce-copy-chip">Save QR Image</button>
+            <button id="ceFbOpenUtrBtn" type="button" class="ce-copy-chip">Submit UTR / Order ID</button>
+          </div>
+          <details id="ceUpiDebugDetails" class="ce-upi-dbg" hidden>
+            <summary style="cursor:pointer;font-weight:800">Debug payment URI</summary>
+            <code id="ceUpiDebugUri"></code>
+          </details>
+        </div>
+
         <div id="gwActions" class="ce-gw-actions hidden">
           <button id="gwRefreshQrBtn" type="button" class="ce-gw-btn-sec">Generate Fresh QR</button>
           <button id="gwCancelPayBtn" type="button" class="ce-gw-btn-sec">Cancel Session</button>
@@ -8122,7 +8142,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const pNote = document.getElementById("gwPaiseNote");
       if (pNote) {
         if (Math.abs(amt - base) >= 0.009) {
-          pNote.textContent = `Pay exactly ${money2(amt)} - not ${money2(base)}. The extra paise is how the payment is matched to your order automatically. If your app will not let you pay paise, pay any amount and then use "Paid but book not unlocked?".`;
+          pNote.textContent = `Pay exactly ${money2(amt)} - the extra paise is how your payment gets matched to this order automatically.`;
           pNote.classList.remove("hidden");
         } else {
           pNote.classList.add("hidden");
