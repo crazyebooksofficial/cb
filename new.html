@@ -7846,6 +7846,22 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       if (cleanTn) parts.push("tn=" + encodeURIComponent(cleanTn));
       return "upi://pay?" + parts.join("&");
     }
+    /* The gateway's own link carries fields a UPI app needs for a merchant payment - mc (merchant
+       code), url (transaction url), mode, orgid and so on. Rebuilding the link from pa/pn/am only
+       throws those away, and Google Pay answers "This request type is not supported" when a merchant
+       request arrives without them. This keeps every parameter and only replaces the amount. */
+    function ceUpiKeepParams(rawUrl, amountOverride) {
+      const raw = String(rawUrl || "").trim();
+      if (!raw) return "";
+      const q = raw.indexOf("?");
+      if (q < 0) return raw.replace(/%40/gi, "@").replace(/\+/g, "%20");
+      const base = raw.slice(0, q);
+      const params = new URLSearchParams(raw.slice(q + 1));
+      const am = ceFormatUpiAmount(amountOverride);
+      if (am) params.set("am", am);
+      /* %40 in pa is legal but some UPI apps prefer the plain @ */
+      return (base + "?" + params.toString()).replace(/%40/gi, "@");
+    }
     function ceBuildPayeeOnlyUpiUri(uriOrPa, pn) {
       const raw = String(uriOrPa || "").trim();
       let pa = raw, payee = pn || "Crazy E Books";
@@ -8459,11 +8475,8 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const err = document.getElementById("paymentError");
       const exactDisplayedAm = ceFormatUpiAmount(latestPurchasePrice || storedOrderTotal(latestPurchaseId));
       const rawSessionUrl = ceGwActiveSession?.upiLink || "";
-      let targetUrl = rawSessionUrl ? ceNormalizeUpiLink(rawSessionUrl) : "";
-      if (targetUrl && exactDisplayedAm) {
-        const qp = new URLSearchParams(targetUrl.slice(targetUrl.indexOf("?") + 1));
-        targetUrl = ceBuildUpiUri({ pa: qp.get("pa"), pn: qp.get("pn"), am: exactDisplayedAm, tr: qp.get("tr"), tn: qp.get("tn") }) || targetUrl;
-      }
+      /* Launch exactly what the gateway built, with the amount corrected in place. */
+      let targetUrl = rawSessionUrl ? ceUpiKeepParams(rawSessionUrl, exactDisplayedAm) : "";
       if (!targetUrl) {
         if (err) {
           err.textContent = "The payment session is not ready yet. Tap RETRY above to get a fresh QR before paying. Do not pay any other UPI ID.";
