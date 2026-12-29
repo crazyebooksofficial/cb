@@ -7287,7 +7287,9 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       try {
         const n = STORE.books.filter(b => b.status !== "inactive" && !isHiddenEdition(b)).length;
         const el = document.getElementById("ceEbookCount");
-        document.documentElement.dataset.ceCatalogue = n ? "available" : "empty";
+        /* The catalogue flag hides the hero, the strip and the marquee when it says "empty".
+           Before the data is in, that is not known yet - so do not claim it. */
+        if (n > 0 || catalogueReady) document.documentElement.dataset.ceCatalogue = n ? "available" : "empty";
         /* Land on the real number: no count-up, no motion on first paint.
            Before the catalogue is in, an empty list is not "0 ebooks" - leave the dash. */
         if (el && (n > 0 || catalogueReady)) {
