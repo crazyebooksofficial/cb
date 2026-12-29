@@ -38,19 +38,10 @@ jobs:
         working-directory: buyer-android-app
         run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Copy the APK into the site
-        run: |
-          set -e
-          mkdir -p app
-          cp buyer-android-app/app/build/outputs/apk/debug/app-debug.apk app/crazyebooks.apk
-          # Build stamp the site appends to the download link, so a tap always fetches this build
-          # and never a copy the phone cached from an earlier one.
-          echo "${{ github.run_number }}" > app/apk-version.txt
-          git config user.email "actions@github.com"
-          git config user.name "CEB Build"
-          git add app/crazyebooks.apk app/apk-version.txt
-          if git diff --cached --quiet; then echo "APK unchanged"; else git commit -m "Update the buyer app download"; git push || true; fi
-
+      # The site no longer serves this build: app/crazyebooks.apk is Akki's own app
+      # (com.crazyebook.app), put there on 29 Dec. The build still runs, and the APK is still
+      # attached to the run and published as a release asset, so nothing is lost - it just
+      # does not overwrite the file the shop downloads.
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
