@@ -13193,7 +13193,42 @@ if(document.body)go();else document.addEventListener("DOMContentLoaded",go);})()
 
 
 
-<script id="ce-heroart-v180">(function(){var box=document.getElementById('ceHeroArt');if(!box)return;var n=0,t=setInterval(function(){n++;var src=[].slice.call(document.querySelectorAll('#csFan img')).map(function(i){return i.currentSrc||i.src;}).filter(Boolean);var seen={};src=src.filter(function(u){if(seen[u])return false;seen[u]=1;return true;});if(src.length>=8||n>40){clearInterval(t);if(src.length<4)return;var idx=src.map(function(_,i){return i;});for(var a=idx.length-1;a>0;a--){var b=Math.floor(Math.random()*(a+1));var tmp=idx[a];idx[a]=idx[b];idx[b]=tmp;}idx.slice(0,4).forEach(function(k){var u=src[k];var im=new Image();im.alt='';im.decoding='async';im.src=u;box.appendChild(im);im.onload=function(){im.classList.add('in');};});}},500);})();</script>
+<script id="ce-heroart-v180">(function(){
+  /* The hero fan is built the moment the catalogue renders, not by waiting on a half-second poll.
+     A short catalogue (fewer covers) can no longer leave the fan empty: the threshold is 3, not 8,
+     and the first render is instant - no fade - so the cards are part of the first real frame. */
+  var box=document.getElementById('ceHeroArt'); if(!box) return;
+  var built=false;
+  function covers(){
+    var src=[].slice.call(document.querySelectorAll('#csFan img')).map(function(i){return i.currentSrc||i.src;}).filter(Boolean);
+    var seen={}; return src.filter(function(u){if(seen[u])return false;seen[u]=1;return true;});
+  }
+  function build(){
+    if(built) return true;
+    var src=covers();
+    if(src.length<3) return false;
+    built=true;
+    var idx=src.map(function(_,i){return i;});
+    for(var a=idx.length-1;a>0;a--){var b=Math.floor(Math.random()*(a+1));var tmp=idx[a];idx[a]=idx[b];idx[b]=tmp;}
+    idx.slice(0,4).forEach(function(k){
+      var im=new Image(); im.alt=''; im.decoding='async'; im.src=src[k];
+      box.appendChild(im);
+      if(im.complete) im.classList.add('in'); else im.onload=function(){im.classList.add('in');};
+    });
+    return true;
+  }
+  /* the moment the grid renders */
+  try{
+    var orig=window.renderBooks;
+    if(typeof orig==='function'){
+      window.renderBooks=function(){ var r=orig.apply(this,arguments); build(); return r; };
+    }
+  }catch(e){}
+  build();
+  document.addEventListener('DOMContentLoaded', build);
+  window.addEventListener('load', build);
+  var tries=0, t=setInterval(function(){ tries++; if(build()||tries>60){ clearInterval(t); } }, 100);
+})();</script>
 <script id="ce-heroart-tap-v265">(function(){
   var box=document.getElementById('ceHeroArt'); if(!box) return;
   box.removeAttribute('aria-hidden');
