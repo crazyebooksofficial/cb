@@ -13,6 +13,7 @@ class BootReceiver : BroadcastReceiver() {
                 // The scheduled worker stays as the fallback if Android refuses to promote it.
                 OrderWatchService.start(context)
                 OrderAlerts.schedule(context)
+                OrderAlarmReceiver.scheduleNext(context)
             }
         }
     }

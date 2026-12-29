@@ -8,8 +8,13 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import kotlinx.coroutines.CoroutineScope
@@ -21,59 +26,232 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Keeps the siren alive while the app is closed.
- *
- * This is a genuine data-sync foreground service: it polls the same Supabase rows the payment
- * console writes, once a minute, and posts the same alerts OrderAlerts posts. That polling is why
- * the service has to stay running, and it is why the declared type is dataSync - not a borrowed
- * type to get past Android 14.
- *
- * The ongoing notification is required by Android for this kind of service: low importance,
- * silent, and it says plainly what the service is doing.
+ * Reliable near-instant payment & order alert engine:
+ *  1) Persistent Supabase Realtime WebSocket (<1s push for INSERT/UPDATE on purchases & sales_log)
+ *  2) Automatic reconnect on socket drop or network change (ConnectivityManager.NetworkCallback)
+ *  3) 20s safety HTTP poll with short (max 6s) partial WakeLock only while fetching
+ *  4) Doze-safe AlarmManager heartbeat (OrderAlarmReceiver) keeps delivery alive in deep sleep
  */
 class OrderWatchService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var job: Job? = null
+    private var pollJob: Job? = null
+    private var hbJob: Job? = null
+    private var reconnectJob: Job? = null
+    private var ws: WebSocket? = null
+    private var netCb: ConnectivityManager.NetworkCallback? = null
+    private val refSeq = AtomicInteger(1)
+    private var backoffMs = 2_000L
+
+    private val wsClient by lazy {
+        OkHttpClient.Builder()
+            .pingInterval(20, TimeUnit.SECONDS)
+            .connectTimeout(12, TimeUnit.SECONDS)
+            .readTimeout(0, TimeUnit.MILLISECONDS)
+            .build()
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val notification = ongoingNotification()
+        val notification = ongoingNotification("Connecting live payment alerts…")
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-        } else {
-            0
-        }
+        } else 0
         try {
             ServiceCompat.startForeground(this, NOTIF_ID, notification, type)
         } catch (_: Exception) {
-            /* If Android refuses to promote us, the app still works; the scheduled worker keeps
-               checking every 15 minutes instead. */
         }
-        if (job == null) job = scope.launch { loop() }
+        OrderAlarmReceiver.scheduleNext(this)
+        registerNetworkCallback()
+        connectRealtime()
+        if (pollJob == null) pollJob = scope.launch { pollLoop() }
+        if (hbJob == null) hbJob = scope.launch { heartbeatLoop() }
         return START_STICKY
     }
 
-    private suspend fun loop() {
+    private suspend fun pollLoop() {
         while (currentCoroutineContext().isActive) {
             try { tick() } catch (_: Exception) { }
             delay(POLL_MS)
         }
     }
 
+    private suspend fun heartbeatLoop() {
+        while (currentCoroutineContext().isActive) {
+            delay(25_000L)
+            try {
+                val activeWs = ws
+                if (activeWs != null && isLiveConnected) {
+                    val hb = JSONObject()
+                        .put("topic", "phoenix")
+                        .put("event", "heartbeat")
+                        .put("payload", JSONObject())
+                        .put("ref", refSeq.getAndIncrement().toString())
+                    activeWs.send(hb.toString())
+                } else {
+                    connectRealtime()
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     private suspend fun tick() {
         val store = SessionStore(this)
         if (!store.isLoggedIn() || !store.alertsEnabled) return
-        val token = SupabaseApi.ensureFreshToken(store) ?: return
-        val orders = SupabaseApi.fetchPurchases(token).getOrNull() ?: return
-        OrderWatch.check(this, store, orders)
+        val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val wl = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "CrazyEBooks:OrderPoll")
+        try { wl?.acquire(6_000L) } catch (_: Exception) { }
+        try {
+            val token = SupabaseApi.ensureFreshToken(store) ?: return
+            val orders = SupabaseApi.fetchPurchases(token).getOrNull() ?: return
+            OrderWatch.check(this, store, orders)
+        } finally {
+            try { if (wl?.isHeld == true) wl.release() } catch (_: Exception) { }
+        }
+    }
+
+    private fun connectRealtime() {
+        if (ws != null) return
+        val store = SessionStore(this)
+        if (!store.isLoggedIn() || !store.alertsEnabled) return
+        scope.launch {
+            if (ws != null) return@launch
+            val token = SupabaseApi.ensureFreshToken(store) ?: run {
+                scheduleReconnect()
+                return@launch
+            }
+            val wsUrl = SupabaseApi.SUPABASE_URL.replace("https://", "wss://") +
+                "/realtime/v1/websocket?apikey=${SupabaseApi.SUPABASE_ANON_KEY}&vsn=1.0.0"
+            val req = Request.Builder().url(wsUrl).build()
+            ws = wsClient.newWebSocket(req, object : WebSocketListener() {
+                override fun onOpen(webSocket: WebSocket, response: Response) {
+                    isLiveConnected = true
+                    backoffMs = 2_000L
+                    updateOngoing("Live alerts connected · instant siren ready")
+                    val joinPurchases = JSONObject()
+                        .put("topic", "realtime:public:purchases")
+                        .put("event", "phx_join")
+                        .put("ref", refSeq.getAndIncrement().toString())
+                        .put("payload", JSONObject().apply {
+                            put("config", JSONObject().apply {
+                                put("postgres_changes", JSONArray().put(
+                                    JSONObject()
+                                        .put("event", "*")
+                                        .put("schema", "public")
+                                        .put("table", "purchases")
+                                ))
+                            })
+                            put("access_token", token)
+                        })
+                    webSocket.send(joinPurchases.toString())
+                    val joinSales = JSONObject()
+                        .put("topic", "realtime:public:sales_log")
+                        .put("event", "phx_join")
+                        .put("ref", refSeq.getAndIncrement().toString())
+                        .put("payload", JSONObject().apply {
+                            put("config", JSONObject().apply {
+                                put("postgres_changes", JSONArray().put(
+                                    JSONObject()
+                                        .put("event", "*")
+                                        .put("schema", "public")
+                                        .put("table", "sales_log")
+                                ))
+                            })
+                            put("access_token", token)
+                        })
+                    webSocket.send(joinSales.toString())
+                }
+
+                override fun onMessage(webSocket: WebSocket, text: String) {
+                    try {
+                        val obj = JSONObject(text)
+                        if (obj.optString("event") != "postgres_changes") return
+                        // Trigger an authoritative quick check immediately (<1s alert via shared OrderWatch rules)
+                        scope.launch {
+                            try { tick() } catch (_: Exception) { }
+                        }
+                    } catch (_: Exception) {
+                    }
+                }
+
+                override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                    isLiveConnected = false
+                    if (ws === webSocket) ws = null
+                    updateOngoing("Syncing every 20s · reconnecting live feed")
+                    scheduleReconnect()
+                }
+
+                override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                    isLiveConnected = false
+                    if (ws === webSocket) ws = null
+                    scheduleReconnect()
+                }
+            })
+        }
+    }
+
+    private fun scheduleReconnect() {
+        reconnectJob?.cancel()
+        val wait = backoffMs
+        backoffMs = (backoffMs * 2).coerceAtMost(30_000L)
+        reconnectJob = scope.launch {
+            delay(wait)
+            connectRealtime()
+        }
+    }
+
+    private fun registerNetworkCallback() {
+        if (netCb != null) return
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                backoffMs = 2_000L
+                scope.launch {
+                    connectRealtime()
+                    try { tick() } catch (_: Exception) { }
+                }
+            }
+        }
+        try {
+            val req = NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build()
+            cm.registerNetworkCallback(req, cb)
+            netCb = cb
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun updateOngoing(subtitle: String) {
+        try {
+            val nm = getSystemService(NotificationManager::class.java) ?: return
+            nm.notify(NOTIF_ID, ongoingNotification(subtitle))
+        } catch (_: Exception) {
+        }
     }
 
     override fun onDestroy() {
-        job?.cancel()
+        isLiveConnected = false
+        try { netCb?.let { (getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)?.unregisterNetworkCallback(it) } } catch (_: Exception) { }
+        netCb = null
+        try { ws?.close(1000, "stopped") } catch (_: Exception) { }
+        ws = null
+        reconnectJob?.cancel()
+        hbJob?.cancel()
+        pollJob?.cancel()
         scope.cancel()
         super.onDestroy()
     }
@@ -84,16 +262,16 @@ class OrderWatchService : Service() {
         if (nm.getNotificationChannel(CHANNEL_WATCH) != null) return
         val ch = NotificationChannel(
             CHANNEL_WATCH,
-            "Order watcher",
+            "Live Order Watcher",
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Keeps the siren ready while the app is closed."
+            description = "Keeps the instant payment alert stream connected."
             setShowBadge(false)
         }
         nm.createNotificationChannel(ch)
     }
 
-    private fun ongoingNotification(): Notification {
+    private fun ongoingNotification(subtitle: String): Notification {
         createChannel()
         val pi = PendingIntent.getActivity(
             this, 0,
@@ -104,8 +282,8 @@ class OrderWatchService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_WATCH)
             .setSmallIcon(R.drawable.ic_stat_order)
-            .setContentTitle("Siren is on")
-            .setContentText("Watching for new orders and payments.")
+            .setContentTitle("Payment Alerts Active")
+            .setContentText(subtitle)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
             .setSilent(true)
@@ -117,7 +295,8 @@ class OrderWatchService : Service() {
     companion object {
         const val NOTIF_ID = 4711
         private const val CHANNEL_WATCH = "ce_order_watch"
-        private const val POLL_MS = 60_000L
+        private const val POLL_MS = 20_000L
+        @Volatile var isLiveConnected: Boolean = false
 
         fun start(context: Context) {
             val intent = Intent(context, OrderWatchService::class.java)
@@ -132,6 +311,7 @@ class OrderWatchService : Service() {
         }
 
         fun stop(context: Context) {
+            isLiveConnected = false
             try { context.stopService(Intent(context, OrderWatchService::class.java)) } catch (_: Exception) { }
         }
     }

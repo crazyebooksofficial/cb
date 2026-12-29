@@ -5,29 +5,25 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 
 /**
- * Order alerts without a foreground service.
- *
- * There is no persistent notification any more: WorkManager wakes the app on a schedule, checks
- * the same Supabase rows the payment console writes, and posts a normal alert notification when
- * something new is paid or a new order lands. Nothing is shown while it is idle.
- *
- * CePush below is the hook a push service (FCM) calls: when a real push arrives it runs the same
- * check immediately, so alerts are instant again without any background service.
+ * High-priority payment & order notifications.
+ * Channel ID bumped to v3 so upgraded installs always receive IMPORTANCE_HIGH + USAGE_ALARM + R.raw.siren.
  */
 object OrderAlerts {
 
-    const val CHANNEL_ALERTS = "ce_orders_alerts_v2"
+    const val CHANNEL_ALERTS = "ce_orders_alerts_v3"
     private const val WORK_NAME = "ce_order_check"
 
     fun schedule(context: Context) {
@@ -43,16 +39,16 @@ object OrderAlerts {
             ExistingPeriodicWorkPolicy.KEEP,
             request
         )
+        OrderAlarmReceiver.scheduleNext(context)
     }
 
     fun cancel(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+        OrderAlarmReceiver.cancel(context)
     }
 
-    /** Run one check right now (after a push, or when the app comes to the front). */
     fun checkNow(context: Context) {
-        val request = androidx.work.OneTimeWorkRequestBuilder<OrderCheckWorker>().build()
-        WorkManager.getInstance(context).enqueue(request)
+        WorkManager.getInstance(context).enqueue(OneTimeWorkRequestBuilder<OrderCheckWorker>().build())
     }
 
     fun createChannel(context: Context) {
@@ -60,17 +56,21 @@ object OrderAlerts {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val ch = NotificationChannel(
             CHANNEL_ALERTS,
-            "Orders & Payments",
+            "Instant Orders & Payments",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Alerts for new orders and received payments."
+            description = "Instant high-priority siren alerts for new orders and received payments."
             enableVibration(true)
+            vibrationPattern = longArrayOf(0, 450, 180, 450, 180, 600)
+            enableLights(true)
+            lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
+            try { setBypassDnd(true) } catch (_: Exception) { }
             val clip = Uri.parse("android.resource://" + context.packageName + "/" + R.raw.siren)
             setSound(
                 clip,
-                android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
             )
         }
@@ -87,24 +87,26 @@ object OrderAlerts {
             },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val n = NotificationCompat.Builder(context, CHANNEL_ALERTS)
+        val soundUri = Uri.parse("android.resource://" + context.packageName + "/" + R.raw.siren)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_order)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
             .setAutoCancel(true)
             .setSilent(silent)
             .setContentIntent(pi)
-            .build()
-        nm.notify(id, n)
+        if (!silent) {
+            builder.setSound(soundUri)
+            builder.setVibrate(longArrayOf(0, 450, 180, 450, 180, 600))
+        }
+        nm.notify(id, builder.build())
     }
 }
 
-/**
- * Push hook. A push service (FCM) hands the message data here; anything that means "orders may
- * have changed" runs a check straight away instead of waiting for the next scheduled one.
- */
 object CePush {
     fun onMessage(context: Context, data: Map<String, String>) {
         if (data["type"] in setOf("order", "payment", "order_update", "payment_update")) {

@@ -156,61 +156,95 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Active Payment Gateway Switcher Card -->
+    <!-- Active Payment Gateway Switcher Card (Glossy Glassmorphism) -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp"
+        android:layout_marginHorizontal="10dp"
         android:layout_marginTop="10dp"
-        app:cardBackgroundColor="@color/ce_surface"
-        app:cardCornerRadius="14dp"
-        app:strokeColor="@color/ce_border"
+        app:cardBackgroundColor="@color/ce_glass"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="3dp"
+        app:strokeColor="@color/ce_glass_stroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_glass_tile"
             android:orientation="vertical"
-            android:padding="12dp">
-
-            <TextView
-                android:id="@+id/tvGwActiveLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Active: FamPay (Primary · Auto-Verify)"
-                android:textColor="@color/ce_emerald"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+            android:padding="13dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvGwActiveLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Active: FamPay (Primary · Auto-Verify)"
+                    android:textColor="@color/ce_emerald_text"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvAlertLiveState"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_status_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:text="Live WS"
+                    android:textColor="@color/ce_emerald_text"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnGwFamPay"
                     android:layout_width="0dp"
                     android:layout_height="40dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginEnd="5dp"
                     android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:singleLine="true"
                     android:text="FamPay (Primary)"
                     android:textAllCaps="false"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold"
-                    app:cornerRadius="10dp" />
+                    app:cornerRadius="12dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnGwNavi"
                     android:layout_width="0dp"
                     android:layout_height="40dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="5dp"
                     android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:singleLine="true"
                     android:text="Navi UPI (Backup)"
                     android:textAllCaps="false"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold"
-                    app:cornerRadius="10dp" />
+                    app:cornerRadius="12dp" />
             </LinearLayout>
 
             <TextView
@@ -218,6 +252,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Synced via Supabase"
                 android:textColor="@color/ce_muted"
                 android:textSize="11sp" />
@@ -479,8 +515,10 @@
     <LinearLayout
         android:id="@+id/refreshStrip"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:background="@color/ce_surface"
+        android:layout_height="38dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/bg_glass_tile"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
@@ -489,9 +527,10 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="&#8593;  Swipe up to refresh"
+            android:text="&#8593;  Swipe up or tap to sync orders"
             android:textColor="@color/ce_muted"
-            android:textSize="12sp" />
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
     </LinearLayout>
     <View
         android:layout_width="match_parent"

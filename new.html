@@ -5222,6 +5222,14 @@ html[data-theme="dark"] .ce-upi-fb{background:rgba(12,74,110,.26);border-color:r
 .ce-upi-payee-order{font-size:11px;font-weight:800;opacity:.8;align-self:center}
 .ce-upi-payee-link.is-blocked{opacity:.45;pointer-events:none;filter:grayscale(1)}
 .ce-upi-payee-link{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:10px;border:1px solid rgba(14,116,144,.38);background:#0284c7;color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;cursor:pointer}
+.ce-upi-apps-row{margin-top:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ce-upi-app-btn{display:inline-flex;align-items:center;justify-content:center;padding:6px 11px;border-radius:999px;border:1px solid rgba(100,116,139,.34);background:rgba(255,255,255,.92);color:#0f172a;font-size:11px;font-weight:800;cursor:pointer;transition:transform .12s ease,border-color .15s ease}
+.ce-upi-app-btn:active{transform:scale(.95)}
+.ce-upi-app-btn.fam{border-color:rgba(245,158,11,.55);background:rgba(254,243,199,.92);color:#78350f}
+.ce-upi-app-btn.navi{border-color:rgba(16,185,129,.45);background:rgba(209,250,229,.92);color:#065f46}
+html[data-theme="dark"] .ce-upi-app-btn{background:rgba(30,41,59,.88);color:#e2e8f0;border-color:rgba(148,163,184,.35)}
+html[data-theme="dark"] .ce-upi-app-btn.fam{background:rgba(120,53,15,.45);color:#fde68a;border-color:rgba(251,191,36,.45)}
+html[data-theme="dark"] .ce-upi-app-btn.navi{background:rgba(6,78,59,.45);color:#a7f3d0;border-color:rgba(52,211,153,.45)}
 html[data-theme="dark"] .ce-upi-payee-link{background:#0ea5e9;color:#082f49;border-color:rgba(56,189,248,.55)}
 /* Hide internal Debug payment URI completely from normal customer checkout */
 #ceUpiDebugDetails{display:none !important}
@@ -6226,6 +6234,13 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         </div>
 
         <button id="payNowBtn" type="button" class="mt-4 w-full rounded-xl bg-amber-400 px-5 py-3.5 text-sm font-extrabold text-slate-950">Open UPI App &amp; Pay</button>
+        <div id="ceUpiAppsRow" class="ce-upi-apps-row" role="group" aria-label="Choose a UPI app">
+          <button type="button" data-upi-app="famapp" class="ce-upi-app-btn fam">FamApp</button>
+          <button type="button" data-upi-app="navi" class="ce-upi-app-btn navi">Navi UPI</button>
+          <button type="button" data-upi-app="gpay" class="ce-upi-app-btn">GPay</button>
+          <button type="button" data-upi-app="phonepe" class="ce-upi-app-btn">PhonePe</button>
+          <button type="button" data-upi-app="paytm" class="ce-upi-app-btn">Paytm</button>
+        </div>
         <p id="paymentError" class="mt-2 hidden text-xs font-semibold text-slate-600">Pay the exact amount shown above using the QR code below, or copy the UPI ID and exact amount.</p>
 
         <div id="ceUpiFallbackBox" class="ce-upi-fb hidden" role="status" aria-live="polite">
@@ -8083,14 +8098,79 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const qIdx = raw.indexOf("?");
       if (qIdx < 0) return raw.replace(/%40/gi, "@").replace(/\+/g, "%20");
       const params = new URLSearchParams(raw.slice(qIdx + 1));
-      const rebuilt = ceBuildUpiUri({
-        pa: params.get("pa") || "",
-        pn: params.get("pn") || "Crazy E Books",
-        am: params.get("am") || "",
-        tr: params.get("tr") || "",
-        tn: params.get("tn") || ""
+      const pa = String(params.get("pa") || "").trim().replace(/[^A-Za-z0-9._@-]/g, "");
+      const am = ceFormatUpiAmount(params.get("am") || "");
+      if (!pa || !pa.includes("@") || !am) return raw.replace(/%40/gi, "@").replace(/\+/g, "%20");
+      const pn = ceSanitizeUpiText(params.get("pn") || "Crazy E Books", 40) || "Crazy E Books";
+      const ordered = [
+        "pa=" + pa,
+        "pn=" + encodeURIComponent(pn),
+        "am=" + am,
+        "cu=INR"
+      ];
+      const tr = String(params.get("tr") || "").trim().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 35);
+      if (tr && tr.length >= 4) ordered.push("tr=" + encodeURIComponent(tr));
+      const tn = ceSanitizeUpiText(params.get("tn") || "", 45);
+      if (tn) ordered.push("tn=" + encodeURIComponent(tn));
+      /* Preserve merchant-level fields if the gateway actually sent them (mc, mode, orgid, sign, url).
+         Never forward package= inside the URI itself so every UPI app & QR scanner accepts it. */
+      ["mc", "mode", "orgid", "purpose", "sign", "url"].forEach((k) => {
+        const v = String(params.get(k) || "").trim();
+        if (v) ordered.push(k + "=" + encodeURIComponent(v));
       });
-      return rebuilt || raw.replace(/%40/gi, "@").replace(/\+/g, "%20");
+      return "upi://pay?" + ordered.join("&");
+    }
+    /* Per-app routing builder (Android intent:// with safe browser/QR fallback + iOS/custom schemes).
+       Returns the app-specific launch URI while preserving the exact query string of the live session. */
+    function ceBuildAppUpiUri(baseUpiUri, appKey) {
+      const normalized = ceNormalizeUpiLink(baseUpiUri);
+      if (!normalized || !normalized.includes("?")) return "";
+      const query = normalized.slice(normalized.indexOf("?") + 1);
+      const isAndroid = /Android/i.test(navigator.userAgent || "");
+      const key = String(appKey || "chooser").toLowerCase();
+      if (key === "chooser" || !isAndroid) {
+        if (key === "gpay") return "tez://upi/pay?" + query;
+        if (key === "phonepe") return "phonepe://pay?" + query;
+        if (key === "paytm") return "paytmmp://pay?" + query;
+        return normalized;
+      }
+      const pkgMap = {
+        famapp: "com.fampay.in",
+        navi: "com.naviapp",
+        gpay: "com.google.android.apps.nbu.paisa.user",
+        phonepe: "com.phonepe.app",
+        paytm: "net.one97.paytm"
+      };
+      const pkg = pkgMap[key];
+      if (!pkg) return normalized;
+      const fallbackUrl = encodeURIComponent(location.href);
+      return "intent://pay?" + query + "#Intent;scheme=upi;package=" + pkg + ";S.browser_fallback_url=" + fallbackUrl + ";end";
+    }
+    window.__ceUpiAttemptLogs = window.__ceUpiAttemptLogs || [];
+    function ceLogUpiAppAttempt(appKey, uri, outcome, errorText, elapsedMs) {
+      const safeUri = String(uri || "").replace(/(access_token|api_?key|token)=[^&]*/gi, "$1=[REDACTED]");
+      const entry = {
+        at: new Date().toISOString(),
+        app: String(appKey || "chooser"),
+        gatewayMode: (cePaymentSettings && cePaymentSettings.active_gateway) || "fampay",
+        purchaseId: latestPurchaseId || "",
+        outcome: String(outcome || "unknown"),
+        error: errorText ? String(errorText) : "",
+        elapsedMs: Number(elapsedMs || 0),
+        uri: safeUri
+      };
+      window.__ceUpiAttemptLogs.unshift(entry);
+      if (window.__ceUpiAttemptLogs.length > 15) window.__ceUpiAttemptLogs.length = 15;
+      try {
+        console.info("[CE-UPI-APP]", entry.gatewayMode, entry.app, entry.outcome, entry.error || "", safeUri);
+      } catch (e) {}
+      if (/[?&]debug_upi=1\b/i.test(location.search)) {
+        const dbgEl = document.getElementById("ceUpiDebugUri");
+        const dbgDet = document.getElementById("ceUpiDebugDetails");
+        if (dbgEl) dbgEl.textContent = JSON.stringify(window.__ceUpiAttemptLogs.slice(0, 3), null, 2);
+        if (dbgDet) dbgDet.hidden = false;
+      }
+      return entry;
     }
     function ceSaveGwSession(purchaseId, order) {
       try { localStorage.setItem("ce-fam-session:" + purchaseId, JSON.stringify(order)); } catch (e) {}
@@ -8552,52 +8632,57 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       });
     }
     let cePayTapAt = 0;
-    function launchUpiPayment() {
+    function launchUpiPayment(appKey) {
+      const selectedApp = String(appKey || "chooser").toLowerCase();
       /* A double tap must not open the UPI app twice. */
       const nowTap = Date.now();
-      if (nowTap - cePayTapAt < 1500) return;
+      if (nowTap - cePayTapAt < 1200) return;
       cePayTapAt = nowTap;
       const err = document.getElementById("paymentError");
       const exactDisplayedAm = ceFormatUpiAmount(latestPurchasePrice || storedOrderTotal(latestPurchaseId));
       const rawSessionUrl = ceGwActiveSession?.upiLink || "";
-      /* Launch exactly what the QR encodes, character for character. The QR is the path that works on a
-         real phone, so the button must not build its own string: it reads the payload off the QR element
-         itself. Only if no QR has been drawn yet does it fall back to the same normaliser the QR uses. */
       const qrBox = document.getElementById("upiQrDynamic");
       const qrPayload = (qrBox && qrBox.dataset && qrBox.dataset.ceQrUri) ? String(qrBox.dataset.ceQrUri) : "";
-      let targetUrl = qrPayload || (rawSessionUrl ? ceNormalizeUpiLink(rawSessionUrl) : "");
-      if (!targetUrl) {
+      const baseUri = qrPayload || (rawSessionUrl ? ceNormalizeUpiLink(rawSessionUrl) : "");
+      if (!baseUri) {
+        ceLogUpiAppAttempt(selectedApp, "", "no_session", "Missing active session UPI URI", 0);
         if (err) {
-          err.textContent = "The payment session is not ready yet. Tap RETRY above to get a fresh QR before paying. Do not pay any other UPI ID.";
+          err.textContent = "The payment session is not ready yet. Tap Generate Fresh QR before paying.";
           err.classList.remove("hidden");
         }
         return;
       }
-      /* One source of truth: the ID on screen is the ID being launched. If a stale chip ever disagrees
-         with the live session link, the screen is corrected here, at the moment of pressing, so the
-         buyer can never see one ID and send to another. */
+      // Guarantee exact 2-decimal am matches displayed checkout total while preserving all other params
+      let canonicalUri = ceNormalizeUpiLink(baseUri);
+      if (exactDisplayedAm && canonicalUri.includes("?")) {
+        canonicalUri = ceUpiKeepParams(canonicalUri, exactDisplayedAm);
+      }
+      const launchUri = ceBuildAppUpiUri(canonicalUri, selectedApp);
+      /* Keep visible UPI ID synced with the launched URI's pa */
       try {
-        const m = targetUrl.match(/[?&]pa=([^&]+)/i);
+        const m = canonicalUri.match(/[?&]pa=([^&]+)/i);
         const payee = m ? decodeURIComponent(m[1]) : "";
         const chip = document.getElementById("upiIdText");
         if (payee && chip && chip.textContent.trim() !== payee) chip.textContent = payee;
       } catch (e) {}
       if (err) err.classList.add("hidden");
-      ceLogUpiDebug("launch_intent", targetUrl, { isInApp: ceDetectInAppBrowser().isInApp, purchaseId: latestPurchaseId });
+      ceLogUpiDebug("launch_intent", launchUri, { app: selectedApp, isInApp: ceDetectInAppBrowser().isInApp, purchaseId: latestPurchaseId });
 
       if (ceDetectInAppBrowser().isInApp) {
-        ceShowMobileUpiFallback("In-app browser may block UPI links.", targetUrl);
+        ceLogUpiAppAttempt(selectedApp, launchUri, "inapp_warning", ceDetectInAppBrowser().app, 0);
+        ceShowMobileUpiFallback("In-app browser may block UPI links.", canonicalUri);
       }
 
       let leftAt = 0;
       let fallbackShown = false;
-      const showFbOnce = (reason) => {
+      const showFbOnce = (outcome, reason) => {
         if (fallbackShown || window.__ceLastOrderState === "approved") return;
         fallbackShown = true;
+        ceLogUpiAppAttempt(selectedApp, launchUri, outcome, reason, leftAt ? Date.now() - leftAt : 0);
         if (err) err.classList.remove("hidden");
-        ceShowMobileUpiFallback(reason, targetUrl);
+        ceShowMobileUpiFallback(reason, canonicalUri);
       };
-      const onLeave = () => { if (!leftAt) leftAt = Date.now(); };
+      const onLeave = () => { if (!leftAt) { leftAt = Date.now(); ceLogUpiAppAttempt(selectedApp, launchUri, "opened_app", "", 0); } };
       const onReturn = () => {
         if (document.hidden || !leftAt) return;
         const awayMs = Date.now() - leftAt;
@@ -8605,7 +8690,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         cleanup();
         setTimeout(() => {
           if (window.__ceLastOrderState !== "approved") {
-            showFbOnce("Returned before payment completed? (Or app showed 'not supported')");
+            showFbOnce("returned_unpaid", "Returned from " + selectedApp + " before completion.");
           }
         }, 1200);
       };
@@ -8628,17 +8713,18 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
 
       try {
         const a = document.createElement("a");
-        a.href = targetUrl;
+        a.href = launchUri;
+        a.rel = "noopener";
         a.style.display = "none";
         document.body.appendChild(a);
         a.click();
         a.remove();
       } catch (e1) {
         try {
-          window.location.href = targetUrl;
+          window.location.href = launchUri;
         } catch (e2) {
           cleanup();
-          showFbOnce("Your browser blocked the UPI app link.");
+          showFbOnce("launch_threw", (e2 && e2.message) || "Browser blocked intent URI");
           return;
         }
       }
@@ -8646,7 +8732,8 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       setTimeout(() => {
         if (!leftAt && !document.hidden) {
           cleanup();
-          showFbOnce("No UPI app opened or link was not supported.");
+          // If a specific app package failed to open, fall back cleanly to the QR + payee-only helper
+          showFbOnce("app_not_opened", selectedApp === "chooser" ? "No UPI app opened or link was unsupported." : (selectedApp + " did not open — try another app or scan QR."));
         }
       }, 2000);
     }
@@ -11225,7 +11312,10 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
     document.getElementById("checkoutNextBtn").addEventListener("click", goCheckoutReview);
     document.getElementById("checkoutBackBtn").addEventListener("click", () => showCheckoutStep(1));
     document.getElementById("checkoutStepReview").addEventListener("change", onReviewChange);
-    document.getElementById("payNowBtn").addEventListener("click", launchUpiPayment);
+    document.getElementById("payNowBtn").addEventListener("click", () => launchUpiPayment("chooser"));
+    document.querySelectorAll("[data-upi-app]").forEach(btn => {
+      btn.addEventListener("click", () => launchUpiPayment(btn.dataset.upiApp));
+    });
     document.getElementById("refreshPurchasesBtn").addEventListener("click", loadPurchases);
     document.querySelectorAll(".purchase-filter").forEach(button => button.addEventListener("click", () => {
       purchaseFilter = button.dataset.filter;

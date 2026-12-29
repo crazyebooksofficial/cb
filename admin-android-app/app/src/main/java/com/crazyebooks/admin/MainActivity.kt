@@ -1,17 +1,24 @@
 package com.crazyebooks.admin
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.ToneGenerator
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
@@ -37,6 +44,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvEmpty: TextView
     private lateinit var tvGwActiveLabel: TextView
     private lateinit var tvGwSource: TextView
+    private lateinit var tvAlertLiveState: TextView
     private lateinit var btnGwFamPay: Button
     private lateinit var btnGwNavi: Button
     private lateinit var btnToggleAlerts: Button
@@ -44,6 +52,25 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvStatPending: TextView
     private lateinit var tvStatPaid: TextView
     private lateinit var tvStatRevenue: TextView
+
+    private val ordersChangedReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val shouldRing = intent?.getBooleanExtra(OrderWatch.EXTRA_RING, false) == true
+            if (shouldRing && store.alertsEnabled && store.sirenEnabled) {
+                startSiren(8)
+            }
+            paintAlertLiveState()
+            refreshAll(silentRefresh = true)
+        }
+    }
+    private var receiverRegistered = false
+    private val statusHandler = Handler(Looper.getMainLooper())
+    private val statusTicker = object : Runnable {
+        override fun run() {
+            paintAlertLiveState()
+            statusHandler.postDelayed(this, 5_000L)
+        }
+    }
 
     private var allOrders: List<PurchaseOrder> = emptyList()
     private var currentFilter: String = "All"
@@ -118,6 +145,15 @@ class MainActivity : AppCompatActivity() {
         val ivLogo = findViewById<android.widget.ImageView>(R.id.ivLogo)
         tvGwActiveLabel = findViewById(R.id.tvGwActiveLabel)
         tvGwSource = findViewById(R.id.tvGwSource)
+        tvAlertLiveState = findViewById(R.id.tvAlertLiveState)
+        tvAlertLiveState.setOnClickListener {
+            if (!isIgnoringBatteryOptimizations()) {
+                requestBatteryExemption()
+            } else {
+                paintAlertLiveState()
+                toast(if (OrderWatchService.isLiveConnected) "Realtime WebSocket connected · Battery unrestricted" else "Syncing every 20s + 2m Doze heartbeat")
+            }
+        }
         btnGwFamPay = findViewById(R.id.btnGwFamPay)
         btnGwNavi = findViewById(R.id.btnGwNavi)
         tvStatTotal = findViewById(R.id.tvStatTotal)
@@ -204,8 +240,12 @@ class MainActivity : AppCompatActivity() {
 
         paintAlertsButton()
         paintGateway()
+        paintAlertLiveState()
         ensureNotificationAndStartMonitor()
-        if (store.alertsEnabled && notificationsAllowed()) OrderWatchService.start(this)
+        if (store.alertsEnabled && notificationsAllowed()) {
+            OrderWatchService.start(this)
+            OrderAlarmReceiver.scheduleNext(this)
+        }
         refreshAll()
     }
 
@@ -330,6 +370,50 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun isIgnoringBatteryOptimizations(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+        val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return true
+        return try { pm.isIgnoringBatteryOptimizations(packageName) } catch (_: Exception) { false }
+    }
+
+    private fun requestBatteryExemption() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            toast("Battery optimization not active on this Android version")
+            return
+        }
+        try {
+            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                .setData(Uri.parse("package:$packageName"))
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (_: Exception) {
+                toast("Open Settings > Apps > Crazy E-Books Admin > Battery > Unrestricted")
+            }
+        }
+    }
+
+    private fun paintAlertLiveState() {
+        if (!::tvAlertLiveState.isInitialized) return
+        val enabled = store.alertsEnabled && notificationsAllowed()
+        val live = enabled && OrderWatchService.isLiveConnected
+        val unrestricted = isIgnoringBatteryOptimizations()
+        val (label, textColor, bgColor, strokeColor) = when {
+            !enabled -> listOf("Alerts Off", 0xFF94A3B8.toInt(), 0x2294A3B8, 0x5594A3B8)
+            !unrestricted -> listOf("Doze Fix", 0xFFFBBF24.toInt(), 0x28FBBF24, 0x80FBBF24.toInt())
+            live -> listOf("Live WS", 0xFF34D399.toInt(), 0x2810B981, 0x8010B981.toInt())
+            else -> listOf("Sync 20s", 0xFF7FD3E0.toInt(), 0x281FA5B3, 0x801FA5B3.toInt())
+        }
+        tvAlertLiveState.text = label as String
+        tvAlertLiveState.setTextColor(textColor as Int)
+        val bg = tvAlertLiveState.background?.mutate()
+        if (bg is GradientDrawable) {
+            bg.setColor(bgColor as Int)
+            bg.setStroke((1 * resources.displayMetrics.density).toInt().coerceAtLeast(1), strokeColor as Int)
+        }
+    }
+
     private fun paintAlertsButton() {
         if (store.alertsEnabled) {
             btnToggleAlerts.text = getString(R.string.alerts_on)
@@ -338,6 +422,7 @@ class MainActivity : AppCompatActivity() {
             btnToggleAlerts.text = getString(R.string.alerts_off)
             btnToggleAlerts.backgroundTintList = ColorStateList.valueOf(0xFF334155.toInt())
         }
+        paintAlertLiveState()
     }
 
     private fun paintGateway() {
@@ -390,8 +475,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun refreshAll() {
-        swipeRefresh.isRefreshing = true
+    private fun refreshAll(silentRefresh: Boolean = false) {
+        if (!silentRefresh) swipeRefresh.isRefreshing = true
         lifecycleScope.launch {
             val token = SupabaseApi.ensureFreshToken(store)
             if (token.isNullOrBlank()) {
@@ -401,6 +486,7 @@ class MainActivity : AppCompatActivity() {
             }
             currentConfig = SupabaseApi.fetchPaymentConfig(token)
             paintGateway()
+            paintAlertLiveState()
 
             val res = SupabaseApi.fetchPurchases(token)
             swipeRefresh.isRefreshing = false
@@ -417,7 +503,7 @@ class MainActivity : AppCompatActivity() {
                     tvLifetime.text = "\u20B9" + fmt.format(lifetime)
                 }
             }.onFailure { err ->
-                toast(err.message ?: "Failed to load orders")
+                if (!silentRefresh) toast(err.message ?: "Failed to load orders")
                 if (err.message?.contains("401") == true) {
                     goLogin()
                 }
@@ -484,9 +570,18 @@ class MainActivity : AppCompatActivity() {
             toast("Siren test")
             startSiren(3)
         }
+        val tvBat = dialog.findViewById<TextView>(R.id.tvBatteryState)
+        val okBat = isIgnoringBatteryOptimizations()
+        tvBat.text = if (okBat) "On" else "Fix"
+        tvBat.setTextColor(if (okBat) 0xFF34D399.toInt() else 0xFFFBBF24.toInt())
+        dialog.findViewById<android.widget.LinearLayout>(R.id.rowBatteryOpt).setOnClickListener {
+            dialog.dismiss()
+            requestBatteryExemption()
+        }
         dialog.findViewById<android.widget.LinearLayout>(R.id.rowSignOut).setOnClickListener {
             dialog.dismiss()
             OrderAlerts.cancel(this)
+            OrderWatchService.stop(this)
             store.clear()
             goLogin()
         }
@@ -525,7 +620,6 @@ class MainActivity : AppCompatActivity() {
         val (title, msg, paySt, ordSt) = when (action) {
             "approve" -> Quad("Approve Payment?", "Mark #${order.purchaseId} (₹${fmt.format(order.price)}) as Paid & Approved?", "Paid", "Approved")
             "reject" -> Quad("Reject Order?", "Mark #${order.purchaseId} as Rejected?", "Rejected", "Rejected")
-            "decline" -> Quad("Decline this payment?", "Close #${order.purchaseId} without taking the payment. The order is marked Rejected.", "Rejected", "Rejected")
             "delete" -> Quad("Delete this order?", "Delete #${order.purchaseId} for good? This removes the row from the database and cannot be undone.", "", "")
             else -> Quad("Mark Delivered?", "Mark #${order.purchaseId} as Delivered?", "Paid", "Delivered")
         }
@@ -575,11 +669,34 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         store.appInForeground = true
+        if (!receiverRegistered) {
+            val filter = IntentFilter(OrderWatch.ACTION_ORDERS_CHANGED)
+            ContextCompat.registerReceiver(this, ordersChangedReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            receiverRegistered = true
+        }
+        if (store.isLoggedIn() && store.alertsEnabled && notificationsAllowed()) {
+            OrderWatchService.start(this)
+            OrderAlarmReceiver.scheduleNext(this)
+        }
+        paintAlertLiveState()
+        statusHandler.removeCallbacks(statusTicker)
+        statusHandler.postDelayed(statusTicker, 5_000L)
     }
 
     override fun onPause() {
         store.appInForeground = false
+        statusHandler.removeCallbacks(statusTicker)
+        if (receiverRegistered) {
+            try { unregisterReceiver(ordersChangedReceiver) } catch (_: Exception) { }
+            receiverRegistered = false
+        }
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        stopSiren()
+        statusHandler.removeCallbacks(statusTicker)
+        super.onDestroy()
     }
 
     private fun toast(msg: String) {

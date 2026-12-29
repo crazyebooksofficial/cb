@@ -1,13 +1,14 @@
 package com.crazyebooks.admin
 
 import android.content.Context
+import android.content.Intent
 import java.text.DecimalFormat
 
 /**
- * The one place the "has anything happened?" rules live, so the foreground service and the
- * scheduled worker can never disagree.
+ * The one place the "has anything happened?" rules live, so the foreground service,
+ * Doze-safe alarm receiver, and scheduled worker can never disagree.
  *
- * Rules, unchanged from 1.5.5:
+ * Rules:
  *  - a brand-new order rings once (a buyer reached the payment page);
  *  - an order turning Paid rings once (a payment completed);
  *  - the first run after a fresh install only seeds what is already there;
@@ -15,6 +16,8 @@ import java.text.DecimalFormat
  */
 object OrderWatch {
 
+    const val ACTION_ORDERS_CHANGED = "com.crazyebooks.admin.ACTION_ORDERS_CHANGED"
+    const val EXTRA_RING = "extra_ring"
     private val fmt = DecimalFormat("#.##")
 
     /** Returns true when something new was seen. */
@@ -22,6 +25,8 @@ object OrderWatch {
         val seen = store.getSeenStatuses()
         val firstSeed = !store.seeded || seen.isEmpty()
         var changed = false
+        var shouldRing = false
+        val silenceNotif = store.appInForeground || !store.sirenEnabled
 
         for (o in orders) {
             val sig = "${o.paymentStatus}|${o.orderStatus}"
@@ -34,19 +39,21 @@ object OrderWatch {
             if (prev == null) {
                 seen[o.purchaseId] = sig
                 changed = true
+                shouldRing = true
                 val amount = fmt.format(o.price)
                 if (o.paymentStatus.equals("Paid", ignoreCase = true)) {
                     OrderAlerts.post(
                         context, o.purchaseId.hashCode(),
                         "Payment Received: \u20B9$amount",
                         "Order #${o.purchaseId} \u00b7 ${o.bookTitle} (${o.customerName})",
-                        silent = store.appInForeground
+                        silent = silenceNotif
                     )
                 } else {
                     OrderAlerts.post(
                         context, o.purchaseId.hashCode(),
                         "New Order: \u20B9$amount",
-                        "Order #${o.purchaseId} \u00b7 ${o.bookTitle} (${o.customerName})"
+                        "Order #${o.purchaseId} \u00b7 ${o.bookTitle} (${o.customerName})",
+                        silent = silenceNotif
                     )
                 }
             } else if (prev != sig) {
@@ -55,12 +62,13 @@ object OrderWatch {
                 seen[o.purchaseId] = sig
                 changed = true
                 if (!wasPaid && nowPaid) {
+                    shouldRing = true
                     val amount = fmt.format(o.price)
                     OrderAlerts.post(
                         context, o.purchaseId.hashCode() + 7,
                         "Payment Received: \u20B9$amount",
                         "Order #${o.purchaseId} verified \u00b7 ${o.bookTitle} (${o.customerName})",
-                        silent = store.appInForeground
+                        silent = silenceNotif
                     )
                 }
             }
@@ -72,6 +80,16 @@ object OrderWatch {
                 store.saveSeenStatuses(seen.filterKeys { it in keep })
             } else {
                 store.saveSeenStatuses(seen)
+            }
+            if (!firstSeed) {
+                try {
+                    context.sendBroadcast(
+                        Intent(ACTION_ORDERS_CHANGED)
+                            .setPackage(context.packageName)
+                            .putExtra(EXTRA_RING, shouldRing)
+                    )
+                } catch (_: Exception) {
+                }
             }
         }
         return changed
