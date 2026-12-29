@@ -2488,6 +2488,24 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
       #purchasesList .ce-ord-grid { grid-template-columns:minmax(0,1fr); }
       #purchasesList .ce-ord-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
+    /* v302 (Akki): on a PC each order action is its own box with its own space, never one joined strip.
+       The phone layout above is untouched. */
+    @media (min-width:521px) {
+      #purchasesList .ce-ord-actions { display:flex; flex-wrap:wrap; gap:12px; }
+      #purchasesList .ce-ord-actions button { border:1px solid #cbd5e1; background:#ffffff; border-radius:12px; padding:9px 16px; box-shadow:0 1px 2px rgba(15,23,42,.08); }
+      #purchasesList .ce-ord-actions button:hover { background:#f8fafc; }
+      #purchasesList .ce-ord-actions .purchase-action { border-color:#047857; background:#059669; color:#ffffff; }
+      #purchasesList .ce-ord-actions .purchase-action:hover { background:#047857; }
+      #purchasesList .ce-ord-actions .copy-delivery { border-color:#67e8f9; background:#ecfeff; color:#0e7490; }
+      #purchasesList .ce-ord-actions .copy-delivery:hover { background:#cffafe; }
+      #purchasesList .ce-ord-actions .purchase-delete { border-color:#fda4af; background:#fff1f2; color:#be123c; }
+      #purchasesList .ce-ord-actions .purchase-delete:hover { background:#ffe4e6; }
+      html[data-theme="dark"] #purchasesList .ce-ord-actions button { border-color:rgba(148,163,184,.45); background:#0f172a; color:#e2e8f0; }
+      html[data-theme="dark"] #purchasesList .ce-ord-actions button:hover { background:#16233c; }
+      html[data-theme="dark"] #purchasesList .ce-ord-actions .purchase-action { background:#059669; color:#ffffff; border-color:#10b981; }
+      html[data-theme="dark"] #purchasesList .ce-ord-actions .copy-delivery { background:#083344; color:#a5f3fc; border-color:#155e75; }
+      html[data-theme="dark"] #purchasesList .ce-ord-actions .purchase-delete { background:#3f1420; color:#fecdd3; border-color:#9f1239; }
+    }
     /* long text and tables never push the page sideways */
     #adminDashboardView { overflow-x:hidden; }
     #adminDashboardView table { max-width:100%; }
@@ -5050,6 +5068,31 @@ html[data-theme="dark"] .ce-gw-success {
 <style id="ce-catalogue-visibility">
 html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt,#ceSaleStrip,#deepOffer,#bundleSection) { display:none !important; }
 </style>
+<style id="ceApprovedTickCss">
+/* v302 (Akki): the big tick that fills the checkout space once a payment is really verified.
+   Hidden by default and shown only on a genuine approval - never on pending or rejected. */
+#ceApprovedPanel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 18px 32px;text-align:center}
+#ceApprovedPanel.hidden{display:none}
+#ceApprovedPanel .ce-ok-tick{width:136px;height:136px;flex:none}
+#ceApprovedPanel .ce-ok-tick svg{width:100%;height:100%;overflow:visible;display:block}
+#ceApprovedPanel .ce-ok-disc{fill:rgba(16,185,129,.12);opacity:0;transform-origin:50% 50%;animation:ceOkPop .45s cubic-bezier(.2,.9,.25,1.2) .08s forwards}
+#ceApprovedPanel .ce-ok-ring{fill:none;stroke:#10b981;stroke-width:6;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;animation:ceOkRing .55s ease-out forwards}
+#ceApprovedPanel .ce-ok-check{fill:none;stroke:#059669;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:130;stroke-dashoffset:130;animation:ceOkCheck .45s ease-out .38s forwards}
+#ceApprovedPanel .ce-ok-title{margin:0;font-size:clamp(22px,3.2vw,32px);font-weight:900;letter-spacing:.01em;color:#065f46}
+#ceApprovedPanel .ce-ok-sub{margin:0;max-width:36ch;font-size:clamp(13px,1.6vw,15px);font-weight:700;line-height:1.45;color:#0f766e}
+@keyframes ceOkRing{to{stroke-dashoffset:0}}
+@keyframes ceOkPop{0%{opacity:0;transform:scale(.55)}100%{opacity:1;transform:scale(1)}}
+@keyframes ceOkCheck{to{stroke-dashoffset:0}}
+html[data-theme="dark"] #ceApprovedPanel .ce-ok-title{color:#6ee7b7}
+html[data-theme="dark"] #ceApprovedPanel .ce-ok-sub{color:#99f6e4}
+html[data-theme="dark"] #ceApprovedPanel .ce-ok-ring{stroke:#34d399}
+html[data-theme="dark"] #ceApprovedPanel .ce-ok-check{stroke:#6ee7b7}
+html[data-theme="dark"] #ceApprovedPanel .ce-ok-disc{fill:rgba(52,211,153,.16)}
+@media (prefers-reduced-motion:reduce){
+  #ceApprovedPanel .ce-ok-ring,#ceApprovedPanel .ce-ok-check{stroke-dashoffset:0;animation:none}
+  #ceApprovedPanel .ce-ok-disc{opacity:1;transform:none;animation:none}
+}
+</style>
 <style id="ceAdminPortalToggleCss">
 #ceTopCtrlGroup{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto;z-index:5}
 #ceAdminPortalToggle{display:none;align-items:center;gap:7px;height:36px;padding:0 10px 0 11px;border-radius:9999px;border:1px solid rgba(15,23,42,.18);background:rgba(255,255,255,.76);color:#0f172a;font:800 11px/1 "Plus Jakarta Sans",Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:0 4px 14px rgba(15,23,42,.10);transition:transform .14s ease,background .18s ease,border-color .18s ease}
@@ -6008,6 +6051,17 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
           <button id="gwRefreshQrBtn" type="button" class="ce-gw-btn-sec">Generate Fresh QR</button>
           <button id="gwCancelPayBtn" type="button" class="ce-gw-btn-sec">Cancel Session</button>
         </div>
+      </div>
+      <div id="ceApprovedPanel" class="hidden" role="status" aria-live="polite">
+        <div class="ce-ok-tick" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <circle class="ce-ok-disc" cx="60" cy="60" r="54"></circle>
+            <circle class="ce-ok-ring" cx="60" cy="60" r="54"></circle>
+            <path class="ce-ok-check" d="M34 62 L52 80 L88 42"></path>
+          </svg>
+        </div>
+        <p class="ce-ok-title">Payment approved</p>
+        <p class="ce-ok-sub">Thank you for purchasing. Have a good day from Crazy Ebooks.</p>
       </div>
 <div id="pendingPaymentInfo" class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status"><strong>Instant Automated Verification:</strong> Pay the exact amount above using any UPI app. Confirmation is checked automatically every few seconds and your ebook unlocks right here immediately.</div><p id="customerOrderStatus" class="mt-3 hidden rounded-xl border p-4 text-sm font-bold" aria-live="polite"></p>
 
@@ -7832,7 +7886,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
       document.getElementById("freeAccessLink").classList.add("hidden");
       document.getElementById("customerOrderStatus").classList.add("hidden");
       document.getElementById("pendingPaymentInfo").classList.remove("hidden");
-      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.add("hidden"); }
+      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.add("hidden"); const ap = document.getElementById("ceApprovedPanel"); if (ap) ap.classList.add("hidden"); }
       document.getElementById("payNowBtn").classList.remove("hidden");
       document.getElementById("paymentCollectBox").classList.remove("hidden");
       { const st = storedOrderTotal(purchaseId); if (st != null) latestPurchasePrice = st; else if (latestPurchaseId !== purchaseId) latestPurchasePrice = null; }
@@ -7877,7 +7931,8 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
       }
       const noticeState = approved ? "approved" : declined ? "declined" : "pending";
       document.getElementById("pendingPaymentInfo").classList.toggle("hidden", approved || declined);
-      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.toggle("hidden", !approved); const tyR = document.getElementById("tyWriteReviewBtn"); if (tyR) tyR.classList.toggle("hidden", !approved); } /* v225 (Akki): small thank-you line under Continue shopping after verification */
+      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.toggle("hidden", !approved); const tyR = document.getElementById("tyWriteReviewBtn"); if (tyR) tyR.classList.toggle("hidden", !approved); }
+      { const ap = document.getElementById("ceApprovedPanel"); if (ap) ap.classList.toggle("hidden", !approved); } /* v302: the big tick only on a real approval */ /* v225 (Akki): small thank-you line under Continue shopping after verification */
       ["paymentCollectBox", "payNowBtn", "paymentError"].forEach(id => { const el = document.getElementById(id); if (el && (approved || declined)) el.classList.add("hidden"); });
       const savedMessage = document.getElementById("checkoutSavedMessage");
       if (savedMessage) savedMessage.textContent = approved
@@ -8067,12 +8122,24 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
       if (s === "rejected" || s === "declined" || s === "failed") return "err";
       return "warn";
     }
+    /* v302 (Akki): the book's own ID next to the title in an order, in the same format the site
+       shows elsewhere (0002, C/0001 ...). Falls back to whatever the row carries if the book is
+       no longer in the catalogue, so nothing is ever blank. */
+    function ceOrderBookCode(purchase) {
+      const ids = String((purchase && purchase.book_id) || "").split(",").map(part => part.trim()).filter(Boolean);
+      if (!ids.length) return "";
+      return ids.map(id => {
+        let code = "";
+        try { code = ceBookCodeFor(id); } catch (e) {}
+        return code || id;
+      }).join(", ");
+    }
     function renderPurchases() {
       const list = document.getElementById("purchasesList");
       const orderQ = ((document.getElementById("orderSearchInput") || {}).value || "").trim().toLowerCase();
       const visible = adminPurchases.filter(p => !orderQ || [p.purchase_id, p.customer_name, p.book_title, p.book_id, p.whatsapp].some(v => String(v || "").toLowerCase().includes(orderQ))).filter(p => purchaseFilter === "All" || (purchaseFilter === "Pending" ? p.payment_status === "Pending" : purchaseFilter === "Paid" ? p.payment_status === "Paid" && p.order_status !== "Delivered" : purchaseFilter === "Delivered" ? p.order_status === "Delivered" : p.payment_status === "Rejected" || p.order_status === "Rejected"));
       if (!visible.length) { list.innerHTML = '<p class="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">No purchases in this view.</p>'; return; }
-      list.innerHTML = visible.map(p => `<article class="ce-ord-card"><div class="ce-ord-head"><div class="ce-ord-id-wrap"><strong class="ce-ord-id">${escapeHtml(p.purchase_id)}</strong><span class="ce-ord-date">${new Date(p.created_at).toLocaleString()}</span></div><div class="ce-ord-badges"><span class="ce-ord-badge ${ceOrdBadgeCls(p.payment_status)}">Pay: ${escapeHtml(p.payment_status)}</span><span class="ce-ord-badge ${ceOrdBadgeCls(p.order_status)}">${escapeHtml(p.order_status)}</span></div></div><div class="ce-ord-grid"><p><b>Book:</b> ${escapeHtml(p.book_title)}${p.book_id ? ` <span class="opacity-70">(${escapeHtml(p.book_id)})</span>` : ''}</p><p><b>Amount:</b> ${money(p.price)}${p.coupon_code ? ` <span class="opacity-70">· ${escapeHtml(p.coupon_code)}</span>` : ''}</p><p><b>Customer:</b> ${escapeHtml(p.customer_name)}</p>${p.whatsapp ? `<p><b>WhatsApp:</b> ${escapeHtml(p.whatsapp)} · <a class="font-bold text-amber-600 underline" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(p.whatsapp.replace(/\D/g,''))}">Chat</a></p>` : ''}</div><div class="ce-ord-actions"><button data-view-purchase="${p.id}" class="purchase-view border border-slate-300 bg-transparent">Details</button><button data-copy-purchase="${p.id}" class="purchase-copy border border-slate-300 bg-transparent">Copy Info</button>${p.order_status !== 'Delivered' && p.payment_status === 'Paid' ? `<button data-purchase-action="deliver" data-id="${p.id}" class="purchase-action bg-emerald-500 text-slate-950">Mark Delivered</button>` : ''}${p.payment_status === 'Paid' && privateLinks[String(p.book_key)] ? `<button data-copy-delivery="${p.id}" class="copy-delivery border border-cyan-400 text-cyan-700">Copy Link</button>` : ''}<button data-delete-purchase="${p.id}" class="purchase-delete border border-rose-200 text-rose-600">Delete</button></div></article>`).join('');
+      list.innerHTML = visible.map(p => `<article class="ce-ord-card"><div class="ce-ord-head"><div class="ce-ord-id-wrap"><strong class="ce-ord-id">${escapeHtml(p.purchase_id)}</strong><span class="ce-ord-date">${new Date(p.created_at).toLocaleString()}</span></div><div class="ce-ord-badges"><span class="ce-ord-badge ${ceOrdBadgeCls(p.payment_status)}">Pay: ${escapeHtml(p.payment_status)}</span><span class="ce-ord-badge ${ceOrdBadgeCls(p.order_status)}">${escapeHtml(p.order_status)}</span></div></div><div class="ce-ord-grid"><p><b>Book:</b> ${escapeHtml(p.book_title)}${ceOrderBookCode(p) ? ` <span class="opacity-70">(${escapeHtml(ceOrderBookCode(p))})</span>` : ''}</p><p><b>Amount:</b> ${money(p.price)}${p.coupon_code ? ` <span class="opacity-70">· ${escapeHtml(p.coupon_code)}</span>` : ''}</p><p><b>Customer:</b> ${escapeHtml(p.customer_name)}</p>${p.whatsapp ? `<p><b>WhatsApp:</b> ${escapeHtml(p.whatsapp)} · <a class="font-bold text-amber-600 underline" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(p.whatsapp.replace(/\D/g,''))}">Chat</a></p>` : ''}</div><div class="ce-ord-actions"><button data-view-purchase="${p.id}" class="purchase-view border border-slate-300 bg-transparent">Details</button><button data-copy-purchase="${p.id}" class="purchase-copy border border-slate-300 bg-transparent">Copy Info</button>${p.order_status !== 'Delivered' && p.payment_status === 'Paid' ? `<button data-purchase-action="deliver" data-id="${p.id}" class="purchase-action bg-emerald-500 text-slate-950">Mark Delivered</button>` : ''}${p.payment_status === 'Paid' && privateLinks[String(p.book_key)] ? `<button data-copy-delivery="${p.id}" class="copy-delivery border border-cyan-400 text-cyan-700">Copy Link</button>` : ''}<button data-delete-purchase="${p.id}" class="purchase-delete border border-rose-200 text-rose-600">Delete</button></div></article>`).join('');
       document.querySelectorAll('.purchase-action').forEach(btn => btn.addEventListener('click', async () => {
         const p = adminPurchases.find(row => row.id === btn.dataset.id); if (!p) return;
         if (btn.dataset.purchaseAction !== 'deliver') return;
@@ -8210,7 +8277,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
             if (!current || stamp > String(current.verified_at || current.updated_at || current.created_at || "")) logs[key] = log;
           });
         }
-        const header = ["Customer name", "Phone", "Book", "Order date and time (IST)", "Amount charged (INR)", "Amount received (INR)", "Discount applied (INR)", "Payment status", "Order status", "Payment verified by"];
+        const header = ["Customer name", "Phone", "Book", "Book ID", "Order date and time (IST)", "Amount charged (INR)", "Amount received (INR)", "Discount applied (INR)", "Payment status", "Order status", "Payment verified by"];
         const lines = [header.map(ceCsvCell).join(",")];
         rows.forEach(purchase => {
           const key = String(purchase.id);
@@ -8220,6 +8287,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
             purchase.customer_name || "",
             purchase.whatsapp || "",
             itemTitles || purchase.book_title || "",
+            ceOrderBookCode(purchase),
             ceIstDateTime(purchase.created_at),
             ceMoney(purchase.price),
             ceReceivedAmount(purchase, log),
@@ -9144,7 +9212,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
       document.getElementById("purchaseForm").classList.toggle("hidden", !!selectedBook.free || Number(selectedBook.price) === 0);
       document.getElementById("purchasePayment").classList.add("hidden");
       document.getElementById("pendingPaymentInfo").classList.remove("hidden");
-      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.add("hidden"); }
+      { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.add("hidden"); const ap = document.getElementById("ceApprovedPanel"); if (ap) ap.classList.add("hidden"); }
       document.getElementById("paymentCollectBox").classList.remove("hidden");
       document.getElementById("customerOrderStatus").classList.add("hidden");
       document.getElementById("freeAccessLink").classList.add("hidden");
