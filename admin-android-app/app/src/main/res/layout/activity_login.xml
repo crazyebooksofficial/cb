@@ -17,7 +17,7 @@
             android:layout_width="76dp"
             android:layout_height="76dp"
             android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_launcher_admin" />
+            android:src="@drawable/ce_logo_admin" />
 
         <TextView
             android:layout_width="wrap_content"
