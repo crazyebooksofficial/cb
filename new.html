@@ -8479,8 +8479,12 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const err = document.getElementById("paymentError");
       const exactDisplayedAm = ceFormatUpiAmount(latestPurchasePrice || storedOrderTotal(latestPurchaseId));
       const rawSessionUrl = ceGwActiveSession?.upiLink || "";
-      /* Launch exactly what the gateway built, with the amount corrected in place. */
-      let targetUrl = rawSessionUrl ? ceUpiKeepParams(rawSessionUrl, exactDisplayedAm) : "";
+      /* Launch exactly what the QR encodes, character for character. The QR is the path that works on a
+         real phone, so the button must not build its own string: it reads the payload off the QR element
+         itself. Only if no QR has been drawn yet does it fall back to the same normaliser the QR uses. */
+      const qrBox = document.getElementById("upiQrDynamic");
+      const qrPayload = (qrBox && qrBox.dataset && qrBox.dataset.ceQrUri) ? String(qrBox.dataset.ceQrUri) : "";
+      let targetUrl = qrPayload || (rawSessionUrl ? ceNormalizeUpiLink(rawSessionUrl) : "");
       if (!targetUrl) {
         if (err) {
           err.textContent = "The payment session is not ready yet. Tap RETRY above to get a fresh QR before paying. Do not pay any other UPI ID.";
