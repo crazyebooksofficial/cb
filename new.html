@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-l";
+    var BUILD = "2026-12-30-m";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -7890,6 +7890,13 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       } catch (e) {}
       const upiEl = document.getElementById("upiIdText");
       if (upiEl) upiEl.textContent = naviId;
+      /* The card must show the amount it is actually asking for: on this path the price line was left at
+         the catalogue price, so a discounted order could display one number and request another. */
+      try {
+        const naviShow = Number(amount) > 0 ? Number(amount) : Number(latestPurchasePrice || 0);
+        const priceEl = document.getElementById("modalPrice");
+        if (priceEl && naviShow > 0) priceEl.textContent = money2(naviShow);
+      } catch (e) {}
       const copyBtn = document.getElementById("copyUpiBtn");
       if (copyBtn) copyBtn.disabled = false;
       const savedMsg = document.getElementById("checkoutSavedMessage");
@@ -8595,7 +8602,12 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         tn: "Purchase " + purchaseId
       });
     }
+    let cePayTapAt = 0;
     function launchUpiPayment() {
+      /* A double tap must not open the UPI app twice. */
+      const nowTap = Date.now();
+      if (nowTap - cePayTapAt < 1500) return;
+      cePayTapAt = nowTap;
       const err = document.getElementById("paymentError");
       const exactDisplayedAm = ceFormatUpiAmount(latestPurchasePrice || storedOrderTotal(latestPurchaseId));
       const rawSessionUrl = ceGwActiveSession?.upiLink || "";
