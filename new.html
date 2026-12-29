@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-s";
+    var BUILD = "2026-12-30-t";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -805,7 +805,7 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
       #buyModal > div > div:first-child p.mt-2 { margin-top: 2px !important; }
       #checkoutSavedMessage { margin-top: 6px !important; }
       #gwLiveBar { margin-top: 6px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
-      #paymentCollectBox { margin-top: 6px !important; padding: 10px 14px !important; }
+      #paymentCollectBox { margin-top: 6px !important; padding: 8px 14px !important; }
       #paymentCollectBox > .mb-3 { margin-bottom: 4px !important; }
       #gwTrustBadge { padding: 3px 9px !important; }
       .ce-amt-row { margin-top: 2px !important; }
@@ -814,8 +814,8 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
       #ceUpiIdBlock { margin-top: 6px !important; }
       #ceInAppBanner { margin-top: 6px !important; }
       #payNowBtn { margin-top: 8px !important; }
-      #ceQrHead { margin-top: 6px !important; }
-      #upiQrDynamic { margin-top: 4px !important; }
+      #ceQrHead { margin-top: 4px !important; }
+      #upiQrDynamic { margin-top: 2px !important; }
     }
     /* v68 (Akki): 7 nav tabs must be 7 EQUAL columns so Offers (4th) sits at the
        exact horizontal center, 3 tabs each side. Force flex-basis 0 + width 0 +
