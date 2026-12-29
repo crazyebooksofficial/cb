@@ -88,7 +88,7 @@ class MainActivity : AppCompatActivity() {
 
         btnToggleAlerts = findViewById(R.id.btnToggleAlerts)
         val btnRefresh = findViewById<Button>(R.id.btnRefresh)
-        val btnLogout = findViewById<Button>(R.id.btnLogout)
+        val btnSettings = findViewById<Button>(R.id.btnSettings)
         tvGwActiveLabel = findViewById(R.id.tvGwActiveLabel)
         tvGwSource = findViewById(R.id.tvGwSource)
         btnGwFamPay = findViewById(R.id.btnGwFamPay)
@@ -124,11 +124,7 @@ class MainActivity : AppCompatActivity() {
             toast("Siren test")
             startSiren(6)
         }
-        btnLogout.setOnClickListener {
-            OrderAlerts.cancel(this)
-            store.clear()
-            goLogin()
-        }
+        btnSettings.setOnClickListener { showSettings() }
         btnToggleAlerts.setOnClickListener {
             store.alertsEnabled = !store.alertsEnabled
             paintAlertsButton()
@@ -378,6 +374,58 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.widget.TextView>(R.id.tvCntPaid).text = paid.toString()
         findViewById<android.widget.TextView>(R.id.tvCntDelivered).text = delivered.toString()
         findViewById<android.widget.TextView>(R.id.tvCntRejected).text = rejected.toString()
+    }
+
+    /** Everything that is not an order lives here, sign-out included. */
+    private fun showSettings() {
+        val pad = (18 * resources.displayMetrics.density).toInt()
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+        val who = android.widget.TextView(this).apply {
+            text = "Signed in as " + (store.email ?: SupabaseApi.ADMIN_EMAIL)
+            setTextColor(getColor(R.color.ce_muted))
+            textSize = 12.5f
+        }
+        val alertsBtn = com.google.android.material.button.MaterialButton(this).apply {
+            text = if (store.alertsEnabled) "Order alerts: ON" else "Order alerts: OFF"
+            setOnClickListener {
+                store.alertsEnabled = !store.alertsEnabled
+                paintAlertsButton()
+                if (!store.alertsEnabled) OrderAlerts.cancel(this@MainActivity)
+                text = if (store.alertsEnabled) "Order alerts: ON" else "Order alerts: OFF"
+            }
+        }
+        val themeBtn = com.google.android.material.button.MaterialButton(this).apply {
+            text = "Switch light / dark"
+            setOnClickListener {
+                val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+                getSharedPreferences("ce_ui", MODE_PRIVATE).edit().putString("theme", if (dark) "light" else "dark").apply()
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+                    if (dark) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                    else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+                )
+            }
+        }
+        val signOut = com.google.android.material.button.MaterialButton(this).apply {
+            text = "Sign out"
+            setTextColor(getColor(R.color.ce_rose))
+            setOnClickListener {
+                OrderAlerts.cancel(this@MainActivity)
+                store.clear()
+                goLogin()
+            }
+        }
+        box.addView(who)
+        box.addView(alertsBtn)
+        box.addView(themeBtn)
+        box.addView(signOut)
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Settings")
+            .setView(box)
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     private fun updateStats() {

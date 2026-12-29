@@ -106,14 +106,14 @@
             app:cornerRadius="10dp" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnLogout"
+            android:id="@+id/btnSettings"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:minWidth="0dp"
             android:paddingHorizontal="10dp"
-            android:text="Exit"
+            android:text="Settings"
             android:textAllCaps="false"
-            android:textColor="@color/ce_rose"
+            android:textColor="@color/ce_text"
             android:textSize="11sp"
             app:backgroundTint="@color/ce_surface_2"
             app:cornerRadius="10dp" />
