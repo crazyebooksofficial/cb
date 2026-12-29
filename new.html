@@ -3213,8 +3213,8 @@ html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopp
    first frame looks like this page settling rather than an older, emptier one. Empty cards only -
    no covers, no titles, nothing invented. They are removed the moment the real fan is built. */
 #ceHeroArt .ce-fan-ph{position:absolute;bottom:0;width:112px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;
-  background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.14));
-  border:1px solid rgba(255,255,255,.45);box-shadow:0 14px 30px rgba(15,23,42,.10)}
+  background:linear-gradient(160deg,rgba(31,165,179,.16),rgba(31,165,179,.05));
+  border:1px solid rgba(31,165,179,.35);box-shadow:0 14px 30px rgba(15,23,42,.10)}
 #ceHeroArt .ce-fan-ph:nth-child(1){left:10px;transform:rotate(-9deg);bottom:6px}
 #ceHeroArt .ce-fan-ph:nth-child(2){left:105px;transform:rotate(-3deg);bottom:14px;width:124px;z-index:2}
 #ceHeroArt .ce-fan-ph:nth-child(3){left:215px;transform:rotate(4deg);bottom:8px;z-index:1}
@@ -3224,7 +3224,7 @@ html[data-theme="dark"]:not([data-ui-theme="brutal"]) #cartTopBar #continueShopp
   animation:ceFanSheen 1.7s ease-in-out infinite}
 @keyframes ceFanSheen{to{transform:translateX(120%)}}
 @media (prefers-reduced-motion:reduce){#ceHeroArt .ce-fan-ph::after{animation:none;opacity:.25}}
-html[data-theme="dark"] #ceHeroArt .ce-fan-ph{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"] #ceHeroArt .ce-fan-ph{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.18)}
 </style>
 <style id="ceHeroArtFit">/* v264 (Akki): desktop hero card fan was cut at the top by the hero box. Move it down so the raised card and its float fit. */
 @media (min-width:1024px){#ceHeroArt{top:38px !important}}
@@ -7288,8 +7288,13 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         const n = STORE.books.filter(b => b.status !== "inactive" && !isHiddenEdition(b)).length;
         const el = document.getElementById("ceEbookCount");
         document.documentElement.dataset.ceCatalogue = n ? "available" : "empty";
-        /* Land on the real number: no count-up, no motion on first paint. */
-        if (el) { el.setAttribute("data-ce-count", String(n)); el.setAttribute("data-ce-from", String(n)); el.textContent = String(n); }
+        /* Land on the real number: no count-up, no motion on first paint.
+           Before the catalogue is in, an empty list is not "0 ebooks" - leave the dash. */
+        if (el && (n > 0 || catalogueReady)) {
+          el.setAttribute("data-ce-count", String(n));
+          el.setAttribute("data-ce-from", String(n));
+          el.textContent = String(n);
+        }
         const collectionEmpty = document.getElementById("ceEmptyCollections");
         if (collectionEmpty) collectionEmpty.hidden = n !== 0;
       } catch (e) {}
