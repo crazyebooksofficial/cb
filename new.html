@@ -9512,18 +9512,27 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
     function ceIsAdminPortalEnabled() {
       try { return localStorage.getItem("ce-admin-portal-enabled") !== "0"; } catch (e) { return true; }
     }
-    function ceSetAdminPortalEnabled(on, openWhenOn) {
+    function ceSetAdminPortalEnabled(on) {
       const val = !!on;
       try { localStorage.setItem("ce-admin-portal-enabled", val ? "1" : "0"); } catch (e) {}
       document.documentElement.toggleAttribute("data-admin-portal-off", !val);
+      if (!val) ceCloseAdminPortalOnly();
       ceSyncAdminPortalToggle();
       try { ceApplyAdminNos(); } catch (e) {}
-      if (!val) {
-        closeAdminModal();
-        showAdminToast("Admin Portal turned OFF");
-      } else {
-        showAdminToast("Admin Portal turned ON");
-        if (openWhenOn && adminAuthenticated) openAdminModal();
+      showAdminToast(val ? "Admin Portal turned ON" : "Admin Portal turned OFF");
+    }
+    /* v299 (Akki): the switch only hides the portal or makes it available again. It never navigates.
+       OFF closes the portal and leaves him on the shop, still signed in. ON does not reopen it - he
+       opens it himself with the usual unlock. */
+    function ceCloseAdminPortalOnly() {
+      const modal = document.getElementById("adminModal");
+      try { closeAdminModal(); } catch (e) {}
+      if (modal && !modal.classList.contains("hidden")) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        try {
+          if ([...Object.values(transientOverlayIds), "buyModal"].every(id => { const el = document.getElementById(id); return !el || el.classList.contains("hidden"); })) document.body.classList.remove("modal-open");
+        } catch (e) {}
       }
     }
     function ceEnsureAdminPortalToggle() {
@@ -9548,7 +9557,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
         btn.addEventListener("click", () => {
           if (!adminAuthenticated) return;
           const next = !ceIsAdminPortalEnabled();
-          ceSetAdminPortalEnabled(next, true);
+          ceSetAdminPortalEnabled(next);
         });
         grp.insertBefore(btn, grp.firstChild);
       }
@@ -9561,7 +9570,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
       if (!btn) return;
       btn.classList.toggle("is-visible", adminAuthenticated === true);
       btn.setAttribute("aria-checked", on ? "true" : "false");
-      btn.title = on ? "Admin Portal is ON (click to hide/disable)" : "Admin Portal is OFF (click to enable/open)";
+      btn.title = on ? "Admin Portal is ON (click to hide it)" : "Admin Portal is OFF (click to make it available again)";
       const lbl = btn.querySelector(".ce-apt-lbl");
       if (lbl) lbl.textContent = on ? "Admin: ON" : "Admin: OFF";
     }
@@ -14252,10 +14261,40 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
 })();
 </script>
 <script id="ce-apk-links-v1">
+/* v300 (Akki): one APK link everywhere. The Settings row and the Ask chip read the same URL, and
+   that URL carries the build stamp published with the served APK, so a tap always gets the newest
+   file instead of a cached older one. */
 (function(){
   var APK = "app/crazyebooks.apk";
+  var STAMP = "app/apk-version.txt";
   var BTN = "mb-2 w-full rounded-xl bg-indigo-600 px-4 py-3 text-center text-sm font-extrabold text-white";
-  function apkUrl(){ return new URL(APK, location.href).href; }
+  var build = "";
+  function apkUrl(){
+    var u = new URL(APK, location.href);
+    if (build) u.searchParams.set("v", build);
+    return u.href;
+  }
+  function refreshLinks(){
+    [].slice.call(document.querySelectorAll("a[data-ce-apk]")).forEach(function(a){ a.href = apkUrl(); });
+  }
+  function loadBuild(){
+    try {
+      fetch(new URL(STAMP, location.href).href, { cache: "no-store" })
+        .then(function(r){ return r.ok ? r.text() : ""; })
+        .then(function(t){ build = String(t || "").trim().split(/\s+/)[0] || ""; refreshLinks(); })
+        .catch(function(){});
+    } catch (e) {}
+  }
+  function makeButton(extraStyle){
+    var a = document.createElement("a");
+    a.href = apkUrl();
+    a.setAttribute("download", "crazyebooks.apk");
+    a.setAttribute("data-ce-apk", "1");
+    a.className = BTN;
+    a.textContent = "Try our APK";
+    a.style.cssText = "display:block;text-decoration:none" + (extraStyle || "");
+    return a;
+  }
   function installSettings(){
     var list = document.getElementById("ceSetList");
     var reset = document.getElementById("ceResetDefaultsBtn");
@@ -14263,36 +14302,43 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
     var wrap = document.createElement("div");
     wrap.id = "ceInstallApkWrap";
     wrap.style.cssText = "margin:10px 0 4px;width:100%;display:flex;justify-content:center";
-    var a = document.createElement("a");
-    a.href = apkUrl();
-    a.setAttribute("download", "crazyebooks.apk");
-    a.className = BTN;
-    a.textContent = "Try our APK";
-    a.style.cssText = "display:block;text-decoration:none";
-    wrap.appendChild(a);
+    wrap.appendChild(makeButton());
     var host = reset.parentNode;
     if (host && host.parentNode === list) { list.insertBefore(wrap, host.nextSibling); }
     else { host.insertBefore(wrap, reset.nextSibling); }
   }
-  function installAsk(){
-    if (document.getElementById("ceTryApkBtn")) return;
-    var all = [].slice.call(document.querySelectorAll("input,textarea"));
-    var inp = all.filter(function(el){
-      return /ask/i.test(el.getAttribute("placeholder") || "") && el.offsetParent !== null;
-    })[0];
-    if (!inp) return;
-    var b = document.createElement("a");
-    b.id = "ceTryApkBtn";
-    b.href = apkUrl();
-    b.setAttribute("download", "crazyebooks.apk");
-    b.textContent = "Try our APK";
-    b.className = BTN;
-    b.style.cssText = "display:block;margin:10px auto 0;max-width:320px;text-decoration:none";
-    (inp.parentNode || inp).appendChild(b);
+  function askApkCard(){
+    var msgs = document.getElementById("cecbMsgs");
+    if (!msgs) return;
+    var old = document.getElementById("ceAskApkCard");
+    if (old) old.parentNode.removeChild(old);
+    var row = document.createElement("div");
+    row.className = "cecb-row";
+    row.id = "ceAskApkCard";
+    var bub = document.createElement("div");
+    bub.className = "cecb-bub";
+    bub.appendChild(document.createTextNode("Try our APK - it is the whole Crazy E-Book shop in one app. Same catalogue, same prices, same UPI checkout, just one tap from your home screen. New books and offers reach the app on their own, so you never reinstall it.\n\nTap below to download and install."));
+    bub.appendChild(document.createElement("br"));
+    bub.appendChild(makeButton(";margin-top:10px;font-size:15px;padding:14px 16px"));
+    row.appendChild(bub);
+    msgs.appendChild(row);
+    msgs.scrollTop = msgs.scrollHeight;
   }
-  function run(){ try { installSettings(); installAsk(); } catch(e) {} }
+  function installAskChip(){
+    var chips = document.querySelector(".cecb-chips");
+    if (!chips || document.getElementById("ceAskApkChip")) return;
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.id = "ceAskApkChip";
+    chip.className = "cecb-chip";
+    chip.textContent = "Try our APK";
+    chip.addEventListener("click", askApkCard);
+    chips.appendChild(chip);
+  }
+  function run(){ try { installSettings(); installAskChip(); } catch(e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   run();
+  loadBuild();
   setInterval(run, 2000);
 })();
 </script>
