@@ -7860,67 +7860,104 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       cePaymentSettings = { active_gateway: gw, navi_upi_id: naviUpi, navi_payee_name: naviName };
       return cePaymentSettings;
     }
+    /* Isolated Navi UPI backup URI builder:
+       Never inherits FamPay gateway session fields (mc, tr, mode, orgid, sign, url, FAM_*).
+       Keeps raw "@", exact 2-decimal am, cu=INR, and "%20" spaces (zero "+" encoding). */
+    window.__ceNaviNotifiedOrders = window.__ceNaviNotifiedOrders || new Set();
+    function ceBuildNaviUpiUri({ pa, pn, am, purchaseId } = {}) {
+      const cleanPa = String(pa || cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis")
+        .trim()
+        .replace(/[^A-Za-z0-9._@-]/g, "");
+      const cleanAm = ceFormatUpiAmount(am);
+      if (!cleanPa || !cleanPa.includes("@") || !cleanAm) return "";
+      const cleanPn = ceSanitizeUpiText(pn || cePaymentSettings.navi_payee_name || "Akash", 40) || "Akash";
+      const cleanOrd = ceSanitizeUpiText(purchaseId ? ("Purchase " + purchaseId) : "Crazy E Books", 45);
+      const parts = [
+        "pa=" + cleanPa,
+        "pn=" + encodeURIComponent(cleanPn),
+        "am=" + cleanAm,
+        "cu=INR"
+      ];
+      if (cleanOrd) parts.push("tn=" + encodeURIComponent(cleanOrd));
+      return "upi://pay?" + parts.join("&");
+    }
     function ceApplyNaviBackupUi(purchaseId, amount) {
       ceStopGwTimers();
       ceGwActiveSession = null;
       const badge = document.getElementById("gwTrustBadge");
-      if (badge) badge.textContent = "Navi UPI - Manual Approval";
+      if (badge) badge.textContent = "Navi UPI · Manual Approval";
       const bar = document.getElementById("gwLiveBar");
       if (bar) bar.classList.add("hidden");
+      const pNote = document.getElementById("gwPaiseNote");
+      if (pNote) pNote.classList.add("hidden");
       const sidEl = document.getElementById("gwSessionBadge");
       if (sidEl) sidEl.classList.add("hidden");
       const acts = document.getElementById("gwActions");
       if (acts) acts.classList.add("hidden");
       const naviId = cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis";
-      const naviName = encodeURIComponent(cePaymentSettings.navi_payee_name || "Akash");
-      const tn = encodeURIComponent("Purchase " + purchaseId);
-      const naviLink = ceBuildUpiUri({ pa: naviId, pn: cePaymentSettings.navi_payee_name || "Akash", am: amount, tn: "Purchase " + purchaseId });
-      ceGwActiveSession = { upiLink: naviLink, amount: Number(amount) > 0 ? Number(amount) : Number(latestPurchasePrice || 0) || undefined, isBackupNavi: true };
-      /* Tell the shop the moment a Navi order exists, so a manual payment is never
-         missed. The order also lands in the manual queue. Failure here must not
-         block the buyer: they still have the UPI ID on screen. */
+      const naviAmt = Number(amount) > 0 ? Number(amount) : Number(latestPurchasePrice || storedOrderTotal(purchaseId) || 0);
+      const naviLink = ceBuildNaviUpiUri({
+        pa: naviId,
+        pn: cePaymentSettings.navi_payee_name || "Akash",
+        am: naviAmt,
+        purchaseId
+      });
+      ceGwActiveSession = {
+        upiLink: naviLink,
+        amount: naviAmt > 0 ? naviAmt : undefined,
+        isBackupNavi: true,
+        provider: "navi",
+        orderId: null,
+        expiresAt: null
+      };
+      /* Notify the shop once per Navi order so manual approval queue (sales_log needs_review
+         + Payment APK + Telegram) always receives it even if webhook matching is skipped/delayed. */
       try {
-        if (typeof FAMAPP_EDGE_FUNCTION !== "undefined" && supabase && latestPurchaseAccessToken) {
+        if (purchaseId && !window.__ceNaviNotifiedOrders.has(purchaseId) && typeof FAMAPP_EDGE_FUNCTION !== "undefined" && supabase && latestPurchaseAccessToken) {
+          window.__ceNaviNotifiedOrders.add(purchaseId);
           supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
             body: {
               action: "navi_order",
               purchase_id: purchaseId,
               access_token: latestPurchaseAccessToken,
-              amount: Number(amount || 0)
+              amount: Number(naviAmt || 0)
             }
-          }).catch(function () {});
+          }).catch(function () { window.__ceNaviNotifiedOrders.delete(purchaseId); });
         }
       } catch (e) {}
       const upiEl = document.getElementById("upiIdText");
       if (upiEl) upiEl.textContent = naviId;
-      /* The card must show the amount it is actually asking for: on this path the price line was left at
-         the catalogue price, so a discounted order could display one number and request another. */
       try {
-        const naviShow = Number(amount) > 0 ? Number(amount) : Number(latestPurchasePrice || 0);
         const priceEl = document.getElementById("modalPrice");
-        if (priceEl && naviShow > 0) priceEl.textContent = money2(naviShow);
+        if (priceEl && naviAmt > 0) priceEl.textContent = money2(naviAmt);
       } catch (e) {}
       const copyBtn = document.getElementById("copyUpiBtn");
       if (copyBtn) copyBtn.disabled = false;
       const savedMsg = document.getElementById("checkoutSavedMessage");
-      if (savedMsg) savedMsg.textContent = `Order ${purchaseId} - Navi UPI (manual approval).`;
+      if (savedMsg) savedMsg.textContent = `Order ${purchaseId} · Navi UPI (manual approval).`;
       const info = document.getElementById("pendingPaymentInfo");
       if (info) {
         info.className = "mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900";
-        info.textContent = "Navi UPI mode is active: pay this UPI ID and the shop approves it by hand. Pay the exact amount above via any UPI app — your ebook unlocks in My Library once payment is confirmed.";
+        info.textContent = "Navi UPI backup mode is active: pay the exact amount above to this Navi UPI ID and submit your UTR below if needed. Your order stays visible for manual Approve/Reject and unlocks in My Library once confirmed.";
         info.classList.remove("hidden");
       }
       const qrBox = document.getElementById("upiQrDynamic");
-      /* No hiding of #qrFallback here: if the QR cannot be drawn, the buyer must be told why. */
-      if (qrBox && (qrBox.dataset.ceQrUri !== naviLink || !qrBox.querySelector("canvas"))) qrBox.innerHTML = '<div class="ce-qr-loading"><div class="ce-qr-spinner"></div><span>Generating fresh Navi UPI QR…</span></div>';
+      if (qrBox && qrBox.dataset && qrBox.dataset.ceQrUri && qrBox.dataset.ceQrUri !== naviLink) {
+        delete qrBox.dataset.ceQrUri;
+        qrBox.innerHTML = '<div class="ce-qr-loading"><div class="ce-qr-spinner"></div><span>Generating fresh Navi UPI QR…</span></div>';
+      } else if (qrBox && !qrBox.querySelector("canvas")) {
+        qrBox.innerHTML = '<div class="ce-qr-loading"><div class="ce-qr-spinner"></div><span>Generating fresh Navi UPI QR…</span></div>';
+      }
       const verify = document.getElementById("verifySupportLink");
       if (verify) verify.classList.remove("hidden");
-      ceLogUpiDebug("navi_ready", naviLink, { purchaseId, amount: ceFormatUpiAmount(amount) });
+      const utrBox = document.getElementById("ceUtrClaimDetails");
+      if (utrBox) utrBox.classList.remove("hidden");
+      ceLogUpiDebug("navi_ready", naviLink, { purchaseId, amount: ceFormatUpiAmount(naviAmt), provider: "navi" });
+      ceLogUpiAppAttempt("navi_qr_ready", naviLink, "qr_ready", "", 0, { qrUri: naviLink, buttonUri: naviLink });
       ceRenderInAppHint();
       const _cid = document.getElementById("ceClaimOrderId"); if (_cid) _cid.value = purchaseId || "";
-      const _camt = document.getElementById("ceClaimAmountInput"); if (_camt && Number(amount) > 0) _camt.value = ceFormatUpiAmount(amount);
-      const naviAmt = Number(amount) > 0 ? Number(amount) : Number(latestPurchasePrice || storedOrderTotal(purchaseId) || 0);
-      if (naviAmt > 0) renderUpiQr(naviAmt, purchaseId, naviLink);
+      const _camt = document.getElementById("ceClaimAmountInput"); if (_camt && naviAmt > 0) _camt.value = ceFormatUpiAmount(naviAmt);
+      if (naviAmt > 0 && naviLink) renderUpiQr(naviAmt, purchaseId, naviLink);
     }
 
     function ceGetDeviceId() {
@@ -8075,7 +8112,9 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const orderLbl = document.getElementById("cePayeeOnlyOrder");
       if (orderLbl) {
         orderLbl.textContent = live
-          ? ("Order " + (live.orderId || latestPurchaseId || "") + " - session live")
+          ? (live.isBackupNavi
+              ? ("Order " + (latestPurchaseId || "") + " - Navi UPI backup (manual approval)")
+              : ("Order " + (live.orderId || latestPurchaseId || "") + " - session live"))
           : "No active session - generate a fresh QR first";
       }
       if (payeeBtn) {
@@ -8100,7 +8139,10 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       }
       if (ordEl && latestPurchaseId) ordEl.value = latestPurchaseId;
       if (amtEl && !amtEl.value && exactAmt) amtEl.value = exactAmt;
-      if (claimDet && !reason) claimDet.open = false;
+      if (claimDet) {
+        if (live && live.isBackupNavi && reason) claimDet.open = true;
+        else if (!reason) claimDet.open = false;
+      }
       if (uri) ceLogUpiDebug("fallback", uri, { reason, hasPayeeOnly: !!payeeUri });
     }
     function ceSaveUpiQrImage() {
@@ -8185,16 +8227,24 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       return "intent://pay?" + query + "#Intent;scheme=upi;package=" + pkg + ";end";
     }
     window.__ceUpiAttemptLogs = window.__ceUpiAttemptLogs || [];
-    function ceLogUpiAppAttempt(appKey, uri, outcome, errorText, elapsedMs) {
-      const safeUri = String(uri || "").replace(/(access_token|api_?key|token)=[^&]*/gi, "$1=[REDACTED]");
+    function ceLogUpiAppAttempt(appKey, uri, outcome, errorText, elapsedMs, meta) {
+      const redact = (s) => String(s || "").replace(/(access_token|api_?key|token)=[^&]*/gi, "$1=[REDACTED]");
+      const safeUri = redact(uri);
+      const qrBox = document.getElementById("upiQrDynamic");
+      const activeQrUri = redact((meta && meta.qrUri) || (qrBox && qrBox.dataset && qrBox.dataset.ceQrUri) || "");
+      const btnUri = redact((meta && meta.buttonUri) || safeUri);
       const entry = {
         at: new Date().toISOString(),
         app: String(appKey || "chooser"),
         gatewayMode: (cePaymentSettings && cePaymentSettings.active_gateway) || "fampay",
+        isBackupNavi: !!(ceGwActiveSession && ceGwActiveSession.isBackupNavi),
         purchaseId: latestPurchaseId || "",
         outcome: String(outcome || "unknown"),
         error: errorText ? String(errorText) : "",
         elapsedMs: Number(elapsedMs || 0),
+        qrUri: activeQrUri,
+        buttonUri: btnUri,
+        qrMatchesButton: !!(activeQrUri && btnUri && activeQrUri === btnUri),
         uri: safeUri
       };
       window.__ceUpiAttemptLogs.unshift(entry);
@@ -8569,10 +8619,15 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         if (!selectedBook && p.book_key) selectedBook = bookById(p.book_key) || selectedBook;
         const priceEl = document.getElementById("modalPrice");
         if (latestPurchasePrice != null) {
-          if (cePaymentSettings.active_gateway === "navi" && ceGwActiveSession?.isBackupNavi) {
-            const expectedNaviUri = ceBuildUpiUri({ pa: cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis", pn: cePaymentSettings.navi_payee_name || "Akash", am: latestPurchasePrice, tn: "Purchase " + purchaseId });
+          if (cePaymentSettings.active_gateway === "navi") {
+            const expectedNaviUri = ceBuildNaviUpiUri({
+              pa: cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis",
+              pn: cePaymentSettings.navi_payee_name || "Akash",
+              am: latestPurchasePrice,
+              purchaseId
+            });
             if (priceEl && priceEl.textContent !== money2(latestPurchasePrice)) priceEl.textContent = money2(latestPurchasePrice);
-            if (!ceGwActiveSession || ceGwActiveSession.upiLink !== expectedNaviUri) {
+            if (!ceGwActiveSession || !ceGwActiveSession.isBackupNavi || ceGwActiveSession.upiLink !== expectedNaviUri) {
               ceApplyNaviBackupUi(purchaseId, latestPurchasePrice);
             }
           } else if (priceEl && !ceGwActiveSession?.orderId) {
@@ -8599,11 +8654,16 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         { const ap = document.getElementById("ceApprovedPanel"); if (ap) ap.classList.toggle("hidden", !approved); }
         ["paymentCollectBox", "payNowBtn", "paymentError", "ceUpiFallbackBox", "ceInAppBanner"].forEach(id => { const el = document.getElementById(id); if (el && (approved || declined)) el.classList.add("hidden"); });
         const savedMessage = document.getElementById("checkoutSavedMessage");
+        const isNaviMode = cePaymentSettings.active_gateway === "navi" || !!ceGwActiveSession?.isBackupNavi;
+        const utrPendingEl = document.getElementById("ceUtrClaimDetails");
+        if (utrPendingEl) utrPendingEl.classList.toggle("hidden", approved || declined);
         if (savedMessage) savedMessage.textContent = approved
-          ? `Order ${purchaseId} · Payment Verified Automatically — Access Unlocked ✓`
+          ? `Order ${purchaseId} · Payment Verified — Access Unlocked ✓`
           : declined
             ? `Order ${purchaseId} · Payment not completed or expired.`
-            : `Order ${purchaseId} · Waiting for payment confirmation...`;
+            : isNaviMode
+              ? `Order ${purchaseId} · Navi UPI (manual approval) — pay & submit UTR if needed.`
+              : `Order ${purchaseId} · Waiting for payment confirmation...`;
         const box = document.getElementById("customerOrderStatus");
         box.classList.remove("hidden"); box.replaceChildren();
       if (approved) {
@@ -8616,6 +8676,9 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       } else if (declined) {
         box.className = "mt-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800";
         box.textContent = "Payment was not completed or expired. Please try again.";
+      } else if (isNaviMode) {
+        box.className = "mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-900";
+        box.textContent = "Navi UPI backup order saved for manual approval. Pay exact amount above and submit your UTR below if needed — your ebook unlocks once approved.";
       } else {
         box.className = "mt-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm font-bold text-sky-900";
         box.textContent = "Waiting for payment confirmation... Your ebook unlocks automatically once payment succeeds.";
@@ -8673,7 +8736,19 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const rawSessionUrl = ceGwActiveSession?.upiLink || "";
       const qrBox = document.getElementById("upiQrDynamic");
       const qrPayload = (qrBox && qrBox.dataset && qrBox.dataset.ceQrUri) ? String(qrBox.dataset.ceQrUri) : "";
-      const baseUri = qrPayload || (rawSessionUrl ? ceNormalizeUpiLink(rawSessionUrl) : "");
+      const isNaviLaunch = cePaymentSettings.active_gateway === "navi" || !!ceGwActiveSession?.isBackupNavi;
+      let baseUri = "";
+      if (isNaviLaunch && latestPurchaseId && exactDisplayedAm) {
+        // Strictly rebuild Navi's standalone payload — never inherit any FamPay handle or param.
+        baseUri = ceBuildNaviUpiUri({
+          pa: cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis",
+          pn: cePaymentSettings.navi_payee_name || "Akash",
+          am: exactDisplayedAm,
+          purchaseId: latestPurchaseId
+        });
+      } else {
+        baseUri = qrPayload || (rawSessionUrl ? ceNormalizeUpiLink(rawSessionUrl) : "");
+      }
       if (!baseUri) {
         ceLogUpiAppAttempt(selectedApp, "", "no_session", "Missing active session UPI URI", 0);
         if (err) {
@@ -8682,7 +8757,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         }
         return;
       }
-      // Keep the launched URI byte-for-byte identical to the working QR payload.
+      // Keep the launched URI byte-for-byte identical to the active QR payload.
       // Only patch am if the URI itself lacks a valid amount.
       let canonicalUri = ceNormalizeUpiLink(baseUri);
       if (exactDisplayedAm && canonicalUri.includes("?") && !/[?&]am=[0-9]+\.[0-9]{2}(?:&|$)/.test(canonicalUri)) {
@@ -8700,7 +8775,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       ceLogUpiDebug("launch_intent", launchUri, { app: selectedApp, isInApp: ceDetectInAppBrowser().isInApp, purchaseId: latestPurchaseId });
 
       if (ceDetectInAppBrowser().isInApp) {
-        ceLogUpiAppAttempt(selectedApp, launchUri, "inapp_warning", ceDetectInAppBrowser().app, 0);
+        ceLogUpiAppAttempt(selectedApp, launchUri, "inapp_warning", ceDetectInAppBrowser().app, 0, { qrUri: qrPayload || canonicalUri, buttonUri: canonicalUri });
         ceShowMobileUpiFallback("In-app browser may block UPI links.", canonicalUri);
       }
 
@@ -8709,11 +8784,11 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const showFbOnce = (outcome, reason) => {
         if (fallbackShown || window.__ceLastOrderState === "approved") return;
         fallbackShown = true;
-        ceLogUpiAppAttempt(selectedApp, launchUri, outcome, reason, leftAt ? Date.now() - leftAt : 0);
+        ceLogUpiAppAttempt(selectedApp, launchUri, outcome, reason, leftAt ? Date.now() - leftAt : 0, { qrUri: qrPayload || canonicalUri, buttonUri: canonicalUri });
         if (err) err.classList.remove("hidden");
         ceShowMobileUpiFallback(reason, canonicalUri);
       };
-      const onLeave = () => { if (!leftAt) { leftAt = Date.now(); ceLogUpiAppAttempt(selectedApp, launchUri, "opened_app", "", 0); } };
+      const onLeave = () => { if (!leftAt) { leftAt = Date.now(); ceLogUpiAppAttempt(selectedApp, launchUri, "opened_app", "", 0, { qrUri: qrPayload || canonicalUri, buttonUri: canonicalUri }); } };
       const onReturn = () => {
         if (document.hidden || !leftAt) return;
         const awayMs = Date.now() - leftAt;
@@ -8846,7 +8921,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       if (!container) return;
       const qrText = customUpiLink
         ? ceNormalizeUpiLink(customUpiLink)
-        : (cePaymentSettings.active_gateway === "navi" && STORE.upiId ? upiLink(amount, purchaseId) : "");
+        : (cePaymentSettings.active_gateway === "navi" ? ceBuildNaviUpiUri({ pa: cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis", pn: cePaymentSettings.navi_payee_name || "Akash", am: amount, purchaseId }) : "");
       if (!qrText) {
         /* No session, no QR. Clear whatever was there so a stale code cannot be scanned. */
         container.replaceChildren();
