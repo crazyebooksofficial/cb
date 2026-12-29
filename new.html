@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-h";
+    var BUILD = "2026-12-30-i";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -795,22 +795,22 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
 
     /* No duplicate controls: the fallback panel keeps only what exists nowhere else (the payee-only
        link); copy amount, copy ID, save QR and submit UTR all live on the card itself. */
-    #ceUpiFallbackBox { background: transparent !important; border: 0 !important; padding: 0 !important; font-size: 11.5px !important; }
+    #ceUpiFallbackBox { background: transparent !important; border: 0 !important; padding: 0 !important; }
     #ceUpiFallbackBox #ceFbCopyAmtBtn,
     #ceUpiFallbackBox #ceFbCopyUpiBtn,
     #ceUpiFallbackBox #ceFbSaveQrBtn,
     #ceUpiFallbackBox #ceFbOpenUtrBtn,
     #ceUpiFallbackBox #cePayeeOnlyOrder { display: none !important; }
     #ceUpiFallbackBox .ce-upi-fb-acts { margin-top: 6px !important; }
-    #ceUpiFallbackBox #ceUpiFallbackMsg { font-size: 11.5px; }
+
 
     /* One line of mode text, not two boxes. */
-    #paymentCollectBox #pendingPaymentInfo { background: transparent !important; border: 0 !important; padding: 0 !important; font-size: 11.5px !important; line-height: 1.4 !important; color: #475569 !important; }
-    #paymentCollectBox #gwLiveBar { padding: 6px 8px !important; font-size: 11.5px !important; }
+    /* The mode note is plain text at full size, not a second box competing with the status line. */
+    #paymentCollectBox #pendingPaymentInfo { background: transparent !important; border: 0 !important; padding: 0 !important; }
 
     /* Nothing is ever cut off at the bottom of the card. */
     #buyModal > div { padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important; }
-    #checkoutSavedMessage { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; }
+    #checkoutSavedMessage { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     body.ce-checkout-open .ce-bottom-nav,
     body.modal-open .ce-bottom-nav { display: none !important; }
     body.ce-checkout-open #buyModal > div { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
