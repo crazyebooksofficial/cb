@@ -7879,7 +7879,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const naviName = encodeURIComponent(cePaymentSettings.navi_payee_name || "Akash");
       const tn = encodeURIComponent("Purchase " + purchaseId);
       const naviLink = ceBuildUpiUri({ pa: naviId, pn: cePaymentSettings.navi_payee_name || "Akash", am: amount, tn: "Purchase " + purchaseId });
-      ceGwActiveSession = { upiLink: naviLink, isBackupNavi: true };
+      ceGwActiveSession = { upiLink: naviLink, amount: Number(amount) > 0 ? Number(amount) : Number(latestPurchasePrice || 0) || undefined, isBackupNavi: true };
       /* Tell the shop the moment a Navi order exists, so a manual payment is never
          missed. The order also lands in the manual queue. Failure here must not
          block the buyer: they still have the UPI ID on screen. */
@@ -7988,7 +7988,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const am = ceFormatUpiAmount(amountOverride);
       if (am) params.set("am", am);
       /* %40 in pa is legal but some UPI apps prefer the plain @ */
-      return (base + "?" + params.toString()).replace(/%40/gi, "@");
+      return (base + "?" + params.toString()).replace(/%40/gi, "@").replace(/\+/g, "%20");
     }
     function ceBuildPayeeOnlyUpiUri(uriOrPa, pn) {
       const raw = String(uriOrPa || "").trim();
@@ -8186,8 +8186,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       };
       const pkg = pkgMap[key];
       if (!pkg) return normalized;
-      const fallbackUrl = encodeURIComponent(location.href);
-      return "intent://pay?" + query + "#Intent;scheme=upi;package=" + pkg + ";S.browser_fallback_url=" + fallbackUrl + ";end";
+      return "intent://pay?" + query + "#Intent;scheme=upi;package=" + pkg + ";end";
     }
     window.__ceUpiAttemptLogs = window.__ceUpiAttemptLogs || [];
     function ceLogUpiAppAttempt(appKey, uri, outcome, errorText, elapsedMs) {
@@ -8682,7 +8681,8 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       if (nowTap - cePayTapAt < 1200) return;
       cePayTapAt = nowTap;
       const err = document.getElementById("paymentError");
-      const exactDisplayedAm = ceFormatUpiAmount(latestPurchasePrice || storedOrderTotal(latestPurchaseId));
+      const sessionAm = ceFormatUpiAmount(ceGwActiveSession?.amount);
+      const exactDisplayedAm = sessionAm || ceFormatUpiAmount(latestPurchasePrice || storedOrderTotal(latestPurchaseId));
       const rawSessionUrl = ceGwActiveSession?.upiLink || "";
       const qrBox = document.getElementById("upiQrDynamic");
       const qrPayload = (qrBox && qrBox.dataset && qrBox.dataset.ceQrUri) ? String(qrBox.dataset.ceQrUri) : "";
@@ -8695,9 +8695,10 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         }
         return;
       }
-      // Guarantee exact 2-decimal am matches displayed checkout total while preserving all other params
+      // Keep the launched URI byte-for-byte identical to the working QR payload.
+      // Only patch am if the URI itself lacks a valid amount.
       let canonicalUri = ceNormalizeUpiLink(baseUri);
-      if (exactDisplayedAm && canonicalUri.includes("?")) {
+      if (exactDisplayedAm && canonicalUri.includes("?") && !/[?&]am=[0-9]+\.[0-9]{2}(?:&|$)/.test(canonicalUri)) {
         canonicalUri = ceUpiKeepParams(canonicalUri, exactDisplayedAm);
       }
       const launchUri = ceBuildAppUpiUri(canonicalUri, selectedApp);
@@ -8755,21 +8756,11 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       document.addEventListener("visibilitychange", onVis);
 
       try {
-        const a = document.createElement("a");
-        a.href = launchUri;
-        a.rel = "noopener";
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        window.location.href = launchUri;
       } catch (e1) {
-        try {
-          window.location.href = launchUri;
-        } catch (e2) {
-          cleanup();
-          showFbOnce("launch_threw", (e2 && e2.message) || "Browser blocked intent URI");
-          return;
-        }
+        cleanup();
+        showFbOnce("launch_threw", (e1 && e1.message) || "Browser blocked intent URI");
+        return;
       }
 
       setTimeout(() => {
