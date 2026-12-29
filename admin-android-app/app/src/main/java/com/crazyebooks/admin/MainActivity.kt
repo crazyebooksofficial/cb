@@ -49,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     private var currentFilter: String = "All"
     private var currentConfig = PaymentConfig("fampay", "akki2009@naviaxis", "Akash", "default")
     private val fmt = DecimalFormat("#.##")
+    private lateinit var tvLifetime: android.widget.TextView
     private var toneGen: ToneGenerator? = null
     private var sirenPlayer: MediaPlayer? = null
     private var sirenHandler: Handler? = null
@@ -91,7 +92,7 @@ class MainActivity : AppCompatActivity() {
         btnToggleAlerts = findViewById(R.id.btnToggleAlerts)
         val btnRefresh = findViewById<Button>(R.id.btnRefresh)
         val btnThemeToggle = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnThemeToggle)
-        val tvLifetime = findViewById<android.widget.TextView>(R.id.tvLifetime)
+        tvLifetime = findViewById(R.id.tvLifetime)
         val swSiren = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.swSiren)
         val ivLogo = findViewById<android.widget.ImageView>(R.id.ivLogo)
         tvGwActiveLabel = findViewById(R.id.tvGwActiveLabel)

@@ -44,9 +44,9 @@ class OrderCheckWorker(
                 if (o.paymentStatus.equals("Paid", ignoreCase = true)) {
                     OrderAlerts.post(
                         applicationContext, o.purchaseId.hashCode(),
-                        silent = store.appInForeground,
                         "Payment Received: \u20B9$amount",
-                        "Order #${o.purchaseId} \u00b7 ${o.bookTitle} (${o.customerName})"
+                        "Order #${o.purchaseId} \u00b7 ${o.bookTitle} (${o.customerName})",
+                        silent = store.appInForeground
                     )
                 } else {
                     OrderAlerts.post(
