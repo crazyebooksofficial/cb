@@ -91,7 +91,7 @@ class MainActivity : AppCompatActivity() {
 
         btnToggleAlerts = findViewById(R.id.btnToggleAlerts)
         val btnRefresh = findViewById<Button>(R.id.btnRefresh)
-        val btnThemeToggle = findViewById<Button>(R.id.btnThemeToggle)
+        val btnThemeToggle = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnThemeToggle)
         val swSiren = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.swSiren)
         val ivLogo = findViewById<android.widget.ImageView>(R.id.ivLogo)
         tvGwActiveLabel = findViewById(R.id.tvGwActiveLabel)
@@ -117,10 +117,6 @@ class MainActivity : AppCompatActivity() {
         wireRefreshStrip()
 
         btnRefresh.setOnClickListener { refreshAll() }
-        findViewById<Button>(R.id.btnSirenTest).setOnClickListener {
-            toast("Siren test")
-            startSiren(6)
-        }
         btnThemeToggle.setOnClickListener { toggleTheme() }
         val nightNow = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
         btnThemeToggle.setIconResource(if (nightNow) R.drawable.ic_sun else R.drawable.ic_moon)
