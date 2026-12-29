@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-o";
+    var BUILD = "2026-12-30-p";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -771,62 +771,6 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
     body.ce-checkout-open #checkoutNextBtn,
     body.ce-checkout-open #csCta { animation: none !important; }
 
-    /* ---- The card is one clean column: amount, QR, UPI ID, button, then everything else ---- */
-    /* Full width, one column, at every size. Earlier rules made this a two-column grid and, on a wide
-       screen, squeezed the whole block into a narrow strip with the QR pushed out beside it. */
-    #purchasePayment { display: block !important; width: 440px !important; max-width: 100% !important; min-width: 0 !important;
-      margin-left: auto !important; margin-right: auto !important; }
-    #paymentCollectBox { display: flex !important; flex-direction: column !important; gap: 10px; align-items: stretch !important;
-      grid-template-columns: none !important; width: 440px !important; max-width: 100% !important; min-width: 0 !important;
-      margin-left: auto !important; margin-right: auto !important; }
-    #paymentCollectBox > * { margin-top: 0 !important; margin-bottom: 0 !important; }
-    #paymentCollectBox .ce-amt-row { order: 2; }
-    #paymentCollectBox > .mt-5.text-xs.font-bold.uppercase.tracking-widest.text-slate-400 { order: 3; }
-    #paymentCollectBox #upiQrDynamic { order: 4; margin-left: auto !important; margin-right: auto !important; }
-    #paymentCollectBox .ce-qr-tools { order: 5; }
-    #paymentCollectBox #qrFallback { order: 6; }
-    #paymentCollectBox > .mt-4 { order: 7; }
-    #paymentCollectBox #payNowBtn { order: 8; }
-    #paymentCollectBox #cePayeeModeNote { order: 9; }
-    #paymentCollectBox #paymentError { order: 10; }
-    #paymentCollectBox #ceInAppBanner { order: 11; }
-    #paymentCollectBox #gwLiveBar { order: 12; }
-    #paymentCollectBox #gwPaiseNote { order: 13; }
-    #paymentCollectBox #gwSessionBadge { order: 14; }
-    #paymentCollectBox #pendingPaymentInfo { order: 15; }
-    #paymentCollectBox #ceUtrClaimDetails { order: 20; }
-    #paymentCollectBox #ceUpiFallbackBox { order: 21; }
-    #paymentCollectBox #gwActions { order: 22; }
-    #paymentCollectBox #verifySupportLink { order: 23; }
-
-    /* No duplicate controls: the fallback panel keeps only what exists nowhere else (the payee-only
-       link); copy amount, copy ID, save QR and submit UTR all live on the card itself. */
-    #ceUpiFallbackBox { background: transparent !important; border: 0 !important; padding: 0 !important; }
-    #ceUpiFallbackBox #ceFbCopyAmtBtn,
-    #ceUpiFallbackBox #ceFbCopyUpiBtn,
-    #ceUpiFallbackBox #ceFbSaveQrBtn,
-    #ceUpiFallbackBox #ceFbOpenUtrBtn,
-    #ceUpiFallbackBox #cePayeeOnlyOrder { display: none !important; }
-    #ceUpiFallbackBox .ce-upi-fb-acts { margin-top: 6px !important; }
-
-
-    /* One line of mode text, not two boxes. */
-    /* The mode note is plain text at full size, not a second box competing with the status line. */
-    #paymentCollectBox #pendingPaymentInfo { background: transparent !important; border: 0 !important; padding: 0 !important; }
-
-    /* One centred column at every width: on a PC the card split into two columns with the QR pushed out
-       to the right. It now reads the same as on the phone, at a sensible max width. */
-    @media (min-width: 640px) {
-      /* The card carried 140px of horizontal padding on desktop, leaving a 190px content box - which is
-         why the payment block looked like a narrow strip. Padding is capped so it reads like the phone. */
-      #buyModal > div { max-width: 480px !important; margin-left: auto !important; margin-right: auto !important;
-        padding-left: 22px !important; padding-right: 22px !important; }
-      #paymentCollectBox { max-width: 480px; margin-left: auto; margin-right: auto; }
-    }
-
-    /* Nothing is ever cut off at the bottom of the card. */
-    #buyModal > div { padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important; }
-    #checkoutSavedMessage { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     body.ce-checkout-open .ce-bottom-nav,
     body.modal-open .ce-bottom-nav { display: none !important; }
     body.ce-checkout-open #buyModal > div { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
@@ -5146,7 +5090,7 @@ html[data-theme="dark"] .ce-gw-timer { background: rgba(15, 23, 42, .65); color:
 }
 html[data-theme="dark"] .ce-gw-sid { background: rgba(255, 255, 255, .10); color: #cbd5e1; }
 .ce-gw-paise-note {
-  margin-top: 6px; font-size: 11px; font-weight: 700; line-height: 1.35; color: #0369a1;
+  margin-top: 6px; font-size: 11px; font-weight: 700; color: #0369a1;
 }
 html[data-theme="dark"] .ce-gw-paise-note { color: #7dd3fc; }
 .ce-gw-actions {
@@ -6244,7 +6188,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
           <p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Checkout</p>
           <h2 id="buyModalTitle" class="mt-1 text-2xl font-black">Buy Now</h2>
           <p id="buyModalBook" class="mt-1 text-sm text-slate-500"></p>
-          <p class="mt-2 text-[11px] font-bold leading-5 text-slate-500">Pay by UPI &middot; unlocks instantly after payment</p>
+          <p class="mt-2 text-[11px] font-bold leading-5 text-slate-500">1. Your details &nbsp;&rarr;&nbsp; 2. Pay by UPI &nbsp;&rarr;&nbsp; 3. Instant auto-verification &nbsp;&rarr;&nbsp; 4. Access unlocked immediately</p>
         </div>
       </div>
 
@@ -6284,6 +6228,22 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         <button id="payNowBtn" type="button" class="mt-4 w-full rounded-xl bg-amber-400 px-5 py-3.5 text-sm font-extrabold text-slate-950">Open UPI App &amp; Pay</button>
         <p id="paymentError" class="mt-2 hidden text-xs font-semibold text-slate-600">Pay the exact amount shown above using the QR code below, or copy the UPI ID and exact amount.</p>
 
+        <div id="ceUpiFallbackBox" class="ce-upi-fb hidden" role="status" aria-live="polite">
+          <div id="ceUpiFallbackMsg"><strong>Quick payment tip:</strong> If your UPI app didn't complete the pre-filled link, tap <em>Payee-Only Link</em> and paste the exact amount, or scan/save the QR code below.</div>
+          <div class="ce-upi-fb-acts">
+            <a id="cePayeeOnlyBtn" href="#" class="ce-upi-payee-link">Payee-Only Link</a>
+            <span id="cePayeeOnlyOrder" class="ce-upi-payee-order">No active session - generate a fresh QR</span>
+            <button id="ceFbCopyAmtBtn" type="button" class="ce-copy-chip primary">Copy Exact Amount</button>
+            <button id="ceFbCopyUpiBtn" type="button" class="ce-copy-chip">Copy UPI ID</button>
+            <button id="ceFbSaveQrBtn" type="button" class="ce-copy-chip">Save QR Image</button>
+            <button id="ceFbOpenUtrBtn" type="button" class="ce-copy-chip">Submit UTR / Order ID</button>
+          </div>
+          <details id="ceUpiDebugDetails" class="ce-upi-dbg" hidden>
+            <summary style="cursor:pointer;font-weight:800">Debug payment URI</summary>
+            <code id="ceUpiDebugUri"></code>
+          </details>
+        </div>
+
         <div class="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">Or scan this QR</div>
         <div id="upiQrDynamic" class="mx-auto mt-2 grid min-h-52 w-52 place-items-center rounded-xl border border-slate-200 bg-white p-2" aria-label="UPI payment QR code"></div>
         <div class="ce-qr-tools">
@@ -6312,22 +6272,6 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
             <p id="ceClaimStatus" class="ce-utr-status hidden" role="status" aria-live="polite"></p>
           </form>
         </details>
-        <div id="ceUpiFallbackBox" class="ce-upi-fb hidden" role="status" aria-live="polite">
-          <div id="ceUpiFallbackMsg"><strong>Quick payment tip:</strong> If your UPI app didn't complete the pre-filled link, tap <em>Payee-Only Link</em> and paste the exact amount, or scan/save the QR code below.</div>
-          <div class="ce-upi-fb-acts">
-            <a id="cePayeeOnlyBtn" href="#" class="ce-upi-payee-link">Payee-Only Link</a>
-            <span id="cePayeeOnlyOrder" class="ce-upi-payee-order">No active session - generate a fresh QR</span>
-            <button id="ceFbCopyAmtBtn" type="button" class="ce-copy-chip primary">Copy Exact Amount</button>
-            <button id="ceFbCopyUpiBtn" type="button" class="ce-copy-chip">Copy UPI ID</button>
-            <button id="ceFbSaveQrBtn" type="button" class="ce-copy-chip">Save QR Image</button>
-            <button id="ceFbOpenUtrBtn" type="button" class="ce-copy-chip">Submit UTR / Order ID</button>
-          </div>
-          <details id="ceUpiDebugDetails" class="ce-upi-dbg" hidden>
-            <summary style="cursor:pointer;font-weight:800">Debug payment URI</summary>
-            <code id="ceUpiDebugUri"></code>
-          </details>
-        </div>
-
         <div id="gwActions" class="ce-gw-actions hidden">
           <button id="gwRefreshQrBtn" type="button" class="ce-gw-btn-sec">Generate Fresh QR</button>
           <button id="gwCancelPayBtn" type="button" class="ce-gw-btn-sec">Cancel Session</button>
@@ -8245,7 +8189,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const pNote = document.getElementById("gwPaiseNote");
       if (pNote) {
         if (Math.abs(amt - base) >= 0.009) {
-          pNote.textContent = `Pay exactly ${money2(amt)} - the extra paise is how your payment gets matched to this order automatically.`;
+          pNote.textContent = `Pay exactly ${money2(amt)} - not ${money2(base)}. The extra paise is how the payment is matched to your order automatically. If your app will not let you pay paise, pay any amount and then use "Paid but book not unlocked?".`;
           pNote.classList.remove("hidden");
         } else {
           pNote.classList.add("hidden");
