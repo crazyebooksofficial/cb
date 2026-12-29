@@ -5076,6 +5076,9 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
    Hidden by default and shown only on a genuine approval - never on pending or rejected. */
 #ceApprovedPanel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 18px 32px;text-align:center}
 #ceApprovedPanel.hidden{display:none}
+/* On a PC #paymentCollectBox is a grid by id, so the Tailwind .hidden class alone never hid it:
+   after an approval the pay button and QR stayed on screen. Hide them for real. */
+#paymentCollectBox.hidden,#payNowBtn.hidden,#paymentError.hidden{display:none !important}
 #ceApprovedPanel .ce-ok-tick{width:136px;height:136px;flex:none}
 #ceApprovedPanel .ce-ok-tick svg{width:100%;height:100%;overflow:visible;display:block}
 #ceApprovedPanel .ce-ok-disc{fill:rgba(16,185,129,.12);opacity:0;transform-origin:50% 50%;animation:ceOkPop .45s cubic-bezier(.2,.9,.25,1.2) .08s forwards}
