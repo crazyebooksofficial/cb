@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-t";
+    var BUILD = "2026-12-30-u";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -780,18 +780,22 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
        nothing is hidden, and the PC card keeps its two-column layout exactly as it is. */
     @media (max-width: 1023px) {
       #paymentCollectBox { display: flex; flex-direction: column; }
-      #paymentCollectBox > * { order: 6; }
-      #paymentCollectBox > .mb-3,
+      #paymentCollectBox > * { order: 10; }
       #paymentCollectBox > #ceAmtLabel,
-      #paymentCollectBox > .ce-amt-row,
-      #paymentCollectBox > #gwPaiseNote,
-      #paymentCollectBox > #gwSessionBadge,
-      #paymentCollectBox > #ceUpiIdBlock,
-      #paymentCollectBox > #ceInAppBanner { order: 1; }
+      #paymentCollectBox > .ce-amt-row { order: 1; }
       #paymentCollectBox > #payNowBtn { order: 2; }
       #paymentCollectBox > #ceQrHead { order: 3; }
       #paymentCollectBox > #upiQrDynamic { order: 4; }
-      #paymentCollectBox > .ce-qr-tools { order: 5; }
+      #paymentCollectBox > .ce-qr-tools,
+      #paymentCollectBox > #qrFallback { order: 5; }
+      #paymentCollectBox > #gwLiveBar { order: 6; }
+      #paymentCollectBox > .mb-3 { order: 7; }
+      #paymentCollectBox > #gwSessionBadge { order: 8; }
+      #paymentCollectBox > #ceUpiIdBlock { order: 9; }
+    }
+    /* PC: the status bar now lives inside the card; keep it a full-width bar under the QR. */
+    @media (min-width: 1024px) {
+      #paymentCollectBox > #gwLiveBar { grid-column: 1 / -1; }
     }
 
     /* Phones: plain white to the edges, and a tighter vertical rhythm. Only space changes -
@@ -803,13 +807,12 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
       #buyModalTitle { margin-top: 0 !important; }
       #buyModalBook { margin-top: 0 !important; }
       #buyModal > div > div:first-child p.mt-2 { margin-top: 2px !important; }
-      #checkoutSavedMessage { margin-top: 6px !important; }
-      #gwLiveBar { margin-top: 6px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+      #checkoutSavedMessage { margin-top: 4px !important; margin-bottom: 0 !important; }
+      #gwLiveBar { margin-top: 4px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
       #paymentCollectBox { margin-top: 6px !important; padding: 8px 14px !important; }
       #paymentCollectBox > .mb-3 { margin-bottom: 4px !important; }
       #gwTrustBadge { padding: 3px 9px !important; }
       .ce-amt-row { margin-top: 2px !important; }
-      #gwPaiseNote { margin-top: 2px !important; }
       #gwSessionBadge { margin-top: 2px !important; }
       #ceUpiIdBlock { margin-top: 6px !important; }
       #ceInAppBanner { margin-top: 6px !important; }
@@ -5132,10 +5135,6 @@ html[data-theme="dark"] .ce-gw-timer { background: rgba(15, 23, 42, .65); color:
   background: rgba(15, 23, 42, .07); color: #334155;
 }
 html[data-theme="dark"] .ce-gw-sid { background: rgba(255, 255, 255, .10); color: #cbd5e1; }
-.ce-gw-paise-note {
-  margin-top: 6px; font-size: 11px; font-weight: 700; color: #0369a1;
-}
-html[data-theme="dark"] .ce-gw-paise-note { color: #7dd3fc; }
 .ce-gw-actions {
   display: flex; gap: 8px; margin-top: 12px; justify-content: center; flex-wrap: wrap;
 }
@@ -6244,10 +6243,6 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       </div>
 
       <form id="purchaseForm" class="mt-5 space-y-3 rounded-2xl border border-slate-200 p-4"><p id="checkoutStepLabel" class="text-xs font-black uppercase tracking-widest text-indigo-600">Step 1 of 3 · Your details</p><div id="checkoutStepDetails" class="space-y-3"><div><label for="customerName" class="text-xs font-bold">Your name *</label><input id="customerName" required maxlength="120" autocomplete="name" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerWhatsapp" class="text-xs font-bold">WhatsApp number *</label><input id="customerWhatsapp" type="tel" required maxlength="40" autocomplete="tel" placeholder="10-digit WhatsApp number" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><p class="text-xs opacity-70">Used only for order support if ever needed.</p><p id="detailsError" class="hidden text-sm font-bold text-rose-600"></p><button id="checkoutNextBtn" type="button" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Next</button></div><div id="checkoutStepReview" class="hidden space-y-3"><div id="reviewItems" class="space-y-2"></div><div id="reviewOffer" class="space-y-2"></div><fieldset id="discountModeBox" class="hidden space-y-2 rounded-xl border border-slate-200 p-3"><legend class="px-1 text-xs font-black">Choose one discount</legend><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="combo" class="h-4 w-4"><span id="modeComboText">Combo saving</span></label><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="coupon" class="h-4 w-4"><span>Use a coupon code instead</span></label></fieldset><section id="couponSection" class="rounded-xl border border-slate-200 bg-slate-50 p-3" aria-label="Coupon discount"><label for="couponCodeInputCheckout" class="text-xs font-bold">Coupon code</label><div class="mt-1 flex gap-2"><input id="couponCodeInputCheckout" maxlength="32" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase" placeholder="Enter code"><button id="applyCouponBtn" type="button" class="rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white">Apply</button><button id="clearCouponBtn" type="button" class="hidden rounded-lg border px-3 py-2 text-xs font-bold">Clear</button></div><p id="couponStatus" class="mt-1 hidden text-xs font-bold" role="status" aria-live="polite"></p><div id="couponTotals" class="mt-2 space-y-1 border-t border-slate-200 pt-2 text-xs"><div class="flex justify-between"><span>Normal price</span><span id="couponOriginalTotal"></span></div><div id="comboSavingRow" class="hidden flex justify-between" style="color:#34d399"><span>Combo saving</span><span id="comboSavingTotal"></span></div><div id="couponDiscountRow" class="hidden flex justify-between text-amber-700"><span>Discount</span><span id="couponDiscountTotal"></span></div><div class="flex justify-between font-black"><span>You pay</span><span id="couponFinalTotal"></span></div></div></section><p id="purchaseFormError" class="hidden text-sm font-bold text-rose-600"></p><div class="flex gap-2"><button id="checkoutBackBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold">Back</button><button id="createPurchaseBtn" class="flex-1 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Create order and continue</button></div></div></form><a id="freeAccessLink" href="#" class="hidden mt-4 w-full rounded-xl bg-slate-950 px-5 py-3.5 text-center text-sm font-extrabold text-white">Open Free Book</a><div id="purchasePayment" class="hidden"><div id="checkoutSavedMessage" class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-900"></div>
-      <div id="gwLiveBar" class="ce-gw-livebar hidden" role="status" aria-live="polite">
-        <span class="ce-gw-live-left"><span class="ce-gw-dot" aria-hidden="true"></span><span id="gwLiveText">Waiting for payment confirmation...</span></span>
-        <span id="gwTimerBadge" class="ce-gw-timer">05:00</span>
-      </div>
       <div id="paymentCollectBox" class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
         <div class="mb-3"><span id="gwTrustBadge" class="ce-gw-badge">&#9889; FamPay &middot; Instant Automated Verification</span></div>
         <div id="ceAmtLabel" class="text-xs font-bold uppercase tracking-widest text-slate-400">Amount to pay</div>
@@ -6255,7 +6250,6 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
           <div id="modalPrice" class="text-3xl font-black tracking-tight text-slate-950"></div>
           <button id="copyAmountBtn" type="button" class="ce-copy-chip" aria-label="Copy exact payment amount">Copy Amount</button>
         </div>
-        <p id="gwPaiseNote" class="ce-gw-paise-note hidden"></p>
         <div id="gwSessionBadge" class="ce-gw-sid hidden"></div>
 
         <div class="mt-4" id="ceUpiIdBlock">
@@ -6310,6 +6304,10 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         <div id="qrFallback" class="hidden rounded-xl border border-dashed border-slate-300 bg-white p-8 text-sm text-slate-500">
           QR generation is unavailable. Copy the UPI ID above and pay the displayed amount.
         </div>
+      <div id="gwLiveBar" class="ce-gw-livebar hidden" role="status" aria-live="polite">
+        <span class="ce-gw-live-left"><span class="ce-gw-dot" aria-hidden="true"></span><span id="gwLiveText">Waiting for payment confirmation...</span></span>
+        <span id="gwTimerBadge" class="ce-gw-timer">05:00</span>
+      </div>
 
         <details id="ceUtrClaimDetails" class="ce-utr-box">
           <summary><span>Paid but book not unlocked? Submit UTR / Order ID</span><span aria-hidden="true">&#9662;</span></summary>
@@ -7869,8 +7867,6 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       if (badge) badge.textContent = "Navi UPI - Manual Approval";
       const bar = document.getElementById("gwLiveBar");
       if (bar) bar.classList.add("hidden");
-      const pNote = document.getElementById("gwPaiseNote");
-      if (pNote) pNote.classList.add("hidden");
       const sidEl = document.getElementById("gwSessionBadge");
       if (sidEl) sidEl.classList.add("hidden");
       const acts = document.getElementById("gwActions");
@@ -8307,15 +8303,6 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         latestPurchasePrice = amt;
         const priceEl = document.getElementById("modalPrice");
         if (priceEl) priceEl.textContent = money2(amt);
-      }
-      const pNote = document.getElementById("gwPaiseNote");
-      if (pNote) {
-        if (Math.abs(amt - base) >= 0.009) {
-          pNote.textContent = `Pay exactly ${money2(amt)} - not ${money2(base)}. The extra paise is how the payment is matched to your order automatically. If your app will not let you pay paise, pay any amount and then use "Paid but book not unlocked?".`;
-          pNote.classList.remove("hidden");
-        } else {
-          pNote.classList.add("hidden");
-        }
       }
       const sidEl = document.getElementById("gwSessionBadge");
       if (sidEl && order.orderId) {
@@ -10027,7 +10014,6 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       document.getElementById("payNowBtn").classList.toggle("hidden", isFree);
       const gwBar = document.getElementById("gwLiveBar"); if (gwBar) gwBar.classList.add("hidden");
       const gwActs = document.getElementById("gwActions"); if (gwActs) gwActs.classList.add("hidden");
-      const gwPaise = document.getElementById("gwPaiseNote"); if (gwPaise) gwPaise.classList.add("hidden");
       const gwSid = document.getElementById("gwSessionBadge"); if (gwSid) gwSid.classList.add("hidden");
       const _fbReset = document.getElementById("ceUpiFallbackBox"); if (_fbReset) _fbReset.classList.add("hidden");
       const _iaReset = document.getElementById("ceInAppBanner"); if (_iaReset) _iaReset.classList.add("hidden");
