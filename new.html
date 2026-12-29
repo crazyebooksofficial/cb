@@ -2088,14 +2088,6 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
     html[data-theme="light"] #ceWindowState { background:#F3F9F9; color:#1e293b; }
     html[data-theme="light"] .ce-window-card { background:#fff; }
     #ceWindowNotice { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); z-index:99999; max-width:90vw; background:#1e293b; color:#fff; padding:12px 18px; border-radius:14px; font-size:13px; }
-    #ceSirenBanner{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translate3d(-50%,0,0);z-index:2147483645;width:min(460px,calc(100vw - 20px));background:linear-gradient(135deg,#7f1d1d,#b91c1c);color:#fff;border:2px solid #fde047;border-radius:18px;padding:14px 16px;box-shadow:0 18px 48px rgba(0,0,0,.55);display:none;animation:ceSirenPulse .7s ease-in-out infinite alternate;will-change:transform}
-    #ceSirenBanner.on{display:block}
-    @keyframes ceSirenPulse{from{border-color:#fde047;transform:translate3d(-50%,0,0) scale(1)}to{border-color:#ffffff;transform:translate3d(-50%,0,0) scale(1.015)}}
-    #ceSirenBanner .ce-sr-ttl{font-size:15px;font-weight:900;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
-    #ceSirenBanner .ce-sr-msg{margin-top:4px;font-size:12.5px;font-weight:600;color:#fef2f2;line-height:1.4}
-    #ceSirenBanner .ce-sr-btns{margin-top:11px;display:flex;flex-wrap:wrap;gap:8px}
-    #ceSirenStopBtn{flex:1;min-width:170px;background:#facc15;color:#111827;border:0;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:900;cursor:pointer}
-    #ceSirenViewBtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:11px 14px;font-size:12px;font-weight:800;cursor:pointer}
   </style>
 <style>
     #ceBookCursor { display:none; position:fixed; left:0; top:0; width:36px; height:36px; z-index:2147483647; pointer-events:none; will-change:transform; contain:layout style; transform:translate3d(-100px,-100px,0); }
@@ -5058,6 +5050,29 @@ html[data-theme="dark"] .ce-gw-success {
 <style id="ce-catalogue-visibility">
 html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt,#ceSaleStrip,#deepOffer,#bundleSection) { display:none !important; }
 </style>
+<style id="ceAdminPortalToggleCss">
+#ceTopCtrlGroup{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto;z-index:5}
+#ceAdminPortalToggle{display:none;align-items:center;gap:7px;height:36px;padding:0 10px 0 11px;border-radius:9999px;border:1px solid rgba(15,23,42,.18);background:rgba(255,255,255,.76);color:#0f172a;font:800 11px/1 "Plus Jakarta Sans",Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:0 4px 14px rgba(15,23,42,.10);transition:transform .14s ease,background .18s ease,border-color .18s ease}
+#ceAdminPortalToggle:active{transform:scale(.95)}
+#ceAdminPortalToggle.is-visible{display:inline-flex !important}
+#ceAdminPortalToggle .ce-apt-lbl{pointer-events:none}
+#ceAdminPortalToggle .ce-apt-track{position:relative;width:30px;height:17px;border-radius:9999px;background:#64748b;transition:background .18s ease;flex:0 0 auto}
+#ceAdminPortalToggle .ce-apt-knob{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s ease}
+#ceAdminPortalToggle[aria-checked="true"]{border-color:rgba(16,185,129,.45);background:rgba(236,253,245,.9)}
+#ceAdminPortalToggle[aria-checked="true"] .ce-apt-track{background:#10b981}
+#ceAdminPortalToggle[aria-checked="true"] .ce-apt-knob{transform:translateX(13px)}
+html[data-theme="dark"] #ceAdminPortalToggle,html[data-ui-theme="neon"] #ceAdminPortalToggle{background:rgba(19,29,43,.78);color:#e6edf7;border-color:rgba(245,158,11,.35);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+html[data-theme="dark"] #ceAdminPortalToggle[aria-checked="true"],html[data-ui-theme="neon"] #ceAdminPortalToggle[aria-checked="true"]{background:rgba(6,78,59,.78);color:#ecfdf5;border-color:rgba(52,211,153,.55)}
+html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adminAppNav,html[data-admin-portal-off="1"] #adminMoreSheet,html[data-admin-portal-off="1"] .ce-adminno{display:none !important}
+#ceTopCtrlGroup #ceWinMax{margin-left:0 !important}
+@media (max-width:520px){
+  #ceTopCtrlGroup{flex-direction:column-reverse;align-items:flex-end;gap:4px}
+  #ceAdminPortalToggle{height:28px;padding:0 7px 0 8px;font-size:10px;gap:5px}
+  #ceAdminPortalToggle .ce-apt-track{width:24px;height:14px}
+  #ceAdminPortalToggle .ce-apt-knob{width:10px;height:10px}
+  #ceAdminPortalToggle[aria-checked="true"] .ce-apt-knob{transform:translateX(10px)}
+}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -5311,37 +5326,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
               </div>
             </div>
           </div>
-          <div class="promo-slide" role="group" aria-roledescription="slide" aria-label="2025–26–27 Bundle Offer">
-            <div class="deep-promo-card promo-bundle-2627">
-              <div class="pb26-inner">
-                <div class="pb26-left">
-                  <div class="pb26-badges">
-                    <span class="pb26-badge-gold">★ FLAT 30% OFF WITH BUNDLE</span>
-                    <span class="pb26-badge-red">SESSION 2026–27</span>
-                  </div>
-                  <h2 class="deep-promo-title pb26-title">2025–26–27 <span>BUNDLE OFFER</span></h2>
-                  <p class="deep-promo-text pb26-sub">Complete Class 10 &amp; Class 12 notes + zero-gap formula cheat-sheets bundle — Physics, Chemistry, Maths, Bio, English, SST &amp; Hindi. Built for CBSE Board Exams.</p>
-                  <div class="pb26-chips">
-                    <span>✓ Zero Deleted Topics</span>
-                    <span>✓ Vector KaTeX PDFs</span>
-                    <span>✓ Instant UPI Delivery</span>
-                  </div>
-                  <div class="deep-promo-row pb26-cta-row">
-                    <button type="button" class="deep-promo-btn pb26-btn" id="promoBundle2627Cta">Explore Bundle Offer →</button>
-                    <span class="pb26-price">Single <b>₹19</b> · Bundle <b>₹49</b></span>
-                  </div>
-                </div>
-                <div class="pb26-right" aria-hidden="true">
-                  <div class="pb26-stack">
-                    <div class="pb26-mini pb26-m1">CLASS 12<br/><b>5 Books</b><small>PCM + Bio + Eng</small></div>
-                    <div class="pb26-mini pb26-m2">FLAT<br/><b>30% OFF</b><small>COMPLETE BUNDLE</small></div>
-                    <div class="pb26-mini pb26-m3">CLASS 10<br/><b>5 Books</b><small>All Core Subjects</small></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          
+
         </div>
       </div>
       <button type="button" class="promo-arrow prev" id="promoPrev" aria-label="Previous offer">‹</button>
@@ -5349,55 +5334,8 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       <div class="promo-dots" role="tablist" aria-label="Choose offer slide">
         <button type="button" class="promo-dot" id="promoDot1" aria-label="Slide 1: Free samples" aria-current="false"></button>
         <button type="button" class="promo-dot" id="promoDot2" aria-label="Slide 2: Ask assistant help" aria-current="false"></button>
-        <button type="button" class="promo-dot" id="promoDotBundle2627" aria-label="Slide 3: 2025-26-27 Bundle Offer 30% Off" aria-current="false"></button>
       </div>
     </section>
-
-    <style id="promoBundle2627Css">
-      #deepOffer .promo-bundle-2627 {
-        display: block !important;
-        background:
-          radial-gradient(circle at 86% 20%, rgba(255,30,66,.28), transparent 46%),
-          radial-gradient(circle at 14% 88%, rgba(255,215,0,.16), transparent 42%),
-          linear-gradient(145deg, #0A0A0C 0%, #141219 58%, #1C0D13 100%) !important;
-        border: 1.5px solid rgba(255,215,0,.42) !important;
-        color: #FFFFFF;
-        padding: 1.15rem 1.2rem !important;
-        box-shadow: 0 18px 40px rgba(0,0,0,.35);
-      }
-      .pb26-inner { display: grid; grid-template-columns: 1fr; gap: 1rem; align-items: center; }
-      .pb26-badges { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
-      .pb26-badge-gold { background: linear-gradient(135deg,#FFD700,#F2B705); color: #0A0A0C; font-weight: 900; font-size: .64rem; letter-spacing: .09em; padding: .28rem .65rem; border-radius: 999px; }
-      .pb26-badge-red { background: rgba(255,30,66,.2); color: #FF8DA0; border: 1px solid rgba(255,30,66,.55); font-weight: 800; font-size: .64rem; letter-spacing: .09em; padding: .25rem .6rem; border-radius: 999px; }
-      .pb26-title { color: #FFFFFF !important; margin-top: .5rem !important; font-size: 1.48rem !important; line-height: 1.05; text-align: center; }
-      .pb26-title span { color: #FFD700; }
-      .pb26-sub { color: #D4D4E0 !important; font-size: .8rem !important; line-height: 1.45; text-align: center; margin-top: .42rem !important; }
-      .pb26-chips { display: flex; flex-wrap: wrap; gap: .38rem; justify-content: center; margin-top: .55rem; }
-      .pb26-chips span { font-size: .65rem; font-weight: 700; color: #F5F5FA; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: .2rem .55rem; }
-      .pb26-cta-row { justify-content: center !important; align-items: center !important; gap: .6rem !important; margin-top: .78rem !important; flex-wrap: wrap; }
-      .pb26-btn { background: linear-gradient(135deg,#FF1E42,#C40E2C) !important; color: #FFFFFF !important; border: 0 !important; font-weight: 900 !important; box-shadow: 0 8px 22px rgba(255,30,66,.38); }
-      .pb26-btn:hover { filter: brightness(1.08); }
-      .pb26-price { font-size: .78rem; color: #E2E2EC; }
-      .pb26-price b { color: #FFD700; }
-      .pb26-right { display: flex; justify-content: center; }
-      .pb26-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; width: 100%; max-width: 340px; }
-      .pb26-mini { border-radius: .8rem; padding: .6rem .45rem; text-align: center; font-size: .62rem; font-weight: 800; letter-spacing: .06em; line-height: 1.25; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #E4E4EE; }
-      .pb26-mini b { display: block; font-size: 1rem; margin: .18rem 0; color: #FFFFFF; letter-spacing: 0; }
-      .pb26-mini small { display: block; font-size: .56rem; font-weight: 600; color: #B4B4C6; }
-      .pb26-m2 { background: linear-gradient(155deg, rgba(255,215,0,.22), rgba(255,30,66,.22)); border-color: rgba(255,215,0,.65); transform: translateY(-4px); }
-      .pb26-m2 b { color: #FFD700; font-size: 1.08rem; }
-      @media (min-width: 768px) {
-        #deepOffer .promo-bundle-2627 { padding: 1.75rem 2.25rem !important; }
-        .pb26-inner { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.8rem; text-align: left; }
-        .pb26-badges, .pb26-chips, .pb26-cta-row { justify-content: flex-start !important; }
-        .pb26-title, .pb26-sub { text-align: left; }
-        .pb26-title { font-size: 2.05rem !important; }
-        .pb26-sub { font-size: .9rem !important; }
-        .pb26-mini { padding: .95rem .65rem; font-size: .68rem; }
-        .pb26-mini b { font-size: 1.25rem; }
-        .pb26-m2 b { font-size: 1.35rem; }
-      }
-    </style>
 
     <section id="ceOffersExtra" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-label="Refer a friend and combo deals" hidden>
 
@@ -5448,15 +5386,6 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         if (askCta) askCta.addEventListener("click", function () {
           var fab = document.getElementById("cecbFab");
           if (fab) fab.click();
-        });
-        var b26Cta = document.getElementById("promoBundle2627Cta");
-        if (b26Cta) b26Cta.addEventListener("click", function () {
-          var bs = document.getElementById("bundleSection");
-          var target = (bs && !bs.hidden && bs.offsetParent !== null) ? bs : document.getElementById("books");
-          if (target) {
-            if (target.id === "books") { location.hash = "#books"; }
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-          } else { location.hash = "#books"; }
         });
         document.getElementById("promoPrev").addEventListener("click", function () { userGo(i - 1); });
         document.getElementById("promoNext").addEventListener("click", function () { userGo(i + 1); });
@@ -6296,10 +6225,10 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
           <p class="mt-5 text-xs leading-5 text-slate-500">Recent visit records are kept for 5 days and then deleted automatically; daily totals remain.  At most 120 visits per minute are saved. These limits help reduce spam; automated traffic can still affect counts.</p>
         </section>
 
-        <section id="adminTabPurchases" class="admin-tab-panel hidden pt-6"><div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4"><div class="min-w-0"><p class="text-[11px] font-black uppercase tracking-widest text-emerald-700">Active Payment Gateway</p><p id="gwAdminStatusOrders" class="mt-0.5 text-sm font-black text-slate-900">FamPay (Primary) · Automated Verification</p></div><div class="flex flex-wrap gap-2"><button type="button" data-set-gw="fampay" class="ce-gw-sw-btn rounded-xl border border-emerald-500 bg-emerald-600 px-3.5 py-2 text-xs font-black text-white">FamPay (Primary)</button><button type="button" data-set-gw="navi" class="ce-gw-sw-btn rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-black text-slate-700">Navi UPI (Backup)</button></div></div><div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Order management</p><h3 class="mt-1 text-2xl font-black">Orders</h3><p class="mt-2 text-sm text-slate-500">FamPay orders auto-verify. Use Approve/Reject for Backup Navi UPI orders, and Mark Delivered for tracking.</p></div><div class="flex flex-wrap gap-2"><button id="ceTestSirenBtn" type="button" class="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm font-bold text-rose-700 hover:bg-rose-100">&#128266; Test Siren</button><button id="refreshPurchasesBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div></div><div class="mt-4 flex flex-wrap gap-2" id="purchaseFilters"><button class="purchase-filter rounded-full bg-slate-950 px-3 py-2 text-xs font-bold text-white" data-filter="All">All</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Pending">Pending</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Paid">Paid</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Delivered">Delivered</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Rejected">Rejected</button></div><input id="orderSearchInput" type="search" placeholder="Search orders by name, book, order ID, phone" autocomplete="off" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base"><div id="purchasesList" class="mt-5 grid gap-4"></div></section>
+        <section id="adminTabPurchases" class="admin-tab-panel hidden pt-6"><div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Order management</p><h3 class="mt-1 text-2xl font-black">Orders</h3><p class="mt-2 text-sm text-slate-500">View customer orders and mark paid orders as Delivered.</p></div><div class="flex flex-wrap gap-2"><button id="refreshPurchasesBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div></div><div class="mt-4 flex flex-wrap gap-2" id="purchaseFilters"><button class="purchase-filter rounded-full bg-slate-950 px-3 py-2 text-xs font-bold text-white" data-filter="All">All</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Pending">Pending</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Paid">Paid</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Delivered">Delivered</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Rejected">Rejected</button></div><input id="orderSearchInput" type="search" placeholder="Search orders by name, book, order ID, phone" autocomplete="off" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base"><div id="purchasesList" class="mt-5 grid gap-4"></div></section>
         <section id="adminTabReviews" class="admin-tab-panel hidden pt-6"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Admin-created featured comments</p><h3 class="mt-1 text-2xl font-black">Reviews</h3><p class="mt-2 text-sm text-slate-500">These are admin-managed comments, not verified purchase reviews.</p></div><form id="reviewForm" class="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><input id="reviewId" type="hidden"><label class="text-xs font-bold">Name<input id="reviewName" required maxlength="100" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Rating<select id="reviewRating" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label class="text-xs font-bold sm:col-span-2">Comment<textarea id="reviewComment" required maxlength="1000" rows="3" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></textarea></label><label class="flex items-center gap-2 text-sm font-bold"><input id="reviewVisible" type="checkbox" checked> Visible publicly</label><div class="flex gap-2"><button class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white" type="submit">Save review</button><button class="rounded-xl border px-4 py-2.5 text-sm font-bold" id="cancelReviewEdit" type="button">Clear</button></div></form><div id="adminReviewsList" class="mt-5 grid gap-3"></div></section>
 
-        <section id="adminTabSettings" class="admin-tab-panel hidden pt-6"><h3 class="text-2xl font-black">Business Settings</h3><p class="mt-2 text-sm text-slate-500">Update the active payment gateway, public contact, and payment details stored in Supabase.</p><div class="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5"><p class="text-xs font-black uppercase tracking-widest text-emerald-700">Active Payment Gateway (Live Switch — No Redeploy)</p><p id="gwAdminStatusSettings" class="mt-1 text-base font-black text-slate-900">FamPay (Primary) · Automated Verification</p><p class="mt-1 text-xs text-slate-600">Switch to Navi UPI (Backup) anytime if your FamPay limit is reached. Checkout updates immediately for all buyers.</p><div class="mt-3 flex flex-wrap items-center gap-2"><button type="button" data-set-gw="fampay" class="ce-gw-sw-btn rounded-xl border border-emerald-500 bg-emerald-600 px-4 py-2.5 text-xs font-black text-white">FamPay (Primary)</button><span class="text-xs font-black text-slate-400">&lt;--&gt;</span><button type="button" data-set-gw="navi" class="ce-gw-sw-btn rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-700">Navi UPI (Backup)</button></div><p id="gwAdminMsg" class="mt-2 text-xs font-bold text-emerald-700"></p></div><form id="settingsForm" class="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><label class="text-xs font-bold">Brand<input id="settingBrand" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Creators<input id="settingCreators" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Backup Navi UPI ID<input id="settingUpi" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support email<input id="settingEmail" type="email" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold sm:col-span-2">Instagram URL<input id="settingInstagram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><button class="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white sm:col-span-2" type="submit">Save Settings</button><p class="text-xs text-amber-800 sm:col-span-2">The FamApp API key and Gemini API key are secrets configured in Supabase and are never saved here.</p></form></section>
+        <section id="adminTabSettings" class="admin-tab-panel hidden pt-6"><h3 class="text-2xl font-black">Business Settings</h3><p class="mt-2 text-sm text-slate-500">Update public brand and contact details stored in Supabase.</p><form id="settingsForm" class="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><label class="text-xs font-bold">Brand<input id="settingBrand" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Creators<input id="settingCreators" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support email<input id="settingEmail" type="email" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Instagram URL<input id="settingInstagram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><button class="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white sm:col-span-2" type="submit">Save Settings</button></form></section>
 
         <section id="adminTabShowcase" class="admin-tab-panel hidden pt-6">
           <div>
@@ -6403,7 +6332,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
             <div class="ce-more-grip"></div>
             <button type="button" data-nav="coupons"><b>Coupons</b><small>Discount codes</small></button>
             <button type="button" data-nav="showcase"><b>Website Management</b><small>Hero, themes, default view</small></button>
-            <button type="button" data-nav="settings"><b>Settings</b><small>Contact and payment details</small></button>
+            <button type="button" data-nav="settings"><b>Settings</b><small>Brand and contact details</small></button>
             <button type="button" data-nav="data"><b>Backup / Restore</b><small>Export or import store data</small></button>
             <button type="button" data-more-logout class="ce-more-danger"><b>Log out</b><small>Sign out of the admin portal</small></button>
           </div>
@@ -6583,11 +6512,12 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       const { data: sessionData } = await supabase.auth.getSession();
       adminAuthenticated = isAdminEmail(sessionData.session?.user?.email);
       try { if (adminAuthenticated) localStorage.setItem('ce-admin-device', '1'); } catch (e) {}
+      try { ceSyncAdminPortalToggle(); } catch (e) {}
       supabase.auth.onAuthStateChange((_event, session) => {
         adminAuthenticated = isAdminEmail(session?.user?.email);
         try { ceApplyAdminNos(); } catch (e) {}
         try { if (adminAuthenticated) localStorage.setItem('ce-admin-device', '1'); } catch (e) {}
-        try { if (window.ceSyncAdminSiren) window.ceSyncAdminSiren(); } catch (e) {}
+        try { ceSyncAdminPortalToggle(); } catch (e) {}
         if (!adminAuthenticated) privateLinks = {};
         refreshAdminView();
       });
@@ -6606,7 +6536,6 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       await loadBookPairs();
       if (adminAuthenticated) {
         await loadPrivateLinks();
-        try { if (window.ceSyncAdminSiren) window.ceSyncAdminSiren(); } catch (e) {}
       }
       const savedPurchaseId = localStorage.getItem("crazyebook-latest-purchase");
       const savedAccessToken = savedPurchaseId ? localStorage.getItem(`crazyebook-purchase-token:${savedPurchaseId}`) : null;
@@ -7534,65 +7463,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
         } catch (e) {}
       }
       cePaymentSettings = { active_gateway: gw, navi_upi_id: naviUpi, navi_payee_name: naviName };
-      cePaintGatewayToggle();
       return cePaymentSettings;
-    }
-    function cePaintGatewayToggle() {
-      const isNavi = cePaymentSettings.active_gateway === "navi";
-      const label = isNavi
-        ? "Navi UPI (Backup) · Active"
-        : "FamPay (Primary) · Automated Verification Active";
-      ["gwAdminStatusOrders", "gwAdminStatusSettings"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = label;
-      });
-      document.querySelectorAll(".ce-gw-sw-btn").forEach(btn => {
-        const on = btn.dataset.setGw === cePaymentSettings.active_gateway;
-        if (on) {
-          btn.className = "ce-gw-sw-btn rounded-xl border border-emerald-500 bg-emerald-600 px-3.5 py-2 text-xs font-black text-white shadow-sm";
-        } else {
-          btn.className = "ce-gw-sw-btn rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-black text-slate-700 hover:bg-slate-50";
-        }
-      });
-    }
-    async function ceSaveActiveGateway(mode) {
-      if (!adminAuthenticated || !supabaseReady || !supabase) return;
-      const target = mode === "navi" ? "navi" : "fampay";
-      const msg = document.getElementById("gwAdminMsg");
-      if (msg) msg.textContent = "Switching active gateway...";
-      let savedViaTable = false;
-      try {
-        const { error } = await supabase
-          .from("payment_settings")
-          .update({
-            active_gateway: target,
-            navi_upi_id: cePaymentSettings.navi_upi_id || STORE.upiId || "akki2009@naviaxis",
-            navi_payee_name: cePaymentSettings.navi_payee_name || "Akash",
-            updated_at: new Date().toISOString()
-          })
-          .eq("id", 1);
-        if (!error) savedViaTable = true;
-      } catch (e) {}
-      STORE.activePaymentGateway = target;
-      let savedViaStore = false;
-      try { savedViaStore = await saveStore(); } catch (e) {}
-      if (savedViaTable || savedViaStore) {
-        cePaymentSettings.active_gateway = target;
-        cePaintGatewayToggle();
-        const label = target === "navi" ? "Navi UPI (Backup)" : "FamPay (Primary)";
-        if (msg) msg.textContent = `Saved! Live checkout now uses ${label}.`;
-        showAdminToast(`Switched to ${label}`);
-      } else {
-        if (msg) msg.textContent = "Could not save gateway switch. Run 20261227_payment_settings.sql in Supabase SQL Editor.";
-        showAdminToast("Gateway switch failed");
-      }
-    }
-    function ceBindAdminGwButtons() {
-      document.querySelectorAll(".ce-gw-sw-btn").forEach(btn => {
-        if (btn.dataset.gwBound) return;
-        btn.dataset.gwBound = "1";
-        btn.addEventListener("click", () => ceSaveActiveGateway(btn.dataset.setGw));
-      });
     }
     function ceApplyNaviBackupUi(purchaseId, amount) {
       ceStopGwTimers();
@@ -8188,25 +8059,19 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       return "warn";
     }
     function renderPurchases() {
-      ceBindAdminGwButtons();
-      cePaintGatewayToggle();
       const list = document.getElementById("purchasesList");
       const orderQ = ((document.getElementById("orderSearchInput") || {}).value || "").trim().toLowerCase();
       const visible = adminPurchases.filter(p => !orderQ || [p.purchase_id, p.customer_name, p.book_title, p.book_id, p.whatsapp].some(v => String(v || "").toLowerCase().includes(orderQ))).filter(p => purchaseFilter === "All" || (purchaseFilter === "Pending" ? p.payment_status === "Pending" : purchaseFilter === "Paid" ? p.payment_status === "Paid" && p.order_status !== "Delivered" : purchaseFilter === "Delivered" ? p.order_status === "Delivered" : p.payment_status === "Rejected" || p.order_status === "Rejected"));
       if (!visible.length) { list.innerHTML = '<p class="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">No purchases in this view.</p>'; return; }
-      list.innerHTML = visible.map(p => `<article class="ce-ord-card"><div class="ce-ord-head"><div class="ce-ord-id-wrap"><strong class="ce-ord-id">${escapeHtml(p.purchase_id)}</strong><span class="ce-ord-date">${new Date(p.created_at).toLocaleString()}</span></div><div class="ce-ord-badges"><span class="ce-ord-badge ${ceOrdBadgeCls(p.payment_status)}">Pay: ${escapeHtml(p.payment_status)}</span><span class="ce-ord-badge ${ceOrdBadgeCls(p.order_status)}">${escapeHtml(p.order_status)}</span></div></div><div class="ce-ord-grid"><p><b>Book:</b> ${escapeHtml(p.book_title)}${p.book_id ? ` <span class="opacity-70">(${escapeHtml(p.book_id)})</span>` : ''}</p><p><b>Amount:</b> ${money(p.price)}${p.coupon_code ? ` <span class="opacity-70">· ${escapeHtml(p.coupon_code)}</span>` : ''}</p><p><b>Customer:</b> ${escapeHtml(p.customer_name)}</p>${p.whatsapp ? `<p><b>WhatsApp:</b> ${escapeHtml(p.whatsapp)} · <a class="font-bold text-amber-600 underline" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(p.whatsapp.replace(/\D/g,''))}">Chat</a></p>` : ''}</div><div class="ce-ord-actions"><button data-view-purchase="${p.id}" class="purchase-view border border-slate-300 bg-transparent">Details</button><button data-copy-purchase="${p.id}" class="purchase-copy border border-slate-300 bg-transparent">Copy Info</button>${p.payment_status === 'Pending' ? `<button data-purchase-action="approve" data-id="${p.id}" class="purchase-action bg-amber-400 text-slate-950">Approve</button><button data-purchase-action="reject" data-id="${p.id}" class="purchase-action border border-rose-300 text-rose-600">Decline</button>` : ''}${p.order_status !== 'Delivered' && p.payment_status === 'Paid' ? `<button data-purchase-action="deliver" data-id="${p.id}" class="purchase-action bg-emerald-500 text-slate-950">Mark Delivered</button>` : ''}${p.payment_status === 'Paid' && privateLinks[String(p.book_key)] ? `<button data-copy-delivery="${p.id}" class="copy-delivery border border-cyan-400 text-cyan-700">Copy Link</button>` : ''}<button data-delete-purchase="${p.id}" class="purchase-delete border border-rose-200 text-rose-600">Delete</button></div></article>`).join('');
+      list.innerHTML = visible.map(p => `<article class="ce-ord-card"><div class="ce-ord-head"><div class="ce-ord-id-wrap"><strong class="ce-ord-id">${escapeHtml(p.purchase_id)}</strong><span class="ce-ord-date">${new Date(p.created_at).toLocaleString()}</span></div><div class="ce-ord-badges"><span class="ce-ord-badge ${ceOrdBadgeCls(p.payment_status)}">Pay: ${escapeHtml(p.payment_status)}</span><span class="ce-ord-badge ${ceOrdBadgeCls(p.order_status)}">${escapeHtml(p.order_status)}</span></div></div><div class="ce-ord-grid"><p><b>Book:</b> ${escapeHtml(p.book_title)}${p.book_id ? ` <span class="opacity-70">(${escapeHtml(p.book_id)})</span>` : ''}</p><p><b>Amount:</b> ${money(p.price)}${p.coupon_code ? ` <span class="opacity-70">· ${escapeHtml(p.coupon_code)}</span>` : ''}</p><p><b>Customer:</b> ${escapeHtml(p.customer_name)}</p>${p.whatsapp ? `<p><b>WhatsApp:</b> ${escapeHtml(p.whatsapp)} · <a class="font-bold text-amber-600 underline" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(p.whatsapp.replace(/\D/g,''))}">Chat</a></p>` : ''}</div><div class="ce-ord-actions"><button data-view-purchase="${p.id}" class="purchase-view border border-slate-300 bg-transparent">Details</button><button data-copy-purchase="${p.id}" class="purchase-copy border border-slate-300 bg-transparent">Copy Info</button>${p.order_status !== 'Delivered' && p.payment_status === 'Paid' ? `<button data-purchase-action="deliver" data-id="${p.id}" class="purchase-action bg-emerald-500 text-slate-950">Mark Delivered</button>` : ''}${p.payment_status === 'Paid' && privateLinks[String(p.book_key)] ? `<button data-copy-delivery="${p.id}" class="copy-delivery border border-cyan-400 text-cyan-700">Copy Link</button>` : ''}<button data-delete-purchase="${p.id}" class="purchase-delete border border-rose-200 text-rose-600">Delete</button></div></article>`).join('');
       document.querySelectorAll('.purchase-action').forEach(btn => btn.addEventListener('click', async () => {
         const p = adminPurchases.find(row => row.id === btn.dataset.id); if (!p) return;
-        const action = btn.dataset.purchaseAction;
-        if (action === 'deliver' && p.payment_status !== 'Paid') { showAdminToast('Approve payment before marking delivery'); return; }
-        const update = action === 'approve' ? { payment_status: 'Paid', order_status: 'Approved' } : action === 'reject' ? { payment_status: 'Rejected', order_status: 'Rejected' } : { order_status: 'Delivered' };
+        if (btn.dataset.purchaseAction !== 'deliver') return;
+        if (p.payment_status !== 'Paid') { showAdminToast('Only paid orders can be marked Delivered'); return; }
         btn.disabled = true;
-        let updateQuery = supabase.from('purchases').update(update).eq('id', p.id);
-        if (action === 'approve' || action === 'reject') updateQuery = updateQuery.eq('payment_status', 'Pending').in('order_status', ['Pending', 'New']);
-        else updateQuery = updateQuery.eq('payment_status', 'Paid').in('order_status', ['Approved', 'Paid']);
-        const { data: updatedPurchase, error: updateError } = await updateQuery.select('id').maybeSingle();
-        if (updateError || !updatedPurchase) { btn.disabled = false; showAdminToast('Could not update order. Check the database migration and permissions.'); return; }
-        showAdminToast(action === 'approve' ? 'Payment approved and marked Paid' : action === 'reject' ? 'Payment rejected; order declined' : 'Order marked Delivered');
+        const { data: updatedPurchase, error: updateError } = await supabase.from('purchases').update({ order_status: 'Delivered' }).eq('id', p.id).eq('payment_status', 'Paid').in('order_status', ['Approved', 'Paid']).select('id').maybeSingle();
+        if (updateError || !updatedPurchase) { btn.disabled = false; showAdminToast('Could not update order. Check permissions.'); return; }
+        showAdminToast('Order marked Delivered');
         await loadPurchases(true);
       }));
       document.querySelectorAll('.copy-delivery').forEach(btn => btn.addEventListener('click', async () => { const p=adminPurchases.find(row=>row.id===btn.dataset.copyDelivery); const link=p&&privateLinks[String(p.book_key)]; if(!link)return; try{await navigator.clipboard.writeText(link);showAdminToast('Private delivery link copied');}catch{showAdminToast('Could not access clipboard');} }));
@@ -9513,7 +9378,71 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
       showAdminToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
     }
 
+    function ceIsAdminPortalEnabled() {
+      try { return localStorage.getItem("ce-admin-portal-enabled") !== "0"; } catch (e) { return true; }
+    }
+    function ceSetAdminPortalEnabled(on, openWhenOn) {
+      const val = !!on;
+      try { localStorage.setItem("ce-admin-portal-enabled", val ? "1" : "0"); } catch (e) {}
+      document.documentElement.toggleAttribute("data-admin-portal-off", !val);
+      ceSyncAdminPortalToggle();
+      try { ceApplyAdminNos(); } catch (e) {}
+      if (!val) {
+        closeAdminModal();
+        showAdminToast("Admin Portal turned OFF");
+      } else {
+        showAdminToast("Admin Portal turned ON");
+        if (openWhenOn && adminAuthenticated) openAdminModal();
+      }
+    }
+    function ceEnsureAdminPortalToggle() {
+      const bannerIn = document.querySelector("#ceBanner .ce-banner-inner");
+      if (!bannerIn) return null;
+      let grp = document.getElementById("ceTopCtrlGroup");
+      if (!grp) {
+        grp = document.createElement("div");
+        grp.id = "ceTopCtrlGroup";
+        bannerIn.appendChild(grp);
+      }
+      const fs = document.getElementById("ceWinMax");
+      if (fs && fs.parentNode !== grp) grp.appendChild(fs);
+      let btn = document.getElementById("ceAdminPortalToggle");
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "ceAdminPortalToggle";
+        btn.setAttribute("role", "switch");
+        btn.setAttribute("aria-label", "On/Off Admin Portal");
+        btn.innerHTML = '<span class="ce-apt-lbl">Admin: ON</span><span class="ce-apt-track" aria-hidden="true"><span class="ce-apt-knob"></span></span>';
+        btn.addEventListener("click", () => {
+          if (!adminAuthenticated) return;
+          const next = !ceIsAdminPortalEnabled();
+          ceSetAdminPortalEnabled(next, true);
+        });
+        grp.insertBefore(btn, grp.firstChild);
+      }
+      return btn;
+    }
+    function ceSyncAdminPortalToggle() {
+      const btn = ceEnsureAdminPortalToggle();
+      const on = ceIsAdminPortalEnabled();
+      document.documentElement.toggleAttribute("data-admin-portal-off", adminAuthenticated && !on);
+      if (!btn) return;
+      btn.classList.toggle("is-visible", adminAuthenticated === true);
+      btn.setAttribute("aria-checked", on ? "true" : "false");
+      btn.title = on ? "Admin Portal is ON (click to hide/disable)" : "Admin Portal is OFF (click to enable/open)";
+      const lbl = btn.querySelector(".ce-apt-lbl");
+      if (lbl) lbl.textContent = on ? "Admin: ON" : "Admin: OFF";
+    }
+    window.ceSyncAdminPortalToggle = ceSyncAdminPortalToggle;
+    window.ceSetAdminPortalEnabled = ceSetAdminPortalEnabled;
+    window.ceIsAdminPortalEnabled = ceIsAdminPortalEnabled;
+
     function openAdminModal() {
+      if (adminAuthenticated && !ceIsAdminPortalEnabled()) {
+        showAdminToast("Admin Portal is OFF. Toggle Admin ON at the top.");
+        return;
+      }
       const modal = document.getElementById("adminModal");
       rememberOverlay("admin");
       hideOtherOverlays("admin");
@@ -9537,6 +9466,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     function refreshAdminView() {
       document.getElementById("adminLoginView").classList.toggle("hidden", adminAuthenticated);
       document.getElementById("adminDashboardView").classList.toggle("hidden", !adminAuthenticated);
+      try { ceSyncAdminPortalToggle(); } catch (e) {}
       if (adminAuthenticated) {
         renderAdminBooks();
         loadShowcaseForm(); loadPurchases(); renderAdminReviews(); renderAdminCoupons();
@@ -9565,7 +9495,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     function ceApplyAdminNos() {
       try {
         document.querySelectorAll(".ce-adminno").forEach(n => n.remove());
-        if (adminAuthenticated !== true) return;
+        if (adminAuthenticated !== true || (typeof ceIsAdminPortalEnabled === "function" && !ceIsAdminPortalEnabled())) return;
         document.querySelectorAll("#bookGrid .book-card[data-details]").forEach(card => {
           const code = ceBookCodeFor(card.dataset.details); if (!code) return;
           const host = card.querySelector(".book-card-cover") || card;
@@ -10276,16 +10206,13 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
     }
 
     function loadSettingsForm() {
-      const fields = {settingBrand: STORE.brandName, settingCreators: STORE.creators, settingUpi: STORE.upiId, settingEmail: STORE.supportEmail, settingInstagram: STORE.instagramLink};
+      const fields = {settingBrand: STORE.brandName, settingCreators: STORE.creators, settingEmail: STORE.supportEmail, settingInstagram: STORE.instagramLink};
       Object.entries(fields).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value || ""; });
-      ceBindAdminGwButtons();
-      ceLoadPaymentSettings();
     }
     async function saveSettings(event) {
       event.preventDefault();
       STORE.brandName = document.getElementById("settingBrand").value.trim();
       STORE.creators = document.getElementById("settingCreators").value.trim();
-      STORE.upiId = document.getElementById("settingUpi").value.trim();
       STORE.supportEmail = document.getElementById("settingEmail").value.trim();
       STORE.instagramLink = document.getElementById("settingInstagram").value.trim();
       if (await saveStore()) { setupLinks(); showAdminToast("Settings saved"); }
@@ -12386,7 +12313,7 @@ html[data-ce-catalogue="empty"] :is(#featuredBook,#ceMarquee,#ceTrend,#ceHeroArt
 (function(){
   function go(){
     var dot=document.getElementById('ceWinMax');
-    var bhost=document.querySelector('#ceBanner .ce-banner-inner')||document.body;
+    var bhost=document.getElementById('ceTopCtrlGroup')||document.querySelector('#ceBanner .ce-banner-inner')||document.body;
     if(dot&&!dot.classList.contains('ce-corner')){bhost.appendChild(dot);dot.classList.add('ce-corner');}
     var nav=document.querySelector('.ce-bottom-nav');
     if(nav&&!document.getElementById('ceAskNav')){
@@ -13768,9 +13695,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
     }, 250);
   }
   /* Move desktop fullscreen toggle inside banner inner row so it never overlaps banner text or sheets */
+  if (typeof ceEnsureAdminPortalToggle === "function") ceEnsureAdminPortalToggle();
   var dot = document.getElementById("ceWinMax");
-  var bannerIn = document.querySelector("#ceBanner .ce-banner-inner");
-  if (dot && bannerIn) bannerIn.appendChild(dot);
+  var bannerIn = document.getElementById("ceTopCtrlGroup") || document.querySelector("#ceBanner .ce-banner-inner");
+  if (dot && bannerIn && dot.parentNode !== bannerIn) bannerIn.appendChild(dot);
   /* Sync html.ce-modal-open with body.modal-open to eliminate outer scrollbar behind modals */
   function syncModalLock() {
     document.documentElement.classList.toggle("ce-modal-open", document.body.classList.contains("modal-open"));
@@ -14190,213 +14118,6 @@ html:not([data-ce-view="home"]) #authors{display:none !important}
     setTimeout(function(){ setPush(0); base=window.innerHeight||base; }, 300);
   });
   setTimeout(sync, 400);
-})();
-</script>
-<div id="ceSirenBanner" role="alertdialog" aria-live="assertive" aria-label="New order alert">
-  <div class="ce-sr-ttl">&#128680; <span id="ceSirenTitle">New Order Received!</span></div>
-  <div class="ce-sr-msg" id="ceSirenMsg">Check Admin Portal Orders immediately.</div>
-  <div class="ce-sr-btns">
-    <button type="button" id="ceSirenStopBtn">&#128263; Stop Siren / Acknowledge Order</button>
-    <button type="button" id="ceSirenViewBtn">View Orders</button>
-  </div>
-</div>
-<script id="ce-admin-siren">
-(function () {
-  var audioEl = null;
-  var audioCtx = null;
-  var oscTimer = null;
-  var sirenChannel = null;
-  var audioUnlocked = false;
-  var isRinging = false;
-  // The order siren is off by default now that payments settle themselves and a
-  // real problem reaches Telegram instead. Flip this to true to bring the sound
-  // back without touching anything else; the test button always works.
-  var CE_SIREN_ENABLED = true;
-  var seenPaidIds = new Set();
-
-  function getAudio() {
-    if (!audioEl) {
-      audioEl = document.createElement('audio');
-      audioEl.src = 'site/assets/order-siren.wav';
-      audioEl.loop = true;
-      audioEl.preload = 'auto';
-      audioEl.volume = 1.0;
-    }
-    return audioEl;
-  }
-
-  function unlockAudio() {
-    if (audioUnlocked) return;
-    audioUnlocked = true;
-    try {
-      var a = getAudio();
-      var p = a.play();
-      if (p && typeof p.then === 'function') {
-        p.then(function () { a.pause(); a.currentTime = 0; }).catch(function () {});
-      }
-    } catch (e) {}
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && !audioCtx) audioCtx = new AC();
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
-    } catch (e) {}
-  }
-
-  function startOscFallback() {
-    stopOscFallback();
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
-      var hi = true;
-      var beep = function () {
-        if (!isRinging || !audioCtx) return;
-        var osc = audioCtx.createOscillator();
-        var gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(hi ? 1420 : 780, audioCtx.currentTime);
-        hi = !hi;
-        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.32, audioCtx.currentTime + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.48);
-      };
-      beep();
-      oscTimer = setInterval(beep, 500);
-    } catch (e) {}
-  }
-
-  function stopOscFallback() {
-    if (oscTimer) { clearInterval(oscTimer); oscTimer = null; }
-  }
-
-  function playSiren(title, msg, force) {
-    if (!CE_SIREN_ENABLED && !force) return;
-    isRinging = true;
-    var b = document.getElementById('ceSirenBanner');
-    var t = document.getElementById('ceSirenTitle');
-    var m = document.getElementById('ceSirenMsg');
-    if (t) t.textContent = title || 'New Order Received!';
-    if (m) m.textContent = msg || 'Open Admin Portal \u2192 Orders to view.';
-    if (b) b.classList.add('on');
-    try {
-      if (window.CEAdminNative && typeof window.CEAdminNative.triggerSiren === 'function') {
-        window.CEAdminNative.triggerSiren(String(title || 'New Order!'), String(msg || ''));
-      }
-    } catch (e) {}
-    try {
-      var a = getAudio();
-      a.volume = 1.0;
-      a.currentTime = 0;
-      var p = a.play();
-      if (p && typeof p.catch === 'function') p.catch(function () { startOscFallback(); });
-    } catch (e) {
-      startOscFallback();
-    }
-    try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 600]); } catch (e) {}
-  }
-
-  function stopSiren() {
-    isRinging = false;
-    var b = document.getElementById('ceSirenBanner');
-    if (b) b.classList.remove('on');
-    try { if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; } } catch (e) {}
-    stopOscFallback();
-    try {
-      if (window.CEAdminNative && typeof window.CEAdminNative.stopSiren === 'function') {
-        window.CEAdminNative.stopSiren();
-      }
-    } catch (e) {}
-  }
-
-  function formatMoney(v) {
-    var n = Number(v || 0);
-    return '\u20B9' + (Number.isFinite(n) ? (Math.round(n * 100) / 100) : '0');
-  }
-
-  /* The siren has exactly one job now: tell him a Navi payment is waiting for his
-     approval. In FamPay mode it never rings, because those payments settle
-     themselves. Nothing here listens to new orders any more. */
-  var naviSirenTimer = null;
-
-  async function ceNaviPendingCount() {
-    try {
-      const { count } = await supabase
-        .from("sales_log")
-        .select("id", { count: "exact", head: true })
-        .like("gateway_order_id", "NAVI_%")
-        .eq("status", "needs_review");
-      return Number(count || 0);
-    } catch (e) {
-      return 0;
-    }
-  }
-
-  async function syncAdminSiren() {
-    var isAuthed = (typeof adminAuthenticated !== "undefined" && adminAuthenticated === true);
-    if (!isAuthed || !supabase) {
-      stopSiren();
-      return;
-    }
-    try {
-      const settings = await ceLoadPaymentSettings();
-      if (!settings || settings.active_gateway !== "navi") {
-        stopSiren();
-        return;
-      }
-      const pending = await ceNaviPendingCount();
-      if (pending > 0) {
-        playSiren(
-          "Navi payment waiting for approval",
-          pending + (pending === 1 ? " order needs" : " orders need") + " your approval in Orders."
-        );
-      } else {
-        stopSiren();
-      }
-    } catch (e) {}
-  }
-
-  function ceStartNaviSirenWatch() {
-    if (naviSirenTimer) return;
-    naviSirenTimer = setInterval(syncAdminSiren, 30000);
-    syncAdminSiren();
-  }
-
-  window.ceSyncAdminSiren = function () {
-    syncAdminSiren();
-    ceStartNaviSirenWatch();
-  };
-  window.cePlayOrderSiren = playSiren;
-  window.ceStopOrderSiren = stopSiren;
-
-  document.addEventListener('pointerdown', unlockAudio, { passive: true, once: true });
-  document.addEventListener('keydown', unlockAudio, { passive: true, once: true });
-  document.addEventListener('click', function (e) {
-    if (e.target && e.target.closest && e.target.closest('#ceSirenStopBtn')) {
-      stopSiren();
-      return;
-    }
-    if (e.target && e.target.closest && e.target.closest('#ceSirenViewBtn')) {
-      stopSiren();
-      try {
-        if (typeof openAdminModal === 'function') openAdminModal();
-        setTimeout(function () {
-          var tBtn = document.querySelector('[data-admin-tab="purchases"], [data-tab="purchases"]');
-          if (tBtn) tBtn.click();
-          if (typeof loadPurchases === 'function') loadPurchases();
-        }, 250);
-      } catch (err) {}
-      return;
-    }
-    if (e.target && e.target.closest && e.target.closest('#ceTestSirenBtn')) {
-      unlockAudio();
-      playSiren('Test Siren Alert: \u20B949', 'Audio works! Tap Stop Siren / Acknowledge Order to silence.', true);
-    }
-  });
 })();
 </script>
 <script id="ce-apk-links-v1">
