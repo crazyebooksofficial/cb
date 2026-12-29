@@ -5,8 +5,8 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
     app:cardBackgroundColor="@color/ce_surface"
-    app:cardCornerRadius="14dp"
-    app:strokeColor="@color/ce_border"
+    app:cardCornerRadius="18dp"
+    app:strokeColor="#3322D3EE"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -119,6 +119,23 @@
                 app:backgroundTint="@color/ce_rose"
                 app:cornerRadius="8dp" />
 
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDecline"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="6dp"
+                android:singleLine="true"
+                android:text="Decline"
+                android:textAllCaps="false"
+                android:textColor="#070B12"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/ce_amber"
+                app:cornerRadius="10dp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDeliver"
                 android:layout_width="0dp"

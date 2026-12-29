@@ -32,6 +32,7 @@ class OrdersAdapter(
         val btnApprove: Button = v.findViewById(R.id.btnApprove)
         val btnReject: Button = v.findViewById(R.id.btnReject)
         val btnDeliver: Button = v.findViewById(R.id.btnDeliver)
+        val btnDecline: Button = v.findViewById(R.id.btnDecline)
         val btnContact: Button = v.findViewById(R.id.btnContact)
     }
 
@@ -52,7 +53,12 @@ class OrdersAdapter(
             o.telegram.takeIf { it.isNotBlank() }?.let { "TG: $it" }
         ).joinToString(" · ")
         h.tvCustomer.text = "${o.customerName}${if (contact.isNotBlank()) " · $contact" else ""}"
-        h.tvStatus.text = "${o.paymentStatus} · ${o.orderStatus}"
+        /* One badge, not "Pending · Pending": when both halves say the same thing, say it once. */
+        h.tvStatus.text = if (o.paymentStatus.equals(o.orderStatus, ignoreCase = true)) {
+            o.paymentStatus
+        } else {
+            "${o.paymentStatus} · ${o.orderStatus}"
+        }
         h.tvDate.text = o.createdAt.take(16).replace("T", " ")
 
         val statusColor = when {
@@ -68,11 +74,13 @@ class OrdersAdapter(
         h.btnApprove.visibility = if (isPending) View.VISIBLE else View.GONE
         h.btnReject.visibility = if (isPending) View.VISIBLE else View.GONE
         h.btnDeliver.visibility = if (isPaid) View.VISIBLE else View.GONE
+        h.btnDecline.visibility = if (isPending) View.VISIBLE else View.GONE
         h.btnContact.visibility = if (o.whatsapp.isNotBlank() || o.telegram.isNotBlank()) View.VISIBLE else View.GONE
 
         h.btnApprove.setOnClickListener { onAction(o, "approve") }
         h.btnReject.setOnClickListener { onAction(o, "reject") }
         h.btnDeliver.setOnClickListener { onAction(o, "deliver") }
+        h.btnDecline.setOnClickListener { onAction(o, "decline") }
         h.btnContact.setOnClickListener {
             val ctx = h.itemView.context
             val uri = if (o.whatsapp.isNotBlank()) {

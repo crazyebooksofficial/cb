@@ -10,11 +10,18 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/ce_surface"
+        android:background="@drawable/bg_header_glass"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="14dp"
         android:paddingVertical="12dp">
+
+        <ImageView
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ce_logo_admin" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -25,9 +32,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="CRAZY E-BOOKS"
+                android:letterSpacing="0.04"
+                android:text="CRAZY E-BOOKS · PAYMENTS"
                 android:textColor="@color/ce_text"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -178,10 +186,11 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="4dp"
             android:layout_weight="1"
-            android:background="@color/ce_surface"
+            android:background="@drawable/bg_glass_tile"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingVertical="8dp">
+            android:paddingVertical="12dp"
+            android:paddingHorizontal="4dp">
 
             <TextView
                 android:id="@+id/tvStatTotal"
@@ -205,10 +214,11 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
-            android:background="@color/ce_surface"
+            android:background="@drawable/bg_glass_tile"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingVertical="8dp">
+            android:paddingVertical="12dp"
+            android:paddingHorizontal="4dp">
 
             <TextView
                 android:id="@+id/tvStatPending"
@@ -232,10 +242,11 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
-            android:background="@color/ce_surface"
+            android:background="@drawable/bg_glass_tile"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingVertical="8dp">
+            android:paddingVertical="12dp"
+            android:paddingHorizontal="4dp">
 
             <TextView
                 android:id="@+id/tvStatPaid"

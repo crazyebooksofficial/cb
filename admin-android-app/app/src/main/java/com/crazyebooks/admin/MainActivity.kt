@@ -56,8 +56,8 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted && store.alertsEnabled) {
-            OrderMonitorService.start(this)
-            toast("Live order notifications enabled")
+            OrderAlerts.schedule(this)
+            toast("Order alerts enabled")
         } else if (!granted) {
             store.alertsEnabled = false
             paintAlertsButton()
@@ -108,7 +108,7 @@ class MainActivity : AppCompatActivity() {
             startSiren(6)
         }
         btnLogout.setOnClickListener {
-            OrderMonitorService.stop(this)
+            OrderAlerts.cancel(this)
             store.clear()
             goLogin()
         }
@@ -118,8 +118,8 @@ class MainActivity : AppCompatActivity() {
             if (store.alertsEnabled) {
                 ensureNotificationAndStartMonitor()
             } else {
-                OrderMonitorService.stop(this)
-                toast("Background alerts paused")
+                OrderAlerts.cancel(this)
+                toast("Order alerts paused")
             }
         }
 
@@ -233,7 +233,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         try {
-            OrderMonitorService.start(this)
+            OrderAlerts.schedule(this)
         } catch (_: Exception) {
         }
     }
@@ -357,6 +357,7 @@ class MainActivity : AppCompatActivity() {
         val (title, msg, paySt, ordSt) = when (action) {
             "approve" -> Quad("Approve Payment?", "Mark #${order.purchaseId} (₹${fmt.format(order.price)}) as Paid & Approved?", "Paid", "Approved")
             "reject" -> Quad("Reject Order?", "Mark #${order.purchaseId} as Rejected?", "Rejected", "Rejected")
+            "decline" -> Quad("Decline this payment?", "Close #${order.purchaseId} without taking the payment. The order is marked Rejected.", "Rejected", "Rejected")
             else -> Quad("Mark Delivered?", "Mark #${order.purchaseId} as Delivered?", "Paid", "Delivered")
         }
         AlertDialog.Builder(this)

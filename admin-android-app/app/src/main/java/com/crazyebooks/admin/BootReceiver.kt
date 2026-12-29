@@ -9,7 +9,9 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             val store = SessionStore(context)
             if (store.isLoggedIn() && store.alertsEnabled) {
-                OrderMonitorService.start(context)
+                // WorkManager, not a foreground service: nothing stays running and nothing is
+                // pinned to the notification shade.
+                OrderAlerts.schedule(context)
             }
         }
     }
