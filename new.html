@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-p";
+    var BUILD = "2026-12-30-q";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -774,6 +774,25 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
     body.ce-checkout-open .ce-bottom-nav,
     body.modal-open .ce-bottom-nav { display: none !important; }
     body.ce-checkout-open #buyModal > div { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+
+    /* Phones: the card reads amount, then the pay button, then the QR, then everything else.
+       Only the order of the blocks changes - each block keeps its own size, spacing and styling,
+       nothing is hidden, and the PC card keeps its two-column layout exactly as it is. */
+    @media (max-width: 1023px) {
+      #paymentCollectBox { display: flex; flex-direction: column; }
+      #paymentCollectBox > * { order: 6; }
+      #paymentCollectBox > .mb-3,
+      #paymentCollectBox > #ceAmtLabel,
+      #paymentCollectBox > .ce-amt-row,
+      #paymentCollectBox > #gwPaiseNote,
+      #paymentCollectBox > #gwSessionBadge,
+      #paymentCollectBox > #ceUpiIdBlock,
+      #paymentCollectBox > #ceInAppBanner { order: 1; }
+      #paymentCollectBox > #payNowBtn { order: 2; }
+      #paymentCollectBox > #ceQrHead { order: 3; }
+      #paymentCollectBox > #upiQrDynamic { order: 4; }
+      #paymentCollectBox > .ce-qr-tools { order: 5; }
+    }
     /* v68 (Akki): 7 nav tabs must be 7 EQUAL columns so Offers (4th) sits at the
        exact horizontal center, 3 tabs each side. Force flex-basis 0 + width 0 +
        min-width 0 with child-selector specificity so no width/flex rule anywhere
@@ -6207,7 +6226,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       </div>
       <div id="paymentCollectBox" class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
         <div class="mb-3"><span id="gwTrustBadge" class="ce-gw-badge">&#9889; FamPay &middot; Instant Automated Verification</span></div>
-        <div class="text-xs font-bold uppercase tracking-widest text-slate-400">Amount to pay</div>
+        <div id="ceAmtLabel" class="text-xs font-bold uppercase tracking-widest text-slate-400">Amount to pay</div>
         <div class="ce-amt-row mt-1">
           <div id="modalPrice" class="text-3xl font-black tracking-tight text-slate-950"></div>
           <button id="copyAmountBtn" type="button" class="ce-copy-chip" aria-label="Copy exact payment amount">Copy Amount</button>
@@ -6215,7 +6234,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         <p id="gwPaiseNote" class="ce-gw-paise-note hidden"></p>
         <div id="gwSessionBadge" class="ce-gw-sid hidden"></div>
 
-        <div class="mt-4">
+        <div class="mt-4" id="ceUpiIdBlock">
           <div class="text-xs font-bold uppercase tracking-widest text-slate-400">UPI ID</div>
           <div class="mt-1 flex items-center justify-center gap-2">
             <code id="upiIdText" class="break-all text-sm font-black text-slate-900"></code>
@@ -6259,7 +6278,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
           </details>
         </div>
 
-        <div class="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">Or scan this QR</div>
+        <div id="ceQrHead" class="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">Or scan this QR</div>
         <div id="upiQrDynamic" class="mx-auto mt-2 grid min-h-52 w-52 place-items-center rounded-xl border border-slate-200 bg-white p-2" aria-label="UPI payment QR code"></div>
         <div class="ce-qr-tools">
           <button id="ceSaveQrBtn" type="button" class="ce-copy-chip">Save QR Image</button>
