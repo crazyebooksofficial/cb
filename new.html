@@ -7271,7 +7271,8 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         const n = STORE.books.filter(b => b.status !== "inactive" && !isHiddenEdition(b)).length;
         const el = document.getElementById("ceEbookCount");
         document.documentElement.dataset.ceCatalogue = n ? "available" : "empty";
-        if (el) { el.setAttribute("data-ce-count", String(n)); el.textContent = String(n); }
+        /* Land on the real number: no count-up, no motion on first paint. */
+        if (el) { el.setAttribute("data-ce-count", String(n)); el.setAttribute("data-ce-from", String(n)); el.textContent = String(n); }
         const collectionEmpty = document.getElementById("ceEmptyCollections");
         if (collectionEmpty) collectionEmpty.hidden = n !== 0;
       } catch (e) {}
