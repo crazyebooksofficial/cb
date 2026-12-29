@@ -64,9 +64,9 @@ class OrderCheckWorker(
                     val amount = fmt.format(o.price)
                     OrderAlerts.post(
                         applicationContext, o.purchaseId.hashCode() + 7,
-                        silent = store.appInForeground,
                         "Payment Received: \u20B9$amount",
-                        "Order #${o.purchaseId} verified \u00B7 ${o.bookTitle} (${o.customerName})"
+                        "Order #${o.purchaseId} verified \u00B7 ${o.bookTitle} (${o.customerName})",
+                        silent = store.appInForeground
                     )
                 }
             }
