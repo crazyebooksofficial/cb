@@ -66,6 +66,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val savedTheme = getSharedPreferences("ce_ui", MODE_PRIVATE).getString("theme", "dark")
+        val wantNight = savedTheme != "light"
+        val nowNight = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        if (wantNight != nowNight) {
+            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+                if (wantNight) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+                else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+            )
+        }
         super.onCreate(savedInstanceState)
         store = SessionStore(this)
         if (!store.isLoggedIn()) {
@@ -97,12 +106,20 @@ class MainActivity : AppCompatActivity() {
         rvOrders.layoutManager = LinearLayoutManager(this)
         rvOrders.adapter = adapter
 
-        swipeRefresh.setColorSchemeColors(0xFF22D3EE.toInt(), 0xFF10B981.toInt())
-        swipeRefresh.setProgressBackgroundColorSchemeColor(0xFF0F172A.toInt())
+        swipeRefresh.setColorSchemeColors(0xFF7FD3E0.toInt(), 0xFF10B981.toInt())
+        swipeRefresh.setProgressBackgroundColorSchemeColor(0xFF171F46.toInt())
         swipeRefresh.setOnRefreshListener { refreshAll() }
         wireRefreshStrip()
 
         btnRefresh.setOnClickListener { refreshAll() }
+        findViewById<android.view.View>(R.id.btnTheme).setOnClickListener {
+            val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+            getSharedPreferences("ce_ui", MODE_PRIVATE).edit().putString("theme", if (dark) "light" else "dark").apply()
+            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+                if (dark) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+            )
+        }
         findViewById<Button>(R.id.btnSirenTest).setOnClickListener {
             toast("Siren test")
             startSiren(6)
@@ -136,6 +153,12 @@ class MainActivity : AppCompatActivity() {
             }
             applyFilter()
         }
+
+        listOf(
+            R.id.navAll to "All", R.id.navPending to "Pending", R.id.navPaid to "Paid",
+            R.id.navDelivered to "Delivered", R.id.navRejected to "Rejected"
+        ).forEach { (id, name) -> findViewById<android.view.View>(id).setOnClickListener { pickFilter(name) } }
+        pickFilter("All")
 
         paintAlertsButton()
         paintGateway()
@@ -326,6 +349,37 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun pickFilter(name: String) {
+        currentFilter = name
+        val ids = mapOf(
+            "All" to R.id.navAll, "Pending" to R.id.navPending, "Paid" to R.id.navPaid,
+            "Delivered" to R.id.navDelivered, "Rejected" to R.id.navRejected
+        )
+        ids.forEach { (key, id) ->
+            val item = findViewById<android.view.View>(id)
+            val on = key == name
+            item.isSelected = on
+            item.alpha = if (on) 1f else 0.6f
+            item.setBackgroundResource(if (on) R.drawable.bg_nav_active else android.R.color.transparent)
+        }
+        applyFilter()
+    }
+
+    private fun paintCounts() {
+        val delivered = allOrders.count { it.orderStatus.equals("Delivered", true) }
+        val rejected = allOrders.count {
+            it.paymentStatus.equals("Rejected", true) || it.orderStatus.equals("Rejected", true)
+        }
+        val paid = allOrders.count {
+            it.paymentStatus.equals("Paid", true) && !it.orderStatus.equals("Delivered", true)
+        }
+        findViewById<android.widget.TextView>(R.id.tvCntAll).text = allOrders.size.toString()
+        findViewById<android.widget.TextView>(R.id.tvCntPending).text = allOrders.count { it.paymentStatus.equals("Pending", true) }.toString()
+        findViewById<android.widget.TextView>(R.id.tvCntPaid).text = paid.toString()
+        findViewById<android.widget.TextView>(R.id.tvCntDelivered).text = delivered.toString()
+        findViewById<android.widget.TextView>(R.id.tvCntRejected).text = rejected.toString()
+    }
+
     private fun updateStats() {
         val total = allOrders.size
         val pending = allOrders.count { it.paymentStatus.equals("Pending", true) }
@@ -335,6 +389,7 @@ class MainActivity : AppCompatActivity() {
         tvStatPending.text = pending.toString()
         tvStatPaid.text = paidList.size.toString()
         tvStatRevenue.text = "₹${fmt.format(revenue)}"
+        paintCounts()
     }
 
     private fun applyFilter() {

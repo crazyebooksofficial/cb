@@ -1,14 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ce_bg">#070B12</color>
-    <color name="ce_surface">#0F172A</color>
-    <color name="ce_surface_2">#1E293B</color>
-    <color name="ce_border">#334155</color>
-    <color name="ce_cyan">#22D3EE</color>
+    <!-- Light: the shop's paper, ink and teal (new.html :root) -->
+    <color name="ce_bg">#FAFCFC</color>
+    <color name="ce_surface">#FFFFFF</color>
+    <color name="ce_surface_2">#EBF4F5</color>
+    <color name="ce_border">#D5E9EB</color>
+    <color name="ce_cyan">#7FD3E0</color>
+    <color name="ce_cyan_deep">#1FA5B3</color>
+    <color name="ce_on_accent">#0D1F21</color>
     <color name="ce_emerald">#10B981</color>
-    <color name="ce_amber">#F59E0B</color>
-    <color name="ce_rose">#F43F5E</color>
-    <color name="ce_text">#F8FAFC</color>
-    <color name="ce_muted">#94A3B8</color>
+    <color name="ce_amber">#E9A63A</color>
+    <color name="ce_rose">#E0407B</color>
+    <color name="ce_text">#101B2D</color>
+    <color name="ce_muted">#5B6B7A</color>
+    <color name="ce_glass">#F2FFFFFF</color>
+    <color name="ce_glass_2">#E6FFFFFF</color>
+    <color name="ce_glass_stroke">#66FFFFFF</color>
+    <color name="ce_glass_top">#FCFFFFFF</color>
+    <color name="ce_glass_bottom">#F0E8F4F5</color>
+    <color name="ce_nav_bg">#F5FFFFFF</color>
+    <color name="ce_nav_active">#2E7FD3E0</color>
+    <color name="ce_shadow">#1A0F172A</color>
     <color name="ic_launcher_background">#1D2351</color>
 </resources>

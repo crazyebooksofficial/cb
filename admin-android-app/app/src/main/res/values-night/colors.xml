@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark: the shop's navy and deep teal (new.html html[data-theme="dark"]) -->
+    <color name="ce_bg">#0B1026</color>
+    <color name="ce_surface">#171F46</color>
+    <color name="ce_surface_2">#1F2A5C</color>
+    <color name="ce_border">#2B3868</color>
+    <color name="ce_cyan">#1FA5B3</color>
+    <color name="ce_cyan_deep">#7FD3E0</color>
+    <color name="ce_on_accent">#F1F7F8</color>
+    <color name="ce_emerald">#10B981</color>
+    <color name="ce_amber">#F5B14B</color>
+    <color name="ce_rose">#E0407B</color>
+    <color name="ce_text">#F1F7F8</color>
+    <color name="ce_muted">#9FB3C8</color>
+    <color name="ce_glass">#33FFFFFF</color>
+    <color name="ce_glass_2">#1FFFFFFF</color>
+    <color name="ce_glass_stroke">#33FFFFFF</color>
+    <color name="ce_glass_top">#3DFFFFFF</color>
+    <color name="ce_glass_bottom">#14000000</color>
+    <color name="ce_nav_bg">#F2111838</color>
+    <color name="ce_nav_active">#4D1FA5B3</color>
+    <color name="ce_shadow">#66000000</color>
+    <color name="ic_launcher_background">#1D2351</color>
+</resources>

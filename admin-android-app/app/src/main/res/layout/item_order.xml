@@ -4,8 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
-    app:cardBackgroundColor="@color/ce_surface"
-    app:cardCornerRadius="18dp"
+    app:cardBackgroundColor="@color/ce_glass"
+    app:cardCornerRadius="20dp"
     app:strokeColor="#3322D3EE"
     app:strokeWidth="1dp">
 
