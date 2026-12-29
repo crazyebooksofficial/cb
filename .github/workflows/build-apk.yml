@@ -6,6 +6,7 @@ name: Build admin APK
 on:
   workflow_dispatch:
   push:
+    branches: [ main ]
     paths:
       - "admin-android-app/**"
       - ".github/workflows/build-apk.yml"
