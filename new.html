@@ -98,7 +98,7 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
    reloaded for is remembered for the session. */
 (function () {
   try {
-    var BUILD = "2026-12-30-b";
+    var BUILD = "2026-12-30-c";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -734,7 +734,8 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
     .ce-bottom-nav { padding-left: 4px; padding-right: 4px; gap: 0; }
     /* Checkout owns the screen: while the Buy / payment modal is open the bottom taskbar is hidden,
        so the UTR box and its submit button at the bottom of the modal can never sit under it. */
-    body.ce-checkout-open .ce-bottom-nav { display: none !important; }
+    body.ce-checkout-open .ce-bottom-nav,
+    body.modal-open .ce-bottom-nav { display: none !important; }
     body.ce-checkout-open #buyModal > div { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
     /* v68 (Akki): 7 nav tabs must be 7 EQUAL columns so Offers (4th) sits at the
        exact horizontal center, 3 tabs each side. Force flex-basis 0 + width 0 +
@@ -7811,8 +7812,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         info.classList.remove("hidden");
       }
       const qrBox = document.getElementById("upiQrDynamic");
-      const qrFb = document.getElementById("qrFallback");
-      if (qrFb) qrFb.classList.add("hidden");
+      /* No hiding of #qrFallback here: if the QR cannot be drawn, the buyer must be told why. */
       if (qrBox && (qrBox.dataset.ceQrUri !== naviLink || !qrBox.querySelector("canvas"))) qrBox.innerHTML = '<div class="ce-qr-loading"><div class="ce-qr-spinner"></div><span>Generating fresh Navi UPI QR…</span></div>';
       const verify = document.getElementById("verifySupportLink");
       if (verify) verify.classList.remove("hidden");
@@ -7820,7 +7820,8 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       ceRenderInAppHint();
       const _cid = document.getElementById("ceClaimOrderId"); if (_cid) _cid.value = purchaseId || "";
       const _camt = document.getElementById("ceClaimAmountInput"); if (_camt && Number(amount) > 0) _camt.value = ceFormatUpiAmount(amount);
-      if (Number(amount) > 0) renderUpiQr(amount, purchaseId, naviLink);
+      const naviAmt = Number(amount) > 0 ? Number(amount) : Number(latestPurchasePrice || storedOrderTotal(purchaseId) || 0);
+      if (naviAmt > 0) renderUpiQr(naviAmt, purchaseId, naviLink);
     }
 
     function ceGetDeviceId() {
@@ -8644,6 +8645,24 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       return cv;
     }
 
+    /* One shared loader for the QR engine, so a slow network never leaves an empty QR box. */
+    let ceQrEngineWaiters = null;
+    function ceEnsureQrEngine(done) {
+      if (globalThis.QRCode) { try { done(true); } catch (e) {} return; }
+      if (ceQrEngineWaiters) { ceQrEngineWaiters.push(done); return; }
+      ceQrEngineWaiters = [done];
+      const finish = (ok) => { const w = ceQrEngineWaiters || []; ceQrEngineWaiters = null; w.forEach(fn => { try { fn(ok); } catch (e) {} }); };
+      const existing = document.querySelector("script[data-ce-qr-engine]");
+      if (existing) { existing.addEventListener("load", () => finish(true)); existing.addEventListener("error", () => finish(false)); return; }
+      const sc = document.createElement("script");
+      sc.src = "site/js/qrcode.min.js?v=20261227c";
+      sc.async = true;
+      sc.setAttribute("data-ce-qr-engine", "1");
+      sc.onload = () => finish(!!globalThis.QRCode);
+      sc.onerror = () => finish(false);
+      document.head.appendChild(sc);
+    }
+
     function renderUpiQr(amount, purchaseId, customUpiLink = "") {
       const container = document.getElementById("upiQrDynamic");
       const fallback = document.getElementById("qrFallback");
@@ -8664,7 +8683,13 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         return;
       }
       if (!globalThis.QRCode) {
-        if (fallback) { fallback.textContent = "QR engine failed to load. Check internet and tap Generate Fresh QR."; fallback.classList.remove("hidden"); }
+        /* The QR engine is a separate file; on a slow phone it can still be arriving when the payment
+           screen is ready. Load it once, then draw the code we already have instead of an empty box. */
+        if (fallback) { fallback.textContent = "Preparing the QR code..."; fallback.classList.remove("hidden"); }
+        ceEnsureQrEngine(function (ok) {
+          if (ok) { try { renderUpiQr(amount, purchaseId, customUpiLink); } catch (e) {} }
+          else if (fallback) { fallback.textContent = "QR engine could not load. Copy the UPI ID above and pay the exact amount."; fallback.classList.remove("hidden"); }
+        });
         return;
       }
       try {
