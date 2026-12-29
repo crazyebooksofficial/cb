@@ -712,6 +712,10 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
     .ce-bn-item:active { transform: scale(.94); }
     @media (min-width: 1024px) { .ce-bottom-nav { left: 50%; right: auto; bottom: 14px; transform: translateX(-50%) translateZ(0); border: 1px solid rgba(255,255,255,.4); border-radius: 9999px; padding: 10px 16px; } html[data-theme="dark"] .ce-bottom-nav { border-color: rgba(255,255,255,.12); } }
     .ce-bottom-nav { padding-left: 4px; padding-right: 4px; gap: 0; }
+    /* Checkout owns the screen: while the Buy / payment modal is open the bottom taskbar is hidden,
+       so the UTR box and its submit button at the bottom of the modal can never sit under it. */
+    body.ce-checkout-open .ce-bottom-nav { display: none !important; }
+    body.ce-checkout-open #buyModal > div { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
     /* v68 (Akki): 7 nav tabs must be 7 EQUAL columns so Offers (4th) sits at the
        exact horizontal center, 3 tabs each side. Force flex-basis 0 + width 0 +
        min-width 0 with child-selector specificity so no width/flex rule anywhere
@@ -9814,6 +9818,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       document.body.classList.add("modal-open");
+      document.body.classList.add("ce-checkout-open");
     }
 
     function closeBuyModal(fromHistory = false) {
@@ -9824,6 +9829,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       modal.classList.add("hidden");
       modal.classList.remove("flex");
       if ([...Object.values(transientOverlayIds), "adminModal"].every(id => document.getElementById(id).classList.contains("hidden"))) document.body.classList.remove("modal-open");
+      document.body.classList.remove("ce-checkout-open");
     }
 
     /* =========================================================
