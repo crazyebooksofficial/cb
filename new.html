@@ -9381,18 +9381,27 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
     function ceIsAdminPortalEnabled() {
       try { return localStorage.getItem("ce-admin-portal-enabled") !== "0"; } catch (e) { return true; }
     }
-    function ceSetAdminPortalEnabled(on, openWhenOn) {
+    function ceSetAdminPortalEnabled(on) {
       const val = !!on;
       try { localStorage.setItem("ce-admin-portal-enabled", val ? "1" : "0"); } catch (e) {}
       document.documentElement.toggleAttribute("data-admin-portal-off", !val);
+      if (!val) ceCloseAdminPortalOnly();
       ceSyncAdminPortalToggle();
       try { ceApplyAdminNos(); } catch (e) {}
-      if (!val) {
-        closeAdminModal();
-        showAdminToast("Admin Portal turned OFF");
-      } else {
-        showAdminToast("Admin Portal turned ON");
-        if (openWhenOn && adminAuthenticated) openAdminModal();
+      showAdminToast(val ? "Admin Portal turned ON" : "Admin Portal turned OFF");
+    }
+    /* v299 (Akki): the switch only hides the portal or makes it available again. It never navigates.
+       OFF closes the portal and leaves him on the shop, still signed in. ON does not reopen it - he
+       opens it himself with the usual unlock. */
+    function ceCloseAdminPortalOnly() {
+      const modal = document.getElementById("adminModal");
+      try { closeAdminModal(); } catch (e) {}
+      if (modal && !modal.classList.contains("hidden")) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        try {
+          if ([...Object.values(transientOverlayIds), "buyModal"].every(id => { const el = document.getElementById(id); return !el || el.classList.contains("hidden"); })) document.body.classList.remove("modal-open");
+        } catch (e) {}
       }
     }
     function ceEnsureAdminPortalToggle() {
@@ -9417,7 +9426,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
         btn.addEventListener("click", () => {
           if (!adminAuthenticated) return;
           const next = !ceIsAdminPortalEnabled();
-          ceSetAdminPortalEnabled(next, true);
+          ceSetAdminPortalEnabled(next);
         });
         grp.insertBefore(btn, grp.firstChild);
       }
@@ -9430,7 +9439,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
       if (!btn) return;
       btn.classList.toggle("is-visible", adminAuthenticated === true);
       btn.setAttribute("aria-checked", on ? "true" : "false");
-      btn.title = on ? "Admin Portal is ON (click to hide/disable)" : "Admin Portal is OFF (click to enable/open)";
+      btn.title = on ? "Admin Portal is ON (click to hide it)" : "Admin Portal is OFF (click to make it available again)";
       const lbl = btn.querySelector(".ce-apt-lbl");
       if (lbl) lbl.textContent = on ? "Admin: ON" : "Admin: OFF";
     }
