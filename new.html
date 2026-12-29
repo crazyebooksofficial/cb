@@ -6225,7 +6225,7 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
           <p class="mt-5 text-xs leading-5 text-slate-500">Recent visit records are kept for 5 days and then deleted automatically; daily totals remain.  At most 120 visits per minute are saved. These limits help reduce spam; automated traffic can still affect counts.</p>
         </section>
 
-        <section id="adminTabPurchases" class="admin-tab-panel hidden pt-6"><div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Order management</p><h3 class="mt-1 text-2xl font-black">Orders</h3><p class="mt-2 text-sm text-slate-500">View customer orders and mark paid orders as Delivered.</p></div><div class="flex flex-wrap gap-2"><button id="refreshPurchasesBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div></div><div class="mt-4 flex flex-wrap gap-2" id="purchaseFilters"><button class="purchase-filter rounded-full bg-slate-950 px-3 py-2 text-xs font-bold text-white" data-filter="All">All</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Pending">Pending</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Paid">Paid</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Delivered">Delivered</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Rejected">Rejected</button></div><input id="orderSearchInput" type="search" placeholder="Search orders by name, book, order ID, phone" autocomplete="off" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base"><div id="purchasesList" class="mt-5 grid gap-4"></div></section>
+        <section id="adminTabPurchases" class="admin-tab-panel hidden pt-6"><div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Order management</p><h3 class="mt-1 text-2xl font-black">Orders</h3><p class="mt-2 text-sm text-slate-500">View customer orders and mark paid orders as Delivered.</p></div><div class="flex flex-wrap gap-2"><button id="downloadCustomerDataBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Download customer data</button><button id="refreshPurchasesBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div></div><div class="mt-4 flex flex-wrap gap-2" id="purchaseFilters"><button class="purchase-filter rounded-full bg-slate-950 px-3 py-2 text-xs font-bold text-white" data-filter="All">All</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Pending">Pending</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Paid">Paid</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Delivered">Delivered</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Rejected">Rejected</button></div><input id="orderSearchInput" type="search" placeholder="Search orders by name, book, order ID, phone" autocomplete="off" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base"><div id="purchasesList" class="mt-5 grid gap-4"></div></section>
         <section id="adminTabReviews" class="admin-tab-panel hidden pt-6"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Admin-created featured comments</p><h3 class="mt-1 text-2xl font-black">Reviews</h3><p class="mt-2 text-sm text-slate-500">These are admin-managed comments, not verified purchase reviews.</p></div><form id="reviewForm" class="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><input id="reviewId" type="hidden"><label class="text-xs font-bold">Name<input id="reviewName" required maxlength="100" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Rating<select id="reviewRating" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label class="text-xs font-bold sm:col-span-2">Comment<textarea id="reviewComment" required maxlength="1000" rows="3" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></textarea></label><label class="flex items-center gap-2 text-sm font-bold"><input id="reviewVisible" type="checkbox" checked> Visible publicly</label><div class="flex gap-2"><button class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white" type="submit">Save review</button><button class="rounded-xl border px-4 py-2.5 text-sm font-bold" id="cancelReviewEdit" type="button">Clear</button></div></form><div id="adminReviewsList" class="mt-5 grid gap-3"></div></section>
 
         <section id="adminTabSettings" class="admin-tab-panel hidden pt-6"><h3 class="text-2xl font-black">Business Settings</h3><p class="mt-2 text-sm text-slate-500">Update public brand and contact details stored in Supabase.</p><form id="settingsForm" class="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><label class="text-xs font-bold">Brand<input id="settingBrand" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Creators<input id="settingCreators" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support email<input id="settingEmail" type="email" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Instagram URL<input id="settingInstagram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><button class="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white sm:col-span-2" type="submit">Save Settings</button></form></section>
@@ -8128,6 +8128,118 @@ html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adm
       }
     }
 
+    /* v301 (Akki): "Download customer data" - every order as one CSV that opens in Excel or
+       Google Sheets on a phone. Reads the real tables (purchases, purchase_items, sales_log), so
+       pending orders are in it too, marked by their status. Newest order first. */
+    function ceCsvCell(value) {
+      const text = value === null || value === undefined ? "" : String(value);
+      return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    }
+    function ceIstDateTime(value) {
+      const date = new Date(value);
+      if (!value || isNaN(date.getTime())) return "";
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(date);
+      const get = type => (parts.find(part => part.type === type) || {}).value || "";
+      return get("year") + "-" + get("month") + "-" + get("day") + " " + get("hour") + ":" + get("minute");
+    }
+    function ceIstDay() {
+      return ceIstDateTime(new Date().toISOString()).slice(0, 10) || new Date().toISOString().slice(0, 10);
+    }
+    function ceMoney(value) {
+      const number = Number(value);
+      return Number.isFinite(number) ? number.toFixed(2) : "";
+    }
+    function ceReceivedAmount(purchase, log) {
+      /* The gateway payload keeps what was actually paid; when it is not there, a paid order
+         counts for what it charged. Anything else stays blank. */
+      const raw = log && log.raw && typeof log.raw === "object" ? log.raw : null;
+      if (raw) {
+        for (const key of ["baseAmount", "amount", "paid_amount", "amount_paid", "amountPaise"]) {
+          const candidate = Number(raw[key]);
+          if (Number.isFinite(candidate) && candidate > 0) return ceMoney(key === "amountPaise" ? candidate / 100 : candidate);
+        }
+      }
+      const paid = String(purchase.payment_status || "").toLowerCase() === "paid";
+      return paid ? ceMoney(purchase.price) : "";
+    }
+    function ceVerifiedBy(purchase, log) {
+      if (log) {
+        const utr = String(log.utr || "").trim();
+        if (utr) return "UTR " + utr;
+        const source = String(log.verification_source || "").trim();
+        const state = String(log.status || "").trim();
+        if (source) return source + (state ? " (" + state + ")" : "");
+        if (state) return state;
+      }
+      return String(purchase.payment_status || "").toLowerCase() === "paid" ? "Gateway auto-verify" : "";
+    }
+    async function downloadCustomerData() {
+      const btn = document.getElementById("downloadCustomerDataBtn");
+      if (!supabase || !adminAuthenticated) { showAdminToast("Sign in to the admin portal first"); return; }
+      const label = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "Preparing\u2026"; }
+      try {
+        const { data: purchases, error } = await supabase.from("purchases").select("*").order("created_at", { ascending: false });
+        if (error) throw error;
+        const rows = purchases || [];
+        const ids = rows.map(row => row.id).filter(id => id !== null && id !== undefined);
+        const titles = {};
+        const logs = {};
+        for (let start = 0; start < ids.length; start += 100) {
+          const chunk = ids.slice(start, start + 100);
+          const { data: savedItems } = await supabase.from("purchase_items").select("parent_id,book_title,position").in("parent_id", chunk);
+          (savedItems || []).forEach(item => {
+            const key = String(item.parent_id);
+            (titles[key] = titles[key] || []).push({ title: item.book_title || "", position: Number(item.position) || 0 });
+          });
+          const { data: savedLogs } = await supabase.from("sales_log").select("*").in("purchase_id", chunk);
+          (savedLogs || []).forEach(log => {
+            const key = String(log.purchase_id);
+            const current = logs[key];
+            const stamp = String(log.verified_at || log.updated_at || log.created_at || "");
+            if (!current || stamp > String(current.verified_at || current.updated_at || current.created_at || "")) logs[key] = log;
+          });
+        }
+        const header = ["Customer name", "Phone", "Book", "Order date and time (IST)", "Amount charged (INR)", "Amount received (INR)", "Discount applied (INR)", "Payment status", "Order status", "Payment verified by"];
+        const lines = [header.map(ceCsvCell).join(",")];
+        rows.forEach(purchase => {
+          const key = String(purchase.id);
+          const itemTitles = (titles[key] || []).sort((a, b) => a.position - b.position).map(item => item.title).filter(Boolean).join(" \u00b7 ");
+          const log = logs[key] || null;
+          lines.push([
+            purchase.customer_name || "",
+            purchase.whatsapp || "",
+            itemTitles || purchase.book_title || "",
+            ceIstDateTime(purchase.created_at),
+            ceMoney(purchase.price),
+            ceReceivedAmount(purchase, log),
+            ceMoney(purchase.discount_amount),
+            purchase.payment_status || "",
+            purchase.order_status || "",
+            ceVerifiedBy(purchase, log)
+          ].map(ceCsvCell).join(","));
+        });
+        /* BOM + CRLF so Excel opens it as UTF-8 with the right columns, on a phone too. */
+        const blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "crazy-ebooks-orders-" + ceIstDay() + ".csv";
+        link.rel = "noopener";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 8000);
+        showAdminToast(rows.length + (rows.length === 1 ? " order exported" : " orders exported"));
+      } catch (err) {
+        showAdminToast("Could not build the file. Try again.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = label; }
+      }
+    }
+    if (document.getElementById("downloadCustomerDataBtn")) {
+      document.getElementById("downloadCustomerDataBtn").addEventListener("click", downloadCustomerData);
+    }
     document.getElementById("orderSearchInput").addEventListener("input", () => renderPurchases());
     document.getElementById("bookSearchInput").addEventListener("input", () => renderAdminBooks());
 
