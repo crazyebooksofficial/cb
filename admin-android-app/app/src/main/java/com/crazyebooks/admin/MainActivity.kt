@@ -4,7 +4,9 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.media.ToneGenerator
 import android.os.Build
 import android.os.Bundle
@@ -49,6 +51,7 @@ class MainActivity : AppCompatActivity() {
     private val fmt = DecimalFormat("#.##")
     private val seenPaid = mutableSetOf<String>()
     private var toneGen: ToneGenerator? = null
+    private var sirenPlayer: MediaPlayer? = null
     private var sirenHandler: Handler? = null
     private var sirenRun: Runnable? = null
 
@@ -112,14 +115,6 @@ class MainActivity : AppCompatActivity() {
         wireRefreshStrip()
 
         btnRefresh.setOnClickListener { refreshAll() }
-        findViewById<android.view.View>(R.id.btnTheme).setOnClickListener {
-            val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-            getSharedPreferences("ce_ui", MODE_PRIVATE).edit().putString("theme", if (dark) "light" else "dark").apply()
-            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
-                if (dark) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-                else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
-            )
-        }
         findViewById<Button>(R.id.btnSirenTest).setOnClickListener {
             toast("Siren test")
             startSiren(6)
@@ -169,31 +164,37 @@ class MainActivity : AppCompatActivity() {
     /** Two-tone siren, no sound file needed: alternating alert tones for [seconds]. */
     private fun startSiren(seconds: Int = 6) {
         stopSiren()
-        val tg = try { ToneGenerator(AudioManager.STREAM_ALARM, 95) } catch (_: Exception) { null } ?: return
-        toneGen = tg
-        val handler = Handler(Looper.getMainLooper())
-        sirenHandler = handler
-        var high = true
-        var elapsed = 0
-        val step = 350
-        val run = object : Runnable {
-            override fun run() {
-                try {
-                    tg.startTone(if (high) ToneGenerator.TONE_CDMA_HIGH_L else ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, step)
-                } catch (_: Exception) {
-                }
-                high = !high
-                elapsed += step
-                if (elapsed >= seconds * 1000) stopSiren() else handler.postDelayed(this, step.toLong())
-            }
+        try {
+            val player = MediaPlayer.create(this, R.raw.siren) ?: throw IllegalStateException("no clip")
+            player.isLooping = true
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            player.setVolume(1f, 1f)
+            player.start()
+            sirenPlayer = player
+            val handler = Handler(Looper.getMainLooper())
+            sirenHandler = handler
+            val stop = Runnable { stopSiren() }
+            sirenRun = stop
+            handler.postDelayed(stop, (seconds * 1000).toLong())
+        } catch (_: Exception) {
+            /* If the clip cannot play, fall back to the tone so the test button never does nothing. */
+            val tg = try { ToneGenerator(AudioManager.STREAM_ALARM, 95) } catch (_: Exception) { null } ?: return
+            toneGen = tg
+            tg.startTone(ToneGenerator.TONE_CDMA_HIGH_L, seconds * 1000)
         }
-        sirenRun = run
-        handler.post(run)
     }
 
     private fun stopSiren() {
         sirenRun?.let { sirenHandler?.removeCallbacks(it) }
         sirenRun = null
+        try { sirenPlayer?.stop() } catch (_: Exception) { }
+        try { sirenPlayer?.release() } catch (_: Exception) { }
+        sirenPlayer = null
         try { toneGen?.stopTone() } catch (_: Exception) { }
         try { toneGen?.release() } catch (_: Exception) { }
         toneGen = null

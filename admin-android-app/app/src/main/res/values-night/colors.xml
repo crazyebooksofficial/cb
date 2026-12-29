@@ -22,4 +22,8 @@
     <color name="ce_nav_active">#4D1FA5B3</color>
     <color name="ce_shadow">#66000000</color>
     <color name="ic_launcher_background">#1D2351</color>
+    <color name="ce_btn_bg">#222E63</color>
+    <color name="ce_btn_border">#3B4B86</color>
+    <color name="ce_btn_text">#F1F7F8</color>
+    <color name="ce_sheen">#3DFFFFFF</color>
 </resources>

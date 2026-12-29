@@ -101,7 +101,7 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/ce_emerald"
-                app:cornerRadius="8dp" />
+                app:cornerRadius="10dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnReject"
@@ -117,7 +117,7 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/ce_rose"
-                app:cornerRadius="8dp" />
+                app:cornerRadius="10dp" />
 
 
             <com.google.android.material.button.MaterialButton
@@ -150,7 +150,7 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/ce_cyan"
-                app:cornerRadius="8dp" />
+                app:cornerRadius="10dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnContact"
@@ -160,10 +160,12 @@
                 android:paddingHorizontal="12dp"
                 android:text="Chat"
                 android:textAllCaps="false"
-                android:textColor="@color/ce_text"
+                android:textColor="@color/ce_btn_text"
                 android:textSize="11sp"
-                app:backgroundTint="@color/ce_surface_2"
-                app:cornerRadius="8dp" />
+                app:backgroundTint="@color/ce_btn_bg"
+                app:cornerRadius="10dp"
+                app:strokeColor="@color/ce_btn_border"
+                app:strokeWidth="1dp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

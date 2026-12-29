@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.work.Constraints
@@ -26,7 +27,7 @@ import java.util.concurrent.TimeUnit
  */
 object OrderAlerts {
 
-    const val CHANNEL_ALERTS = "ce_orders_alerts"
+    const val CHANNEL_ALERTS = "ce_orders_alerts_v2"
     private const val WORK_NAME = "ce_order_check"
 
     fun schedule(context: Context) {
@@ -64,6 +65,14 @@ object OrderAlerts {
         ).apply {
             description = "Alerts for new orders and received payments."
             enableVibration(true)
+            val clip = Uri.parse("android.resource://" + context.packageName + "/" + R.raw.siren)
+            setSound(
+                clip,
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
         }
         nm.createNotificationChannel(ch)
     }

@@ -10,113 +10,134 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- Top Header -->
+    <!-- Top Header: the name owns a full-width line, controls sit on their own row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_header_glass"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:elevation="6dp"
+        android:orientation="vertical"
         android:paddingHorizontal="14dp"
-        android:paddingVertical="12dp">
-
-        <ImageView
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_marginEnd="10dp"
-            android:contentDescription="@string/app_name"
-            android:src="@drawable/ce_logo_admin" />
+        android:paddingTop="10dp"
+        android:paddingBottom="8dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.04"
-                android:text="CRAZY E-BOOKS · PAYMENTS"
-                android:textColor="@color/ce_text"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ce_logo_admin" />
 
-            <TextView
-                android:id="@+id/tvAdminSubtitle"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="admin"
-                android:textColor="@color/ce_cyan"
-                android:textSize="11sp" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="CRAZY E-BOOKS"
+                    android:textColor="@color/ce_text"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvAdminSubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="Payments console"
+                    android:textColor="@color/ce_cyan"
+                    android:textSize="11sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/btnTheme"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginEnd="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Light or dark"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_theme" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnToggleAlerts"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginEnd="6dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="10dp"
-            android:text="@string/alerts_on"
-            android:textAllCaps="false"
-            android:textColor="@color/ce_text"
-            android:textSize="11sp"
-            app:backgroundTint="#065F46"
-            app:cornerRadius="10dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnToggleAlerts"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:singleLine="true"
+                android:text="@string/alerts_on"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                app:backgroundTint="#0E7C5A"
+                app:cornerRadius="12dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRefresh"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginEnd="6dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="10dp"
-            android:text="Sync"
-            android:textAllCaps="false"
-            android:textColor="@color/ce_text"
-            android:textSize="11sp"
-            app:backgroundTint="@color/ce_surface_2"
-            app:cornerRadius="10dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRefresh"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:singleLine="true"
+                android:text="Sync"
+                android:textAllCaps="false"
+                android:textColor="@color/ce_btn_text"
+                android:textSize="11sp"
+                app:backgroundTint="@color/ce_btn_bg"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/ce_btn_border"
+                app:strokeWidth="1dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSirenTest"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginEnd="6dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="10dp"
-            android:text="Test Siren"
-            android:textAllCaps="false"
-            android:textColor="@color/ce_text"
-            android:textSize="11sp"
-            app:backgroundTint="@color/ce_rose"
-            app:cornerRadius="10dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSirenTest"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:singleLine="true"
+                android:text="Siren"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                app:backgroundTint="@color/ce_rose"
+                app:cornerRadius="12dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSettings"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="10dp"
-            android:text="Settings"
-            android:textAllCaps="false"
-            android:textColor="@color/ce_text"
-            android:textSize="11sp"
-            app:backgroundTint="@color/ce_surface_2"
-            app:cornerRadius="10dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSettings"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="4dp"
+                android:singleLine="true"
+                android:text="Settings"
+                android:textAllCaps="false"
+                android:textColor="@color/ce_btn_text"
+                android:textSize="11sp"
+                app:backgroundTint="@color/ce_btn_bg"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/ce_btn_border"
+                app:strokeWidth="1dp" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Active Payment Gateway Switcher Card -->
@@ -191,25 +212,34 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp"
+        android:layout_marginHorizontal="10dp"
         android:layout_marginTop="10dp"
+        android:baselineAligned="false"
         android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
+            android:layout_marginEnd="3dp"
             android:layout_weight="1"
             android:background="@drawable/bg_glass_tile"
+            android:elevation="5dp"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="12dp"
-            android:paddingHorizontal="4dp">
+            android:paddingHorizontal="5dp">
 
             <TextView
                 android:id="@+id/tvStatTotal"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="17sp"
+                android:autoSizeMinTextSize="10sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
+                android:singleLine="true"
                 android:text="0"
                 android:textColor="@color/ce_text"
                 android:textSize="16sp"
@@ -218,6 +248,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:singleLine="true"
                 android:text="Orders"
                 android:textColor="@color/ce_muted"
                 android:textSize="10sp" />
@@ -226,18 +259,26 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
+            android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:background="@drawable/bg_glass_tile"
+            android:elevation="5dp"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="12dp"
-            android:paddingHorizontal="4dp">
+            android:paddingHorizontal="5dp">
 
             <TextView
                 android:id="@+id/tvStatPending"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="17sp"
+                android:autoSizeMinTextSize="10sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
+                android:singleLine="true"
                 android:text="0"
                 android:textColor="@color/ce_amber"
                 android:textSize="16sp"
@@ -246,6 +287,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:singleLine="true"
                 android:text="Pending"
                 android:textColor="@color/ce_muted"
                 android:textSize="10sp" />
@@ -254,18 +298,26 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
+            android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:background="@drawable/bg_glass_tile"
+            android:elevation="5dp"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingVertical="12dp"
-            android:paddingHorizontal="4dp">
+            android:paddingHorizontal="5dp">
 
             <TextView
                 android:id="@+id/tvStatPaid"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="17sp"
+                android:autoSizeMinTextSize="10sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
+                android:singleLine="true"
                 android:text="0"
                 android:textColor="@color/ce_cyan"
                 android:textSize="16sp"
@@ -274,6 +326,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:singleLine="true"
                 android:text="Paid"
                 android:textColor="@color/ce_muted"
                 android:textSize="10sp" />
@@ -291,8 +346,15 @@
 
             <TextView
                 android:id="@+id/tvStatRevenue"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="17sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
+                android:singleLine="true"
                 android:text="₹0"
                 android:textColor="@color/ce_emerald"
                 android:textSize="16sp"
@@ -301,6 +363,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:singleLine="true"
                 android:text="Revenue"
                 android:textColor="@color/ce_muted"
                 android:textSize="10sp" />
