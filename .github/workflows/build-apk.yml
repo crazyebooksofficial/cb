@@ -12,7 +12,7 @@ on:
       - ".github/workflows/build-apk.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -59,17 +59,3 @@ jobs:
           name: crazyebooks-admin-debug-apk
           path: admin-android-app/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
-      - name: Publish APK as a release asset
-        if: github.ref == 'refs/heads/main'
-        working-directory: .
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -e
-          cp admin-android-app/app/build/outputs/apk/debug/app-debug.apk /tmp/crazyebooks-admin.apk
-          TAG="admin-apk-${{ github.run_number }}"
-          gh release create "$TAG" /tmp/crazyebooks-admin.apk#crazyebooks-admin.apk \
-            --title "Admin app $TAG" \
-            --notes "Debug build of the Crazy E-Books admin app. Install on the phone and allow installing from this source."
-          echo "Release: https://github.com/${{ github.repository }}/releases/tag/$TAG"
