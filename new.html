@@ -9843,6 +9843,10 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       modal.classList.add("flex");
       document.body.classList.add("modal-open");
       document.body.classList.add("ce-checkout-open");
+      /* The winter snow canvas repaints the whole viewport every frame, right behind the checkout's
+         dimmed backdrop: on a phone that shows up as flicker and the odd blank frame. Pause it while
+         the card is open and put it back when the card closes. */
+      try { if (window.ceSnowCtl) window.ceSnowCtl.stop(); } catch (e) {}
     }
 
     function closeBuyModal(fromHistory = false) {
@@ -9854,6 +9858,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       modal.classList.remove("flex");
       if ([...Object.values(transientOverlayIds), "adminModal"].every(id => document.getElementById(id).classList.contains("hidden"))) document.body.classList.remove("modal-open");
       document.body.classList.remove("ce-checkout-open");
+      try { if (window.ceSnowCtl) window.ceSnowCtl.start(); } catch (e) {}
     }
 
     /* =========================================================
