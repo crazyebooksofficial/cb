@@ -1,6 +1,7 @@
 package com.crazyebooks.shop
 
 import android.annotation.SuppressLint
+import android.app.DownloadManager
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
@@ -15,6 +16,7 @@ import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.URLUtil
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -98,13 +100,15 @@ class MainActivity : AppCompatActivity() {
 
         web.webChromeClient = WebChromeClient()
         web.addJavascriptInterface(QrBridge(), "CebApp")
-        web.setDownloadListener { url, _, _, _, _ ->
-            /* A data: PNG (what the bridge produces if the canvas path is unavailable) is
-               saved here; http(s) links go to the browser so the WebView never drops them. */
-            if (url.startsWith("data:image/png;base64,")) {
-                savePngBase64(url.substringAfter("base64,"), "crazy-ebooks-qr-" + System.currentTimeMillis())
-            } else if (url.startsWith("http")) {
-                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
+        web.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+            when {
+                url.startsWith("data:image/png;base64,") ->
+                    savePngBase64(url.substringAfter("base64,"), "crazy-ebooks-qr-" + System.currentTimeMillis())
+                url.startsWith("blob:") ->
+                    /* A blob cannot be fetched by the app; ask the page to hand us its bytes. */
+                    web.evaluateJavascript(blobToBase64Js(url), null)
+                url.startsWith("http") -> downloadWithManager(url, userAgent, contentDisposition, mimeType)
+                else -> toast("This download is not supported in the app: " + url.take(60))
             }
         }
 
@@ -152,8 +156,10 @@ class MainActivity : AppCompatActivity() {
      * read when the payer picks "choose from gallery".
      */
     private fun savePngBase64(base64: String, name: String): Boolean {
+        if (base64.isBlank()) { toast("Could not save the QR: the image came through empty"); return false }
         return try {
             val bytes = Base64.decode(base64, Base64.DEFAULT)
+            if (bytes.isEmpty()) { toast("Could not save the QR: the image came through empty"); return false }
             val fileName = if (name.lowercase().endsWith(".png")) name else "$name.png"
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
@@ -162,21 +168,25 @@ class MainActivity : AppCompatActivity() {
                     put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/CrazyEBooks")
                     put(MediaStore.Downloads.IS_PENDING, 1)
                 }
-                val resolver = contentResolver
-                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
-                resolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
-                values.clear()
-                values.put(MediaStore.Downloads.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                if (uri == null) { toast("Could not save the QR: the phone refused a Downloads entry"); return false }
+                val out = contentResolver.openOutputStream(uri)
+                if (out == null) { toast("Could not save the QR: could not open the file"); return false }
+                out.use { it.write(bytes) }
+                val done = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
+                contentResolver.update(uri, done, null, null)
             } else {
-                val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "CrazyEBooks")
                 if (!dir.exists()) dir.mkdirs()
                 File(dir, fileName).writeBytes(bytes)
             }
-            runOnUiThread { Toast.makeText(this, "QR saved to Downloads: $fileName", Toast.LENGTH_LONG).show() }
+            toast("QR saved to Downloads/CrazyEBooks: $fileName")
             true
+        } catch (e: SecurityException) {
+            toast("Storage permission is off for this app. Settings > Apps > Crazy E-Books > Permissions > Storage, then tap Download again.")
+            false
         } catch (e: Exception) {
-            runOnUiThread { Toast.makeText(this, "Could not save the QR: " + (e.message ?: "unknown error"), Toast.LENGTH_LONG).show() }
+            toast("Could not save the QR: " + (e.message ?: e.javaClass.simpleName))
             false
         }
     }
@@ -225,6 +235,38 @@ class MainActivity : AppCompatActivity() {
     private fun jsString(value: String): String {
         val escaped = value.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ")
         return "'" + escaped + "'"
+    }
+
+    /** Books, samples and anything else served over http(s): the system downloader saves it in
+     *  Downloads and shows its own progress notification, so a tap always ends in a real file. */
+    private fun downloadWithManager(url: String, userAgent: String?, contentDisposition: String?, mimeType: String?) {
+        try {
+            val name = URLUtil.guessFileName(url, contentDisposition, mimeType)
+            val req = DownloadManager.Request(Uri.parse(url)).apply {
+                setMimeType(mimeType)
+                setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "CrazyEBooks/$name")
+                if (!userAgent.isNullOrBlank()) addRequestHeader("User-Agent", userAgent)
+            }
+            val dm = getSystemService(DownloadManager::class.java)
+            if (dm == null) { toast("Could not start the download"); return }
+            dm.enqueue(req)
+            toast("Downloading $name - it lands in Downloads/CrazyEBooks")
+        } catch (e: Exception) {
+            toast("Download failed: " + (e.message ?: "unknown error"))
+        }
+    }
+
+    private fun blobToBase64Js(blobUrl: String): String {
+        val safe = blobUrl.replace("'", "")
+        return "(function(){try{fetch('" + safe + "').then(function(r){return r.blob();}).then(function(b){" +
+            "var fr=new FileReader();fr.onload=function(){try{var d=String(fr.result);" +
+            "CebApp.savePngBase64(d.substring(d.indexOf('base64,')+7),'crazy-ebooks-qr');}catch(e){}};" +
+            "fr.readAsDataURL(b);});return 1;}catch(e){return 0;}})()"
+    }
+
+    private fun toast(msg: String) {
+        runOnUiThread { Toast.makeText(this, msg, Toast.LENGTH_LONG).show() }
     }
 
     private fun refresh() {
@@ -300,9 +342,10 @@ class MainActivity : AppCompatActivity() {
             "document.addEventListener('click',function(ev){" +
             "var t=ev.target;var btn=t&&t.closest?t.closest('#ceSaveQrBtn'):null;" +
             "if(!btn)return;var data=grab();if(!data)return;" +
+            "if(!window.CebApp||typeof CebApp.savePngBase64!=='function')return;" +
+            "var b64=data.substring(data.indexOf('base64,')+7);if(!b64)return;" +
+            "try{CebApp.savePngBase64(b64,'crazy-ebooks-qr');}catch(e){return;}" +
             "try{ev.preventDefault();ev.stopPropagation();}catch(e){}" +
-            "var b64=data.substring(data.indexOf('base64,')+7);" +
-            "try{CebApp.savePngBase64(b64,'crazy-ebooks-qr');}catch(e){}" +
             "},true);return 1;}catch(e){return 0;}})()"
 
         /** Two-second press on the logo reveals or hides the admin toggle. */
