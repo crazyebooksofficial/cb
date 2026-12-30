@@ -74,6 +74,25 @@ class SessionStore(context: Context) {
         prefs.edit().putString("seen_order_statuses", obj.toString()).putBoolean("orders_seeded", true).apply()
     }
 
+    /** Privacy blur: hides the account email and the buyer's WA digits on screen. */
+    var privacyBlur: Boolean
+        get() = prefs.getBoolean("privacy_blur", false)
+        set(v) = prefs.edit().putBoolean("privacy_blur", v).apply()
+
+    /** App lock gate (PIN). */
+    var lockEnabled: Boolean
+        get() = prefs.getBoolean("app_lock_enabled", false)
+        set(v) = prefs.edit().putBoolean("app_lock_enabled", v).apply()
+
+    var lockPinHash: String?
+        get() = prefs.getString("app_lock_pin", null)
+        set(v) = prefs.edit().putString("app_lock_pin", v).apply()
+
+    /** Last successful Supabase sync, for the ingest health pill. */
+    var lastSyncMs: Long
+        get() = prefs.getLong("last_sync_ms", 0L)
+        set(v) = prefs.edit().putLong("last_sync_ms", v).apply()
+
     fun clear() {
         prefs.edit().clear().apply()
     }

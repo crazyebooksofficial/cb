@@ -10,25 +10,38 @@ import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
-import java.text.DecimalFormat
+import com.google.android.material.button.MaterialButton
 
+/**
+ * The feed: two header rows (operations card, KPI strip) owned by MainActivity, then the order cards.
+ * The header views are inflated once and handed in, so the search box keeps its text and focus.
+ */
 class OrdersAdapter(
     private val onAction: (PurchaseOrder, String) -> Unit
-) : RecyclerView.Adapter<OrdersAdapter.VH>() {
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private var items: List<PurchaseOrder> = emptyList()
-    private val fmt = DecimalFormat("0.00")
+    private var headers: List<View> = emptyList()
+
+    /** Privacy blur is on: mask the buyer's WhatsApp digits. */
+    var privacyOn: Boolean = false
+
+    fun setHeaders(views: List<View>) {
+        headers = views
+        notifyDataSetChanged()
+    }
 
     fun submit(list: List<PurchaseOrder>) {
         items = list
         notifyDataSetChanged()
     }
 
-    class VH(v: View) : RecyclerView.ViewHolder(v) {
+    class HeaderVH(v: View) : RecyclerView.ViewHolder(v)
+
+    class OrderVH(v: View) : RecyclerView.ViewHolder(v) {
         val tvOrderId: TextView = v.findViewById(R.id.tvOrderId)
         val tvAmount: TextView = v.findViewById(R.id.tvAmount)
         val tvBookTitle: TextView = v.findViewById(R.id.tvBookTitle)
@@ -36,87 +49,128 @@ class OrdersAdapter(
         val tvStatus: TextView = v.findViewById(R.id.tvStatus)
         val tvDate: TextView = v.findViewById(R.id.tvDate)
         val rowPrimary: View = v.findViewById(R.id.rowPrimaryActions)
-        val btnApprove: Button = v.findViewById(R.id.btnApprove)
-        val btnReject: Button = v.findViewById(R.id.btnReject)
-        val btnDeliver: Button = v.findViewById(R.id.btnDeliver)
-        val btnCopyId: Button = v.findViewById(R.id.btnCopyId)
-        val btnContact: Button = v.findViewById(R.id.btnContact)
-        val btnDelete: Button = v.findViewById(R.id.btnDelete)
+        val btnApprove: MaterialButton = v.findViewById(R.id.btnApprove)
+        val btnReject: MaterialButton = v.findViewById(R.id.btnReject)
+        val btnDeliver: MaterialButton = v.findViewById(R.id.btnDeliver)
+        val btnCopyId: MaterialButton = v.findViewById(R.id.btnCopyId)
+        val btnContact: MaterialButton = v.findViewById(R.id.btnContact)
+        val btnDelete: MaterialButton = v.findViewById(R.id.btnDelete)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.item_order, parent, false)
-        return VH(v)
-    }
+    override fun getItemCount(): Int = headers.size + items.size
 
-    override fun getItemCount(): Int = items.size
+    override fun getItemViewType(position: Int): Int =
+        if (position < headers.size) position else ORDER_TYPE
 
-    override fun onBindViewHolder(h: VH, position: Int) {
-        val o = items[position]
-        h.tvOrderId.text = if (o.bookId.isBlank()) o.purchaseId else "${o.purchaseId} · ${o.bookId}"
-        h.tvAmount.text = "\u20B9${fmt.format(o.price)}"
-        h.tvBookTitle.text = o.bookTitle
-        val contact = listOfNotNull(
-            o.whatsapp.takeIf { it.isNotBlank() }?.let { "WA: $it" },
-            o.telegram.takeIf { it.isNotBlank() }?.let { "TG: $it" }
-        ).joinToString(" · ")
-        h.tvCustomer.text = "${o.customerName}${if (contact.isNotBlank()) " · $contact" else ""}"
-
-        val statusLabel = if (o.paymentStatus.equals(o.orderStatus, ignoreCase = true)) {
-            o.paymentStatus
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType < headers.size) {
+            HeaderVH(headers[viewType])
         } else {
-            "${o.paymentStatus} · ${o.orderStatus}"
+            val v = LayoutInflater.from(parent.context).inflate(R.layout.item_order, parent, false)
+            OrderVH(v)
         }
-        h.tvStatus.text = statusLabel
-        h.tvDate.text = o.createdAt.take(16).replace("T", " ")
+    }
 
-        val (fgColor, bgColor, strokeColor) = when {
-            o.orderStatus.equals("Delivered", true) -> Triple(0xFF10B981.toInt(), 0x2610B981, 0x6610B981)
-            o.paymentStatus.equals("Paid", true) -> Triple(0xFF06B6D4.toInt(), 0x2606B6D4, 0x6606B6D4)
-            o.paymentStatus.equals("Rejected", true) -> Triple(0xFFF43F5E.toInt(), 0x26F43F5E, 0x66F43F5E)
-            else -> Triple(0xFFF59E0B.toInt(), 0x26F59E0B, 0x66F59E0B)
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        if (holder !is OrderVH) return
+        val index = position - headers.size
+        if (index !in items.indices) return
+        bindOrder(holder, items[index])
+    }
+
+    private fun bindOrder(h: OrderVH, o: PurchaseOrder) {
+        val ctx = h.itemView.context
+        val density = ctx.resources.displayMetrics.density
+
+        h.tvOrderId.text = if (o.bookId.isBlank()) o.purchaseId else "${o.purchaseId} \u00B7 ${o.bookId}"
+        h.tvAmount.text = Ui.rupees(o.price)
+        h.tvBookTitle.text = o.bookTitle.ifBlank { "Untitled book" }
+
+        val pending = o.paymentStatus.equals("Pending", true)
+        val paid = o.paymentStatus.equals("Paid", true)
+        val delivered = o.orderStatus.equals("Delivered", true)
+        val rejected = o.paymentStatus.equals("Rejected", true) || o.orderStatus.equals("Rejected", true)
+        val created = Ui.parseCreatedAt(o.createdAt)
+        val expired = Ui.isExpired(created, pending, System.currentTimeMillis())
+
+        val label: String
+        val fg: Int
+        val bg: Int
+        val stroke: Int
+        when {
+            expired -> {
+                label = "EXPIRED"; fg = 0xFFFBBF24.toInt(); bg = 0x1AFBBF24; stroke = 0x4DFBBF24
+            }
+            delivered -> {
+                label = "DELIVERED"; fg = 0xFF4ADE80.toInt(); bg = 0x2916A34A; stroke = 0x7316A34A
+            }
+            paid -> {
+                label = "PAID"; fg = 0xFF4ADE80.toInt(); bg = 0x2916A34A; stroke = 0x7316A34A
+            }
+            rejected -> {
+                label = "REJECTED"; fg = 0xFFFB7185.toInt(); bg = 0x29E11D48; stroke = 0x73E11D48
+            }
+            else -> {
+                label = "PENDING"; fg = 0xFFFBBF24.toInt(); bg = 0x29D97706; stroke = 0x73D97706
+            }
         }
-        h.tvStatus.setTextColor(fgColor)
-        val density = h.itemView.resources.displayMetrics.density
+        h.tvStatus.text = label
+        h.tvStatus.setTextColor(fg)
         h.tvStatus.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = 999f * density
-            setColor(bgColor)
-            setStroke((1f * density).toInt().coerceAtLeast(1), strokeColor)
+            setColor(bg)
+            setStroke((1f * density).toInt().coerceAtLeast(1), stroke)
         }
 
-        val isPending = o.paymentStatus.equals("Pending", true)
-        val isPaid = o.paymentStatus.equals("Paid", true) && !o.orderStatus.equals("Delivered", true)
-        h.btnApprove.visibility = if (isPending) View.VISIBLE else View.GONE
-        h.btnReject.visibility = if (isPending) View.VISIBLE else View.GONE
-        h.btnDeliver.visibility = if (isPaid) View.VISIBLE else View.GONE
-        h.rowPrimary.visibility = if (isPending || isPaid) View.VISIBLE else View.GONE
-        h.btnContact.visibility = if (o.whatsapp.isNotBlank() || o.telegram.isNotBlank()) View.VISIBLE else View.GONE
+        val name = o.customerName.ifBlank { "No name" }
+        val contact = when {
+            o.whatsapp.isNotBlank() -> if (privacyOn) Ui.maskWa(o.whatsapp) else "WA: " + o.whatsapp
+            o.telegram.isNotBlank() -> "TG: " + o.telegram
+            else -> ""
+        }
+        h.tvCustomer.text = if (contact.isBlank()) name else "$name \u00B7 $contact"
+        h.tvDate.text = if (created > 0L) Ui.dayAndTime(created) else o.createdAt.take(16).replace("T", " ")
+
+        /* Row 4: pending gets Approve + Reject; a paid order gets Mark Delivered. */
+        h.btnApprove.visibility = if (pending) View.VISIBLE else View.GONE
+        h.btnReject.visibility = if (pending) View.VISIBLE else View.GONE
+        h.btnDeliver.visibility = if (paid && !delivered) View.VISIBLE else View.GONE
+        h.rowPrimary.visibility = if (pending || (paid && !delivered)) View.VISIBLE else View.GONE
 
         h.btnApprove.setOnClickListener { onAction(o, "approve") }
         h.btnReject.setOnClickListener { onAction(o, "reject") }
         h.btnDeliver.setOnClickListener { onAction(o, "deliver") }
         h.btnDelete.setOnClickListener { onAction(o, "delete") }
+
         h.btnCopyId.setOnClickListener {
-            val ctx = h.itemView.context
             val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("Order ID", o.purchaseId))
             Toast.makeText(ctx, "Copied ${o.purchaseId}", Toast.LENGTH_SHORT).show()
         }
         h.btnContact.setOnClickListener {
-            val ctx = h.itemView.context
-            val uri = if (o.whatsapp.isNotBlank()) {
-                val digits = o.whatsapp.filter { it.isDigit() }
-                Uri.parse("https://wa.me/$digits")
-            } else {
-                val tg = o.telegram.removePrefix("@")
-                Uri.parse("https://t.me/$tg")
+            val uri = when {
+                o.whatsapp.isNotBlank() -> Uri.parse("https://wa.me/" + o.whatsapp.filter { it.isDigit() })
+                o.telegram.isNotBlank() -> Uri.parse("https://t.me/" + o.telegram.removePrefix("@"))
+                else -> null
             }
-            try {
-                ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
-            } catch (_: Exception) {
-                Toast.makeText(ctx, "No app available to open chat", Toast.LENGTH_SHORT).show()
+            if (uri == null) {
+                Toast.makeText(ctx, "No WhatsApp or Telegram number on this order", Toast.LENGTH_SHORT).show()
+            } else {
+                try {
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                } catch (_: Exception) {
+                    Toast.makeText(ctx, "No app available to open chat", Toast.LENGTH_SHORT).show()
+                }
             }
         }
+
+        /* Keep the tint lists in step with the theme (a recycled button must not keep old colours). */
+        h.btnCopyId.backgroundTintList = ColorStateList.valueOf(0xFF111827.toInt())
+        h.btnContact.backgroundTintList = ColorStateList.valueOf(0xFF111827.toInt())
+    }
+
+    companion object {
+        private const val ORDER_TYPE = 1000
     }
 }

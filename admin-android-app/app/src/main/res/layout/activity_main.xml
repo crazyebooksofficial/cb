@@ -1,43 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootFrame"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ce_bg">
 
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
-
-    <!-- Top Header: the name owns a full-width line, controls sit on their own row -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_header_glass"
-        android:elevation="6dp"
-        android:orientation="vertical"
-        android:paddingHorizontal="14dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="8dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
+        <!-- z=20 fixed top header, 58dp: logo, name + account, privacy, lock, alerts -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="58dp"
+            android:background="@drawable/bg_header"
+            android:elevation="6dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
 
             <ImageView
                 android:id="@+id/ivLogo"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginEnd="10dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:contentDescription="Crazy E-Books. Long press for the account and sign out."
+                android:scaleType="centerCrop"
                 android:src="@drawable/ce_logo_admin" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -45,6 +40,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
+                    android:includeFontPadding="false"
                     android:maxLines="1"
                     android:singleLine="true"
                     android:text="CRAZY E-BOOKS"
@@ -53,700 +49,458 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvAdminSubtitle"
+                    android:id="@+id/tvHeaderEmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
+                    android:includeFontPadding="false"
                     android:maxLines="1"
                     android:singleLine="true"
-                    android:text="Payments console"
-                    android:textColor="@color/ce_cyan"
+                    android:text="crazyebooks.official@gmail.com"
+                    android:textColor="@color/ce_muted"
                     android:textSize="11sp" />
             </LinearLayout>
-        </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
+            <FrameLayout
+                android:id="@+id/btnPrivacy"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_btn_soft"
+                android:clickable="true"
+                android:contentDescription="Toggle privacy blur"
+                android:focusable="true">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnToggleAlerts"
-                android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1.4"
-                android:contentDescription="Order alerts on or off"
-                android:minWidth="0dp"
-                android:paddingHorizontal="6dp"
-                android:singleLine="true"
-                android:text="@string/alerts_on"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                app:backgroundTint="#0E7C5A"
-                app:cornerRadius="12dp" />
+                <ImageView
+                    android:id="@+id/ivPrivacyIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Toggle privacy blur"
+                    android:src="@drawable/ic_eye"
+                    app:tint="@color/ce_text" />
+            </FrameLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRefresh"
-                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:contentDescription="Sync orders now"
-                android:minWidth="0dp"
-                app:backgroundTint="@color/ce_btn_bg"
-                app:icon="@drawable/ic_sync"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:iconSize="20dp"
-                app:iconTint="@color/ce_btn_text" />
+            <FrameLayout
+                android:id="@+id/btnLock"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_btn_soft"
+                android:clickable="true"
+                android:contentDescription="Toggle app lock"
+                android:focusable="true">
 
-            <TextView
-                android:id="@+id/tvLifetime"
-                android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1.7"
-                android:background="@drawable/bg_pill_glass"
-                android:autoSizeMaxTextSize="12.5sp"
-                android:autoSizeMinTextSize="9sp"
-                android:autoSizeStepGranularity="0.5sp"
-                android:autoSizeTextType="uniform"
-                android:contentDescription="Lifetime earnings"
-                android:gravity="center"
-                android:maxLines="1"
-                android:paddingHorizontal="6dp"
-                android:singleLine="true"
-                android:text="\u20B90"
-                android:textColor="@color/ce_emerald_text"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/swSiren"
-                android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1.2"
-                android:contentDescription="Siren on or off. Long press to hear it."
-                android:gravity="center"
-                android:minWidth="0dp"
-                android:text=""
-                app:thumbIcon="@drawable/ic_siren_small"
-                app:thumbIconSize="16dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnThemeToggle"
-                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_weight="1"
-                android:contentDescription="Switch light or dark"
-                android:minWidth="0dp"
-                app:backgroundTint="@color/ce_btn_bg"
-                app:icon="@drawable/ic_moon"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:iconSize="20dp"
-                app:iconTint="@color/ce_btn_text" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- Active Payment Gateway Switcher Card (Glossy Glassmorphism) -->
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="10dp"
-        android:layout_marginTop="10dp"
-        app:cardBackgroundColor="@color/ce_glass"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="3dp"
-        app:strokeColor="@color/ce_glass_stroke"
-        app:strokeWidth="1dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_glass_tile"
-            android:orientation="vertical"
-            android:padding="13dp">
+                <ImageView
+                    android:id="@+id/ivLockIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Toggle app lock"
+                    android:src="@drawable/ic_lock_open"
+                    app:tint="@color/ce_text" />
+            </FrameLayout>
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:id="@+id/btnToggleAlerts"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_pill_ok"
+                android:clickable="true"
+                android:contentDescription="Order alerts on or off. Long press to hear the alert."
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp">
+
+                <ImageView
+                    android:id="@+id/ivAlertsIcon"
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:contentDescription="Order alerts"
+                    android:src="@drawable/ic_volume"
+                    app:tint="@color/ce_ok_text" />
 
                 <TextView
-                    android:id="@+id/tvGwActiveLabel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="FAMPAY AUTO-VERIFY · ACTIVE"
-                    android:textColor="@color/ce_emerald_text"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvAlertLiveState"
+                    android:id="@+id/tvAlertsState"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_status_pill"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:maxLines="1"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="3dp"
-                    android:text="Live WS"
-                    android:textColor="@color/ce_emerald_text"
-                    android:textSize="10sp"
+                    android:layout_marginStart="5dp"
+                    android:includeFontPadding="false"
+                    android:text="ON"
+                    android:textColor="@color/ce_ok_text"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
-
-
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- Quick Stats Row -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="10dp"
-        android:layout_marginTop="10dp"
-        android:baselineAligned="false"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:orientation="horizontal"
-        android:paddingBottom="0dp">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_glass_tile"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingVertical="12dp"
-            android:paddingHorizontal="5dp">
-
-            <TextView
-                android:id="@+id/tvStatTotal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:autoSizeMaxTextSize="17sp"
-                android:autoSizeMinTextSize="10sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
-                android:gravity="center"
-                android:maxLines="1"
-                android:singleLine="true"
-                android:text="0"
-                android:textColor="@color/ce_text"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:singleLine="true"
-                android:text="Orders"
-                android:textColor="@color/ce_muted"
-                android:textSize="10sp" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="3dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_glass_tile"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingVertical="12dp"
-            android:paddingHorizontal="5dp">
-
-            <TextView
-                android:id="@+id/tvStatPending"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:autoSizeMaxTextSize="17sp"
-                android:autoSizeMinTextSize="10sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
-                android:gravity="center"
-                android:maxLines="1"
-                android:singleLine="true"
-                android:text="0"
-                android:textColor="@color/ce_amber"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:singleLine="true"
-                android:text="Pending"
-                android:textColor="@color/ce_muted"
-                android:textSize="10sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="3dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_glass_tile"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingVertical="12dp"
-            android:paddingHorizontal="5dp">
-
-            <TextView
-                android:id="@+id/tvStatPaid"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:autoSizeMaxTextSize="17sp"
-                android:autoSizeMinTextSize="10sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
-                android:gravity="center"
-                android:maxLines="1"
-                android:singleLine="true"
-                android:text="0"
-                android:textColor="@color/ce_accent_text"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:singleLine="true"
-                android:text="Paid"
-                android:textColor="@color/ce_muted"
-                android:textSize="10sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="3dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_glass_tile"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingVertical="12dp"
-            android:paddingHorizontal="5dp">
-
-            <TextView
-                android:id="@+id/tvStatRevenue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:autoSizeMaxTextSize="17sp"
-                android:autoSizeMinTextSize="9sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
-                android:gravity="center"
-                android:maxLines="1"
-                android:singleLine="true"
-                android:text="₹0"
-                android:textColor="@color/ce_emerald_text"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:singleLine="true"
-                android:text="Revenue"
-                android:textColor="@color/ce_muted"
-                android:textSize="10sp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- Filter Chips -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:scrollbars="none">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupFilter"
-            android:visibility="gone"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="12dp"
-            app:checkedChip="@id/chipAll"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipAll"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="All" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipPending"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Pending" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipPaid"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Paid" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipDelivered"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Delivered" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipRejected"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Rejected" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
-
-    <!-- Orders Feed -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
+        <!-- z=10 scrollable feed: operations card, KPI strip, order cards (headers live in the list) -->
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
             android:id="@+id/swipeRefresh"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvOrders"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingHorizontal="12dp"
-                android:paddingBottom="104dp" />
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvOrders"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingHorizontal="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="20dp" />
+
+                <LinearLayout
+                    android:id="@+id/emptyState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginHorizontal="24dp"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="20dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="No orders in this filter."
+                        android:textColor="@color/ce_muted"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnResetFilters"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="12dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="14dp"
+                        android:text="Reset Filters"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ce_blue_text"
+                        android:textSize="12.5sp"
+                        app:backgroundTint="@color/ce_blue_surface"
+                        app:cornerRadius="8dp" />
+                </LinearLayout>
+            </FrameLayout>
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-        <TextView
-            android:id="@+id/tvEmpty"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="No orders in this filter."
-            android:textColor="@color/ce_muted"
-            android:textSize="14sp"
-            android:visibility="gone" />
-    </FrameLayout>
+        <!-- z=30 sync strip -->
+        <LinearLayout
+            android:id="@+id/refreshStrip"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal">
 
-    <!-- Bottom refresh strip: swipe up here to refresh; pull-down on the list still works -->
-    <LinearLayout
-        android:id="@+id/refreshStrip"
-        android:layout_width="match_parent"
-        android:layout_height="38dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="4dp"
-        android:background="@drawable/bg_glass_tile"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:orientation="horizontal">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="&#8593;  Swipe up or tap to sync orders"
+                android:textColor="@color/ce_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="&#8593;  Swipe up or tap to sync orders"
-            android:textColor="@color/ce_muted"
-            android:textSize="11.5sp"
-            android:textStyle="bold" />
+        <!-- z=30 fixed bottom navigation, 58dp, 5 equal tabs -->
+        <LinearLayout
+            android:id="@+id/navBar"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:background="@drawable/bg_nav_bar"
+            android:elevation="10dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/navAll"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <FrameLayout
+                    android:layout_width="34dp"
+                    android:layout_height="20dp">
+
+                    <ImageView
+                        android:id="@+id/ivNavAll"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="All"
+                        android:src="@drawable/ic_nav_all"
+                        app:tint="@color/ce_blue_active" />
+
+                    <TextView
+                        android:id="@+id/tvCntAll"
+                        android:layout_width="wrap_content"
+                        android:layout_height="14dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_count"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="14dp"
+                        android:paddingHorizontal="3dp"
+                        android:text="0"
+                        android:textColor="@color/ce_on_accent"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvLblAll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="none"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="All"
+                    android:textColor="@color/ce_blue_active"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navPending"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <FrameLayout
+                    android:layout_width="34dp"
+                    android:layout_height="20dp">
+
+                    <ImageView
+                        android:id="@+id/ivNavPending"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="Pending"
+                        android:src="@drawable/ic_nav_pending"
+                        app:tint="@color/ce_muted" />
+
+                    <TextView
+                        android:id="@+id/tvCntPending"
+                        android:layout_width="wrap_content"
+                        android:layout_height="14dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_count"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="14dp"
+                        android:paddingHorizontal="3dp"
+                        android:text="0"
+                        android:textColor="@color/ce_on_accent"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvLblPending"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="none"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Pending"
+                    android:textColor="@color/ce_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navPaid"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <FrameLayout
+                    android:layout_width="34dp"
+                    android:layout_height="20dp">
+
+                    <ImageView
+                        android:id="@+id/ivNavPaid"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="Paid"
+                        android:src="@drawable/ic_nav_paid"
+                        app:tint="@color/ce_muted" />
+
+                    <TextView
+                        android:id="@+id/tvCntPaid"
+                        android:layout_width="wrap_content"
+                        android:layout_height="14dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_count"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="14dp"
+                        android:paddingHorizontal="3dp"
+                        android:text="0"
+                        android:textColor="@color/ce_on_accent"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvLblPaid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="none"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Paid"
+                    android:textColor="@color/ce_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navDelivered"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <FrameLayout
+                    android:layout_width="34dp"
+                    android:layout_height="20dp">
+
+                    <ImageView
+                        android:id="@+id/ivNavDelivered"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="Delivered"
+                        android:src="@drawable/ic_nav_delivered"
+                        app:tint="@color/ce_muted" />
+
+                    <TextView
+                        android:id="@+id/tvCntDelivered"
+                        android:layout_width="wrap_content"
+                        android:layout_height="14dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_count"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="14dp"
+                        android:paddingHorizontal="3dp"
+                        android:text="0"
+                        android:textColor="@color/ce_on_accent"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvLblDelivered"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="none"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Delivered"
+                    android:textColor="@color/ce_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navRejected"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <FrameLayout
+                    android:layout_width="34dp"
+                    android:layout_height="20dp">
+
+                    <ImageView
+                        android:id="@+id/ivNavRejected"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="Rejected"
+                        android:src="@drawable/ic_nav_rejected"
+                        app:tint="@color/ce_muted" />
+
+                    <TextView
+                        android:id="@+id/tvCntRejected"
+                        android:layout_width="wrap_content"
+                        android:layout_height="14dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_count"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="14dp"
+                        android:paddingHorizontal="3dp"
+                        android:text="0"
+                        android:textColor="@color/ce_on_accent"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvLblRejected"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="none"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Rejected"
+                    android:textColor="@color/ce_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
-    <View
+
+    <!-- z=60 app lock gate overlay -->
+    <include
+        android:id="@+id/lockGate"
+        layout="@layout/layout_lock_gate"
         android:layout_width="match_parent"
-        android:layout_height="84dp" />
-</LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:layout_marginHorizontal="10dp"
-        android:layout_marginBottom="10dp"
-        android:background="@drawable/bg_bottom_bar"
-        android:elevation="14dp"
-        android:orientation="horizontal"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="6dp">
-
-        <LinearLayout
-            android:id="@+id/navAll"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingVertical="3dp">
-
-            <FrameLayout
-                android:layout_width="34dp"
-                android:layout_height="24dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="All"
-                    android:src="@drawable/ic_nav_all" />
-
-                <TextView
-                    android:id="@+id/tvCntAll"
-                    android:layout_width="wrap_content"
-                    android:layout_height="14dp"
-                    android:layout_gravity="top|end"
-                    android:background="@drawable/bg_count"
-                    android:gravity="center"
-                    android:minWidth="14dp"
-                    android:paddingHorizontal="3dp"
-                    android:text="0"
-                    android:textColor="@color/ce_badge_text"
-                    android:textSize="9sp"
-                    android:textStyle="bold" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="none"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="All"
-                android:textColor="@color/ce_muted"
-                android:textSize="9.5sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/navPending"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingVertical="3dp">
-
-            <FrameLayout
-                android:layout_width="34dp"
-                android:layout_height="24dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Pending"
-                    android:src="@drawable/ic_nav_pending" />
-
-                <TextView
-                    android:id="@+id/tvCntPending"
-                    android:layout_width="wrap_content"
-                    android:layout_height="14dp"
-                    android:layout_gravity="top|end"
-                    android:background="@drawable/bg_count"
-                    android:gravity="center"
-                    android:minWidth="14dp"
-                    android:paddingHorizontal="3dp"
-                    android:text="0"
-                    android:textColor="@color/ce_badge_text"
-                    android:textSize="9sp"
-                    android:textStyle="bold" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="none"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="Pending"
-                android:textColor="@color/ce_muted"
-                android:textSize="9.5sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/navPaid"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingVertical="3dp">
-
-            <FrameLayout
-                android:layout_width="34dp"
-                android:layout_height="24dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Paid"
-                    android:src="@drawable/ic_nav_paid" />
-
-                <TextView
-                    android:id="@+id/tvCntPaid"
-                    android:layout_width="wrap_content"
-                    android:layout_height="14dp"
-                    android:layout_gravity="top|end"
-                    android:background="@drawable/bg_count"
-                    android:gravity="center"
-                    android:minWidth="14dp"
-                    android:paddingHorizontal="3dp"
-                    android:text="0"
-                    android:textColor="@color/ce_badge_text"
-                    android:textSize="9sp"
-                    android:textStyle="bold" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="none"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="Paid"
-                android:textColor="@color/ce_muted"
-                android:textSize="9.5sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/navDelivered"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingVertical="3dp">
-
-            <FrameLayout
-                android:layout_width="34dp"
-                android:layout_height="24dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Delivered"
-                    android:src="@drawable/ic_nav_delivered" />
-
-                <TextView
-                    android:id="@+id/tvCntDelivered"
-                    android:layout_width="wrap_content"
-                    android:layout_height="14dp"
-                    android:layout_gravity="top|end"
-                    android:background="@drawable/bg_count"
-                    android:gravity="center"
-                    android:minWidth="14dp"
-                    android:paddingHorizontal="3dp"
-                    android:text="0"
-                    android:textColor="@color/ce_badge_text"
-                    android:textSize="9sp"
-                    android:textStyle="bold" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="none"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="Delivered"
-                android:textColor="@color/ce_muted"
-                android:textSize="9.5sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/navRejected"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingVertical="3dp">
-
-            <FrameLayout
-                android:layout_width="34dp"
-                android:layout_height="24dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Rejected"
-                    android:src="@drawable/ic_nav_rejected" />
-
-                <TextView
-                    android:id="@+id/tvCntRejected"
-                    android:layout_width="wrap_content"
-                    android:layout_height="14dp"
-                    android:layout_gravity="top|end"
-                    android:background="@drawable/bg_count"
-                    android:gravity="center"
-                    android:minWidth="14dp"
-                    android:paddingHorizontal="3dp"
-                    android:text="0"
-                    android:textColor="@color/ce_badge_text"
-                    android:textSize="9sp"
-                    android:textStyle="bold" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="none"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="Rejected"
-                android:textColor="@color/ce_muted"
-                android:textSize="9.5sp" />
-        </LinearLayout>
-    </LinearLayout>
+        android:layout_height="match_parent" />
 </FrameLayout>

@@ -34,4 +34,26 @@
     <color name="ce_sheet_bg">#172033</color>
     <color name="ce_badge_text">#FFFFFF</color>
     <color name="ce_rose_text">#FB7185</color>
+    <!-- UI spec 1.6.1 semantic tints -->
+    <color name="ce_hairline">#14FFFFFF</color>
+    <color name="ce_hairline_strong">#1AFFFFFF</color>
+    <color name="ce_muted_2">#6E7B91</color>
+    <color name="ce_text_dim">#CBD5E1</color>
+    <color name="ce_ok_surface">#2916A34A</color>
+    <color name="ce_ok_border">#7316A34A</color>
+    <color name="ce_ok_text">#4ADE80</color>
+    <color name="ce_ok_solid">#16A34A</color>
+    <color name="ce_warn_surface">#29D97706</color>
+    <color name="ce_warn_border">#73D97706</color>
+    <color name="ce_warn_text">#FBBF24</color>
+    <color name="ce_bad_surface">#29E11D48</color>
+    <color name="ce_bad_border">#73E11D48</color>
+    <color name="ce_bad_text">#FB7185</color>
+    <color name="ce_bad_solid">#E11D48</color>
+    <color name="ce_blue_surface">#293B82F6</color>
+    <color name="ce_blue_border">#733B82F6</color>
+    <color name="ce_blue_text">#93C5FD</color>
+    <color name="ce_blue_active">#38BDF8</color>
+    <color name="ce_track">#1AFFFFFF</color>
+    <color name="ce_input_bg">#111827</color>
 </resources>

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:background="@drawable/bg_card"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Row 1: gateway status pill + ingest health pill -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvGwActiveLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_pill_ok"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:text="FAMPAY AUTO-VERIFY · ACTIVE"
+            android:textColor="@color/ce_ok_text"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvIngestPill"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:background="@drawable/bg_pill_ok"
+            android:clickable="true"
+            android:contentDescription="Ingest health. Tap for details."
+            android:focusable="true"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:text="INGEST: OK"
+            android:textColor="@color/ce_ok_text"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Row 2: 24h FamPay cap meter -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="true"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="Daily Cap (8887514125@fam)"
+                android:textColor="@color/ce_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvCapValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="0/10 Today · Resets 00:00"
+                android:textColor="@color/ce_text_dim"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="7dp"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/bg_meter_track"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/meterFill"
+                android:layout_width="0dp"
+                android:layout_height="7dp"
+                android:layout_weight="0"
+                android:background="@drawable/bg_meter_fill" />
+
+            <View
+                android:id="@+id/meterSpacer"
+                android:layout_width="0dp"
+                android:layout_height="7dp"
+                android:layout_weight="10" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Row 3: search + Hide Expired + Test Only -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/etSearch"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_input"
+            android:hint="Search CEB ID, WA, ₹7.20"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:textColor="@color/ce_text"
+            android:textColorHint="@color/ce_muted_2"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/chipHideExpired"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_chip_soft"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="9dp"
+            android:singleLine="true"
+            android:text="Hide Expired"
+            android:textColor="@color/ce_muted"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/chipTestOnly"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_chip_soft"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="9dp"
+            android:singleLine="true"
+            android:text="Test Only"
+            android:textColor="@color/ce_muted"
+            android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>
