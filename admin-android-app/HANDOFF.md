@@ -180,3 +180,5 @@ Already there, verified rather than rebuilt
 - Delete asks first, then archives with a 5 second Undo; the row is only removed when the window ends.
 
 versionCode 22, versionName 1.6.6.
+
+1.6.6 hand-off marker: 2026-12-30T15:44:17Z
