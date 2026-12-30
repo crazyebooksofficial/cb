@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z8";
+    var BUILD = "2026-12-30-z9";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -6275,13 +6275,6 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
           QR generation is unavailable. Copy the UPI ID below and pay the exact payable amount.
         </div>
 
-        <div class="mt-2" id="ceUpiIdBlock">
-          <div class="text-xs font-bold uppercase tracking-widest text-slate-400">UPI ID</div>
-          <div class="mt-0.5 text-center">
-            <code id="upiIdText" class="break-all text-sm font-black text-slate-900"></code>
-          </div>
-        </div>
-
         <div id="cePayGuide" class="mt-2 rounded-xl border border-slate-200 bg-white p-3 text-left">
           <p class="text-xs font-bold uppercase tracking-widest text-slate-400">How to pay</p>
           <ol class="mt-1 space-y-1 text-[11px] font-semibold leading-4 text-slate-600">
@@ -8958,7 +8951,15 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       } catch (e) { return true; }   /* pixels unreadable: assume it drew rather than loop */
     }
     function ceQrFallbackText() {
-      const upi = (document.getElementById("upiIdText") || {}).textContent || "";
+      /* The modal no longer shows a UPI ID row, so this text is the only place a buyer can read
+         the payee. Take it from the locked QR payload, then the active session, then the store. */
+      let upi = "";
+      try {
+        const m = String(ceQrState.uri || "").match(/[?&]pa=([^&]+)/i);
+        if (m) upi = decodeURIComponent(m[1]);
+      } catch (e) {}
+      if (!upi) { try { upi = ceActiveUpiId() || ""; } catch (e) {} }
+      if (!upi) { try { upi = STORE.upiId || ""; } catch (e) {} }
       const priceEl = document.getElementById("modalPrice");
       const amt = priceEl ? priceEl.textContent : "";
       const oc = (ceGwActiveSession && ceGwActiveSession.orderCode) || latestPurchaseId || "";
@@ -10238,7 +10239,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       renderCheckoutCouponTotals();
       /* v800: FamPay-only flow. A UPI ID is never shown before a session exists,
          because an ID shown early is an ID someone pays without a session. */
-      document.getElementById("upiIdText").textContent = isFree ? "" : "Generated on checkout";
+      { const _upiEl = document.getElementById("upiIdText"); if (_upiEl) _upiEl.textContent = isFree ? "" : "Generated on checkout"; }
       const _gwBadge = document.getElementById("gwTrustBadge");
       if (_gwBadge) _gwBadge.textContent = "Instant Auto-Verify";
 
