@@ -39,3 +39,12 @@ Phase 2/3/4 hand-off marker: 2026-12-30T10:33:04Z
   way back into the console. LoginActivity shows it first if the previous run died.
 - Removed the AppCompatDelegate night mode call from MainActivity.onCreate (the theme is already
   dark-only); the privacy blur call is now wrapped so it cannot throw.
+
+### Likely cause of the 1.6.1 crash on launch
+
+`MainActivity.paintPrivacy()` referenced `android.graphics.RenderEffect` directly. That class only
+exists from Android 12 (API 31), and older ART builds can fail to verify a method that mentions a
+missing class, which kills the app at launch with NoClassDefFoundError even though the call itself
+sat behind an SDK_INT check. The blur now lives in its own file (`Blur.kt`, annotated
+`@RequiresApi(31)`) and is only touched after the SDK check, so pre-12 devices never load it. The
+masked address (c***@gmail.com) is unaffected and is the real protection.

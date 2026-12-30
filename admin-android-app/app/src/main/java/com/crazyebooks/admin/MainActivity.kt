@@ -7,8 +7,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
-import android.graphics.RenderEffect
-import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.AudioManager
@@ -321,9 +319,8 @@ class MainActivity : AppCompatActivity() {
         tvHeaderEmail.text = if (privacyOn) Ui.maskEmail(email) else email
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
-                tvHeaderEmail.setRenderEffect(
-                    if (privacyOn) RenderEffect.createBlurEffect(5f, 5f, Shader.TileMode.CLAMP) else null
-                )
+                /* Isolated in Blur.kt: never referenced on pre-12 devices. */
+                tvHeaderEmail.applyPrivacyBlur(privacyOn)
             } catch (_: Throwable) {
                 /* the mask alone already hides the address */
             }
