@@ -64,6 +64,7 @@ jobs:
       # no GitHub login. Tag carries the app version so the newest link is easy to name.
       - name: Publish APK as a release asset
         if: github.ref == 'refs/heads/main'
+        working-directory: .
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
