@@ -100,3 +100,29 @@ Result: PASS.
 versionCode 20, versionName 1.6.4.
 
 1.6.4 hand-off marker: 2026-12-30T13:07:32Z
+
+## 1.6.5 - login was being blocked by my own crash screen
+
+Diff against the 1.6.0 login path (git diff 7c2c3ba): LoginActivity, SessionStore, SupabaseApi and
+activity_login.xml are otherwise unchanged. SessionStore only gained new fields; no field was
+renamed, and saveAuth/isLoggedIn are byte-identical. So the login call itself was never broken.
+
+What was broken: 1.6.3 added a "show the crash report before anything else" branch at the top of
+LoginActivity.onCreate. Any crash file on disk (and the 1.6.3 crash wrote one) sent every launch to
+the crash screen instead of the login form, and MainActivity could write a new report on every
+start, so the loop kept coming back. That is gone:
+
+- LoginActivity always shows the login form. The saved report is behind a quiet "Login diagnostics"
+  button under Sign In, and only opens when tapped.
+- MainActivity no longer opens the crash screen by itself: it saves the report and shows a toast.
+  A startup failure that stops the console from drawing finishes the activity back to login.
+- A failed orders fetch no longer bounces to login on any 401. The message (HTTP status plus the
+  response body) is shown as a toast and saved in the report; only a missing session goes to login.
+- A failed sign-in now shows the full reason on screen: "Sign-in failed (HTTP 400). Invalid login
+  credentials" and so on, with the status and body, and the same text is saved for copying.
+
+Checked from outside the app: the Supabase project answers with the app's anon key
+(GET payment_settings returned 200), and the auth endpoint returns HTTP 400 invalid_credentials for
+a deliberately wrong password, so the endpoint and key are healthy and reachable.
+
+versionCode 21, versionName 1.6.5.

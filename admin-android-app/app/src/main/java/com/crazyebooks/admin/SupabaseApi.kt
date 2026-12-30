@@ -68,13 +68,16 @@ object SupabaseApi {
             client.newCall(req).execute().use { resp ->
                 val raw = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
-                    val msg = try {
+                    val readable = try {
                         val j = JSONObject(raw)
-                        j.optString("error_description", j.optString("msg", "Invalid email or password."))
+                        j.optString("error_description", j.optString("msg", "")).ifBlank { raw.take(400) }
                     } catch (_: Exception) {
-                        "Sign-in failed (HTTP ${resp.code})."
+                        raw.take(400).ifBlank { "no response body" }
                     }
-                    return@withContext AuthResult(ok = false, error = msg)
+                    return@withContext AuthResult(
+                        ok = false,
+                        error = "Sign-in failed (HTTP ${resp.code}). $readable"
+                    )
                 }
                 val j = JSONObject(raw)
                 val userEmail = j.optJSONObject("user")?.optString("email")?.lowercase()?.trim().orEmpty()
@@ -90,7 +93,10 @@ object SupabaseApi {
                 )
             }
         } catch (e: Exception) {
-            AuthResult(ok = false, error = e.message ?: "Network error while signing in.")
+            AuthResult(
+                ok = false,
+                error = "Network error while signing in: " + (e.message ?: e.javaClass.simpleName)
+            )
         }
     }
 

@@ -14,12 +14,6 @@ import kotlinx.coroutines.launch
 class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        /* If the last run died, show what it said before anything else happens. */
-        if (CrashReporter.read(this) != null) {
-            startActivity(Intent(this, CrashActivity::class.java))
-            finish()
-            return
-        }
         val store = SessionStore(this)
         if (store.isLoggedIn()) {
             startActivity(Intent(this, MainActivity::class.java))
@@ -35,6 +29,13 @@ class LoginActivity : AppCompatActivity() {
         val progress = findViewById<ProgressBar>(R.id.loginProgress)
 
         etEmail.setText(SupabaseApi.ADMIN_EMAIL)
+
+        /* The login screen never blocks itself. A saved crash or login report is one tap away
+           here, and only opens when asked. */
+        findViewById<View>(R.id.btnLoginDiag)?.setOnClickListener {
+            val text = CrashReporter.read(this) ?: "No diagnostics saved yet."
+            startActivity(Intent(this, CrashActivity::class.java).putExtra(CrashActivity.EXTRA_TEXT, text))
+        }
 
         btnLogin.setOnClickListener {
             val email = etEmail.text.toString().trim()
@@ -57,8 +58,19 @@ class LoginActivity : AppCompatActivity() {
                     startActivity(Intent(this@LoginActivity, MainActivity::class.java))
                     finish()
                 } else {
-                    tvError.text = res.error
+                    val detail = res.error.ifBlank { "Sign-in failed." }
+                    tvError.text = detail
                     tvError.visibility = View.VISIBLE
+                    CrashReporter.save(this@LoginActivity, buildString {
+                        append("CRAZY E-BOOKS ADMIN - login failed\n")
+                        append("time: ").append(java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())).append('\n')
+                        append("email typed: ").append(email).append('\n')
+                        append("android: ").append(android.os.Build.VERSION.RELEASE)
+                            .append(" (API ").append(android.os.Build.VERSION.SDK_INT).append(")\n")
+                        append("device: ").append(android.os.Build.MANUFACTURER).append(' ')
+                            .append(android.os.Build.MODEL).append("\n\n")
+                        append(detail).append('\n')
+                    })
                 }
             }
         }

@@ -123,6 +123,19 @@
                     android:layout_gravity="center_horizontal"
                     android:layout_marginTop="12dp"
                     android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/btnLoginDiag"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="10dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:contentDescription="Open the last login or crash report"
+                    android:text="Login diagnostics"
+                    android:textColor="@color/ce_muted"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

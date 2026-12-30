@@ -229,20 +229,14 @@ class MainActivity : AppCompatActivity() {
             append(startupErrors)
         }
         CrashReporter.save(this, text)
-        try {
-            startActivity(Intent(this, CrashActivity::class.java).putExtra(CrashActivity.EXTRA_TEXT, text))
-        } catch (_: Throwable) {
-            toast("Startup problem. Check the log.")
-        }
+        /* Never block the console: the report is saved and reachable from the login screen. */
+        toast("Some console sections could not load. Login screen > Login diagnostics has the report.")
     }
 
     private fun dieOnStartup(t: Throwable, where: String) {
         val text = CrashReporter.describe(this, t, "MainActivity / $where")
         CrashReporter.save(this, text)
-        try {
-            startActivity(Intent(this, CrashActivity::class.java).putExtra(CrashActivity.EXTRA_TEXT, text))
-        } catch (_: Throwable) {
-        }
+        toast("The console could not draw. Login screen > Login diagnostics has the report.")
         finish()
     }
 
@@ -714,11 +708,13 @@ class MainActivity : AppCompatActivity() {
                     tvStatRevenue?.text = Ui.rupees(lifetime)
                 }
             }.onFailure { err ->
-                if (!silentRefresh) toast(err.message ?: "Failed to load orders")
+                /* A failed fetch is shown, not a silent kick back to the login screen: the message
+                   carries the HTTP status and the response body. Only a dead session (no token at
+                   all) sends the console back to login. */
+                val msg = err.message ?: "Failed to load orders"
+                if (!silentRefresh) toast(msg)
+                notes.add("orders fetch failed: " + msg)
                 paintIngestPill()
-                if (err.message?.contains("401") == true) {
-                    goLogin()
-                }
             }
             } catch (t: Throwable) {
                 swipeRefresh?.isRefreshing = false
