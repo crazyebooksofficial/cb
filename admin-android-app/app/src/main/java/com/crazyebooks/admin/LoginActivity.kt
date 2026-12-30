@@ -14,6 +14,12 @@ import kotlinx.coroutines.launch
 class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        /* If the last run died, show what it said before anything else happens. */
+        if (CrashReporter.read(this) != null) {
+            startActivity(Intent(this, CrashActivity::class.java))
+            finish()
+            return
+        }
         val store = SessionStore(this)
         if (store.isLoggedIn()) {
             startActivity(Intent(this, MainActivity::class.java))

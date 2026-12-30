@@ -25,3 +25,17 @@ Phase 2/3/4 hand-off marker: 2026-12-30T10:33:04Z
 - Ingest health bottom sheet holds the endpoint, last successful sync, the label check,
   the realtime state, and the Doze Fix button (relocated off the main canvas).
 - App lock gate: 4-8 digit PIN, full screen overlay, auto locks on resume.
+
+## 1.6.2 - crash on launch fix attempt and self-reporting startup
+
+- versionCode 18, versionName 1.6.2.
+- Startup is now built in named steps (header, feed, operations card, lock gate, nav, pills,
+  filters, watch service, first sync, app lock). A step that throws is recorded with its stack
+  trace and the rest of the console still comes up, so a single bad section can no longer turn
+  into "keeps stopping".
+- CebApp installs an uncaught exception handler that writes the exception and full stack trace
+  to files/crash-last.txt.
+- CrashActivity shows that text in a scrollable screen with a "Copy crash report" button and a
+  way back into the console. LoginActivity shows it first if the previous run died.
+- Removed the AppCompatDelegate night mode call from MainActivity.onCreate (the theme is already
+  dark-only); the privacy blur call is now wrapped so it cannot throw.

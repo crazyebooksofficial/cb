@@ -139,39 +139,88 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
-            androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
-        )
         super.onCreate(savedInstanceState)
         store = SessionStore(this)
         if (!store.isLoggedIn()) {
             goLogin()
             return
         }
-        setContentView(R.layout.activity_main)
+
+        /* The screen is built in named steps. A step that throws is recorded with its stack trace
+           and the rest of the console still comes up, so one bad section can never turn into
+           "keeps stopping". The recorded text is shown with a Copy button. */
+        try {
+            setContentView(R.layout.activity_main)
+        } catch (t: Throwable) {
+            dieOnStartup(t, "setContentView")
+            return
+        }
         privacyOn = store.privacyBlur
 
-        bindHeader()
-        bindFeed()
-        wireOperationsCard()
-        bindLockGate()
-        bindNav()
+        step("header") { bindHeader() }
+        step("feed") { bindFeed() }
+        step("operations card") { wireOperationsCard() }
+        step("lock gate") { bindLockGate() }
+        step("bottom nav") { bindNav() }
 
-        paintAlertsPill()
-        paintGateway()
-        paintIngestPill()
-        paintPrivacy()
-        paintLockIcon()
-        paintFilters()
-        pickFilter("All")
+        step("alerts pill") { paintAlertsPill() }
+        step("gateway pill") { paintGateway() }
+        step("ingest pill") { paintIngestPill() }
+        step("privacy") { paintPrivacy() }
+        step("lock icon") { paintLockIcon() }
+        step("filters") { paintFilters() }
+        step("first filter") { pickFilter("All") }
 
-        ensureNotificationAndStartMonitor()
-        if (store.alertsEnabled && notificationsAllowed()) {
-            OrderWatchService.start(this)
-            OrderAlarmReceiver.scheduleNext(this)
+        step("notification monitor") { ensureNotificationAndStartMonitor() }
+        step("watch service") {
+            if (store.alertsEnabled && notificationsAllowed()) {
+                OrderWatchService.start(this)
+                OrderAlarmReceiver.scheduleNext(this)
+            }
         }
-        refreshAll()
-        if (store.lockEnabled && !unlockedThisSession) showLockGate()
+        step("first sync") { refreshAll() }
+        step("app lock") { if (store.lockEnabled && !unlockedThisSession) showLockGate() }
+
+        if (startupErrors.isNotEmpty()) reportStartupErrors()
+    }
+
+    private val startupErrors = StringBuilder()
+
+    private fun step(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (t: Throwable) {
+            startupErrors
+                .append("--- step: ").append(name).append(" ---\n")
+                .append(android.util.Log.getStackTraceString(t)).append("\n\n")
+        }
+    }
+
+    private fun reportStartupErrors() {
+        val text = buildString {
+            append("CRAZY E-BOOKS ADMIN - startup report\n")
+            append("android: ").append(android.os.Build.VERSION.RELEASE)
+                .append(" (API ").append(android.os.Build.VERSION.SDK_INT).append(")\n")
+            append("device: ").append(android.os.Build.MANUFACTURER).append(' ')
+                .append(android.os.Build.MODEL).append("\n\n")
+            append(startupErrors)
+        }
+        CrashReporter.save(this, text)
+        try {
+            startActivity(Intent(this, CrashActivity::class.java).putExtra(CrashActivity.EXTRA_TEXT, text))
+        } catch (_: Throwable) {
+            toast("Startup problem. Check the log.")
+        }
+    }
+
+    private fun dieOnStartup(t: Throwable, where: String) {
+        val text = CrashReporter.describe(this, t, "MainActivity / $where")
+        CrashReporter.save(this, text)
+        try {
+            startActivity(Intent(this, CrashActivity::class.java).putExtra(CrashActivity.EXTRA_TEXT, text))
+        } catch (_: Throwable) {
+        }
+        finish()
     }
 
     /* ------------------------------------------------------------------ header */
@@ -271,9 +320,13 @@ class MainActivity : AppCompatActivity() {
         val email = store.email ?: SupabaseApi.ADMIN_EMAIL
         tvHeaderEmail.text = if (privacyOn) Ui.maskEmail(email) else email
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            tvHeaderEmail.setRenderEffect(
-                if (privacyOn) RenderEffect.createBlurEffect(5f, 5f, Shader.TileMode.CLAMP) else null
-            )
+            try {
+                tvHeaderEmail.setRenderEffect(
+                    if (privacyOn) RenderEffect.createBlurEffect(5f, 5f, Shader.TileMode.CLAMP) else null
+                )
+            } catch (_: Throwable) {
+                /* the mask alone already hides the address */
+            }
         }
         ivPrivacyIcon.setImageResource(if (privacyOn) R.drawable.ic_eye_off else R.drawable.ic_eye)
         btnPrivacy.contentDescription = if (privacyOn) "Privacy blur on. Tap to show." else "Privacy blur off. Tap to hide."
