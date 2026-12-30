@@ -48,3 +48,5 @@ missing class, which kills the app at launch with NoClassDefFoundError even thou
 sat behind an SDK_INT check. The blur now lives in its own file (`Blur.kt`, annotated
 `@RequiresApi(31)`) and is only touched after the SDK check, so pre-12 devices never load it. The
 masked address (c***@gmail.com) is unaffected and is the real protection.
+
+1.6.2 hand-off marker: 2026-12-30T11:07:51Z
