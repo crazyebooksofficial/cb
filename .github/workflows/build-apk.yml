@@ -59,20 +59,3 @@ jobs:
           name: crazyebooks-admin-debug-apk
           path: admin-android-app/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
-      # One-time cleanup: the admin tool must never sit on a public repo. Deletes every
-      # admin-apk-* release and tag that a previous version of this workflow published.
-      - name: Remove published admin releases
-        if: github.ref == 'refs/heads/main'
-        working-directory: .
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set +e
-          for TAG in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^admin-apk-'); do
-            echo "deleting release $TAG"
-            gh release delete "$TAG" --yes --cleanup-tag
-          done
-          for TAG in $(git tag -l 'admin-apk-*'); do
-            git push origin ":refs/tags/$TAG"
-          done
