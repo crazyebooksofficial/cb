@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z7";
+    var BUILD = "2026-12-30-z8";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -15781,7 +15781,7 @@ html[data-theme="dark"] .ce-bd-close{background:#11192d;border-color:rgba(148,16
    that URL carries the build stamp published with the served APK, so a tap always gets the newest
    file instead of a cached older one. */
 (function(){
-  var APK = "app/crazyebooks-1.0.4.apk";
+  var APK = "app/crazyebooks-1.0.5.apk";
   var STAMP = "app/apk-version.txt";
   var BTN = "mb-2 w-full rounded-xl bg-indigo-600 px-4 py-3 text-center text-sm font-extrabold text-white";
   var build = "";
