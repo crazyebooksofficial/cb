@@ -64,25 +64,19 @@ jobs:
           set -o pipefail
           gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle-build.log
 
-      # When a build fails, put the actual compiler/AAPT error on the run summary so it can be
-      # read without a GitHub login.
+      # When a build fails, surface the real compiler/AAPT line as a check annotation, which is
+      # readable without a GitHub login.
       - name: Build error digest
         if: failure()
-        working-directory: .
         run: |
-          mkdir -p .ci-logs
-          {
-            echo "# Build failure for $(git rev-parse --short HEAD)"
-            echo '```'
-            grep -n -E "^e: |error:|FAILURE:|Execution failed|Caused by|AAPT|what went wrong|Unresolved reference|gradle: not found" /tmp/gradle-build.log | head -80 || true
-            echo '```'
-          } > .ci-logs/last-build-failure.md
-          cat .ci-logs/last-build-failure.md
-          git config user.email "actions@github.com"
-          git config user.name "CEB Build"
-          git add .ci-logs/last-build-failure.md
-          git commit -m "CI: last build failure digest" || true
-          git push || true
+          grep -n -E "^e: |error:|FAILURE:|Execution failed|Caused by|AAPT|what went wrong|Unresolved reference|gradle: not found|Could not resolve" /tmp/gradle-build.log | head -25 > /tmp/digest.txt || true
+          if [ ! -s /tmp/digest.txt ]; then
+            tail -40 /tmp/gradle-build.log > /tmp/digest.txt || true
+          fi
+          sed -n '1,25p' /tmp/digest.txt
+          while IFS= read -r line; do
+            echo "::error title=Build::${line:0:800}"
+          done < /tmp/digest.txt
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
