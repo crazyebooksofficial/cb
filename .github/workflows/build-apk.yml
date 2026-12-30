@@ -68,13 +68,21 @@ jobs:
       # read without a GitHub login.
       - name: Build error digest
         if: failure()
+        working-directory: .
         run: |
+          mkdir -p .ci-logs
           {
-            echo '### Build failed'
+            echo "# Build failure for $(git rev-parse --short HEAD)"
             echo '```'
-            grep -n -E "^e: |error:|FAILURE:|Execution failed|Caused by|AAPT|what went wrong" /tmp/gradle-build.log | head -80 || true
+            grep -n -E "^e: |error:|FAILURE:|Execution failed|Caused by|AAPT|what went wrong|Unresolved reference|gradle: not found" /tmp/gradle-build.log | head -80 || true
             echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } > .ci-logs/last-build-failure.md
+          cat .ci-logs/last-build-failure.md
+          git config user.email "actions@github.com"
+          git config user.name "CEB Build"
+          git add .ci-logs/last-build-failure.md
+          git commit -m "CI: last build failure digest" || true
+          git push || true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
