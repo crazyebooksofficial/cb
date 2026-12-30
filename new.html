@@ -8385,9 +8385,11 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       const pa = String(order.upi_id || "").trim().replace(/[^A-Za-z0-9._@-]/g, "");
       const am = ceFormatUpiAmount(order.payable_amount);
       if (!pa || !pa.includes("@") || !am) return "";
-      const pn = ceSanitizeUpiText(order.payee_name || "Crazy E Books", 40) || "Crazy E Books";
-      const tn = ceSanitizeUpiText(order.order_code || "", 35);
+      const pn = ceSanitizeUpiText(order.payee_name || "Crazy E Book", 40) || "Crazy E Book";
+      const cleanRef = String(order.order_code || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 35);
+      const tn = cleanRef || ceSanitizeUpiText(order.order_code || "", 35);
       const parts = ["pa=" + pa, "pn=" + encodeURIComponent(pn), "am=" + am, "cu=INR"];
+      if (cleanRef && cleanRef.length >= 4) parts.push("tr=" + cleanRef);
       if (tn) parts.push("tn=" + encodeURIComponent(tn));
       return "upi://pay?" + parts.join("&");
     }
