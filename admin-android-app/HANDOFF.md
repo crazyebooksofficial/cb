@@ -98,3 +98,5 @@ Static checks run before the push (not assumed):
 Result: PASS.
 
 versionCode 20, versionName 1.6.4.
+
+1.6.4 hand-off marker: 2026-12-30T13:07:32Z
