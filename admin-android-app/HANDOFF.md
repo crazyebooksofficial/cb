@@ -50,3 +50,21 @@ sat behind an SDK_INT check. The blur now lives in its own file (`Blur.kt`, anno
 masked address (c***@gmail.com) is unaffected and is the real protection.
 
 1.6.2 hand-off marker: 2026-12-30T11:07:51Z
+
+## 1.6.3 - the lateinit crash, fixed properly
+
+The crash was `lateinit property tvGwActiveLabel has not been initialized`, thrown from the sync
+coroutine. Every view property in MainActivity is now nullable (`TextView?`, `View?`) and every
+paint call skips itself when its view is missing, so no view lookup can throw again.
+
+- New `find(id)` / `inRoot(root, id)` helpers: they return null and record "missing view: <name>"
+  instead of leaving a lateinit property unset.
+- bindFeed now binds the operations-card and KPI views FIRST, before any adapter or RecyclerView
+  work, and wraps the header inflate and the list setup in their own try/catch. A failure in one
+  cannot leave the pills unbound.
+- The sync coroutine is wrapped in try/catch: a UI problem during a sync is recorded, never thrown.
+- The ingest sheet, the account sheet and the order card adapter all use null-safe lookups; a row
+  that fails to bind is logged and skipped instead of killing the list.
+- Anything missing or failing is listed in the startup report, which the crash screen shows with
+  the Copy button.
+- versionCode 19, versionName 1.6.3.

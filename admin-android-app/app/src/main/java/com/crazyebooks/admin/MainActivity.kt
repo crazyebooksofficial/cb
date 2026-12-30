@@ -47,43 +47,43 @@ import java.text.DecimalFormat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var store: SessionStore
-    private lateinit var adapter: OrdersAdapter
-    private lateinit var swipeRefresh: SwipeRefreshLayout
-    private lateinit var rvOrders: RecyclerView
-    private lateinit var emptyState: View
-    private lateinit var tvEmpty: TextView
-    private lateinit var navBar: View
+    private var adapter: OrdersAdapter? = null
+    private var swipeRefresh: SwipeRefreshLayout? = null
+    private var rvOrders: RecyclerView? = null
+    private var emptyState: View? = null
+    private var tvEmpty: TextView? = null
+    private var navBar: View? = null
 
     /* Header */
-    private lateinit var tvHeaderEmail: TextView
-    private lateinit var btnPrivacy: View
-    private lateinit var ivPrivacyIcon: ImageView
-    private lateinit var btnLock: View
-    private lateinit var ivLockIcon: ImageView
-    private lateinit var btnToggleAlerts: View
-    private lateinit var tvAlertsState: TextView
-    private lateinit var ivAlertsIcon: ImageView
+    private var tvHeaderEmail: TextView? = null
+    private var btnPrivacy: View? = null
+    private var ivPrivacyIcon: ImageView? = null
+    private var btnLock: View? = null
+    private var ivLockIcon: ImageView? = null
+    private var btnToggleAlerts: View? = null
+    private var tvAlertsState: TextView? = null
+    private var ivAlertsIcon: ImageView? = null
 
     /* Operations card */
-    private lateinit var tvGwActiveLabel: TextView
-    private lateinit var tvIngestPill: TextView
-    private lateinit var tvCapValue: TextView
-    private lateinit var meterFill: View
-    private lateinit var meterSpacer: View
-    private lateinit var etSearch: EditText
-    private lateinit var chipHideExpired: TextView
-    private lateinit var chipTestOnly: TextView
+    private var tvGwActiveLabel: TextView? = null
+    private var tvIngestPill: TextView? = null
+    private var tvCapValue: TextView? = null
+    private var meterFill: View? = null
+    private var meterSpacer: View? = null
+    private var etSearch: EditText? = null
+    private var chipHideExpired: TextView? = null
+    private var chipTestOnly: TextView? = null
 
     /* KPI strip */
-    private lateinit var tvStatTotal: TextView
-    private lateinit var tvStatPending: TextView
-    private lateinit var tvStatPaid: TextView
-    private lateinit var tvStatRevenue: TextView
+    private var tvStatTotal: TextView? = null
+    private var tvStatPending: TextView? = null
+    private var tvStatPaid: TextView? = null
+    private var tvStatRevenue: TextView? = null
 
     /* Lock gate */
-    private lateinit var lockGate: View
-    private lateinit var etLockPin: EditText
-    private lateinit var tvLockError: TextView
+    private var lockGate: View? = null
+    private var etLockPin: EditText? = null
+    private var tvLockError: TextView? = null
 
     private var allOrders: List<PurchaseOrder> = emptyList()
     private var currentFilter: String = "All"
@@ -179,10 +179,30 @@ class MainActivity : AppCompatActivity() {
         step("first sync") { refreshAll() }
         step("app lock") { if (store.lockEnabled && !unlockedThisSession) showLockGate() }
 
-        if (startupErrors.isNotEmpty()) reportStartupErrors()
+        if (startupErrors.isNotEmpty() || notes.isNotEmpty()) reportStartupErrors()
     }
 
     private val startupErrors = StringBuilder()
+    private val notes = mutableListOf<String>()
+
+    private fun resName(id: Int): String = try {
+        resources.getResourceEntryName(id)
+    } catch (_: Throwable) {
+        id.toString()
+    }
+
+    /** Find a view by id and remember it if it is not there, instead of throwing later. */
+    private fun <T : View> find(id: Int): T? {
+        val view = findViewById<T>(id)
+        if (view == null) notes.add("missing view: " + resName(id))
+        return view
+    }
+
+    private fun <T : View> inRoot(root: View?, id: Int): T? {
+        val view = root?.findViewById<T>(id)
+        if (view == null) notes.add("missing in header: " + resName(id))
+        return view
+    }
 
     private fun step(name: String, block: () -> Unit) {
         try {
@@ -201,6 +221,11 @@ class MainActivity : AppCompatActivity() {
                 .append(" (API ").append(android.os.Build.VERSION.SDK_INT).append(")\n")
             append("device: ").append(android.os.Build.MANUFACTURER).append(' ')
                 .append(android.os.Build.MODEL).append("\n\n")
+            if (notes.isNotEmpty()) {
+                append("notes:\n")
+                for (n in notes) append("- ").append(n).append('\n')
+                append('\n')
+            }
             append(startupErrors)
         }
         CrashReporter.save(this, text)
@@ -224,27 +249,27 @@ class MainActivity : AppCompatActivity() {
     /* ------------------------------------------------------------------ header */
 
     private fun bindHeader() {
-        tvHeaderEmail = findViewById(R.id.tvHeaderEmail)
-        btnPrivacy = findViewById(R.id.btnPrivacy)
-        ivPrivacyIcon = findViewById(R.id.ivPrivacyIcon)
-        btnLock = findViewById(R.id.btnLock)
-        ivLockIcon = findViewById(R.id.ivLockIcon)
-        btnToggleAlerts = findViewById(R.id.btnToggleAlerts)
-        tvAlertsState = findViewById(R.id.tvAlertsState)
-        ivAlertsIcon = findViewById(R.id.ivAlertsIcon)
-        navBar = findViewById(R.id.navBar)
+        tvHeaderEmail = find(R.id.tvHeaderEmail)
+        btnPrivacy = find(R.id.btnPrivacy)
+        ivPrivacyIcon = find(R.id.ivPrivacyIcon)
+        btnLock = find(R.id.btnLock)
+        ivLockIcon = find(R.id.ivLockIcon)
+        btnToggleAlerts = find(R.id.btnToggleAlerts)
+        tvAlertsState = find(R.id.tvAlertsState)
+        ivAlertsIcon = find(R.id.ivAlertsIcon)
+        navBar = find(R.id.navBar)
 
-        tvHeaderEmail.text = store.email ?: SupabaseApi.ADMIN_EMAIL
-        findViewById<View>(R.id.ivLogo).setOnLongClickListener { showAccountSheet(); true }
+        tvHeaderEmail?.text = store.email ?: SupabaseApi.ADMIN_EMAIL
+        find<View>(R.id.ivLogo)?.setOnLongClickListener { showAccountSheet(); true }
 
-        btnPrivacy.setOnClickListener {
+        btnPrivacy?.setOnClickListener {
             privacyOn = !privacyOn
             store.privacyBlur = privacyOn
             paintPrivacy()
             toast(if (privacyOn) "Privacy blur on" else "Privacy blur off")
         }
 
-        btnLock.setOnClickListener {
+        btnLock?.setOnClickListener {
             if (!store.lockEnabled) {
                 promptSetPin()
             } else {
@@ -252,7 +277,7 @@ class MainActivity : AppCompatActivity() {
                 showLockGate()
             }
         }
-        btnLock.setOnLongClickListener {
+        btnLock?.setOnLongClickListener {
             if (store.lockEnabled) {
                 AlertDialog.Builder(this)
                     .setTitle("Turn off app lock?")
@@ -272,8 +297,8 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
-        btnToggleAlerts.setOnClickListener { toggleAlerts() }
-        btnToggleAlerts.setOnLongClickListener {
+        btnToggleAlerts?.setOnClickListener { toggleAlerts() }
+        btnToggleAlerts?.setOnLongClickListener {
             toast("Alert test")
             startSiren()
             true
@@ -304,39 +329,39 @@ class MainActivity : AppCompatActivity() {
 
     private fun paintAlertsPill() {
         val on = store.alertsEnabled
-        btnToggleAlerts.setBackgroundResource(if (on) R.drawable.bg_pill_ok else R.drawable.bg_pill_warn)
-        tvAlertsState.text = if (on) "ON" else "OFF"
+        btnToggleAlerts?.setBackgroundResource(if (on) R.drawable.bg_pill_ok else R.drawable.bg_pill_warn)
+        tvAlertsState?.text = if (on) "ON" else "OFF"
         val color = ContextCompat.getColor(this, if (on) R.color.ce_ok_text else R.color.ce_warn_text)
-        tvAlertsState.setTextColor(color)
-        ivAlertsIcon.imageTintList = ColorStateList.valueOf(color)
-        btnToggleAlerts.contentDescription =
+        tvAlertsState?.setTextColor(color)
+        ivAlertsIcon?.imageTintList = ColorStateList.valueOf(color)
+        btnToggleAlerts?.contentDescription =
             if (on) "Order alerts on. Tap to pause, long press to hear the alert."
             else "Order alerts off. Tap to turn on."
     }
 
     private fun paintPrivacy() {
         val email = store.email ?: SupabaseApi.ADMIN_EMAIL
-        tvHeaderEmail.text = if (privacyOn) Ui.maskEmail(email) else email
+        tvHeaderEmail?.text = if (privacyOn) Ui.maskEmail(email) else email
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
                 /* Isolated in Blur.kt: never referenced on pre-12 devices. */
-                tvHeaderEmail.applyPrivacyBlur(privacyOn)
+                tvHeaderEmail?.applyPrivacyBlur(privacyOn)
             } catch (_: Throwable) {
                 /* the mask alone already hides the address */
             }
         }
-        ivPrivacyIcon.setImageResource(if (privacyOn) R.drawable.ic_eye_off else R.drawable.ic_eye)
-        btnPrivacy.contentDescription = if (privacyOn) "Privacy blur on. Tap to show." else "Privacy blur off. Tap to hide."
-        adapter.privacyOn = privacyOn
-        adapter.notifyDataSetChanged()
+        ivPrivacyIcon?.setImageResource(if (privacyOn) R.drawable.ic_eye_off else R.drawable.ic_eye)
+        btnPrivacy?.contentDescription = if (privacyOn) "Privacy blur on. Tap to show." else "Privacy blur off. Tap to hide."
+        adapter?.privacyOn = privacyOn
+        adapter?.notifyDataSetChanged()
     }
 
     /* --------------------------------------------------------- operations card */
 
     private fun wireOperationsCard() {
-        tvIngestPill.setOnClickListener { showIngestSheet() }
+        tvIngestPill?.setOnClickListener { showIngestSheet() }
 
-        etSearch.addTextChangedListener(object : TextWatcher {
+        etSearch?.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
@@ -345,12 +370,12 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
-        chipHideExpired.setOnClickListener {
+        chipHideExpired?.setOnClickListener {
             hideExpired = !hideExpired
             paintFilters()
             applyFilter()
         }
-        chipTestOnly.setOnClickListener {
+        chipTestOnly?.setOnClickListener {
             testOnly = !testOnly
             paintFilters()
             applyFilter()
@@ -358,20 +383,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun paintFilters() {
-        chipHideExpired.setBackgroundResource(if (hideExpired) R.drawable.bg_chip_on_blue else R.drawable.bg_chip_soft)
-        chipHideExpired.setTextColor(ContextCompat.getColor(this, if (hideExpired) R.color.ce_blue_text else R.color.ce_muted))
-        chipTestOnly.setBackgroundResource(if (testOnly) R.drawable.bg_chip_on_warn else R.drawable.bg_chip_soft)
-        chipTestOnly.setTextColor(ContextCompat.getColor(this, if (testOnly) R.color.ce_warn_text else R.color.ce_muted))
+        chipHideExpired?.setBackgroundResource(if (hideExpired) R.drawable.bg_chip_on_blue else R.drawable.bg_chip_soft)
+        chipHideExpired?.setTextColor(ContextCompat.getColor(this, if (hideExpired) R.color.ce_blue_text else R.color.ce_muted))
+        chipTestOnly?.setBackgroundResource(if (testOnly) R.drawable.bg_chip_on_warn else R.drawable.bg_chip_soft)
+        chipTestOnly?.setTextColor(ContextCompat.getColor(this, if (testOnly) R.color.ce_warn_text else R.color.ce_muted))
     }
 
     private fun paintGateway() {
         /* One gateway, stated once: no gateway switch, no Supabase caption on this screen. */
-        tvGwActiveLabel.text = "FAMPAY AUTO-VERIFY \u00B7 ACTIVE"
-        tvGwActiveLabel.setTextColor(ContextCompat.getColor(this, R.color.ce_ok_text))
+        tvGwActiveLabel?.text = "FAMPAY AUTO-VERIFY \u00B7 ACTIVE"
+        tvGwActiveLabel?.setTextColor(ContextCompat.getColor(this, R.color.ce_ok_text))
     }
 
     private fun paintIngestPill() {
-        if (!::tvIngestPill.isInitialized) return
+        val pill = tvIngestPill ?: return
         val last = store.lastSyncMs
         val age = if (last == 0L) -1L else System.currentTimeMillis() - last
         val (label, bgRes, colorRes) = when {
@@ -380,31 +405,37 @@ class MainActivity : AppCompatActivity() {
             age < 900_000L -> Triple("INGEST: DELAYED", R.drawable.bg_pill_warn, R.color.ce_warn_text)
             else -> Triple("INGEST: NO-MATCH", R.drawable.bg_pill_bad, R.color.ce_bad_text)
         }
-        tvIngestPill.text = label
-        tvIngestPill.setBackgroundResource(bgRes)
-        tvIngestPill.setTextColor(ContextCompat.getColor(this, colorRes))
+        pill.text = label
+        pill.setBackgroundResource(bgRes)
+        pill.setTextColor(ContextCompat.getColor(this, colorRes))
     }
 
     private fun paintCapMeter(base: List<PurchaseOrder>) {
-        if (!::tvCapValue.isInitialized) return
+        val capValue = tvCapValue ?: return
         val todayStart = Ui.startOfToday()
         val used = base.count { Ui.parseCreatedAt(it.createdAt) >= todayStart && !Ui.isTestOrder(it) }
             .coerceIn(0, 10)
-        tvCapValue.text = "$used/10 Today \u00B7 Resets " + Ui.resetClock()
+        capValue.text = "$used/10 Today \u00B7 Resets " + Ui.resetClock()
 
-        val fillParams = meterFill.layoutParams as LinearLayout.LayoutParams
-        fillParams.weight = used.toFloat()
-        meterFill.layoutParams = fillParams
-        val spacerParams = meterSpacer.layoutParams as LinearLayout.LayoutParams
-        spacerParams.weight = (10 - used).toFloat()
-        meterSpacer.layoutParams = spacerParams
+        val fill = meterFill
+        val spacer = meterSpacer
+        val fillParams = fill?.layoutParams as? LinearLayout.LayoutParams
+        if (fill != null && fillParams != null) {
+            fillParams.weight = used.toFloat()
+            fill.layoutParams = fillParams
+        }
+        val spacerParams = spacer?.layoutParams as? LinearLayout.LayoutParams
+        if (spacer != null && spacerParams != null) {
+            spacerParams.weight = (10 - used).toFloat()
+            spacer.layoutParams = spacerParams
+        }
 
         val color = when {
             used >= 10 -> 0xFFE11D48.toInt()
             used >= 8 -> 0xFFD97706.toInt()
             else -> 0xFF16A34A.toInt()
         }
-        meterFill.background = GradientDrawable().apply {
+        fill?.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = 999f * resources.displayMetrics.density
             setColor(color)
@@ -415,22 +446,22 @@ class MainActivity : AppCompatActivity() {
         val sheet = BottomSheetDialog(this)
         val v = layoutInflater.inflate(R.layout.layout_ingest_sheet, null)
         sheet.setContentView(v)
-        v.findViewById<TextView>(R.id.tvSheetEndpoint).text = "famapp-gateway-46f4.onrender.com"
+        v.findViewById<TextView>(R.id.tvSheetEndpoint)?.text = "famapp-gateway-46f4.onrender.com"
         val last = store.lastSyncMs
-        v.findViewById<TextView>(R.id.tvSheetLastSync).text =
+        v.findViewById<TextView>(R.id.tvSheetLastSync)?.text =
             if (last == 0L) "no successful sync yet"
             else Ui.clock(last) + " \u00B7 " + Ui.shortAge(System.currentTimeMillis() - last) + " ago"
-        v.findViewById<TextView>(R.id.tvSheetLabel).text = "CEB_Processed"
-        v.findViewById<TextView>(R.id.tvSheetRealtime).text = when {
+        v.findViewById<TextView>(R.id.tvSheetLabel)?.text = "CEB_Processed"
+        v.findViewById<TextView>(R.id.tvSheetRealtime)?.text = when {
             !store.alertsEnabled -> "Alerts off"
             OrderWatchService.isLiveConnected -> "Live WS"
             else -> "Sync 20s"
         }
-        v.findViewById<View>(R.id.btnDozeFix).setOnClickListener {
+        v.findViewById<View>(R.id.btnDozeFix)?.setOnClickListener {
             sheet.dismiss()
             requestBatteryExemption()
         }
-        v.findViewById<View>(R.id.btnSheetClose).setOnClickListener { sheet.dismiss() }
+        v.findViewById<View>(R.id.btnSheetClose)?.setOnClickListener { sheet.dismiss() }
         sheet.show()
     }
 
@@ -439,46 +470,58 @@ class MainActivity : AppCompatActivity() {
     /* ------------------------------------------------------------------- feed */
 
     private fun bindFeed() {
-        swipeRefresh = findViewById(R.id.swipeRefresh)
-        rvOrders = findViewById(R.id.rvOrders)
-        emptyState = findViewById(R.id.emptyState)
-        tvEmpty = findViewById(R.id.tvEmpty)
+        swipeRefresh = find(R.id.swipeRefresh)
+        rvOrders = find(R.id.rvOrders)
+        emptyState = find(R.id.emptyState)
+        tvEmpty = find(R.id.tvEmpty)
 
-        val opsHeader = layoutInflater.inflate(R.layout.item_ops_header, rvOrders, false)
-        val kpiHeader = layoutInflater.inflate(R.layout.item_kpi_header, rvOrders, false)
+        var opsHeader: View? = null
+        var kpiHeader: View? = null
+        try {
+            opsHeader = layoutInflater.inflate(R.layout.item_ops_header, rvOrders, false)
+            kpiHeader = layoutInflater.inflate(R.layout.item_kpi_header, rvOrders, false)
+        } catch (t: Throwable) {
+            notes.add("header inflate failed: " + android.util.Log.getStackTraceString(t))
+        }
 
-        adapter = OrdersAdapter { order, action -> handleOrderAction(order, action) }
-        adapter.setHeaders(listOf(opsHeader, kpiHeader))
-        rvOrders.layoutManager = LinearLayoutManager(this)
-        rvOrders.adapter = adapter
-        rvOrders.itemAnimator = null
+        /* The header views are bound first, on their own, so the pills and the KPI tiles still
+           work even if anything below in the list setup goes wrong. */
+        tvGwActiveLabel = inRoot(opsHeader, R.id.tvGwActiveLabel)
+        tvIngestPill = inRoot(opsHeader, R.id.tvIngestPill)
+        tvCapValue = inRoot(opsHeader, R.id.tvCapValue)
+        meterFill = inRoot(opsHeader, R.id.meterFill)
+        meterSpacer = inRoot(opsHeader, R.id.meterSpacer)
+        etSearch = inRoot(opsHeader, R.id.etSearch)
+        chipHideExpired = inRoot(opsHeader, R.id.chipHideExpired)
+        chipTestOnly = inRoot(opsHeader, R.id.chipTestOnly)
+        tvStatTotal = inRoot(kpiHeader, R.id.tvStatTotal)
+        tvStatPending = inRoot(kpiHeader, R.id.tvStatPending)
+        tvStatPaid = inRoot(kpiHeader, R.id.tvStatPaid)
+        tvStatRevenue = inRoot(kpiHeader, R.id.tvStatRevenue)
 
-        swipeRefresh.setColorSchemeColors(0xFF38BDF8.toInt(), 0xFF16A34A.toInt())
-        swipeRefresh.setProgressBackgroundColorSchemeColor(0xFF172033.toInt())
-        swipeRefresh.setOnRefreshListener { refreshAll() }
-        swipeRefresh.setOnChildScrollUpCallback { _, _ -> rvOrders.canScrollVertically(-1) }
+        try {
+            val headers = listOfNotNull(opsHeader, kpiHeader)
+            adapter = OrdersAdapter { order, action -> handleOrderAction(order, action) }
+            adapter?.setHeaders(headers)
+            rvOrders?.layoutManager = LinearLayoutManager(this)
+            rvOrders?.adapter = adapter
+            rvOrders?.itemAnimator = null
 
-        findViewById<View>(R.id.btnResetFilters).setOnClickListener { resetFilters() }
-        wireRefreshStrip()
+            swipeRefresh?.setColorSchemeColors(0xFF38BDF8.toInt(), 0xFF16A34A.toInt())
+            swipeRefresh?.setProgressBackgroundColorSchemeColor(0xFF172033.toInt())
+            swipeRefresh?.setOnRefreshListener { refreshAll() }
+            swipeRefresh?.setOnChildScrollUpCallback { _, _ -> rvOrders?.canScrollVertically(-1) ?: false }
 
-        /* The header views live inside the list, so they are found after inflation. */
-        tvGwActiveLabel = opsHeader.findViewById(R.id.tvGwActiveLabel)
-        tvIngestPill = opsHeader.findViewById(R.id.tvIngestPill)
-        tvCapValue = opsHeader.findViewById(R.id.tvCapValue)
-        meterFill = opsHeader.findViewById(R.id.meterFill)
-        meterSpacer = opsHeader.findViewById(R.id.meterSpacer)
-        etSearch = opsHeader.findViewById(R.id.etSearch)
-        chipHideExpired = opsHeader.findViewById(R.id.chipHideExpired)
-        chipTestOnly = opsHeader.findViewById(R.id.chipTestOnly)
-        tvStatTotal = kpiHeader.findViewById(R.id.tvStatTotal)
-        tvStatPending = kpiHeader.findViewById(R.id.tvStatPending)
-        tvStatPaid = kpiHeader.findViewById(R.id.tvStatPaid)
-        tvStatRevenue = kpiHeader.findViewById(R.id.tvStatRevenue)
+            find<View>(R.id.btnResetFilters)?.setOnClickListener { resetFilters() }
+            wireRefreshStrip()
+        } catch (t: Throwable) {
+            notes.add("list setup failed: " + android.util.Log.getStackTraceString(t))
+        }
     }
 
     private fun resetFilters() {
         searchQuery = ""
-        etSearch.setText("")
+        etSearch?.setText("")
         hideExpired = false
         testOnly = false
         paintFilters()
@@ -489,7 +532,7 @@ class MainActivity : AppCompatActivity() {
         listOf(
             R.id.navAll to "All", R.id.navPending to "Pending", R.id.navPaid to "Paid",
             R.id.navDelivered to "Delivered", R.id.navRejected to "Rejected"
-        ).forEach { (id, name) -> findViewById<View>(id).setOnClickListener { pickFilter(name) } }
+        ).forEach { (id, name) -> find<View>(id)?.setOnClickListener { pickFilter(name) } }
     }
 
     private fun pickFilter(name: String) {
@@ -503,12 +546,13 @@ class MainActivity : AppCompatActivity() {
         )
         ids.forEach { (key, trip) ->
             val on = key == name
-            val item = findViewById<View>(trip.first)
-            item.isSelected = on
-            if (on) item.setBackgroundResource(R.drawable.bg_nav_active) else item.setBackgroundColor(0)
+            find<View>(trip.first)?.let { item ->
+                item.isSelected = on
+                if (on) item.setBackgroundResource(R.drawable.bg_nav_active) else item.setBackgroundColor(0)
+            }
             val color = ContextCompat.getColor(this, if (on) R.color.ce_blue_active else R.color.ce_muted)
-            findViewById<ImageView>(trip.second).imageTintList = ColorStateList.valueOf(color)
-            findViewById<TextView>(trip.third).setTextColor(color)
+            find<ImageView>(trip.second)?.imageTintList = ColorStateList.valueOf(color)
+            find<TextView>(trip.third)?.setTextColor(color)
         }
         applyFilter()
     }
@@ -524,10 +568,10 @@ class MainActivity : AppCompatActivity() {
                 !Ui.isExpired(Ui.parseCreatedAt(it.createdAt), true, now)
         }
         val paidList = base.filter { it.paymentStatus.equals("Paid", true) }
-        tvStatTotal.text = total.toString()
-        tvStatPending.text = pending.toString()
-        tvStatPaid.text = paidList.size.toString()
-        tvStatRevenue.text = Ui.rupees(paidList.filter { !Ui.isTestOrder(it) }.sumOf { it.price })
+        tvStatTotal?.text = total.toString()
+        tvStatPending?.text = pending.toString()
+        tvStatPaid?.text = paidList.size.toString()
+        tvStatRevenue?.text = Ui.rupees(paidList.filter { !Ui.isTestOrder(it) }.sumOf { it.price })
         paintCounts(base)
         paintCapMeter(base)
     }
@@ -541,11 +585,11 @@ class MainActivity : AppCompatActivity() {
             it.paymentStatus.equals("Paid", true) && !it.orderStatus.equals("Delivered", true)
         }
         val pending = base.count { it.paymentStatus.equals("Pending", true) }
-        findViewById<TextView>(R.id.tvCntAll).text = base.size.toString()
-        findViewById<TextView>(R.id.tvCntPending).text = pending.toString()
-        findViewById<TextView>(R.id.tvCntPaid).text = paid.toString()
-        findViewById<TextView>(R.id.tvCntDelivered).text = delivered.toString()
-        findViewById<TextView>(R.id.tvCntRejected).text = rejected.toString()
+        find<TextView>(R.id.tvCntAll)?.text = base.size.toString()
+        find<TextView>(R.id.tvCntPending)?.text = pending.toString()
+        find<TextView>(R.id.tvCntPaid)?.text = paid.toString()
+        find<TextView>(R.id.tvCntDelivered)?.text = delivered.toString()
+        find<TextView>(R.id.tvCntRejected)?.text = rejected.toString()
     }
 
     private fun applyFilter() {
@@ -578,20 +622,20 @@ class MainActivity : AppCompatActivity() {
             }
             else -> list
         }
-        adapter.submit(list)
+        adapter?.submit(list)
         if (list.isEmpty()) {
-            emptyState.visibility = View.VISIBLE
-            tvEmpty.text = if (baseOrders().isEmpty()) "No orders yet. Tap the strip above to sync."
+            emptyState?.visibility = View.VISIBLE
+            tvEmpty?.text = if (baseOrders().isEmpty()) "No orders yet. Tap the strip above to sync."
             else "No orders match this filter."
         } else {
-            emptyState.visibility = View.GONE
+            emptyState?.visibility = View.GONE
         }
     }
 
     /* ------------------------------------------------------------------- sync */
 
     private fun wireRefreshStrip() {
-        val strip = findViewById<View>(R.id.refreshStrip)
+        val strip = find<View>(R.id.refreshStrip) ?: return
         val threshold = (28 * resources.displayMetrics.density).toInt()
         var downY = 0f
         var alreadyFired = false
@@ -620,11 +664,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshAll(silentRefresh: Boolean = false) {
-        if (!silentRefresh) swipeRefresh.isRefreshing = true
+        if (!silentRefresh) swipeRefresh?.isRefreshing = true
         lifecycleScope.launch {
+            try {
             val token = SupabaseApi.ensureFreshToken(store)
             if (token.isNullOrBlank()) {
-                swipeRefresh.isRefreshing = false
+                swipeRefresh?.isRefreshing = false
                 goLogin()
                 return@launch
             }
@@ -632,7 +677,7 @@ class MainActivity : AppCompatActivity() {
             paintGateway()
 
             val res = SupabaseApi.fetchPurchases(token)
-            swipeRefresh.isRefreshing = false
+            swipeRefresh?.isRefreshing = false
             res.onSuccess { orders ->
                 allOrders = orders
                 store.lastSyncMs = System.currentTimeMillis()
@@ -643,7 +688,7 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     val lifetime = SupabaseApi.fetchLifetimeRevenue(token)
                         ?: orders.filter { it.paymentStatus.equals("Paid", true) }.sumOf { it.price }
-                    tvStatRevenue.text = Ui.rupees(lifetime)
+                    tvStatRevenue?.text = Ui.rupees(lifetime)
                 }
             }.onFailure { err ->
                 if (!silentRefresh) toast(err.message ?: "Failed to load orders")
@@ -651,6 +696,10 @@ class MainActivity : AppCompatActivity() {
                 if (err.message?.contains("401") == true) {
                     goLogin()
                 }
+            }
+            } catch (t: Throwable) {
+                swipeRefresh?.isRefreshing = false
+                notes.add("sync failed: " + android.util.Log.getStackTraceString(t))
             }
         }
     }
@@ -787,34 +836,34 @@ class MainActivity : AppCompatActivity() {
     /* --------------------------------------------------------------- app lock */
 
     private fun bindLockGate() {
-        lockGate = findViewById(R.id.lockGate)
-        etLockPin = findViewById(R.id.etLockPin)
-        tvLockError = findViewById(R.id.tvLockError)
-        findViewById<View>(R.id.btnUnlock).setOnClickListener { tryUnlock() }
-        findViewById<View>(R.id.tvLockSignOut).setOnClickListener {
+        lockGate = find(R.id.lockGate)
+        etLockPin = find(R.id.etLockPin)
+        tvLockError = find(R.id.tvLockError)
+        find<View>(R.id.btnUnlock)?.setOnClickListener { tryUnlock() }
+        find<View>(R.id.tvLockSignOut)?.setOnClickListener {
             hideLockGate()
             signOut()
         }
     }
 
     private fun paintLockIcon() {
-        ivLockIcon.setImageResource(if (store.lockEnabled) R.drawable.ic_lock else R.drawable.ic_lock_open)
-        btnLock.contentDescription =
+        ivLockIcon?.setImageResource(if (store.lockEnabled) R.drawable.ic_lock else R.drawable.ic_lock_open)
+        btnLock?.contentDescription =
             if (store.lockEnabled) "App lock on. Tap to lock now, long press to turn it off."
             else "App lock off. Tap to set a PIN."
     }
 
     private fun showLockGate() {
-        if (!::lockGate.isInitialized) return
-        etLockPin.setText("")
-        tvLockError.text = ""
-        lockGate.visibility = View.VISIBLE
-        etLockPin.requestFocus()
+        val gate = lockGate ?: return
+        etLockPin?.setText("")
+        tvLockError?.text = ""
+        gate.visibility = View.VISIBLE
+        etLockPin?.requestFocus()
     }
 
     private fun hideLockGate() {
-        if (!::lockGate.isInitialized) return
-        lockGate.visibility = View.GONE
+        val gate = lockGate ?: return
+        gate.visibility = View.GONE
     }
 
     private fun hashPin(pin: String): String {
@@ -831,14 +880,14 @@ class MainActivity : AppCompatActivity() {
             paintLockIcon()
             return
         }
-        val typed = etLockPin.text.toString()
+        val typed = etLockPin?.text.toString()
         if (hashPin(typed) == saved) {
             unlockedThisSession = true
             hideLockGate()
             toast("Unlocked")
         } else {
-            tvLockError.text = "Wrong PIN. Try again."
-            etLockPin.setText("")
+            tvLockError?.text = "Wrong PIN. Try again."
+            etLockPin?.setText("")
         }
     }
 
@@ -951,13 +1000,16 @@ class MainActivity : AppCompatActivity() {
         pendingArchive = commit
         archiveHandler.postDelayed(commit, 5_000L)
 
-        val bar = Snackbar.make(findViewById(R.id.rootFrame), "Order archived", 5_000)
-        bar.setAction("Undo") { undoArchive(order) }
-        bar.setAnchorView(navBar)
-        bar.setBackgroundTint(0xFF172033.toInt())
-        bar.setTextColor(0xFFF3F6FB.toInt())
-        bar.setActionTextColor(0xFF38BDF8.toInt())
-        bar.show()
+        val root = find<View>(R.id.rootFrame)
+        if (root != null) {
+            val bar = Snackbar.make(root, "Order archived", 5_000)
+            bar.setAction("Undo") { undoArchive(order) }
+            navBar?.let { bar.setAnchorView(it) }
+            bar.setBackgroundTint(0xFF172033.toInt())
+            bar.setTextColor(0xFFF3F6FB.toInt())
+            bar.setActionTextColor(0xFF38BDF8.toInt())
+            bar.show()
+        }
     }
 
     private fun undoArchive(order: PurchaseOrder) {
@@ -977,30 +1029,34 @@ class MainActivity : AppCompatActivity() {
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         val w = (resources.displayMetrics.widthPixels * 0.92f).toInt()
         dialog.window?.setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
-        dialog.findViewById<TextView>(R.id.tvAccountEmail).text = store.email ?: SupabaseApi.ADMIN_EMAIL
-        dialog.findViewById<TextView>(R.id.btnAccountClose).setOnClickListener { dialog.dismiss() }
-        dialog.findViewById<View>(R.id.rowTestSiren).setOnClickListener {
+        dialog.findViewById<TextView>(R.id.tvAccountEmail)?.text = store.email ?: SupabaseApi.ADMIN_EMAIL
+        dialog.findViewById<TextView>(R.id.btnAccountClose)?.setOnClickListener { dialog.dismiss() }
+        dialog.findViewById<View>(R.id.rowTestSiren)?.setOnClickListener {
             toast("Siren test")
             startSiren()
         }
 
         val sw = dialog.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.swSiren)
-        sw.isChecked = store.sirenEnabled
-        dialog.findViewById<View>(R.id.rowSiren).setOnClickListener { sw.isChecked = !sw.isChecked }
-        sw.setOnCheckedChangeListener { _, on ->
-            store.sirenEnabled = on
-            if (!on) stopSiren()
+        if (sw != null) {
+            sw.isChecked = store.sirenEnabled
+            dialog.findViewById<View>(R.id.rowSiren)?.setOnClickListener { sw.isChecked = !sw.isChecked }
+            sw.setOnCheckedChangeListener { _, on ->
+                store.sirenEnabled = on
+                if (!on) stopSiren()
+            }
         }
 
         val tvBat = dialog.findViewById<TextView>(R.id.tvBatteryState)
         val okBat = isIgnoringBatteryOptimizations()
-        tvBat.text = if (okBat) "On" else "Fix"
-        tvBat.setTextColor(if (okBat) 0xFF4ADE80.toInt() else 0xFFFBBF24.toInt())
-        dialog.findViewById<View>(R.id.rowBatteryOpt).setOnClickListener {
+        if (tvBat != null) {
+            tvBat.text = if (okBat) "On" else "Fix"
+            tvBat.setTextColor(if (okBat) 0xFF4ADE80.toInt() else 0xFFFBBF24.toInt())
+        }
+        dialog.findViewById<View>(R.id.rowBatteryOpt)?.setOnClickListener {
             dialog.dismiss()
             requestBatteryExemption()
         }
-        dialog.findViewById<View>(R.id.rowSignOut).setOnClickListener {
+        dialog.findViewById<View>(R.id.rowSignOut)?.setOnClickListener {
             dialog.dismiss()
             signOut()
         }

@@ -40,11 +40,15 @@ class OrdersAdapter(
         val before = items.size
         items = list
         val after = items.size
-        if (before == after) {
-            if (after > 0) notifyItemRangeChanged(headers.size, after)
-        } else {
-            if (before > 0) notifyItemRangeRemoved(headers.size, before)
-            if (after > 0) notifyItemRangeInserted(headers.size, after)
+        try {
+            if (before == after) {
+                if (after > 0) notifyItemRangeChanged(headers.size, after)
+            } else {
+                if (before > 0) notifyItemRangeRemoved(headers.size, before)
+                if (after > 0) notifyItemRangeInserted(headers.size, after)
+            }
+        } catch (t: Throwable) {
+            notifyDataSetChanged()
         }
     }
 
@@ -84,7 +88,13 @@ class OrdersAdapter(
         if (holder !is OrderVH) return
         val index = position - headers.size
         if (index !in items.indices) return
-        bindOrder(holder, items[index])
+        /* One bad row must never take the console down: a row that cannot be bound stays blank
+           and the rest of the list keeps working. */
+        try {
+            bindOrder(holder, items[index])
+        } catch (t: Throwable) {
+            android.util.Log.e("CEBAdmin", "order row failed to bind", t)
+        }
     }
 
     private fun bindOrder(h: OrderVH, o: PurchaseOrder) {
