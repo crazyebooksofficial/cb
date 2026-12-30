@@ -7,7 +7,7 @@ starts for pushes that touch admin-android-app/**, and an empty commit does not.
 
 Phase 1 marker: 2026-12-30T10:01:04Z
 
-Phase 2/3/4 marker: 2026-12-30T10:12:00Z
+Phase 2/3/4 hand-off marker: 2026-12-30T10:21:16Z
 
 ## 1.6.1 phase 2-4 (the UI spec)
 
