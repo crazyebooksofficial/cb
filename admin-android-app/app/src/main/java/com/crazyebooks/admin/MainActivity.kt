@@ -904,7 +904,7 @@ class MainActivity : AppCompatActivity() {
         val bar = Snackbar.make(findViewById(R.id.rootFrame), "Order archived", 5_000)
         bar.setAction("Undo") { undoArchive(order) }
         bar.setAnchorView(navBar)
-        bar.setBackgroundTint(ColorStateList.valueOf(0xFF172033.toInt()))
+        bar.setBackgroundTint(0xFF172033.toInt())
         bar.setTextColor(0xFFF3F6FB.toInt())
         bar.setActionTextColor(0xFF38BDF8.toInt())
         bar.show()
