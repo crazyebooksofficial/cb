@@ -119,9 +119,9 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z19";
+    var BUILD = "2026-12-30-z20";
     var KEY = "ce-build-reloaded";
-    fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
+    fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.build || j.build === BUILD) return;
@@ -5786,6 +5786,28 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
   color: #e6edf7 !important;
 }
 </style>
+
+<style id="ce-hygiene-20261230">
+/* Lightweight frontend hygiene: focus-visible contrast, CLS reserve, skeleton shimmer */
+:is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2.5px solid #0E7C8A;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] :is(button, a, input, select, textarea, summary):focus-visible {
+  outline-color: #5CD3E0;
+}
+.ce-detail-cover { aspect-ratio: 2 / 3; background: rgba(148, 163, 184, .14); }
+.ce-detail-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#csFan .cs-card img { width: 100%; height: 100%; object-fit: cover; }
+.ce-skel {
+  background: linear-gradient(90deg, rgba(148, 163, 184, .14) 25%, rgba(148, 163, 184, .26) 50%, rgba(148, 163, 184, .14) 75%);
+  background-size: 200% 100%;
+  animation: ceSkelPulse 1.35s ease-in-out infinite;
+  border-radius: 10px;
+}
+@keyframes ceSkelPulse { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .ce-skel { animation: none; } }
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -5882,13 +5904,13 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
 <div id="ceSeries" aria-label="One book from every category">
   <div class="cs-stage">
     <div class="cs-set" id="csFan">
-      <button type="button" class="cs-card" data-cs-cat="Programming language" style="transform:translateX(calc(-50% - 145%)) rotate(-15deg);z-index:1;bottom:2%"><img src="uploads/images/cover-placeholder.webp" alt="Python 30-day plan cover" loading="lazy" width="480" height="742"></button>
-      <button type="button" class="cs-card" data-cs-cat="Programming Comic's" style="transform:translateX(calc(-50% - 96.7%)) rotate(-10deg);z-index:2;bottom:5%"><img src="uploads/images/cover-placeholder.webp" alt="Python with Bolt cover" loading="lazy"></button>
-      <button type="button" class="cs-card" data-cs-cat="Self Improvement" style="transform:translateX(calc(-50% - 48.3%)) rotate(-5deg);z-index:3;bottom:8%"><img src="uploads/images/cover-placeholder.webp" alt="Being Alone, Connecting with Yourself cover" loading="lazy" width="480" height="640"></button>
-      <button type="button" class="cs-card cs-mid" data-cs-cat="AI Tools" style="transform:translateX(-50%) scale(1.1);z-index:4;bottom:10%"><img src="uploads/images/cover-placeholder.webp" alt="ChatGPT for Students: 30-Day Plan cover" loading="lazy"></button>
-      <button type="button" class="cs-card" data-cs-cat="Design and Software Tools" style="transform:translateX(calc(-50% + 48.3%)) rotate(5deg);z-index:3;bottom:8%"><img src="uploads/images/cover-placeholder.webp" alt="Canva Made Easy: 30-Day Plan cover" loading="lazy"></button>
-      <button type="button" class="cs-card" data-cs-cat="Computer Basics and Office" style="transform:translateX(calc(-50% + 96.7%)) rotate(10deg);z-index:2;bottom:5%"><img src="uploads/images/cover-placeholder.webp" alt="MS Excel: Zero to Advanced cover" loading="lazy"></button>
-      <button type="button" class="cs-card" data-cs-cat="BCA &amp; College Subjects" style="transform:translateX(calc(-50% + 145%)) rotate(15deg);z-index:1;bottom:2%"><img src="uploads/images/cover-placeholder.webp" alt="BCA Viva and Practical Q&amp;A cover" loading="lazy"></button>
+      <button type="button" class="cs-card" data-cs-cat="Programming language" style="transform:translateX(calc(-50% - 145%)) rotate(-15deg);z-index:1;bottom:2%"><img src="uploads/images/cover-placeholder.webp" alt="Python 30-day plan cover" loading="lazy" decoding="async" width="480" height="742"></button>
+      <button type="button" class="cs-card" data-cs-cat="Programming Comic's" style="transform:translateX(calc(-50% - 96.7%)) rotate(-10deg);z-index:2;bottom:5%"><img src="uploads/images/cover-placeholder.webp" alt="Python with Bolt cover" loading="lazy" decoding="async" width="480" height="720"></button>
+      <button type="button" class="cs-card" data-cs-cat="Self Improvement" style="transform:translateX(calc(-50% - 48.3%)) rotate(-5deg);z-index:3;bottom:8%"><img src="uploads/images/cover-placeholder.webp" alt="Being Alone, Connecting with Yourself cover" loading="lazy" decoding="async" width="480" height="640"></button>
+      <button type="button" class="cs-card cs-mid" data-cs-cat="AI Tools" style="transform:translateX(-50%) scale(1.1);z-index:4;bottom:10%"><img src="uploads/images/cover-placeholder.webp" alt="ChatGPT for Students: 30-Day Plan cover" loading="lazy" decoding="async" width="480" height="720"></button>
+      <button type="button" class="cs-card" data-cs-cat="Design and Software Tools" style="transform:translateX(calc(-50% + 48.3%)) rotate(5deg);z-index:3;bottom:8%"><img src="uploads/images/cover-placeholder.webp" alt="Canva Made Easy: 30-Day Plan cover" loading="lazy" decoding="async" width="480" height="720"></button>
+      <button type="button" class="cs-card" data-cs-cat="Computer Basics and Office" style="transform:translateX(calc(-50% + 96.7%)) rotate(10deg);z-index:2;bottom:5%"><img src="uploads/images/cover-placeholder.webp" alt="MS Excel: Zero to Advanced cover" loading="lazy" decoding="async" width="480" height="720"></button>
+      <button type="button" class="cs-card" data-cs-cat="BCA &amp; College Subjects" style="transform:translateX(calc(-50% + 145%)) rotate(15deg);z-index:1;bottom:2%"><img src="uploads/images/cover-placeholder.webp" alt="BCA Viva and Practical Q&amp;A cover" loading="lazy" decoding="async" width="480" height="720"></button>
     </div>
   </div>
   <div class="cs-copy">
@@ -5946,7 +5968,7 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
       var tr = off===0 ? 'translateX(-50%) scale(1.1)' : 'translateX(calc(-50% '+(tx<0?'- ':'+ ')+Math.abs(tx).toFixed(1)+'%)) rotate('+ang.toFixed(1)+'deg)';
       var img=(typeof coverUrl==='function'?coverUrl(String(p.book.coverImage||'')):String(p.book.coverImage||''));
       var inner = img
-        ? '<img src="'+esc(img)+'" alt="'+esc(p.book.title)+' cover" loading="lazy">'
+        ? '<img src="'+esc(img)+'" alt="'+esc(p.book.title)+' cover" loading="lazy" decoding="async" width="480" height="720">'
         : '<div class="'+esc(p.book.coverClass||'bg-slate-950 text-white')+'" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:10px;font-weight:800">'+esc(p.book.title)+'</div>';
       html+='<button type="button" class="cs-card'+(off===0?' cs-mid':'')+'" data-cs-cat="'+esc(p.cat)+'" data-cs-book="'+esc(p.book.id)+'" style="transform:'+tr+';z-index:'+z+';bottom:'+bottom+'%">'+inner+'</button>';
     });
@@ -6656,7 +6678,7 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
       <header class="ce-detail-top"><span>BOOK DETAILS</span><button id="closeBookDetails" type="button" aria-label="Close book details"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></header>
       <div class="ce-detail-scroll">
         <div class="ce-detail-hero">
-          <div class="ce-detail-cover"><img id="detailsCover" alt="Book cover"></div>
+          <div class="ce-detail-cover"><img id="detailsCover" alt="Book cover" loading="lazy" decoding="async" width="480" height="720"></div>
           <div class="ce-detail-heading"><p id="detailsCategory"></p><h2 id="bookDetailsTitle"></h2><p id="detailsRating" class="hidden"></p><p id="detailsPrice"></p><span class="ce-detail-format">PDF EBOOK</span><div class="ce-dt-tools"><button id="detailsShare" type="button" class="ce-dt-btn" aria-label="Share this book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button><button id="detailsWish" type="button" class="ce-dt-btn" aria-pressed="false" aria-label="Save this book to your wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></svg><span>Save</span></button></div><button id="detailsWishView" type="button" class="ce-dt-link hidden">View saved books</button></div>
         </div>
         <div id="detailsEditionPicker"></div>
@@ -7724,7 +7746,7 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
       footer.textContent = STORE.brandName;
 
       cover.innerHTML = book.coverImage
-        ? `<img src="${escapeHtml(safeUrl(coverUrl(book.coverImage)))}" alt="${escapeHtml(book.title)} cover" class="h-full w-full object-cover" />`
+        ? `<img src="${escapeHtml(safeUrl(coverUrl(book.coverImage)))}" alt="${escapeHtml(book.title)} cover" loading="lazy" decoding="async" width="480" height="720" class="h-full w-full object-cover" />`
         : `<div class="${escapeHtml(book.coverClass || "bg-slate-950 text-white")} flex h-full flex-col justify-between p-5">
              <div class="text-[10px] font-black uppercase tracking-[0.25em] opacity-70">${escapeHtml(book.category)}</div>
              <div>
@@ -8202,7 +8224,10 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
         const purchaseRpc = checkoutCartKeys.length
           ? (pairSaveAtSubmit > 0 ? "create_cart_purchase_with_pairs" : activeCouponCode ? "create_cart_purchase_with_coupon" : "create_cart_purchase")
           : (activeCouponCode ? "create_purchase_with_coupon" : "create_purchase");
-        const result = await supabase.rpc(purchaseRpc, purchaseArgs);
+        const result = await Promise.race([
+          supabase.rpc(purchaseRpc, purchaseArgs),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("Order creation timed out. Please retry.")), 15000))
+        ]);
         const { data, error } = result;
         if (error || !data) throw error || new Error("Order creation failed");
         const purchase = Array.isArray(data) ? data[0] : data;
@@ -8698,7 +8723,7 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
             if (supabaseReady && supabase) {
               await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, { body: { action: "cancel", gateway_order_id: oid } });
             } else {
-              await fetch(`${FAMAPP_GATEWAY_URL}/api/orders/${encodeURIComponent(oid)}/cancel`, { method: "POST" });
+              await fetch(`${FAMAPP_GATEWAY_URL}/api/orders/${encodeURIComponent(oid)}/cancel`, { method: "POST", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(10000) : undefined });
             }
           } catch (e) {}
           ceClearGwSession(latestPurchaseId);
@@ -10719,6 +10744,7 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
       modal.classList.add("flex");
       document.body.classList.add("modal-open");
       document.body.classList.add("ce-checkout-open");
+      try { window.__ceBuyReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null; } catch (e) {}
       try { sessionStorage.setItem("ce-checkout-in-flight", "1"); } catch (e) {}
       /* The winter snow canvas repaints the whole viewport every frame, right behind the checkout's
          dimmed backdrop: on a phone that shows up as flicker and the odd blank frame. Pause it while
@@ -10737,6 +10763,7 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
       document.body.classList.remove("ce-checkout-open");
       try { if (window.ceSnowCtl) window.ceSnowCtl.start(); } catch (e) {}
       try { sessionStorage.removeItem("ce-checkout-in-flight"); } catch (e) {}
+      try { const rf = window.__ceBuyReturnFocus; window.__ceBuyReturnFocus = null; if (rf && rf.isConnected) rf.focus({ preventScroll: true }); } catch (e) {}
       /* A build that arrived while the card was open lands now, with nothing in flight. */
       try { if (typeof cePendingReload === "function") setTimeout(cePendingReload, 400); } catch (e) {}
     }
@@ -11114,6 +11141,7 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
         showAdminToast("Admin Portal is OFF. Toggle Admin ON at the top.");
         return;
       }
+      try { window.__ceAdminReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null; } catch (e) {}
       const modal = document.getElementById("adminModal");
       rememberOverlay("admin");
       hideOtherOverlays("admin");
@@ -11132,6 +11160,7 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
       if ([...Object.values(transientOverlayIds), "buyModal"].every(id => document.getElementById(id).classList.contains("hidden"))) document.body.classList.remove("modal-open");
       if (editingBookId !== null || activeAdminEditState !== null) resetBookForm();
       activeAdminEditState = null;
+      try { const rf = window.__ceAdminReturnFocus; window.__ceAdminReturnFocus = null; if (rf && rf.isConnected) rf.focus({ preventScroll: true }); } catch (e) {}
     }
 
     function refreshAdminView() {
@@ -11301,6 +11330,9 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
 
     async function saveBookFromForm(event) {
       event.preventDefault();
+      if (window.__ceSaveBookBusy) return;
+      window.__ceSaveBookBusy = true;
+      setTimeout(() => { window.__ceSaveBookBusy = false; }, 1200);
 
       const title = document.getElementById("bookTitle").value.trim();
       const category = document.getElementById("bookCategory").value.trim();
@@ -12106,6 +12138,8 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
     document.getElementById("closeAdminModal").addEventListener("click", () => closeAdminModal());
 
     async function adminLogin() {
+      if (window.__ceAdminLoginBusy) return;
+      const loginBtn = document.getElementById("adminLoginBtn");
       const errorElement = document.getElementById("adminLoginError");
       errorElement.textContent = "";
       errorElement.classList.add("hidden");
@@ -12122,21 +12156,34 @@ html[data-theme="dark"] #adminMoreSheet .ce-more-card {
         errorElement.classList.remove("hidden");
         return;
       }
-      const { error } = await supabase.auth.signInWithPassword({ email: normEmail(email), password });
-      if (error) {
-        errorElement.textContent = "Sign-in failed. Check the owner email and password.";
-        errorElement.classList.remove("hidden");
-        return;
-      }
+      window.__ceAdminLoginBusy = true;
+      const origLabel = loginBtn ? loginBtn.textContent : "Sign in";
+      if (loginBtn) { loginBtn.disabled = true; loginBtn.textContent = "Signing in…"; }
       try {
+        const authRes = await Promise.race([
+          supabase.auth.signInWithPassword({ email: normEmail(email), password }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("Request timed out")), 15000))
+        ]);
+        const error = authRes && authRes.error;
+        if (error) {
+          errorElement.textContent = "Sign-in failed. Check the owner email and password.";
+          errorElement.classList.remove("hidden");
+          return;
+        }
         await loadPrivateLinks();
         adminAuthenticated = true;
         try { localStorage.setItem('ce-admin-device', '1'); } catch (e) {}
         refreshAdminView();
         showAdminToast("Signed in");
       } catch (saveError) {
-        errorElement.textContent = `Signed in, but store access failed: ${saveError.message}`;
+        const msg = String((saveError && saveError.message) || "");
+        errorElement.textContent = /timed out/i.test(msg)
+          ? "Sign-in timed out. Check your connection and retry."
+          : `Sign-in could not complete. Please retry.${msg ? " (" + msg + ")" : ""}`;
         errorElement.classList.remove("hidden");
+      } finally {
+        window.__ceAdminLoginBusy = false;
+        if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = origLabel; }
       }
     }
 
