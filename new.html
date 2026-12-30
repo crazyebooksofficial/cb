@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z13";
+    var BUILD = "2026-12-30-z14";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -2722,15 +2722,18 @@ html body #ceSortViewBar [data-book-view]{flex:1 1 0 !important;justify-content:
 /* Desktop checkout: a balanced two-column card instead of a stretched column and a floating QR.
    Phones keep the single-column order untouched. */
 @media (min-width:1024px){
-  #buyModal > div{max-width:860px !important;width:100%}
+  #buyModal > div{max-width:860px !important;width:100%;margin:0 auto !important}
+  #buyModal{align-items:center !important;justify-content:center !important}
   #buyModal #paymentCollectBox{display:grid !important;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto;
     column-gap:22px;row-gap:10px;align-items:start;padding:16px 18px !important;text-align:center}
   #buyModal #paymentCollectBox > #ceAmountCard{grid-column:1;grid-row:1;margin:0}
   #buyModal #paymentCollectBox > .ce-qr-tools{grid-column:1;grid-row:2;margin-top:0}
   #buyModal #paymentCollectBox > #upiQrDynamic{grid-column:2;grid-row:1 / span 2;margin:0 auto !important;align-self:center}
   #buyModal #paymentCollectBox > #ceScanPayHint{grid-column:2;grid-row:3;margin-top:2px}
-  #buyModal #paymentCollectBox > #cePayGuide{grid-column:1;grid-row:3 / span 2;margin-top:2px;align-self:start}
-  #buyModal #paymentCollectBox > #gwLiveBar{grid-column:1 / -1;grid-row:5;margin-top:4px}
+  #buyModal #paymentCollectBox > #cePayGuide{grid-column:2;grid-row:4;margin-top:6px;align-self:start;text-align:left}
+  #buyModal #paymentCollectBox > #gwLiveBar{grid-column:1 / -1;grid-row:5;margin-top:6px}
+  #buyModal #paymentCollectBox > #ceAmountCard,
+  #buyModal #paymentCollectBox > .ce-qr-tools{align-self:center}
   #buyModal #paymentCollectBox > #paymentError{grid-column:1 / -1}
   #buyModal #paymentCollectBox > #qrFallback{grid-column:1 / -1}
   /* nothing from the admin edit tool belongs inside a buyer's checkout */
