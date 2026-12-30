@@ -81,12 +81,12 @@ class MainActivity : AppCompatActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url ?: return false
-                return openOutside(url)
+                return routeUrl(url)
             }
 
             @Deprecated("Kept for older Android versions")
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-                return url != null && openOutside(Uri.parse(url))
+                return url != null && routeUrl(Uri.parse(url))
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -276,9 +276,31 @@ class MainActivity : AppCompatActivity() {
         web.reload()
     }
 
+    /**
+     * blob: and data: never leave the app. A WebView that tries to open one hands it to the system,
+     * which answers "No app on this phone can open that link" - that was the buyer's download error.
+     * They are consumed here and saved through the bridge instead.
+     */
+    private fun routeUrl(uri: Uri): Boolean {
+        val scheme = (uri.scheme ?: "").lowercase()
+        if (scheme == "blob" || scheme == "data") {
+            val text = uri.toString()
+            if (text.startsWith("data:image/png;base64,")) {
+                savePngBase64(text.substringAfter("base64,"), "crazy-ebooks-qr-" + System.currentTimeMillis())
+            } else if (text.startsWith("blob:")) {
+                web.evaluateJavascript(blobToBase64Js(text), null)
+            } else {
+                toast("That link cannot be opened inside the app")
+            }
+            return true
+        }
+        return openOutside(uri)
+    }
+
     /** True when the link was handed to another app (UPI, dialer, WhatsApp...). */
     private fun openOutside(uri: Uri): Boolean {
         val scheme = (uri.scheme ?: "").lowercase()
+        /* Only a real app scheme may become an intent. blob:, data: and file: stay in the app. */
         val external = scheme in setOf("upi", "intent", "whatsapp", "tel", "sms", "mailto", "market")
         if (!external) return false
         return try {
