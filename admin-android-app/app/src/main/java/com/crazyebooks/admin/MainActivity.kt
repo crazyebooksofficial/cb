@@ -469,20 +469,45 @@ class MainActivity : AppCompatActivity() {
 
     /* ------------------------------------------------------------------- feed */
 
+    /**
+     * Inflate a feed header against the list.
+     *
+     * A RecyclerView can only generate LayoutParams once it has a LayoutManager, so the manager is
+     * set before this is ever called. If it still refuses, the header is inflated without a parent
+     * (LayoutParams are then created by the list itself) rather than losing the whole card.
+     */
+    private fun inflateHeader(layout: Int, parent: ViewGroup?): View? {
+        return try {
+            layoutInflater.inflate(layout, parent, false)
+        } catch (t: Throwable) {
+            notes.add("header inflate against the list failed for " + resName(layout) + ": " + android.util.Log.getStackTraceString(t))
+            try {
+                layoutInflater.inflate(layout, null, false)
+            } catch (t2: Throwable) {
+                notes.add("header inflate failed for " + resName(layout) + ": " + android.util.Log.getStackTraceString(t2))
+                null
+            }
+        }
+    }
+
     private fun bindFeed() {
         swipeRefresh = find(R.id.swipeRefresh)
         rvOrders = find(R.id.rvOrders)
         emptyState = find(R.id.emptyState)
         tvEmpty = find(R.id.tvEmpty)
 
-        var opsHeader: View? = null
-        var kpiHeader: View? = null
+        /* LayoutManager FIRST: a RecyclerView cannot hand out LayoutParams without one, and the
+           header inflation below asks it for exactly that. Manager, then headers, then adapter. */
+        val list = rvOrders
         try {
-            opsHeader = layoutInflater.inflate(R.layout.item_ops_header, rvOrders, false)
-            kpiHeader = layoutInflater.inflate(R.layout.item_kpi_header, rvOrders, false)
+            list?.layoutManager = LinearLayoutManager(this)
+            list?.itemAnimator = null
         } catch (t: Throwable) {
-            notes.add("header inflate failed: " + android.util.Log.getStackTraceString(t))
+            notes.add("layout manager failed: " + android.util.Log.getStackTraceString(t))
         }
+
+        val opsHeader = inflateHeader(R.layout.item_ops_header, list)
+        val kpiHeader = inflateHeader(R.layout.item_kpi_header, list)
 
         /* The header views are bound first, on their own, so the pills and the KPI tiles still
            work even if anything below in the list setup goes wrong. */
@@ -503,9 +528,7 @@ class MainActivity : AppCompatActivity() {
             val headers = listOfNotNull(opsHeader, kpiHeader)
             adapter = OrdersAdapter { order, action -> handleOrderAction(order, action) }
             adapter?.setHeaders(headers)
-            rvOrders?.layoutManager = LinearLayoutManager(this)
-            rvOrders?.adapter = adapter
-            rvOrders?.itemAnimator = null
+            list?.adapter = adapter
 
             swipeRefresh?.setColorSchemeColors(0xFF38BDF8.toInt(), 0xFF16A34A.toInt())
             swipeRefresh?.setProgressBackgroundColorSchemeColor(0xFF172033.toInt())

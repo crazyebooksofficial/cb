@@ -70,3 +70,31 @@ paint call skips itself when its view is missing, so no view lookup can throw ag
 - versionCode 19, versionName 1.6.3.
 
 1.6.3 hand-off marker: 2026-12-30T11:23:26Z
+
+## 1.6.4 - the header inflate crash, fixed
+
+His 1.6.3 startup report named it exactly:
+
+    header inflate failed: android.view.InflateException: Binary XML file line #9 in
+    layout/item_ops_header ... Caused by: java.lang.IllegalStateException: RecyclerView has no
+    LayoutManager at RecyclerView.generateLayoutParams
+
+The header layouts contain no RecyclerView (checked: 0 in both). The failure was the inflate
+*call*: `inflate(item_ops_header, rvOrders, false)` asks the list for LayoutParams, and a
+RecyclerView refuses to generate them until it has a LayoutManager. The manager was being set
+after the headers were inflated, so the first inflate threw and every header view after it was
+missing - which is why the lateinit crash followed.
+
+Fixed order in bindFeed: LayoutManager first, then itemAnimator, then the two headers, then the
+adapter. `inflateHeader()` also falls back to inflating without a parent if the list ever refuses,
+so the card cannot be lost.
+
+Static checks run before the push (not assumed):
+- item_ops_header.xml and item_kpi_header.xml contain 0 RecyclerView tags.
+- every id bindFeed looks up (17) is declared in exactly one of activity_main.xml,
+  item_ops_header.xml, item_kpi_header.xml.
+- no id is declared twice across those three files.
+- no id used in MainActivity is missing from every layout.
+Result: PASS.
+
+versionCode 20, versionName 1.6.4.
