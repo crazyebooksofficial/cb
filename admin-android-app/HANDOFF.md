@@ -126,3 +126,5 @@ Checked from outside the app: the Supabase project answers with the app's anon k
 a deliberately wrong password, so the endpoint and key are healthy and reachable.
 
 versionCode 21, versionName 1.6.5.
+
+1.6.5 hand-off marker: 2026-12-30T14:22:17Z
