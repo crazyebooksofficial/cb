@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-y";
+    var BUILD = "2026-12-30-z";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -8052,6 +8052,9 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         a.remove();
         if (revoke) setTimeout(() => { try { URL.revokeObjectURL(href); } catch (e) {} }, 2500);
         showAdminToast("QR saved! Open any UPI app → Scan from Gallery.");
+        /* The canvas is never cleared here - and if the phone blanked it while the download ran,
+           this puts the code back before he leaves for his UPI app. */
+        setTimeout(() => { try { ceRedrawQr(); } catch (e) {} }, 400);
       };
       try {
         if (typeof cv.toBlob === "function") {
@@ -8180,6 +8183,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         container.replaceChildren();
         delete container.dataset.ceQrUri;
       }
+      ceQrState = { uri: "", amount: 0, purchaseId: "" };
       const fb = document.getElementById("qrFallback");
       if (fb) fb.classList.add("hidden");
       const payee = document.getElementById("cePayeeOnlyBtn");
@@ -8892,7 +8896,47 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       document.head.appendChild(sc);
     }
 
-    function renderUpiQr(amount, purchaseId, customUpiLink = "") {
+    /* The QR payload lives here, not only in the canvas. A phone can drop a canvas's pixels when
+       the page goes to the background (the payer leaves to open GPay or PhonePe); the DOM stays,
+       so the buyer comes back to an empty white frame. Every return to the page redraws from this. */
+    var ceQrState = { uri: "", amount: 0, purchaseId: "" };
+    var ceQrWatchOn = false;
+    function ceQrHasInk(cv) {
+      try {
+        const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
+        for (let i = 0; i < d.length; i += 4 * 61) {
+          if (d[i + 3] > 0 && d[i] < 160 && d[i + 1] < 160) return true;
+        }
+        return false;
+      } catch (e) { return true; }   /* pixels unreadable: assume it drew rather than loop */
+    }
+    function ceQrFallbackText() {
+      const upi = (document.getElementById("upiIdText") || {}).textContent || "";
+      const priceEl = document.getElementById("modalPrice");
+      const amt = priceEl ? priceEl.textContent : "";
+      const oc = (ceGwActiveSession && ceGwActiveSession.orderCode) || latestPurchaseId || "";
+      return "QR could not be drawn here. Pay " + amt + " to UPI ID " + upi + (oc ? " (order " + oc + ")" : "") +
+        " from any UPI app - this page unlocks by itself once it lands.";
+    }
+    function ceRedrawQr() {
+      if (!ceQrState.uri) return;
+      const box = document.getElementById("upiQrDynamic");
+      const modal = document.getElementById("buyModal");
+      if (!box || !modal || modal.classList.contains("hidden")) return;
+      const cv = box.querySelector("canvas");
+      if (cv && ceQrHasInk(cv)) return;
+      try { renderUpiQr(ceQrState.amount, ceQrState.purchaseId, ceQrState.uri, true); } catch (e) {}
+    }
+    function ceWatchQrSurface() {
+      if (ceQrWatchOn) return;
+      ceQrWatchOn = true;
+      const tick = () => { if (!document.hidden) ceRedrawQr(); };
+      document.addEventListener("visibilitychange", tick);
+      window.addEventListener("focus", tick);
+      window.addEventListener("pageshow", tick);
+      setInterval(tick, 4000);
+    }
+    function renderUpiQr(amount, purchaseId, customUpiLink = "", force = false) {
       const container = document.getElementById("upiQrDynamic");
       const fallback = document.getElementById("qrFallback");
       if (!container) return;
@@ -8903,11 +8947,13 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         /* No session, no QR. Clear whatever was there so a stale code cannot be scanned. */
         container.replaceChildren();
         delete container.dataset.ceQrUri;
-        if (fallback) { fallback.textContent = "Could not build UPI payment link. Tap Generate Fresh QR to retry."; fallback.classList.remove("hidden"); }
+        ceQrState = { uri: "", amount: 0, purchaseId: "" };
+        if (fallback) { fallback.textContent = "Could not build UPI payment link. Close this and open the order again to retry."; fallback.classList.remove("hidden"); }
         return;
       }
+      ceQrState = { uri: qrText, amount: amount, purchaseId: purchaseId || latestPurchaseId || "" };
       // Keep mounted QR untouched if identical URI is already rendered (prevents polling flicker)
-      if (container.dataset.ceQrUri === qrText && container.querySelector("canvas")) {
+      if (!force && container.dataset.ceQrUri === qrText && container.querySelector("canvas")) {
         if (fallback) fallback.classList.add("hidden");
         return;
       }
@@ -8917,21 +8963,26 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         if (fallback) { fallback.textContent = "Preparing the QR code..."; fallback.classList.remove("hidden"); }
         ceEnsureQrEngine(function (ok) {
           if (ok) { try { renderUpiQr(amount, purchaseId, customUpiLink); } catch (e) {} }
-          else if (fallback) { fallback.textContent = "QR engine could not load. Copy the UPI ID above and pay the exact amount."; fallback.classList.remove("hidden"); }
+          else if (fallback) { fallback.textContent = ceQrFallbackText(); fallback.classList.remove("hidden"); }
         });
         return;
       }
       try {
         const cv = ceDrawUpiQr(qrText, 840);
+        if (!ceQrHasInk(cv)) throw new Error("QR came out empty");
         cv.setAttribute("role", "img");
         cv.setAttribute("aria-label", `Dynamic UPI QR code for ${money2(amount)}`);
         cv.style.cssText = "display:block;width:100%;height:auto;border-radius:10px";
         container.replaceChildren(cv);
         container.dataset.ceQrUri = qrText;
         if (fallback) fallback.classList.add("hidden");
+        ceWatchQrSurface();
       } catch (err) {
         console.warn("Dynamic QR render failed:", err);
-        if (fallback) { fallback.textContent = `Could not generate QR (${err?.message || "render error"}). Tap Generate Fresh QR to retry.`; fallback.classList.remove("hidden"); }
+        /* One silent retry - a canvas that failed once usually draws on the next frame. */
+        if (!force) { setTimeout(() => { try { renderUpiQr(amount, purchaseId, customUpiLink, true); } catch (e) {} }, 250); return; }
+        container.replaceChildren();
+        if (fallback) { fallback.textContent = ceQrFallbackText(); fallback.classList.remove("hidden"); }
       }
     }
 
