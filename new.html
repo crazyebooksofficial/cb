@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z24";
+    var BUILD = "2026-12-30-z25";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -5635,15 +5635,6 @@ html[data-theme="dark"] #buyModal #continueShoppingBtn:hover {
   #adminTabBooks tbody td { vertical-align: middle; }
 }
 
-/* --- 5. Admin Payment Review Queue polish --- */
-#ceAdminQrReviewPanel {
-  box-shadow: 0 2px 10px rgba(245, 158, 11, .08);
-}
-#cePendingReviewList > div,
-#ceUnmatchedList > div {
-  box-shadow: 0 1px 4px rgba(15, 23, 42, .04);
-}
-
 /* --- 6. Admin Portal Dark-Mode Contrast & Surface Harmony --- */
 html[data-theme="dark"] #adminModal .admin-panel {
   background: #0d1629 !important;
@@ -5759,27 +5750,6 @@ html[data-theme="dark"] #purchasesList .ce-ord-badge.ok { background: rgba(6, 95
 html[data-theme="dark"] #purchasesList .ce-ord-badge.warn { background: rgba(120, 53, 15, .55); color: #fde68a; }
 html[data-theme="dark"] #purchasesList .ce-ord-badge.info { background: rgba(21, 94, 117, .55); color: #a5f3fc; }
 html[data-theme="dark"] #purchasesList .ce-ord-badge.err { background: rgba(136, 19, 55, .55); color: #fecdd3; }
-html[data-theme="dark"] #ceAdminQrReviewPanel {
-  background: rgba(120, 53, 15, .20) !important;
-  border-color: rgba(251, 191, 36, .35) !important;
-}
-html[data-theme="dark"] #cePendingReviewList > div,
-html[data-theme="dark"] #ceUnmatchedList > div {
-  background: #111c33 !important;
-  border-color: rgba(148, 163, 184, .28) !important;
-  color: #e2e8f0 !important;
-}
-html[data-theme="dark"] #cePendingReviewList > p,
-html[data-theme="dark"] #ceUnmatchedList > p {
-  background: rgba(17, 28, 51, .75) !important;
-  color: #94a3b8 !important;
-}
-html[data-theme="dark"] #ceAdminQrReviewPanel :is(button, select, input) {
-  color: #e2e8f0;
-}
-html[data-theme="dark"] #ceAdminQrReviewPanel :is(.ce-qr-approve, .ce-um-match) {
-  color: #06212a !important;
-}
 html[data-theme="dark"] #adminAppNav.ce-admin-nav,
 html[data-theme="dark"] #adminMoreSheet .ce-more-card {
   background: #0d1629 !important;
@@ -6138,26 +6108,6 @@ html[data-theme="dark"] #adminDashboardView input[type="date"] {
 }
 html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
   color: #f8fafc !important;
-}
-/* Dark mode secondary buttons in Payment Review Queue */
-html[data-theme="dark"] #ceAdminQrReviewPanel .ce-qr-dismiss,
-html[data-theme="dark"] #ceAdminQrReviewPanel .ce-um-ignore,
-html[data-theme="dark"] #ceRefreshReviewQueueBtn {
-  background: #162440 !important;
-  border-color: rgba(148, 163, 184, .36) !important;
-  color: #e2e8f0 !important;
-}
-html[data-theme="dark"] #ceAdminQrReviewPanel #ceAdminQrProfileSel {
-  background: #0b1322 !important;
-  border-color: rgba(148, 163, 184, .36) !important;
-  color: #f1f5f9 !important;
-}
-html[data-theme="dark"] #ceAdminQrReviewPanel .text-amber-700,
-html[data-theme="dark"] #ceAdminQrReviewPanel .text-amber-800 {
-  color: #fde68a !important;
-}
-html[data-theme="dark"] #ceAdminQrReviewPanel .text-rose-800 {
-  color: #fecdd3 !important;
 }
 </style>
 </head>
@@ -7180,7 +7130,7 @@ html[data-theme="dark"] #ceAdminQrReviewPanel .text-rose-800 {
       <div id="adminDashboardView" class="hidden p-5 sm:p-6">
         <div id="adminTabStrip" class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
           <button class="admin-tab active rounded-xl border px-4 py-2.5 text-xs font-black" data-admin-tab="books">Books</button>
-          <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="purchases">Orders</button><button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="paymentreview">Payment Review</button><button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="insights">Insights</button>
+          <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="purchases">Orders</button><button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="insights">Insights</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="visitors">Visitors</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="reviews">Reviews</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="coupons">Coupons</button>
@@ -7347,37 +7297,6 @@ html[data-theme="dark"] #ceAdminQrReviewPanel .text-rose-800 {
           </div>
         </section>
 
-        <section id="adminTabPaymentReview" class="admin-tab-panel hidden pt-6">
-          <div id="ceAdminQrReviewPanel" class="mb-6 rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p class="text-[11px] font-black uppercase tracking-widest text-amber-700">Payment Review Queue</p>
-                <h4 class="text-lg font-black">Pending Review &amp; Unmatched Credits</h4>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600">Alerts: Silent (no siren)</span>
-                <label class="flex items-center gap-1.5 text-xs font-bold">
-                  <span>Active QR:</span>
-                  <select id="ceAdminQrProfileSel" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold">
-                    <option value="famapp">FamApp</option>
-                    <option value="phonepe">PhonePe</option>
-                  </select>
-                </label>
-                <button id="ceRefreshReviewQueueBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold">Refresh Queue</button>
-              </div>
-            </div>
-            <div class="mt-4 grid gap-4 md:grid-cols-2">
-              <div>
-                <h5 class="text-xs font-black uppercase tracking-wider text-amber-800">Pending Review Orders (<span id="cePendingReviewCount">0</span>)</h5>
-                <div id="cePendingReviewList" class="mt-2 grid gap-2 text-xs"></div>
-              </div>
-              <div>
-                <h5 class="text-xs font-black uppercase tracking-wider text-rose-800">Unmatched Credits (<span id="ceUnmatchedCount">0</span>)</h5>
-                <div id="ceUnmatchedList" class="mt-2 grid gap-2 text-xs"></div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <section id="adminTabVisitors" class="admin-tab-panel hidden pt-6">
           <div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Private analytics</p><h3 class="mt-1 text-2xl font-black">Visitors</h3></div><button id="refreshVisitorsBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div>
@@ -7494,7 +7413,7 @@ html[data-theme="dark"] #ceAdminQrReviewPanel .text-rose-800 {
           <div class="ce-more-backdrop" data-more-close></div>
           <div class="ce-more-card bg-white" role="menu">
             <div class="ce-more-grip"></div>
-            <button type="button" data-nav="insights"><b>Insights</b><small>Top books and buyers</small></button><button type="button" data-nav="paymentreview"><b>Payment Review</b><small>Pending review &amp; unmatched credits</small></button><button type="button" data-nav="coupons"><b>Coupons</b><small>Discount codes</small></button>
+            <button type="button" data-nav="insights"><b>Insights</b><small>Top books and buyers</small></button><button type="button" data-nav="coupons"><b>Coupons</b><small>Discount codes</small></button>
             <button type="button" data-nav="showcase"><b>Website Management</b><small>Hero, themes, default view</small></button>
             <button type="button" data-nav="settings"><b>Settings</b><small>Brand and contact details</small></button>
             <button type="button" data-nav="data"><b>Backup / Restore</b><small>Export or import store data</small></button>
@@ -10086,96 +10005,6 @@ html[data-theme="dark"] #ceAdminQrReviewPanel .text-rose-800 {
         showAdminToast('Purchase deleted'); await loadPurchases(true);
       }));
     }
-    /* Admin Payment Review Queue: shows ONLY pending_review orders and unmatched_credits (silent, no siren). */
-    async function ceLoadAdminReviewQueue() {
-      if (!supabase || !adminAuthenticated) return;
-      const prList = document.getElementById("cePendingReviewList");
-      const umList = document.getElementById("ceUnmatchedList");
-      const prCnt = document.getElementById("cePendingReviewCount");
-      const umCnt = document.getElementById("ceUnmatchedCount");
-      const sel = document.getElementById("ceAdminQrProfileSel");
-      if (!prList || !umList) return;
-      try {
-        const [{ data: ps }, { data: prRows }, { data: umRows }] = await Promise.all([
-          supabase.from("payment_settings").select("active_qr_profile").eq("id", 1).maybeSingle(),
-          supabase.from("payment_orders").select("id,order_code,purchase_id,base_amount,payable_amount,active_qr_profile,status,txn_id,utr,created_at,expires_at").eq("status", "pending_review").order("created_at", { ascending: false }).limit(50),
-          supabase.from("unmatched_credits").select("id,amount,txn_id,utr,source_profile,received_at,note,status").eq("status", "unmatched").order("created_at", { ascending: false }).limit(50)
-        ]);
-        if (sel && ps && ps.active_qr_profile) sel.value = ps.active_qr_profile;
-        const prs = prRows || [];
-        const ums = umRows || [];
-        if (prCnt) prCnt.textContent = String(prs.length);
-        if (umCnt) umCnt.textContent = String(ums.length);
-        prList.innerHTML = prs.length
-          ? prs.map(r => `<div class="rounded-xl border border-amber-200 bg-white p-2.5"><div class="flex justify-between gap-2"><strong>${escapeHtml(r.order_code)}</strong><span class="font-black">${money2(r.payable_amount)}</span></div><div class="mt-0.5 text-[11px] opacity-75">Order: ${escapeHtml(r.purchase_id)} · ${escapeHtml(r.active_qr_profile)} · ${new Date(r.created_at).toLocaleString()}</div><div class="mt-2 flex flex-wrap gap-1.5"><button type="button" data-approve-qr="${escapeHtml(r.id)}" data-approve-purchase="${escapeHtml(r.purchase_id)}" class="ce-qr-approve rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950">Match &amp; Verify</button><button type="button" data-dismiss-qr="${escapeHtml(r.id)}" class="ce-qr-dismiss rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-bold text-slate-600">Dismiss / Ignore</button></div></div>`).join("")
-          : '<p class="rounded-lg bg-white p-2.5 text-slate-500">No orders waiting for review.</p>';
-        umList.innerHTML = ums.length
-          ? ums.map(u => {
-              const lateMatch = String(u.note || "").match(/late_payment_for_expired:(CEB-[A-Z0-9-]+)/i);
-              const prefill = lateMatch ? lateMatch[1] : "";
-              const niceNote = String(u.note || "").replace(/_/g, " ").replace(/^late payment for expired:/i, "Late payment for expired order: ");
-              return `<div class="rounded-xl border border-rose-200 bg-white p-3"><div class="flex justify-between gap-2"><strong>${money2(u.amount)}</strong><span class="font-semibold uppercase">${escapeHtml(u.source_profile || "unknown")}</span></div><div class="mt-0.5 text-[11px] opacity-75">TXN: ${escapeHtml(u.txn_id || "—")} · UTR: ${escapeHtml(u.utr || "—")}</div>${niceNote ? `<div class="mt-0.5 text-[11px] font-semibold text-amber-700">${escapeHtml(niceNote)}</div>` : ""}<div class="ce-um-actions mt-2.5 grid gap-2"><input type="text" data-match-input="${u.id}" value="${escapeHtml(prefill)}" placeholder="CEB-YYYYMMDD-XXXX" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold uppercase"><div class="flex flex-wrap gap-2"><button type="button" data-match-um="${u.id}" class="ce-um-match flex-1 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950">Match &amp; Verify</button><button type="button" data-ignore-um="${u.id}" class="ce-um-ignore flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-600">Dismiss / Ignore</button></div></div></div>`;
-            }).join("")
-          : '<p class="rounded-lg bg-white p-2.5 text-slate-500">No unmatched credits.</p>';
-        prList.querySelectorAll(".ce-qr-approve").forEach(btn => btn.addEventListener("click", async () => {
-          btn.disabled = true;
-          const qid = btn.dataset.approveQr, pid = btn.dataset.approvePurchase;
-          await supabase.from("payment_orders").update({ status: "verified", verified_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", qid);
-          await supabase.from("purchases").update({ payment_status: "Paid", order_status: "Approved" }).eq("purchase_id", pid);
-          showAdminToast("Order verified & unlocked");
-          await loadPurchases(true);
-        }));
-        prList.querySelectorAll(".ce-qr-dismiss").forEach(btn => btn.addEventListener("click", async () => {
-          btn.disabled = true;
-          await supabase.from("payment_orders").update({ status: "expired", updated_at: new Date().toISOString() }).eq("id", btn.dataset.dismissQr);
-          showAdminToast("Pending review dismissed");
-          await ceLoadAdminReviewQueue();
-        }));
-        umList.querySelectorAll(".ce-um-match").forEach(btn => btn.addEventListener("click", async () => {
-          const id = Number(btn.dataset.matchUm);
-          const inp = umList.querySelector(`[data-match-input="${id}"]`);
-          const code = String((inp && inp.value) || "").trim().toUpperCase();
-          if (!code) { showAdminToast("Enter an order code (CEB-YYYYMMDD-XXXX) first"); return; }
-          btn.disabled = true;
-          const { data, error } = await supabase.rpc("ce_admin_match_credit", { p_credit_id: id, p_order_code: code });
-          if (error || !data || !data.ok) {
-            btn.disabled = false;
-            showAdminToast((data && data.error) || (error && error.message) || "Match failed");
-            return;
-          }
-          showAdminToast("Matched & unlocked " + data.order_code);
-          await loadPurchases(true);
-        }));
-        umList.querySelectorAll(".ce-um-ignore").forEach(btn => btn.addEventListener("click", async () => {
-          btn.disabled = true;
-          const id = Number(btn.dataset.ignoreUm);
-          const { error } = await supabase.rpc("ce_admin_ignore_credit", { p_credit_id: id });
-          if (error) { btn.disabled = false; showAdminToast("Could not dismiss credit"); return; }
-          showAdminToast("Credit dismissed");
-          await ceLoadAdminReviewQueue();
-        }));
-      } catch (e) {
-        prList.innerHTML = '<p class="text-rose-600">Could not load review queue.</p>';
-      }
-    }
-    (function ceBindAdminQrReviewControls() {
-      const btn = document.getElementById("ceRefreshReviewQueueBtn");
-      if (btn && !btn.dataset.bound) {
-        btn.dataset.bound = "1";
-        btn.addEventListener("click", () => ceLoadAdminReviewQueue());
-      }
-      const sel = document.getElementById("ceAdminQrProfileSel");
-      if (sel && !sel.dataset.bound) {
-        sel.dataset.bound = "1";
-        sel.addEventListener("change", async () => {
-          if (!supabase || !adminAuthenticated) return;
-          const val = sel.value;
-          const { error } = await supabase.from("payment_settings").update({ active_qr_profile: val, active_gateway: "fampay", updated_at: new Date().toISOString() }).eq("id", 1);
-          if (error) showAdminToast("Could not update QR profile");
-          else showAdminToast("Active QR profile set to " + val);
-        });
-      }
-    })();
     let __cePurchasesInFlight = false;
     async function loadPurchases(silent = false) {
       if (!supabase || !adminAuthenticated || !document.getElementById("purchasesList") || __cePurchasesInFlight) return;
@@ -10202,7 +10031,6 @@ html[data-theme="dark"] #ceAdminQrReviewPanel .text-rose-800 {
           return purchaseItems.length ? { ...purchase, book_title: purchaseItems.map(item => item.book_title).join(" · "), book_id: purchaseItems.map(item => item.book_id).join(", ") } : purchase;
         });
         renderPurchases();
-        ceLoadAdminReviewQueue();
       } finally {
         __cePurchasesInFlight = false;
         if (rbtn) { rbtn.disabled = false; rbtn.textContent = "Refresh"; }
@@ -12451,8 +12279,6 @@ html[data-theme="dark"] #ceAdminQrReviewPanel .text-rose-800 {
       document.getElementById("adminTabVisitors").classList.toggle("hidden", tab !== "visitors");
       if (tab === "visitors") loadVisitorStats();
       document.getElementById("adminTabData").classList.toggle("hidden", tab !== "data");
-      { const pr = document.getElementById("adminTabPaymentReview"); if (pr) pr.classList.toggle("hidden", tab !== "paymentreview"); }
-      if (tab === "paymentreview" && typeof ceLoadAdminReviewQueue === "function") { try { ceLoadAdminReviewQueue(); } catch (e) {} }
       if (window.__ceAdminNavSync) window.__ceAdminNavSync();
     }
 
