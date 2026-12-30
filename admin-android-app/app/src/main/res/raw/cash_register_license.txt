@@ -1,0 +1,13 @@
+cash_register.wav
+=================
+
+Source track: "Cash Register Open" by Universfield, published on Pixabay
+(file as received: universfield-cash-register-open-567194.mp3).
+
+Licence: Pixabay Content License - https://pixabay.com/service/license-summary/
+Free to use, including commercially, without attribution. Credit is given here
+and in SOUND-LICENSE.md anyway, because the author asks for it.
+
+Changes made for this app: trimmed to 1.62 s, high-pass filtered at 110 Hz,
+2-5 kHz band lifted, compressed and limited, peak normalised to -0.5 dBFS so it
+carries on a small phone speaker.

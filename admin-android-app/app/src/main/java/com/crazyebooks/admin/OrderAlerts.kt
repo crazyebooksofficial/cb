@@ -19,12 +19,12 @@ import java.util.concurrent.TimeUnit
 
 /**
  * High-priority payment & order notifications.
- * Channel ID bumped to v4 so upgraded installs always receive IMPORTANCE_HIGH + USAGE_ALARM + the
- * two-second coin clatter (a notification channel's sound cannot be changed once it exists).
+ * Channel ID bumped to v5 so upgraded installs always receive IMPORTANCE_HIGH + USAGE_ALARM + the
+ * cash-register alert (a notification channel's sound cannot be changed once it exists).
  */
 object OrderAlerts {
 
-    const val CHANNEL_ALERTS = "ce_orders_alerts_v4"
+    const val CHANNEL_ALERTS = "ce_orders_alerts_v5"
     private const val WORK_NAME = "ce_order_check"
 
     fun schedule(context: Context) {
@@ -60,13 +60,13 @@ object OrderAlerts {
             "Instant Orders & Payments",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Instant high-priority coin-clatter alerts for new orders and received payments."
+            description = "Instant high-priority cash-register alerts for new orders and received payments."
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 450, 180, 450, 180, 600)
             enableLights(true)
             lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             try { setBypassDnd(true) } catch (_: Exception) { }
-            val clip = Uri.parse("android.resource://" + context.packageName + "/" + R.raw.coin_clatter)
+            val clip = Uri.parse("android.resource://" + context.packageName + "/" + R.raw.cash_register)
             setSound(
                 clip,
                 AudioAttributes.Builder()
@@ -88,7 +88,7 @@ object OrderAlerts {
             },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val soundUri = Uri.parse("android.resource://" + context.packageName + "/" + R.raw.coin_clatter)
+        val soundUri = Uri.parse("android.resource://" + context.packageName + "/" + R.raw.cash_register)
         val builder = NotificationCompat.Builder(context, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_order)
             .setContentTitle(title)

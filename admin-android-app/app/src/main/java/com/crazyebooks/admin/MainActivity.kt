@@ -253,11 +253,11 @@ class MainActivity : AppCompatActivity() {
      * Bottom strip: swipe up on it (or tap it) to refresh. The list keeps its own
      * pull-down, so the two gestures never fight each other.
      */
-    /** One coin clatter, about two seconds, played once per event: no loop, no long tail. */
+    /** The cash-register cha-ching, about 1.6 s, played once per event: no loop, no long tail. */
     private fun startSiren() {
         stopSiren()
         try {
-            val player = MediaPlayer.create(this, R.raw.coin_clatter) ?: throw IllegalStateException("no clip")
+            val player = MediaPlayer.create(this, R.raw.cash_register) ?: throw IllegalStateException("no clip")
             player.isLooping = false
             player.setAudioAttributes(
                 AudioAttributes.Builder()
