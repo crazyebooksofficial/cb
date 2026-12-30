@@ -1,0 +1,55 @@
+name: Supabase keep-alive
+
+# Daily read-only ping so the Crazy E-Books Supabase project does not auto-pause
+# from inactivity. One GET on a single row of payment_settings through PostgREST,
+# authenticated with the anon (publishable) key.
+#
+# Secrets used: SUPABASE_URL, SUPABASE_ANON_KEY
+# (Settings > Secrets and variables > Actions). Nothing secret is stored in this file.
+#
+# Scope: this workflow only issues that one GET. It does not touch the storefront,
+# the FamPay QR flow, the triple-click Admin Portal entry, or the Render / Apps Script
+# payment logic.
+
+on:
+  schedule:
+    # Every 24 hours, 02:17 UTC (07:47 IST). Off the hour to avoid GitHub's peak.
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase (GET payment_settings)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+            echo "::error::SUPABASE_URL and/or SUPABASE_ANON_KEY repository secret is missing."
+            exit 1
+          fi
+          endpoint="${SUPABASE_URL%/}/rest/v1/payment_settings?select=id&limit=1"
+          code=$(curl -sS --max-time 30 -o /tmp/keepalive-body.txt -w '%{http_code}' \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            -H "Accept: application/json" \
+            "$endpoint")
+          echo "Target host: ${SUPABASE_URL%/}"
+          echo "Response body: $(head -c 300 /tmp/keepalive-body.txt)"
+          echo "HTTP status: ${code}"
+          if [ "${code}" != "200" ]; then
+            echo "::error::Supabase keep-alive ping returned HTTP ${code}"
+            exit 1
+          fi
+          echo "Keep-alive OK."
