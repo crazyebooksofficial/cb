@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z22";
+    var BUILD = "2026-12-30-z23";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -5987,6 +5987,169 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
   }
 }
 </style>
+
+<style id="ce-admin-ui-fixes-20261230">
+/* --- Admin Portal UI bug fixes (2026-12-30) --- */
+
+/* 1. Stable scrollbar gutter prevents #closeAdminModal 10px shift across tabs */
+#adminModal .admin-panel {
+  scrollbar-gutter: stable;
+}
+
+/* 2. Solid opaque sticky header so scrolled content never bleeds through */
+#adminModal .admin-panel > .sticky {
+  background: #ffffff !important;
+  z-index: 25 !important;
+  border-bottom: 1px solid rgba(148, 163, 184, .32) !important;
+}
+html[data-theme="dark"] #adminModal .admin-panel > .sticky {
+  background: #0d1629 !important;
+  border-bottom-color: rgba(148, 163, 184, .24) !important;
+}
+
+/* 3. Sticky #bookFormCard header + mobile bottom clearance above #adminAppNav */
+#bookFormCard > div:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: inherit;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, .22);
+}
+html[data-theme="dark"] #bookFormCard .ce-bf-x {
+  background: #162440 !important;
+  border-color: rgba(148, 163, 184, .38) !important;
+  color: #f1f5f9 !important;
+}
+@media (max-width: 700px) {
+  #bookFormCard {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #adminTabBooks .feature-btn {
+    white-space: nowrap !important;
+    font-size: 11.5px !important;
+  }
+  #purchaseFilters {
+    gap: 6px !important;
+  }
+  #purchaseFilters .purchase-filter {
+    padding: 6px 11px !important;
+    font-size: 11.5px !important;
+  }
+  #ceInsightsRange {
+    gap: 6px !important;
+  }
+  #ceInsightsRange .ce-range-btn {
+    padding: 6px 11px !important;
+    font-size: 11.5px !important;
+  }
+}
+
+/* 4. Website Management: clean single-column stack (removes 38% empty right column) */
+#adminTabShowcase .wm-card-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+#adminTabShowcase .wm-card-grid > .sm\:col-span-2 {
+  grid-column: 1 / -1 !important;
+}
+/* Default Settings pane hugs content (no 230px blank bottom gap) */
+.ce-ds-wrap {
+  align-items: start !important;
+}
+.ce-ds-right {
+  align-self: start !important;
+}
+@media (max-width: 767px) {
+  .ce-ds-left {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    padding-bottom: 0 !important;
+  }
+  .ce-ds-tab {
+    flex: 1 1 auto !important;
+    padding: 8px 11px !important;
+    font-size: 12px !important;
+    text-align: center !important;
+  }
+}
+/* Matching Obsidian-slate dark theme for Default Settings */
+html[data-theme="dark"] .ce-ds-tab {
+  background: #162440 !important;
+  border-color: rgba(148, 163, 184, .28) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .ce-ds-tab.is-on {
+  background: #5CD3E0 !important;
+  border-color: #5CD3E0 !important;
+  color: #06212a !important;
+}
+html[data-theme="dark"] .ce-ds-right {
+  background: #0b1322 !important;
+  border-color: rgba(148, 163, 184, .24) !important;
+}
+html[data-theme="dark"] .ce-ds-opt {
+  background: #162440 !important;
+  border-color: rgba(148, 163, 184, .28) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .ce-ds-opt.is-on {
+  background: #5CD3E0 !important;
+  border-color: #5CD3E0 !important;
+  color: #06212a !important;
+  font-weight: 900 !important;
+}
+
+/* 5. High-contrast Dark Mode primary buttons & active filter pills across ALL Admin tabs */
+html[data-theme="dark"] #adminDashboardView button.bg-slate-950,
+html[data-theme="dark"] #purchaseFilters .purchase-filter.bg-slate-950 {
+  background: #5CD3E0 !important;
+  border-color: #5CD3E0 !important;
+  color: #06212a !important;
+}
+html[data-theme="dark"] #adminDashboardView button.bg-slate-950:hover,
+html[data-theme="dark"] #purchaseFilters .purchase-filter.bg-slate-950:hover {
+  background: #7fe3ee !important;
+}
+html[data-theme="dark"] #purchaseFilters .purchase-filter:not(.bg-slate-950) {
+  background: #13213a !important;
+  border-color: rgba(148, 163, 184, .32) !important;
+  color: #cbd5e1 !important;
+}
+/* Make optional empty date placeholders clearly muted */
+#adminDashboardView input[type="date"] {
+  color: #334155;
+}
+#adminDashboardView input[type="date"]:focus {
+  color: #0f172a;
+}
+html[data-theme="dark"] #adminDashboardView input[type="date"] {
+  color: #9fb0c8 !important;
+  color-scheme: dark;
+}
+html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
+  color: #f8fafc !important;
+}
+/* Dark mode secondary buttons in Payment Review Queue */
+html[data-theme="dark"] #ceAdminQrReviewPanel .ce-qr-dismiss,
+html[data-theme="dark"] #ceAdminQrReviewPanel .ce-um-ignore,
+html[data-theme="dark"] #ceRefreshReviewQueueBtn {
+  background: #162440 !important;
+  border-color: rgba(148, 163, 184, .36) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] #ceAdminQrReviewPanel #ceAdminQrProfileSel {
+  background: #0b1322 !important;
+  border-color: rgba(148, 163, 184, .36) !important;
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] #ceAdminQrReviewPanel .text-amber-700,
+html[data-theme="dark"] #ceAdminQrReviewPanel .text-amber-800 {
+  color: #fde68a !important;
+}
+html[data-theme="dark"] #ceAdminQrReviewPanel .text-rose-800 {
+  color: #fecdd3 !important;
+}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -7007,7 +7170,7 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
       <div id="adminDashboardView" class="hidden p-5 sm:p-6">
         <div id="adminTabStrip" class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
           <button class="admin-tab active rounded-xl border px-4 py-2.5 text-xs font-black" data-admin-tab="books">Books</button>
-          <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="purchases">Orders</button><button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="insights">Insights</button>
+          <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="purchases">Orders</button><button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="paymentreview">Payment Review</button><button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="insights">Insights</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="visitors">Visitors</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="reviews">Reviews</button>
           <button class="admin-tab rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600" data-admin-tab="coupons">Coupons</button>
@@ -7027,7 +7190,7 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
             <button id="newBookBtn" type="button" class="rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">+ New Book</button>
           </div>
 
-          <input id="bookSearchInput" type="search" placeholder="Search books by title, category, code or folder number" autocomplete="off" class="mt-5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base">
+          <input id="bookSearchInput" type="search" placeholder="Search title, category, code or serial…" autocomplete="off" class="mt-5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base">
           <div class="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
             <div class="admin-table-wrap rounded-2xl border border-slate-200 bg-white">
               <table class="min-w-full text-left text-sm">
@@ -7047,7 +7210,7 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
             <div id="bookFormCard" class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
               <div class="flex items-center justify-between">
                 <h4 id="bookFormHeading" class="font-black">New Book</h4>
-                <span class="flex items-center gap-2"><button id="cancelBookEditBtn" type="button" class="hidden text-xs font-black text-slate-500 hover:text-slate-900">Cancel</button><button id="ceBookFormX" type="button" class="ce-bf-x" aria-label="Close">&times;</button></span>
+                <span class="flex items-center gap-2"><button id="cancelBookEditBtn" type="button" class="hidden text-xs font-black text-slate-500 hover:text-slate-900">Cancel</button><button id="ceBookFormX" type="button" class="ce-bf-x" aria-label="Close book form">&times;</button></span>
               </div>
 
               <form id="bookForm" class="mt-5 space-y-3">
@@ -7069,7 +7232,7 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
                 <div class="grid gap-3 sm:grid-cols-3">
                   <div>
                     <label class="text-xs font-black text-slate-500">Edition group (optional)</label>
-                    <input id="bookEditionGroup" placeholder="same text on Hindi + English books" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+                    <input id="bookEditionGroup" placeholder="Same key for HI + EN" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
                   </div>
                   <div>
                     <label class="text-xs font-black text-slate-500">Edition language</label>
@@ -7077,7 +7240,7 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
                   </div>
                   <div>
                     <label class="text-xs font-black text-slate-500">Shared card title</label>
-                    <input id="bookEditionTitle" placeholder="title shown on the one card" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+                    <input id="bookEditionTitle" placeholder="Shared card title" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
                   </div>
                 </div>
                 <div>
@@ -7216,10 +7379,10 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
         </section>
 
         <section id="adminTabPurchases" class="admin-tab-panel hidden pt-6">
-          <div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Order management</p><h3 class="mt-1 text-2xl font-black">Orders</h3><p class="mt-2 text-sm text-slate-500">View customer orders and mark paid orders as Delivered.</p></div><div class="flex flex-wrap gap-2"><button id="downloadCustomerDataBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Download customer data</button><button id="refreshPurchasesBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div></div><div class="mt-4 flex flex-wrap gap-2" id="purchaseFilters"><button class="purchase-filter rounded-full bg-slate-950 px-3 py-2 text-xs font-bold text-white" data-filter="All">All</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Pending">Pending</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Paid">Paid</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Delivered">Delivered</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Rejected">Rejected</button></div><input id="orderSearchInput" type="search" placeholder="Search orders by name, book, order ID, phone" autocomplete="off" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base"><div id="purchasesList" class="mt-5 grid gap-4"></div></section>
+          <div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Order management</p><h3 class="mt-1 text-2xl font-black">Orders</h3><p class="mt-2 text-sm text-slate-500">View customer orders and mark paid orders as Delivered.</p></div><div class="flex flex-wrap gap-2"><button id="downloadCustomerDataBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Download customer data</button><button id="refreshPurchasesBtn" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold">Refresh</button></div></div><div class="mt-4 flex flex-wrap gap-2" id="purchaseFilters"><button class="purchase-filter rounded-full bg-slate-950 px-3 py-2 text-xs font-bold text-white" data-filter="All">All</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Pending">Pending</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Paid">Paid</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Delivered">Delivered</button><button class="purchase-filter rounded-full border px-3 py-2 text-xs font-bold" data-filter="Rejected">Rejected</button></div><input id="orderSearchInput" type="search" placeholder="Search name, book, order ID or phone…" autocomplete="off" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base"><div id="purchasesList" class="mt-5 grid gap-4"></div></section>
         <section id="adminTabReviews" class="admin-tab-panel hidden pt-6"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Admin-created featured comments</p><h3 class="mt-1 text-2xl font-black">Reviews</h3><p class="mt-2 text-sm text-slate-500">These are admin-managed comments, not verified purchase reviews.</p></div><form id="reviewForm" class="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><input id="reviewId" type="hidden"><label class="text-xs font-bold">Name<input id="reviewName" required maxlength="100" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Rating<select id="reviewRating" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label class="text-xs font-bold sm:col-span-2">Comment<textarea id="reviewComment" required maxlength="1000" rows="3" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></textarea></label><label class="flex items-center gap-2 text-sm font-bold"><input id="reviewVisible" type="checkbox" checked> Visible publicly</label><div class="flex gap-2"><button class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white" type="submit">Save review</button><button class="rounded-xl border px-4 py-2.5 text-sm font-bold" id="cancelReviewEdit" type="button">Clear</button></div></form><div id="adminReviewsList" class="mt-5 grid gap-3"></div></section>
 
-        <section id="adminTabSettings" class="admin-tab-panel hidden pt-6"><h3 class="text-2xl font-black">Business Settings</h3><p class="mt-2 text-sm text-slate-500">Update public brand and contact details stored in Supabase.</p><form id="settingsForm" class="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><label class="text-xs font-bold">Brand<input id="settingBrand" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Creators<input id="settingCreators" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support email<input id="settingEmail" type="email" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Instagram URL<input id="settingInstagram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><button class="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white sm:col-span-2" type="submit">Save Settings</button></form></section>
+        <section id="adminTabSettings" class="admin-tab-panel hidden pt-6"><div><p class="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Store details</p><h3 class="mt-1 text-2xl font-black">Business Settings</h3><p class="mt-2 text-sm text-slate-500">Update public brand and contact details stored in Supabase.</p></div><form id="settingsForm" class="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"><label class="text-xs font-bold">Brand<input id="settingBrand" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Creators<input id="settingCreators" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Support email<input id="settingEmail" type="email" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><label class="text-xs font-bold">Instagram URL<input id="settingInstagram" type="url" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label><button class="rounded-xl bg-slate-950 px-6 py-3 text-sm font-bold text-white sm:col-span-2 sm:justify-self-start" type="submit">Save Settings</button></form></section>
 
         <section id="adminTabShowcase" class="admin-tab-panel hidden pt-6">
           <div>
@@ -7240,7 +7403,7 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
 
             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:col-span-2">
               <h4 class="font-black">Default Settings</h4>
-              <p class="mt-1 text-xs leading-5 text-slate-500">Yahan se poore site ka default set hota hai - sab visitors ko yahi dikhega. Jo visitor apni koi setting khud badal chuka hai, uski apni choice rahegi.</p>
+              <p class="mt-1 text-xs leading-5 text-slate-500">Set the site-wide defaults shown to new visitors. Visitors who customize their own settings keep their personal choice.</p>
               <div class="ce-ds-wrap">
                 <div class="ce-ds-left" id="ceDsList" role="tablist" aria-label="Default settings categories"></div>
                 <div class="ce-ds-right" id="ceDsPane"></div>
@@ -9935,12 +10098,13 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
         if (umCnt) umCnt.textContent = String(ums.length);
         prList.innerHTML = prs.length
           ? prs.map(r => `<div class="rounded-xl border border-amber-200 bg-white p-2.5"><div class="flex justify-between gap-2"><strong>${escapeHtml(r.order_code)}</strong><span class="font-black">${money2(r.payable_amount)}</span></div><div class="mt-0.5 text-[11px] opacity-75">Order: ${escapeHtml(r.purchase_id)} · ${escapeHtml(r.active_qr_profile)} · ${new Date(r.created_at).toLocaleString()}</div><div class="mt-2 flex flex-wrap gap-1.5"><button type="button" data-approve-qr="${escapeHtml(r.id)}" data-approve-purchase="${escapeHtml(r.purchase_id)}" class="ce-qr-approve rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950">Match &amp; Verify</button><button type="button" data-dismiss-qr="${escapeHtml(r.id)}" class="ce-qr-dismiss rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-bold text-slate-600">Dismiss / Ignore</button></div></div>`).join("")
-          : '<p class="rounded-lg bg-white p-2.5 text-slate-500">No pending_review orders.</p>';
+          : '<p class="rounded-lg bg-white p-2.5 text-slate-500">No orders waiting for review.</p>';
         umList.innerHTML = ums.length
           ? ums.map(u => {
               const lateMatch = String(u.note || "").match(/late_payment_for_expired:(CEB-[A-Z0-9-]+)/i);
               const prefill = lateMatch ? lateMatch[1] : "";
-              return `<div class="rounded-xl border border-rose-200 bg-white p-2.5"><div class="flex justify-between gap-2"><strong>${money2(u.amount)}</strong><span class="font-semibold uppercase">${escapeHtml(u.source_profile || "unknown")}</span></div><div class="mt-0.5 text-[11px] opacity-75">TXN: ${escapeHtml(u.txn_id || "—")} · UTR: ${escapeHtml(u.utr || "—")}</div>${u.note ? `<div class="mt-0.5 text-[10.5px] font-semibold text-amber-700">${escapeHtml(u.note)}</div>` : ""}<div class="mt-2 flex flex-wrap items-center gap-1.5"><input type="text" data-match-input="${u.id}" value="${escapeHtml(prefill)}" placeholder="CEB-YYYYMMDD-XXXX" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-2 py-1 text-[11px] uppercase"><button type="button" data-match-um="${u.id}" class="ce-um-match rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950">Match &amp; Verify</button><button type="button" data-ignore-um="${u.id}" class="ce-um-ignore rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-bold text-slate-600">Dismiss / Ignore</button></div></div>`;
+              const niceNote = String(u.note || "").replace(/_/g, " ").replace(/^late payment for expired:/i, "Late payment for expired order: ");
+              return `<div class="rounded-xl border border-rose-200 bg-white p-3"><div class="flex justify-between gap-2"><strong>${money2(u.amount)}</strong><span class="font-semibold uppercase">${escapeHtml(u.source_profile || "unknown")}</span></div><div class="mt-0.5 text-[11px] opacity-75">TXN: ${escapeHtml(u.txn_id || "—")} · UTR: ${escapeHtml(u.utr || "—")}</div>${niceNote ? `<div class="mt-0.5 text-[11px] font-semibold text-amber-700">${escapeHtml(niceNote)}</div>` : ""}<div class="ce-um-actions mt-2.5 grid gap-2"><input type="text" data-match-input="${u.id}" value="${escapeHtml(prefill)}" placeholder="CEB-YYYYMMDD-XXXX" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold uppercase"><div class="flex flex-wrap gap-2"><button type="button" data-match-um="${u.id}" class="ce-um-match flex-1 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950">Match &amp; Verify</button><button type="button" data-ignore-um="${u.id}" class="ce-um-ignore flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-600">Dismiss / Ignore</button></div></div></div>`;
             }).join("")
           : '<p class="rounded-lg bg-white p-2.5 text-slate-500">No unmatched credits.</p>';
         prList.querySelectorAll(".ce-qr-approve").forEach(btn => btn.addEventListener("click", async () => {
@@ -12573,7 +12737,7 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
     });
 
     document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
-      await supabase.auth.signOut();
+      try { await supabase.auth.signOut({ scope: "local" }); } catch (e) {}
       adminAuthenticated = false;
       privateLinks = {};
       refreshAdminView();
@@ -14217,6 +14381,7 @@ html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,2
     sheet.querySelectorAll("button[data-nav]").forEach(function (b) { b.classList.toggle("on", b.dataset.nav === t); });
   }
   window.__ceAdminNavSync = sync;
+  window.addEventListener("resize", sync, { passive: true });
   var expectPop = false;
   function hideSheet() { sheet.hidden = true; if (modal.classList.contains("ce-more-open")) modal.classList.remove("ce-more-open"); }
   function sheetOpen() { return !sheet.hidden; }
