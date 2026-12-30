@@ -35,8 +35,17 @@ class OrdersAdapter(
     }
 
     fun submit(list: List<PurchaseOrder>) {
+        /* Only the order rows are announced: the header rows are never rebound, so the search
+           box keeps its text and its cursor while the list filters under it. */
+        val before = items.size
         items = list
-        notifyDataSetChanged()
+        val after = items.size
+        if (before == after) {
+            if (after > 0) notifyItemRangeChanged(headers.size, after)
+        } else {
+            if (before > 0) notifyItemRangeRemoved(headers.size, before)
+            if (after > 0) notifyItemRangeInserted(headers.size, after)
+        }
     }
 
     class HeaderVH(v: View) : RecyclerView.ViewHolder(v)
