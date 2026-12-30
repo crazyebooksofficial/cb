@@ -240,7 +240,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:singleLine="true"
-                    android:text="Navi UPI (Backup)"
+                    android:text="FamPay Only"
                     android:textAllCaps="false"
                     android:textSize="11.5sp"
                     android:textStyle="bold"

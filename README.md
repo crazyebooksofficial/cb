@@ -8,7 +8,7 @@ Student-friendly digital ebook storefront selling original coding guides, comics
 
 - **Instant Automated UPI Payments (FamApp Gateway):**
   - Creates a dedicated `FAM_XXXXXXXX` payment session with a **5-minute countdown timer** and automatic **unique-paise (`+.01`) anti-mismatch protection** when two buyers pay the exact same amount.
-  - Shows a dynamic UPI QR code, copyable UPI ID (`akki2009@naviaxis`, payee `Akash`), and direct **Open UPI App & Pay** launcher.
+  - Shows a dynamic UPI QR code, copyable UPI ID (`8887514125@fam`, payee `Crazy E-Book`), and direct **Pay via UPI App** launcher.
   - Polls order status every **3.5 seconds** with live status feedback (`Waiting for payment confirmation...`).
   - As soon as payment succeeds, the **Order Success screen** unlocks automatically and delivers private ebook **Open / Download** links immediately on screen and in **My Library** — no manual approval, no waiting, and no screenshot sending required.
 - **Glassy Responsive Navigation Bar (12 Styles):**

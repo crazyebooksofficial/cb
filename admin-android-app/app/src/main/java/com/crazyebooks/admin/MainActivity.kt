@@ -74,7 +74,7 @@ class MainActivity : AppCompatActivity() {
 
     private var allOrders: List<PurchaseOrder> = emptyList()
     private var currentFilter: String = "All"
-    private var currentConfig = PaymentConfig("fampay", "akki2009@naviaxis", "Akash", "default")
+    private var currentConfig = PaymentConfig("fampay", "8887514125@fam", "Crazy E-Book", "default")
     private val fmt = DecimalFormat("#.##")
     private lateinit var tvLifetime: android.widget.TextView
     private var toneGen: ToneGenerator? = null
@@ -219,7 +219,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnGwFamPay.setOnClickListener { switchGateway("fampay") }
-        btnGwNavi.setOnClickListener { switchGateway("navi") }
+        btnGwNavi.setOnClickListener { switchGateway("fampay") }
 
         chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
             currentFilter = when (checkedIds.firstOrNull()) {
@@ -426,11 +426,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun paintGateway() {
-        val isFam = currentConfig.activeGateway != "navi"
+        val isFam = true
         tvGwActiveLabel.text = if (isFam) {
             "Active: FamPay (Primary · Auto-Verify)"
         } else {
-            "Active: Navi UPI (Backup · ${currentConfig.naviUpiId})"
+            "Active: FamPay (Auto-Verify · 8887514125@fam)"
         }
         tvGwActiveLabel.setTextColor(if (isFam) 0xFF34D399.toInt() else 0xFFFBBF24.toInt())
         tvGwSource.text = "Synced via Supabase (${currentConfig.source})"
@@ -446,7 +446,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun switchGateway(target: String) {
         if (currentConfig.activeGateway == target) return
-        val label = if (target == "navi") "Navi UPI (Backup)" else "FamPay (Primary)"
+        val label = "FamPay (Primary)"
         btnGwFamPay.isEnabled = false
         btnGwNavi.isEnabled = false
         tvGwSource.text = "Switching to $label..."

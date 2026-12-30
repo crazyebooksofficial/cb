@@ -265,7 +265,7 @@ object SupabaseApi {
         // Primary: dedicated payment_settings table
         try {
             val reqBuilder = Request.Builder()
-                .url("$SUPABASE_URL/rest/v1/payment_settings?id=eq.1&select=active_gateway,navi_upi_id,navi_payee_name")
+                .url("$SUPABASE_URL/rest/v1/payment_settings?id=eq.1&select=active_gateway,famapp_upi_id,famapp_payee_name")
                 .header("apikey", SUPABASE_ANON_KEY)
                 .get()
             if (!accessToken.isNullOrBlank()) reqBuilder.header("Authorization", "Bearer $accessToken")
@@ -274,11 +274,11 @@ object SupabaseApi {
                     val arr = JSONArray(resp.body?.string().orEmpty())
                     if (arr.length() > 0) {
                         val o = arr.getJSONObject(0)
-                        val gw = if (o.optString("active_gateway") == "navi") "navi" else "fampay"
+                        val gw = "fampay"
                         return@withContext PaymentConfig(
                             activeGateway = gw,
-                            naviUpiId = o.optString("navi_upi_id", "akki2009@naviaxis"),
-                            naviPayeeName = o.optString("navi_payee_name", "Akash"),
+                            naviUpiId = o.optString("famapp_upi_id", "8887514125@fam"),
+                            naviPayeeName = o.optString("famapp_payee_name", "Crazy E-Book"),
                             source = "payment_settings"
                         )
                     }
@@ -299,10 +299,10 @@ object SupabaseApi {
                     val arr = JSONArray(resp.body?.string().orEmpty())
                     if (arr.length() > 0) {
                         val d = arr.getJSONObject(0).optJSONObject("data")
-                        val gw = if (d?.optString("activePaymentGateway") == "navi") "navi" else "fampay"
+                        val gw = "fampay"
                         return@withContext PaymentConfig(
                             activeGateway = gw,
-                            naviUpiId = d?.optString("upiId", "akki2009@naviaxis") ?: "akki2009@naviaxis",
+                            naviUpiId = d?.optString("upiId", "8887514125@fam") ?: "8887514125@fam",
                             naviPayeeName = "Akash",
                             source = "storefront_public"
                         )
@@ -312,16 +312,16 @@ object SupabaseApi {
         } catch (_: Exception) {
         }
 
-        PaymentConfig("fampay", "akki2009@naviaxis", "Akash", "default")
+        PaymentConfig("fampay", "8887514125@fam", "Crazy E-Book", "default")
     }
 
     suspend fun setActiveGateway(
         accessToken: String,
         gateway: String,
-        naviUpiId: String = "akki2009@naviaxis",
-        naviPayeeName: String = "Akash"
+        naviUpiId: String = "8887514125@fam",
+        naviPayeeName: String = "Crazy E-Book"
     ): Result<String> = withContext(Dispatchers.IO) {
-        val target = if (gateway == "navi") "navi" else "fampay"
+        val target = "fampay"
         // 1) Update dedicated payment_settings table (row id=1 pre-seeded with least-privilege UPDATE RLS)
         try {
             val isoNow = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US).apply {
@@ -329,8 +329,8 @@ object SupabaseApi {
             }.format(java.util.Date())
             val body = JSONObject()
                 .put("active_gateway", target)
-                .put("navi_upi_id", naviUpiId)
-                .put("navi_payee_name", naviPayeeName)
+                .put("famapp_upi_id", naviUpiId)
+                .put("famapp_payee_name", naviPayeeName)
                 .put("updated_at", isoNow)
                 .toString()
             val req = Request.Builder()
