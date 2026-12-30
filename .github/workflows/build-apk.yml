@@ -69,29 +69,21 @@ jobs:
           path: admin-android-app/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      # Short-lived hand-off only: publish when explicitly asked, so the admin tool is never
-      # left sitting on a public repo. The tag carries the version so the delete step can find it.
-      - name: Publish APK as a short-lived release asset
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+      # Short-lived hand-off only: a commit whose message says [admin-release] publishes the APK,
+      # holds it for a short window so it can be fetched, then deletes the release and its tag.
+      # The admin tool must never sit on a public repo.
+      - name: Short-lived admin APK hand-off
+        if: contains(github.event.head_commit.message, '[admin-release]')
         working-directory: .
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' admin-android-app/app/build.gradle.kts)
+          TAG="admin-apk-${VER}"
           cp admin-android-app/app/build/outputs/apk/debug/app-debug.apk /tmp/crazyebooks-admin.apk
-          gh release create "admin-apk-${VER}" /tmp/crazyebooks-admin.apk#crazyebooks-admin-${VER}.apk --title "Admin console ${VER}" --notes "Hand-off build ${VER}." || \
-            gh release upload "admin-apk-${VER}" /tmp/crazyebooks-admin.apk#crazyebooks-admin-${VER}.apk --clobber
-
-      - name: Delete the admin APK release and tag
-        if: github.event_name == 'workflow_dispatch' && inputs.delete_release
-        working-directory: .
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set +e
-          for TAG in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^admin-apk-'); do
-            echo "deleting release $TAG"
-            gh release delete "$TAG" --yes --cleanup-tag
-          done
-          for TAG in $(git tag -l 'admin-apk-*'); do git push origin ":refs/tags/$TAG"; done
+          gh release create "$TAG" /tmp/crazyebooks-admin.apk#crazyebooks-admin-${VER}.apk --title "Admin console ${VER}" --notes "Hand-off build ${VER}."
+          echo "PUBLISHED_AT $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          sleep 90
+          gh release delete "$TAG" --yes --cleanup-tag
+          echo "DELETED_AT $(date -u +%Y-%m-%dT%H:%M:%SZ)"
