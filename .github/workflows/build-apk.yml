@@ -12,7 +12,7 @@ on:
       - ".github/workflows/build-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -59,3 +59,17 @@ jobs:
           name: crazyebooks-admin-debug-apk
           path: admin-android-app/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      # A public release asset, so the console can be installed from a link that needs
+      # no GitHub login. Tag carries the app version so the newest link is easy to name.
+      - name: Publish APK as a release asset
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' admin-android-app/app/build.gradle.kts)
+          cp admin-android-app/app/build/outputs/apk/debug/app-debug.apk /tmp/crazyebooks-admin.apk
+          TAG="admin-apk-${VER}"
+          gh release create "$TAG" /tmp/crazyebooks-admin.apk#crazyebooks-admin-${VER}.apk --title "Admin console ${VER}" --notes "Crazy E-Books admin console ${VER} (debug build)." || \
+            gh release upload "$TAG" /tmp/crazyebooks-admin.apk#crazyebooks-admin-${VER}.apk --clobber
