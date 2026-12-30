@@ -13,3 +13,6 @@ order or payment arrives.
 
 The previous alert was a synthesised coin clatter written in-house; it carried no
 third-party rights and has been removed.
+
+The licence text also ships beside the code in `app/src/main/res/raw/` history; it lives here
+rather than in `res/raw` because Android's resource compiler rejects a dot in a resource file name.
