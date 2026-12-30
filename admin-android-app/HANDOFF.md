@@ -68,3 +68,5 @@ paint call skips itself when its view is missing, so no view lookup can throw ag
 - Anything missing or failing is listed in the startup report, which the crash screen shows with
   the Copy button.
 - versionCode 19, versionName 1.6.3.
+
+1.6.3 hand-off marker: 2026-12-30T11:23:26Z
