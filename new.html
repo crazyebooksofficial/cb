@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z21";
+    var BUILD = "2026-12-30-z22";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -5818,6 +5818,174 @@ html[data-theme="dark"] :is(button, a, input, select, textarea, summary):focus-v
 html[data-theme="dark"] #ceFuzzyHint{background:rgba(92,211,224,.12);border-color:rgba(92,211,224,.34);color:#cffafe}
 html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear{background:#0f1a2e;border-color:rgba(92,211,224,.45);color:#a5f3fc}
 html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,224,.2)}
+</style>
+
+<style id="ce-checkout-fullscreen-fix-20261230">
+/* Desktop fullscreen Complete Payment alignment fix:
+   - Aligns header, Order ID bar, payment card, and Continue button to the same centered 980px frame
+   - Centers EXACT PAYABLE AMOUNT and price inside #ceAmountCard
+   - Moves How to Pay into the left column to eliminate the empty gap & bottom clipping
+   - Vertically centers the QR + Scan & Pay pill in the right column
+   - Mobile (<1024px) untouched; zero JS/logic/flow changes. */
+@media (min-width: 1024px) {
+  #buyModal {
+    padding: 0 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
+  #buyModal > div {
+    max-width: none !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    overflow-y: auto !important;
+    padding: 20px max(28px, calc((100vw - 980px) / 2)) 24px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    box-sizing: border-box !important;
+  }
+  #buyModal > div > div:first-child {
+    width: 100% !important;
+    max-width: 980px !important;
+    margin: 0 auto !important;
+    align-items: flex-start !important;
+  }
+  #buyModal #buyModalTitle {
+    font-size: 30px !important;
+    line-height: 1.1 !important;
+    margin-top: 2px !important;
+  }
+  #buyModal #purchaseForm,
+  #buyModal #purchasePayment {
+    width: 100% !important;
+    max-width: 980px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  #buyModal #checkoutSavedMessage {
+    margin: 12px 0 0 !important;
+    padding: 9px 14px !important;
+    border-radius: 12px !important;
+    background: rgba(16, 185, 129, .10) !important;
+    border: 1px solid rgba(16, 185, 129, .28) !important;
+    color: #065f46 !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+  }
+  html[data-theme="dark"] #buyModal #checkoutSavedMessage {
+    background: rgba(6, 78, 59, .34) !important;
+    border-color: rgba(52, 211, 153, .38) !important;
+    color: #a7f3d0 !important;
+  }
+  #buyModal #paymentCollectBox {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.12fr) minmax(290px, 0.88fr) !important;
+    grid-template-rows: auto auto auto auto !important;
+    column-gap: 32px !important;
+    row-gap: 14px !important;
+    align-items: start !important;
+    max-width: 980px !important;
+    width: 100% !important;
+    margin: 14px 0 0 !important;
+    padding: 24px 28px !important;
+    border-radius: 22px !important;
+    box-sizing: border-box !important;
+  }
+  /* Left column: Amount -> Download QR -> How to pay -> Live waiting timer */
+  #buyModal #paymentCollectBox > #ceAmountCard {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    margin: 0 !important;
+    padding: 16px 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+  #buyModal #paymentCollectBox #ceAmtLabel {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    font-size: 11px !important;
+    letter-spacing: .16em !important;
+    margin: 0 !important;
+  }
+  #buyModal #paymentCollectBox .ce-amt-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  #buyModal #paymentCollectBox #modalPrice {
+    font-size: clamp(36px, 3.6vw, 48px) !important;
+    line-height: 1.05 !important;
+    text-align: center !important;
+  }
+  #buyModal #paymentCollectBox > .ce-qr-tools {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  #buyModal #paymentCollectBox > #cePayGuide {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    margin: 0 !important;
+    padding: 14px 16px !important;
+    text-align: left !important;
+    align-self: start !important;
+    width: 100% !important;
+  }
+  #buyModal #paymentCollectBox > #cePayGuide ol li {
+    font-size: 12px !important;
+    line-height: 1.48 !important;
+  }
+  #buyModal #paymentCollectBox > #gwLiveBar {
+    grid-column: 1 !important;
+    grid-row: 4 !important;
+    margin: 0 !important;
+    align-self: start !important;
+    width: 100% !important;
+  }
+  /* Right column: Centered yellow-bordered QR + Scan & Pay pill */
+  #buyModal #paymentCollectBox > #upiQrDynamic {
+    grid-column: 2 !important;
+    grid-row: 1 / span 3 !important;
+    width: min(296px, 100%) !important;
+    min-height: 296px !important;
+    margin: 0 auto !important;
+    padding: 12px !important;
+    align-self: center !important;
+    justify-self: center !important;
+  }
+  #buyModal #paymentCollectBox > #upiQrDynamic canvas {
+    max-width: 268px !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+  #buyModal #paymentCollectBox > #ceScanPayHint {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    margin: 0 !important;
+    align-self: start !important;
+    justify-self: center !important;
+  }
+  #buyModal #paymentCollectBox > #paymentError,
+  #buyModal #paymentCollectBox > #qrFallback {
+    grid-column: 1 / -1 !important;
+  }
+  #buyModal #continueShoppingBtn {
+    max-width: 980px !important;
+    margin-top: 14px !important;
+  }
+}
 </style>
 </head>
 
