@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z18";
+    var BUILD = "2026-12-30-z19";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -5386,6 +5386,405 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
 /* Stop idle blinking/ring animations inside live payment modal */
 #buyModal #gwLiveBar .ce-gw-dot{animation:none !important}
 #buyModal #payNowBtn,#buyModal #createPurchaseBtn,#buyModal #checkoutNextBtn{animation:none !important}
+</style>
+
+<style id="ce-ui-polish-20261230">
+/* Strictly UI-only visual polish pass (2026-12-30):
+   No UX, logic, auth, payment, routing, or gesture changes. */
+
+/* --- 1. Complete Payment modal & storefront visual harmony --- */
+#buyModal #ceAmountCard,
+#buyModal #cePayGuide {
+  border-color: rgba(148, 163, 184, .34);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
+}
+#buyModal #ceAmountCard { padding: 14px 16px; }
+#buyModal #cePayGuide { padding: 13px 15px; }
+#buyModal #cePayGuide ol li { line-height: 1.5; }
+#buyModal #modalPrice { font-variant-numeric: tabular-nums; }
+#buyModal #checkoutSavedMessage {
+  border: 1px solid rgba(16, 185, 129, .26);
+  line-height: 1.4;
+}
+#buyModal #ceSaveQrBtn {
+  letter-spacing: .01em;
+  transition: transform .12s ease, background-color .16s ease, box-shadow .16s ease;
+}
+#buyModal #ceSaveQrBtn:hover {
+  background: #fbbf24;
+  box-shadow: 0 8px 20px rgba(245, 158, 11, .34);
+}
+#buyModal #continueShoppingBtn {
+  transition: background-color .15s ease, border-color .15s ease;
+}
+#buyModal #continueShoppingBtn:hover { background: rgba(148, 163, 184, .10); }
+html[data-theme="dark"] #buyModal #ceAmountCard,
+html[data-theme="dark"] #buyModal #cePayGuide {
+  background: #111c33 !important;
+  border-color: rgba(var(--ac-rgb), .26) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .24);
+}
+html[data-theme="dark"] #buyModal #modalPrice { color: #f8fafc !important; }
+html[data-theme="dark"] #buyModal #cePayGuide ol li { color: #cbd5e1 !important; }
+html[data-theme="dark"] #buyModal #checkoutSavedMessage {
+  background: rgba(6, 78, 59, .32) !important;
+  border-color: rgba(52, 211, 153, .36) !important;
+  color: #a7f3d0 !important;
+}
+html[data-theme="dark"] #buyModal #continueShoppingBtn {
+  border-color: rgba(148, 163, 184, .32) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] #buyModal #continueShoppingBtn:hover {
+  background: rgba(148, 163, 184, .12) !important;
+}
+@media (max-width: 1023px) {
+  body.ce-checkout-open #buyModal {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+@media (min-width: 1024px) {
+  #buyModal #paymentCollectBox {
+    grid-template-rows: auto auto auto auto !important;
+    row-gap: 14px !important;
+    border-color: rgba(148, 163, 184, .28) !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .06);
+  }
+  #buyModal #paymentCollectBox > #gwLiveBar {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    align-self: start !important;
+    margin-top: 0 !important;
+  }
+  html[data-theme="dark"] #buyModal #paymentCollectBox {
+    border-color: rgba(var(--ac-rgb), .24) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .32);
+  }
+}
+
+/* --- 2. Admin Portal Login, Header & Tab Strip polish --- */
+#adminModal .admin-panel {
+  border: 1px solid rgba(148, 163, 184, .24);
+}
+#adminModal .admin-panel > .sticky {
+  border-bottom-color: rgba(148, 163, 184, .26);
+}
+#adminLoginView > div {
+  border-color: rgba(148, 163, 184, .32);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .06);
+}
+#adminLoginBtn {
+  letter-spacing: .01em;
+  transition: background-color .16s ease, transform .12s ease, opacity .16s ease;
+}
+#adminLoginBtn:active { transform: scale(.985); }
+#adminLoginBtn:disabled { opacity: .6; cursor: wait; }
+#adminLoginError:not(.hidden) {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 63, 94, .32);
+  background: #fff1f2;
+  color: #be123c;
+  line-height: 1.4;
+}
+#adminTabStrip {
+  gap: 8px;
+  border-bottom-color: rgba(148, 163, 184, .26);
+}
+#adminTabStrip .admin-tab {
+  min-height: 38px;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+#adminTabStrip .admin-tab:hover:not(.active) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+#adminTabStrip .admin-tab.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .18);
+}
+#adminLogoutBtn {
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+#adminLogoutBtn:hover {
+  border-color: rgba(244, 63, 94, .38);
+  background: #fff1f2;
+  color: #be123c;
+}
+#adminDashboardView button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+#adminDashboardView :is(input, select, textarea):focus {
+  outline: none;
+  border-color: #0E7C8A !important;
+  box-shadow: 0 0 0 3px rgba(14, 124, 138, .14);
+}
+#adminLoginView :is(input):focus {
+  outline: none;
+  border-color: #0E7C8A !important;
+  box-shadow: 0 0 0 3px rgba(14, 124, 138, .16);
+}
+
+/* --- 3. Admin Orders Cards (now styled cleanly on BOTH desktop and phone!) --- */
+#purchasesList {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#purchasesList .ce-ord-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  padding: 16px 18px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+#purchasesList .ce-ord-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .08);
+}
+#purchasesList .ce-ord-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, .24);
+}
+#purchasesList .ce-ord-id-wrap { min-width: 0; flex: 1 1 200px; }
+#purchasesList .ce-ord-id {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#purchasesList .ce-ord-date {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+#purchasesList .ce-ord-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+#purchasesList .ce-ord-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+#purchasesList .ce-ord-badge.ok { background: #d1fae5; color: #065f46; }
+#purchasesList .ce-ord-badge.warn { background: #fef3c7; color: #92400e; }
+#purchasesList .ce-ord-badge.info { background: #cffafe; color: #155e75; }
+#purchasesList .ce-ord-badge.err { background: #ffe4e6; color: #9f1239; }
+#purchasesList .ce-ord-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 8px 16px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#purchasesList .ce-ord-grid p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#adminTabPurchases .purchase-filter {
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+/* --- 4. Admin Books Table visual alignment --- */
+#adminTabBooks .admin-table-wrap {
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
+}
+#adminTabBooks thead th {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  border-bottom: 1px solid rgba(148, 163, 184, .28);
+}
+#adminTabBooks tbody tr {
+  transition: background-color .12s ease;
+}
+@media (min-width: 701px) {
+  #adminTabBooks tbody tr:hover { background: #f8fafc; }
+  #adminTabBooks tbody td { vertical-align: middle; }
+}
+
+/* --- 5. Admin Payment Review Queue polish --- */
+#ceAdminQrReviewPanel {
+  box-shadow: 0 2px 10px rgba(245, 158, 11, .08);
+}
+#cePendingReviewList > div,
+#ceUnmatchedList > div {
+  box-shadow: 0 1px 4px rgba(15, 23, 42, .04);
+}
+
+/* --- 6. Admin Portal Dark-Mode Contrast & Surface Harmony --- */
+html[data-theme="dark"] #adminModal .admin-panel {
+  background: #0d1629 !important;
+  border-color: rgba(var(--ac-rgb), .24) !important;
+  color: #e6edf7 !important;
+}
+html[data-theme="dark"] #adminModal .admin-panel > .sticky {
+  background: rgba(13, 22, 41, .96) !important;
+  border-bottom-color: rgba(148, 163, 184, .22) !important;
+}
+html[data-theme="dark"] #adminLoginView > div {
+  background: #111c33 !important;
+  border-color: rgba(148, 163, 184, .26) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .4);
+}
+html[data-theme="dark"] #adminLoginError:not(.hidden) {
+  background: rgba(136, 19, 55, .36) !important;
+  border-color: rgba(251, 113, 133, .45) !important;
+  color: #fecdd3 !important;
+}
+html[data-theme="dark"] #adminLoginView :is(input, select),
+html[data-theme="dark"] #adminDashboardView :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea) {
+  background: #0b1322 !important;
+  border-color: rgba(148, 163, 184, .32) !important;
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] #adminLoginView input::placeholder,
+html[data-theme="dark"] #adminDashboardView :is(input, textarea)::placeholder {
+  color: #7c90a8 !important;
+}
+html[data-theme="dark"] #adminLoginBtn {
+  background: #5CD3E0 !important;
+  color: #06212a !important;
+}
+html[data-theme="dark"] #adminLoginBtn:hover {
+  background: #7fe3ee !important;
+}
+html[data-theme="dark"] #adminLoginView .bg-amber-50,
+html[data-theme="dark"] #adminTabData .bg-amber-50 {
+  background: rgba(120, 53, 15, .28) !important;
+  border-color: rgba(251, 191, 36, .35) !important;
+  color: #fde68a !important;
+}
+html[data-theme="dark"] #adminTabStrip {
+  border-bottom-color: rgba(148, 163, 184, .22) !important;
+}
+html[data-theme="dark"] #adminTabStrip .admin-tab:not(.active),
+html[data-theme="dark"] #adminLogoutBtn {
+  background: #13213a !important;
+  border-color: rgba(148, 163, 184, .28) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] #adminTabStrip .admin-tab:hover:not(.active) {
+  background: #1a2d4f !important;
+  border-color: rgba(var(--ac-rgb), .42) !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] #adminTabStrip .admin-tab.active {
+  background: #5CD3E0 !important;
+  border-color: #5CD3E0 !important;
+  color: #06212a !important;
+}
+html[data-theme="dark"] #adminLogoutBtn:hover {
+  background: rgba(136, 19, 55, .36) !important;
+  border-color: rgba(251, 113, 133, .45) !important;
+  color: #fecdd3 !important;
+}
+html[data-theme="dark"] #adminDashboardView :is(.bg-white, .bg-slate-50) {
+  background: #111c33 !important;
+  border-color: rgba(148, 163, 184, .24) !important;
+}
+html[data-theme="dark"] #adminDashboardView .border-slate-200,
+html[data-theme="dark"] #adminDashboardView .border-slate-300 {
+  border-color: rgba(148, 163, 184, .26) !important;
+}
+html[data-theme="dark"] #adminTabBooks thead {
+  background: #162440 !important;
+  color: #9fb4cc !important;
+}
+html[data-theme="dark"] #adminTabBooks tbody tr {
+  border-top-color: rgba(148, 163, 184, .18) !important;
+}
+@media (min-width: 701px) {
+  html[data-theme="dark"] #adminTabBooks tbody tr:hover {
+    background: rgba(255, 255, 255, .035) !important;
+  }
+}
+html[data-theme="dark"] #adminTabBooks .edit-book-btn {
+  background: #162440 !important;
+  border-color: rgba(148, 163, 184, .32) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] #adminTabBooks .delete-book-btn {
+  background: rgba(136, 19, 55, .28) !important;
+  border-color: rgba(251, 113, 133, .38) !important;
+  color: #fecdd3 !important;
+}
+html[data-theme="dark"] #adminTabVisitors .bg-indigo-50 {
+  background: rgba(49, 46, 129, .36) !important;
+  border-color: rgba(129, 140, 248, .35) !important;
+}
+html[data-theme="dark"] #purchasesList .ce-ord-card {
+  background: #111c33 !important;
+  border-color: rgba(148, 163, 184, .26) !important;
+  color: #e2e8f0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] #purchasesList .ce-ord-card:hover {
+  border-color: rgba(var(--ac-rgb), .38) !important;
+}
+html[data-theme="dark"] #purchasesList .ce-ord-date { color: #94a3b8 !important; }
+html[data-theme="dark"] #purchasesList .ce-ord-badge.ok { background: rgba(6, 95, 70, .55); color: #a7f3d0; }
+html[data-theme="dark"] #purchasesList .ce-ord-badge.warn { background: rgba(120, 53, 15, .55); color: #fde68a; }
+html[data-theme="dark"] #purchasesList .ce-ord-badge.info { background: rgba(21, 94, 117, .55); color: #a5f3fc; }
+html[data-theme="dark"] #purchasesList .ce-ord-badge.err { background: rgba(136, 19, 55, .55); color: #fecdd3; }
+html[data-theme="dark"] #ceAdminQrReviewPanel {
+  background: rgba(120, 53, 15, .20) !important;
+  border-color: rgba(251, 191, 36, .35) !important;
+}
+html[data-theme="dark"] #cePendingReviewList > div,
+html[data-theme="dark"] #ceUnmatchedList > div {
+  background: #111c33 !important;
+  border-color: rgba(148, 163, 184, .28) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] #cePendingReviewList > p,
+html[data-theme="dark"] #ceUnmatchedList > p {
+  background: rgba(17, 28, 51, .75) !important;
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] #ceAdminQrReviewPanel :is(button, select, input) {
+  color: #e2e8f0;
+}
+html[data-theme="dark"] #ceAdminQrReviewPanel :is(.ce-qr-approve, .ce-um-match) {
+  color: #06212a !important;
+}
+html[data-theme="dark"] #adminAppNav.ce-admin-nav,
+html[data-theme="dark"] #adminMoreSheet .ce-more-card {
+  background: #0d1629 !important;
+  color: #e6edf7 !important;
+}
 </style>
 </head>
 
