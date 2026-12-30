@@ -33,6 +33,9 @@
     "#ceEditBar svg{overflow:visible}" +
     "#ceEditBar button .ce-cb{display:block;width:16px;height:3px;border-radius:2px;background:currentColor}" +
     "#ceEditBar button[aria-pressed=true]{background:var(--ne-elevated);border-color:var(--ne-border-strong)}" +
+    "html.ce-draw-on,html.ce-draw-on body{touch-action:none}" +
+    "html.ce-draw-on #ceEditBar,html.ce-draw-on #ceEditBar *{touch-action:auto}" +
+    "html[data-theme] #ceEditBar button[aria-pressed=true]:not(.zz){background:var(--ne-elevated);box-shadow:inset 0 0 0 2px var(--ic),0 0 0 3px rgba(34,211,238,.16);color:inherit}" +
 
     "html[data-theme=light] #ceEditBar{background:rgba(255,255,255,.55);border-color:rgba(15,23,42,.12);box-shadow:0 10px 34px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.7)}#ceEditBar [data-ic=none]{--ic:var(--ne-muted)}#ceEditBar [data-ic=pen]{--ic:var(--ne-danger)}#ceEditBar [data-ic=hl]{--ic:var(--ne-amber)}#ceEditBar [data-ic=erase]{--ic:var(--ne-primary)}#ceEditBar [data-ic=text]{--ic:var(--ne-primary)}#ceEditBar [data-ic=tick]{--ic:var(--ne-success)}#ceEditBar [data-ic=undo],#ceEditBar [data-ic=redo]{--ic:var(--ne-primary)}#ceEditBar [data-ic=clear]{--ic:var(--ne-danger)}#ceEditBar [data-ic=eye]{--ic:var(--ne-text)}" +
     "html[data-theme=light] #ceEditBar [data-ic=none]{--ic:#475569}html[data-theme=light] #ceEditBar [data-ic=pen]{--ic:#e11d48}html[data-theme=light] #ceEditBar [data-ic=hl]{--ic:#d97706}html[data-theme=light] #ceEditBar [data-ic=erase]{--ic:#c026d3}html[data-theme=light] #ceEditBar [data-ic=text]{--ic:#2563eb}html[data-theme=light] #ceEditBar [data-ic=tick]{--ic:#16a34a}html[data-theme=light] #ceEditBar [data-ic=undo],html[data-theme=light] #ceEditBar [data-ic=redo]{--ic:#0d9488}html[data-theme=light] #ceEditBar [data-ic=clear]{--ic:#dc2626}html[data-theme=light] #ceEditBar [data-ic=eye]{--ic:#4f46e5}" +
@@ -120,10 +123,13 @@
 
   function setTool(t) {
     tool = t;
+    var active = t !== "none";
     pages.forEach(function (p) {
-      p.ov.classList.toggle("on", t !== "none");
-      p.ov.style.touchAction = "pan-y pinch-zoom";
+      p.ov.classList.toggle("on", active);
+      /* A tool on means the page must not move under the finger: the overlay takes the gesture. */
+      p.ov.style.touchAction = active ? "none" : "pan-y pinch-zoom";
     });
+    try { document.documentElement.classList.toggle("ce-draw-on", active); } catch (e) {}
     if (bar) [].forEach.call(bar.querySelectorAll("[data-tool]"), function (b) { b.setAttribute("aria-pressed", b.dataset.tool === t ? "true" : "false"); });
   }
 
@@ -142,7 +148,8 @@
     pages.push(p);
     setVar(p); redraw(p); renderDom(p);
     if (window.ResizeObserver) new ResizeObserver(function () { setVar(p); redraw(p); }).observe(host);
-    p.ov.style.touchAction = "pan-y pinch-zoom";
+    p.ov.classList.toggle("on", tool !== "none");
+    p.ov.style.touchAction = (tool !== "none") ? "none" : "pan-y pinch-zoom";
 
     var cur = null;
     p.ov.addEventListener("pointerdown", function (e) {
@@ -241,7 +248,7 @@
     var h = "";
     ["pen", "hl", "erase", "text", "tick"].forEach(function (t, i) {
       var cb = TS[t] ? '<i class="ce-cb" style="background:' + TS[t].c + '"></i>' : "";
-      h += '<button type="button" class="ce-hidable" data-ic="' + t + '" data-tool="' + t + '" aria-label="' + LBL[t] + '" aria-pressed="' + (t === "pen" ? "true" : "false") + '">' + IC[t] + cb + '</button>';
+      h += '<button type="button" class="ce-hidable" data-ic="' + t + '" data-tool="' + t + '" aria-label="' + LBL[t] + '" aria-pressed="false">' + IC[t] + cb + '</button>';
     });
     h += '<span class="ce-sep ce-hidable"></span>';
     h += '<button type="button" class="ce-hidable" data-ic="undo" id="ceUndo" aria-label="Undo">' + IC.undo + '</button><button type="button" class="ce-hidable" data-ic="redo" id="ceRedo" aria-label="Redo">' + IC.redo + '</button><button type="button" class="ce-hidable" data-ic="clear" id="ceClear" aria-label="Clear all">' + IC.clear + '</button>';
@@ -279,7 +286,7 @@
     document.addEventListener("pointerdown", function (e) { if (!pop.hidden && !pop.contains(e.target) && !(e.target.closest && e.target.closest("[data-tool]") && lp)) { if (!bar.contains(e.target) || !e.target.closest("[data-tool]")) hide(); } }, true);
     bar.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.tool) { if (lpHit) { lpHit = 0; return; } hide(); setTool(b.dataset.tool); return; }
+      if (b.dataset.tool) { if (lpHit) { lpHit = 0; return; } hide(); setTool(tool === b.dataset.tool ? "none" : b.dataset.tool); return; }
       if (b.id === "ceUndo") undo();
       if (b.id === "ceRedo") redo();
       if (b.id === "ceClear") clearAll();
@@ -291,7 +298,7 @@
     });
     var rt = document.querySelector("main"); if (rt) { rt.style.paddingBottom = "calc(120px + env(safe-area-inset-bottom))"; }
     try {
-      var tip = document.createElement("div"); tip.id = "ceTip"; tip.textContent = "Tip: markup toolbar is open. One finger draws, two fingers scroll or zoom. Hold a tool for colour and size.";
+      var tip = document.createElement("div"); tip.id = "ceTip"; tip.textContent = "Tip: tap a tool to draw - the page stays put while it is on. Tap the same tool again to scroll the book. Hold a tool for colour and size.";
       tip.style.cssText = "position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(360px,90vw);padding:8px 12px;border-radius:var(--ne-r-md);background:var(--ne-elevated);color:var(--ne-text);border:1px solid var(--ne-border-strong);font:600 11.5px/1.35 system-ui,sans-serif;z-index:70;pointer-events:none;opacity:0;transition:opacity .35s;text-align:center;box-shadow:var(--ne-shadow-md)";
       document.body.appendChild(tip);
       setTimeout(function () { tip.style.opacity = "1"; }, 600);
