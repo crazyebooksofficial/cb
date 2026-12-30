@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z5";
+    var BUILD = "2026-12-30-z6";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -7043,7 +7043,15 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
 
     function overlayIsVisible(name) {
       const modal = document.getElementById(overlayElementIds[name]);
-      return Boolean(modal && !modal.classList.contains("hidden"));
+      if (!modal || modal.classList.contains("hidden")) return false;
+      /* A dialog can also be invisible while its class says open - hidden by a stylesheet, or
+         removed by something outside this page (the app hides admin chrome inside its WebView).
+         Counting it as open leaves modal-open on the body, which hides the bottom nav and stops
+         the shop painting: the buyer sees the hero and an empty page. */
+      try {
+        const s = getComputedStyle(modal);
+        return s.display !== "none" && s.visibility !== "hidden" && modal.getBoundingClientRect().height > 0;
+      } catch (e) { return true; }
     }
 
     // The site uses one active dialog at a time. When switching dialogs, hide the old one
@@ -7061,6 +7069,24 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         document.body.classList.remove("modal-open");
       }
     }
+
+    /* Safety net: if nothing is actually on screen, the body must not stay in modal mode. Runs on
+       every view change and on a slow tick, so a stuck flag heals itself instead of leaving a
+       blank home screen behind. */
+    function ceSweepStuckOverlays() {
+      try {
+        const anyVisible = Object.keys(overlayElementIds).some(overlayIsVisible);
+        if (!anyVisible && (document.body.classList.contains("modal-open") || document.body.classList.contains("ce-checkout-open"))) {
+          document.body.classList.remove("modal-open", "ce-checkout-open");
+        }
+      } catch (e) {}
+    }
+    window.ceSweepStuckOverlays = ceSweepStuckOverlays;
+    document.addEventListener("DOMContentLoaded", () => {
+      ceSweepStuckOverlays();
+      setInterval(ceSweepStuckOverlays, 1200);
+    });
+    window.addEventListener("hashchange", () => { try { ceSweepStuckOverlays(); } catch (e) {} });
 
     function rememberOverlay(name) {
       try {
