@@ -60,17 +60,19 @@ jobs:
           path: admin-android-app/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      # A public release asset, so the console can be installed from a link that needs
-      # no GitHub login. Tag carries the app version so the newest link is easy to name.
-      - name: Publish APK as a release asset
+      # One-time cleanup: the admin tool must never sit on a public repo. Deletes every
+      # admin-apk-* release and tag that a previous version of this workflow published.
+      - name: Remove published admin releases
         if: github.ref == 'refs/heads/main'
         working-directory: .
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
-          VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' admin-android-app/app/build.gradle.kts)
-          cp admin-android-app/app/build/outputs/apk/debug/app-debug.apk /tmp/crazyebooks-admin.apk
-          TAG="admin-apk-${VER}"
-          gh release create "$TAG" /tmp/crazyebooks-admin.apk#crazyebooks-admin-${VER}.apk --title "Admin console ${VER}" --notes "Crazy E-Books admin console ${VER} (debug build)." || \
-            gh release upload "$TAG" /tmp/crazyebooks-admin.apk#crazyebooks-admin-${VER}.apk --clobber
+          set +e
+          for TAG in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^admin-apk-'); do
+            echo "deleting release $TAG"
+            gh release delete "$TAG" --yes --cleanup-tag
+          done
+          for TAG in $(git tag -l 'admin-apk-*'); do
+            git push origin ":refs/tags/$TAG"
+          done
