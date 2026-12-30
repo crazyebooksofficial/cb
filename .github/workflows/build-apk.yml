@@ -5,6 +5,15 @@ name: Build admin APK
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish the APK as a public release asset (short-lived, for hand-off only)"
+        type: boolean
+        default: false
+      delete_release:
+        description: "Delete the admin APK release and its tag"
+        type: boolean
+        default: false
   push:
     branches: [ main ]
     paths:
@@ -59,3 +68,30 @@ jobs:
           name: crazyebooks-admin-debug-apk
           path: admin-android-app/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      # Short-lived hand-off only: publish when explicitly asked, so the admin tool is never
+      # left sitting on a public repo. The tag carries the version so the delete step can find it.
+      - name: Publish APK as a short-lived release asset
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' admin-android-app/app/build.gradle.kts)
+          cp admin-android-app/app/build/outputs/apk/debug/app-debug.apk /tmp/crazyebooks-admin.apk
+          gh release create "admin-apk-${VER}" /tmp/crazyebooks-admin.apk#crazyebooks-admin-${VER}.apk --title "Admin console ${VER}" --notes "Hand-off build ${VER}." || \
+            gh release upload "admin-apk-${VER}" /tmp/crazyebooks-admin.apk#crazyebooks-admin-${VER}.apk --clobber
+
+      - name: Delete the admin APK release and tag
+        if: github.event_name == 'workflow_dispatch' && inputs.delete_release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          for TAG in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^admin-apk-'); do
+            echo "deleting release $TAG"
+            gh release delete "$TAG" --yes --cleanup-tag
+          done
+          for TAG in $(git tag -l 'admin-apk-*'); do git push origin ":refs/tags/$TAG"; done
