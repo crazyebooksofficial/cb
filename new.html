@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z20";
+    var BUILD = "2026-12-30-z21";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -5808,6 +5808,17 @@ html[data-theme="dark"] :is(button, a, input, select, textarea, summary):focus-v
 @keyframes ceSkelPulse { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .ce-skel { animation: none; } }
 </style>
+
+<style id="ce-fuzzy-search-css">
+#ceFuzzyHint{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:8px 12px;border-radius:12px;border:1px solid rgba(14,124,138,.28);background:rgba(14,124,138,.08);color:#0c4a52;font-size:12.5px;font-weight:700;line-height:1.35}
+#ceFuzzyHint.hidden{display:none !important}
+#ceFuzzyHint .ce-fh-text{min-width:0;overflow-wrap:anywhere}
+#ceFuzzyHint .ce-fh-clear{flex:0 0 auto;border:1px solid rgba(14,124,138,.38);background:#fff;color:#0c4a52;border-radius:9999px;padding:4px 11px;font-size:11.5px;font-weight:800;cursor:pointer;line-height:1.2}
+#ceFuzzyHint .ce-fh-clear:hover{background:rgba(14,124,138,.12)}
+html[data-theme="dark"] #ceFuzzyHint{background:rgba(92,211,224,.12);border-color:rgba(92,211,224,.34);color:#cffafe}
+html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear{background:#0f1a2e;border-color:rgba(92,211,224,.45);color:#a5f3fc}
+html[data-theme="dark"] #ceFuzzyHint .ce-fh-clear:hover{background:rgba(92,211,224,.2)}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -6207,6 +6218,7 @@ html[data-theme="dark"] :is(button, a, input, select, textarea, summary):focus-v
         <button type="button" class="book-view-btn ce-sv-viewbtn" data-book-view="grid" aria-pressed="true"><svg class="ce-sv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Grid</span></button>
       </div>
 
+      <div id="ceFuzzyHint" class="hidden" role="status" aria-live="polite"><span id="ceFuzzyHintText" class="ce-fh-text"></span><button id="ceFuzzyClearBtn" type="button" class="ce-fh-clear">Clear</button></div>
       <div id="ceSkelGrid" aria-hidden="true"><div class="ce-skel-card"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div><div class="ce-skel-card"><div class="ce-skel-cover"></div><div class="ce-skel-line" style="width:55%"></div><div class="ce-skel-line" style="width:35%"></div><div class="ce-skel-line" style="width:75%"></div></div></div>
       <div id="bookGrid" class="catalog-grid mt-5 sm:mt-7"></div>
 
@@ -7908,22 +7920,212 @@ html[data-theme="dark"] :is(button, a, input, select, textarea, summary):focus-v
         return r;
       };
     })();
+    /* Client-side typo-tolerant (fuzzy) storefront search — zero external deps. */
+    const CE_SEARCH_ALIASES = {
+      ganit: "math", maths: "math", mathematics: "math", mathamatics: "math", matematics: "math",
+      vigyan: "science", scince: "science", sciense: "science", scinece: "science", sci: "science",
+      bhautik: "physics", physiscs: "physics", physis: "physics", phisics: "physics", fysics: "physics", phy: "physics",
+      rasayan: "chemistry", chemestry: "chemistry", chemisty: "chemistry", chem: "chemistry",
+      angrezi: "english", engilsh: "english", englih: "english", englsh: "english", eng: "english",
+      pythan: "python", pyhton: "python", pithon: "python", pyton: "python",
+      codng: "coding", codin: "coding", programing: "coding", programming: "coding", programmng: "coding",
+      pariksha: "exam", exm: "exam", exms: "exam", exmas: "exam", exams: "exam",
+      bord: "board", bords: "board", boards: "board",
+      padhai: "study", pdai: "study", stady: "study", studyng: "study", studying: "study",
+      notse: "notes", nots: "notes", note: "notes",
+      paisa: "money", paise: "money", kamai: "money", kamaai: "money", earning: "money", earnings: "money", earn: "money",
+      speeking: "speak", speking: "speak", speaking: "speak", bolna: "speak",
+      comunication: "communication", communiction: "communication",
+      freelanccing: "freelance", freelancing: "freelance", frelance: "freelance", freelnce: "freelance",
+      intreview: "interview", intervew: "interview", intrvu: "interview", interviews: "interview",
+      revison: "revision", revise: "revision", revising: "revision",
+      dasvi: "10", dasvin: "10", "10th": "10", xth: "10",
+      gyarahvi: "11", "11th": "11", xith: "11",
+      barvi: "12", barahvi: "12", "12th": "12", xiith: "12",
+      kitaab: "book", kitab: "book", ebuk: "book", ebook: "book", ebooks: "book", books: "book",
+      mgmt: "management", managment: "management", mangement: "management",
+      anxity: "anxiety", anxety: "anxiety",
+      instgram: "instagram", insta: "instagram",
+      seling: "sell", selling: "sell", bechna: "sell",
+      memry: "memory", yaad: "memory",
+      timemgmt: "time",
+      kaksha: "class", clas: "class"
+    };
+    const CE_BOOK_SEARCH_CACHE = new WeakMap();
+    function ceNormSearchText(raw) {
+      return String(raw || "")
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    function ceCanonicalToken(tok) {
+      if (!tok) return "";
+      if (CE_SEARCH_ALIASES[tok]) return CE_SEARCH_ALIASES[tok];
+      if (tok.length > 4 && tok.endsWith("ies")) return tok.slice(0, -3) + "y";
+      if (tok.length > 4 && tok.endsWith("s") && !tok.endsWith("ss")) return tok.slice(0, -1);
+      return tok;
+    }
+    function ceEditDistBounded(a, b, maxD) {
+      const la = a.length, lb = b.length;
+      if (a === b) return 0;
+      if (Math.abs(la - lb) > maxD) return maxD + 1;
+      let prev2 = new Array(lb + 1);
+      let prev = new Array(lb + 1);
+      let curr = new Array(lb + 1);
+      for (let j = 0; j <= lb; j++) prev[j] = j;
+      for (let i = 1; i <= la; i++) {
+        curr[0] = i;
+        let rowMin = curr[0];
+        const ca = a.charCodeAt(i - 1);
+        for (let j = 1; j <= lb; j++) {
+          const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+          let v = prev[j] + 1;
+          const ins = curr[j - 1] + 1;
+          const sub = prev[j - 1] + cost;
+          if (ins < v) v = ins;
+          if (sub < v) v = sub;
+          if (i > 1 && j > 1 && ca === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === b.charCodeAt(j - 1)) {
+            const tr = prev2[j - 2] + 1;
+            if (tr < v) v = tr;
+          }
+          curr[j] = v;
+          if (v < rowMin) rowMin = v;
+        }
+        if (rowMin > maxD) return maxD + 1;
+        const tmp = prev2; prev2 = prev; prev = curr; curr = tmp;
+      }
+      return prev[lb] <= maxD ? prev[lb] : maxD + 1;
+    }
+    function ceGetBookSearchIndex(book) {
+      const sig = [book.title, book.category, book.tag, book.summary, book.editionTitle, (book.subjects || []).join(","), Array.isArray(book.tags) ? book.tags.join(",") : book.tags].join("|");
+      const cached = CE_BOOK_SEARCH_CACHE.get(book);
+      if (cached && cached.sig === sig) return cached;
+      const titleNorm = ceNormSearchText([book.title, book.editionTitle].filter(Boolean).join(" "));
+      const metaNorm = ceNormSearchText([book.category, book.tag, ...(Array.isArray(book.tags) ? book.tags : String(book.tags || "").split(",")), ...(Array.isArray(book.subjects) ? book.subjects : [])].join(" "));
+      const bodyNorm = ceNormSearchText(book.summary || "");
+      const fullNorm = (titleNorm + " " + metaNorm + " " + bodyNorm).trim();
+      const rawTitleToks = titleNorm ? titleNorm.split(" ") : [];
+      const rawMetaToks = metaNorm ? metaNorm.split(" ") : [];
+      const rawBodyToks = bodyNorm ? bodyNorm.split(" ") : [];
+      const titleToks = [...new Set(rawTitleToks.flatMap(t => [t, ceCanonicalToken(t)]))];
+      const metaToks = [...new Set(rawMetaToks.flatMap(t => [t, ceCanonicalToken(t)]))];
+      const bodyToks = [...new Set(rawBodyToks.flatMap(t => [t, ceCanonicalToken(t)]))];
+      const idx = { sig, titleNorm, metaNorm, fullNorm, titleToks, metaToks, bodyToks };
+      CE_BOOK_SEARCH_CACHE.set(book, idx);
+      return idx;
+    }
+    function ceScoreBookSearch(book, qNorm, qToks, qCanonToks) {
+      const idx = ceGetBookSearchIndex(book);
+      // Tier 1: exact / substring match
+      if (idx.titleNorm === qNorm) return { tier: 1, score: 1000 };
+      if (idx.titleNorm.startsWith(qNorm)) return { tier: 1, score: 900 };
+      if (idx.titleNorm.includes(qNorm)) return { tier: 1, score: 800 };
+      if (idx.metaNorm.includes(qNorm)) return { tier: 1, score: 700 };
+      if (idx.fullNorm.includes(qNorm)) return { tier: 1, score: 600 };
+
+      // Tier 2: token / prefix / Hinglish alias match (all tokens must hit for crisp relevance)
+      let t2Hits = 0, t2Score = 0;
+      for (let i = 0; i < qToks.length; i++) {
+        const qt = qToks[i], qc = qCanonToks[i];
+        let best = 0;
+        const matchList = (list, exactW, prefW) => {
+          for (let j = 0; j < list.length; j++) {
+            const bt = list[j];
+            if (bt === qt || (qc && bt === qc)) { if (exactW > best) best = exactW; return; }
+            if (qt.length >= 2 && (bt.startsWith(qt) || (qc && qc.length >= 2 && bt.startsWith(qc)))) {
+              if (prefW > best) best = prefW;
+            }
+          }
+        };
+        matchList(idx.titleToks, 120, 82);
+        matchList(idx.metaToks, 92, 62);
+        matchList(idx.bodyToks, 58, 36);
+        if (best > 0) { t2Hits++; t2Score += best; }
+      }
+      if (t2Hits === qToks.length && qToks.length > 0) return { tier: 2, score: 300 + t2Score };
+
+      // Tier 3: bounded fuzzy fallback (edit distance <= 1 for 3-4 chars, <= 2 for 5+ chars)
+      let fzHits = 0, fzScore = 0;
+      for (let i = 0; i < qToks.length; i++) {
+        const qt = qToks[i], qc = qCanonToks[i];
+        const refTok = (qc && qc.length >= 3) ? qc : qt;
+        if (refTok.length < 3) continue;
+        const maxD = refTok.length <= 4 ? 1 : 2;
+        let best = 0;
+        const scan = (list, w) => {
+          for (let j = 0; j < list.length; j++) {
+            const bt = list[j];
+            if (bt.length < 3) continue;
+            const d1 = ceEditDistBounded(refTok, bt, maxD);
+            const d2 = (qt !== refTok) ? ceEditDistBounded(qt, bt, maxD) : maxD + 1;
+            const d = d1 < d2 ? d1 : d2;
+            if (d <= maxD) {
+              const s = w - d * 24;
+              if (s > best) best = s;
+            }
+          }
+        };
+        scan(idx.titleToks, 110);
+        scan(idx.metaToks, 86);
+        scan(idx.bodyToks, 50);
+        if (best > 0) { fzHits++; fzScore += best; }
+      }
+      const needHits = qToks.length <= 1 ? 1 : Math.ceil(qToks.length * 0.6);
+      if (fzHits >= needHits && fzScore > 0) return { tier: 3, score: fzScore };
+      return { tier: 0, score: 0 };
+    }
     function renderBooks() {
       ceUpdateCount();
       document.querySelectorAll('[data-book-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.bookView === bookView)));
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filtered = STORE.books.filter(book => {
+      const rawQuery = (document.getElementById('searchInput').value || '').trim();
+      const qNorm = ceNormSearchText(rawQuery);
+      const qToks = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+      const qCanonToks = qToks.map(ceCanonicalToken);
+      const pool = STORE.books.filter(book => {
         if (book.status === 'inactive') return false;
         if (isHiddenEdition(book)) return false;
-        const categoryMatch = activeCategory === 'All' || book.category === activeCategory;
-        const searchText = [book.title, book.category, book.summary, book.tag, ...(Array.isArray(book.tags) ? book.tags : String(book.tags || "").split(",")), ...(Array.isArray(book.subjects) ? book.subjects : [])].join(' ').toLowerCase();
-        return categoryMatch && searchText.includes(query);
+        return activeCategory === 'All' || book.category === activeCategory;
       });
-      /* v206 (Akki): Random is the default sort. One shuffle per page load, so the order is new on every
-         refresh but stays put while the visitor searches or switches categories in the same visit. */
-      if (bookSort === 'random') filtered.sort((a, b) => ceRandomRank(a) - ceRandomRank(b));
-      if (bookSort === 'price-low') filtered.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
-      if (bookSort === 'price-high') filtered.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+      let filtered = pool;
+      let usedFuzzy = false;
+      if (qNorm) {
+        const directMatches = [];
+        const fuzzyMatches = [];
+        for (let i = 0; i < pool.length; i++) {
+          const book = pool[i];
+          const res = ceScoreBookSearch(book, qNorm, qToks, qCanonToks);
+          if (res.tier === 1 || res.tier === 2) directMatches.push({ book, tier: res.tier, score: res.score });
+          else if (res.tier === 3) fuzzyMatches.push({ book, tier: res.tier, score: res.score });
+        }
+        const chosen = directMatches.length ? directMatches : fuzzyMatches;
+        usedFuzzy = !directMatches.length && fuzzyMatches.length > 0;
+        chosen.sort((a, b) => {
+          if (a.tier !== b.tier) return a.tier - b.tier;
+          if (b.score !== a.score) return b.score - a.score;
+          if (bookSort === 'price-low') return Number(a.book.price || 0) - Number(b.book.price || 0);
+          if (bookSort === 'price-high') return Number(b.book.price || 0) - Number(a.book.price || 0);
+          return ceRandomRank(a.book) - ceRandomRank(b.book);
+        });
+        filtered = chosen.map(x => x.book);
+      } else {
+        /* v206 (Akki): Random is the default sort. One shuffle per page load, so the order is new on every
+           refresh but stays put while the visitor searches or switches categories in the same visit. */
+        if (bookSort === 'random') filtered.sort((a, b) => ceRandomRank(a) - ceRandomRank(b));
+        if (bookSort === 'price-low') filtered.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+        if (bookSort === 'price-high') filtered.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+      }
+      const fuzzyHint = document.getElementById('ceFuzzyHint');
+      const fuzzyHintText = document.getElementById('ceFuzzyHintText');
+      if (fuzzyHint) {
+        if (usedFuzzy && catalogueReady) {
+          if (fuzzyHintText) fuzzyHintText.textContent = 'Showing closest matches for "' + rawQuery + '"';
+          fuzzyHint.classList.remove('hidden');
+        } else {
+          fuzzyHint.classList.add('hidden');
+        }
+      }
       const grid = document.getElementById('bookGrid');
       const empty = document.getElementById('emptyBooks');
       if (!catalogueReady) {
@@ -11936,7 +12138,9 @@ html[data-theme="dark"] :is(button, a, input, select, textarea, summary):focus-v
     });
     const searchClearBtn = document.getElementById("searchClear");
     document.getElementById("searchInput").addEventListener("input", () => { searchClearBtn.classList.toggle("hidden", !document.getElementById("searchInput").value); searchClearBtn.classList.toggle("grid", !!document.getElementById("searchInput").value); renderBooks(); });
-    searchClearBtn.addEventListener("click", () => { const inp = document.getElementById("searchInput"); inp.value = ""; searchClearBtn.classList.add("hidden"); searchClearBtn.classList.remove("grid"); renderBooks(); inp.focus(); });
+    const ceClearSearchAll = () => { const inp = document.getElementById("searchInput"); inp.value = ""; searchClearBtn.classList.add("hidden"); searchClearBtn.classList.remove("grid"); const fh = document.getElementById("ceFuzzyHint"); if (fh) fh.classList.add("hidden"); renderBooks(); inp.focus(); };
+    searchClearBtn.addEventListener("click", ceClearSearchAll);
+    { const _fcb = document.getElementById("ceFuzzyClearBtn"); if (_fcb) _fcb.addEventListener("click", ceClearSearchAll); }
     const bookSortSel = document.getElementById("bookSort");
     if (bookSortSel) bookSortSel.addEventListener("change", event => { bookSort = event.currentTarget.value; const bar = document.getElementById("bookSortBar"); if (bar) bar.value = bookSort; renderBooks(); });
     const bookSortBar = document.getElementById("bookSortBar");
