@@ -1,18 +1,26 @@
 package com.crazyebooks.shop
 
 import android.annotation.SuppressLint
+import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
+import android.util.Base64
 import android.view.MotionEvent
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import java.io.File
 import kotlin.math.abs
 
 /**
@@ -22,8 +30,12 @@ import kotlin.math.abs
  * Two things the WebView has to do itself:
  *  - Payment: the checkout hands over a upi:// link. A WebView cannot open that, so we
  *    pass it to the phone's UPI apps ourselves - without this the pay button does nothing.
- *  - Swipe up to refresh: when there is nothing left to scroll (or the swipe starts on the
- *    site's bottom bar) an upward swipe reloads the page. A normal upward scroll never does.
+ *  - Downloading the payment QR: the site saves it as a blob: URL, which a WebView silently
+ *    drops. We read the QR canvas inside the page and write the PNG to the phone's Downloads
+ *    folder ourselves, so the payer can pick it from the gallery in GPay/PhonePe/Paytm.
+ *  - Pull to refresh: a downward drag from the very top of the page reloads it.
+ *  - Admin chrome: the site's Admin toggle is hidden inside the app unless the admin turns it
+ *    on with a two-second press on the logo, and that choice survives a restart.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -32,7 +44,7 @@ class MainActivity : AppCompatActivity() {
     private var touchStartX = 0f
     private var touchStartY = 0f
     private var startedOnBottomBar = false
-    private var pageAtBottom = false
+    private var pageAtTop = false
     private var lastRefreshAt = 0L
     private var swipeMinPx = 0f
     private var bottomBarPx = 0f
@@ -77,40 +89,49 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                pageAtBottom = false
+                pageAtTop = false
+                injectQrBridge()
+                injectAdminChrome()
+                web.evaluateJavascript(ADMIN_LONG_PRESS_JS, null)
             }
         }
 
         web.webChromeClient = WebChromeClient()
+        web.addJavascriptInterface(QrBridge(), "CebApp")
+        web.setDownloadListener { url, _, _, _, _ ->
+            /* A data: PNG (what the bridge produces if the canvas path is unavailable) is
+               saved here; http(s) links go to the browser so the WebView never drops them. */
+            if (url.startsWith("data:image/png;base64,")) {
+                savePngBase64(url.substringAfter("base64,"), "crazy-ebooks-qr-" + System.currentTimeMillis())
+            } else if (url.startsWith("http")) {
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
+            }
+        }
 
         // Returns false so the WebView still handles the touch: scrolling is untouched.
-        web.setOnTouchListener { view, event -> trackSwipeUp(view, event) }
+        web.setOnTouchListener { view, event -> trackPullDown(view, event) }
 
         web.loadUrl(HOME)
     }
 
     /**
-     * Swipe up to refresh.
+     * Pull to refresh.
      *
-     * The gesture only reloads when there is nothing left to scroll - the page is already at
-     * its end, or it is short enough that it never scrolls - or when the swipe starts on the
-     * site's fixed bottom bar. Anything else is an ordinary upward scroll and is left alone,
-     * so reading a page can never trigger a reload.
+     * The drag has to start with the page already at the very top and travel downward, so an
+     * ordinary scroll can never trigger a reload. Anything else is left to the WebView.
      */
-    private fun trackSwipeUp(view: View, event: MotionEvent): Boolean {
+    private fun trackPullDown(view: View, event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 touchStartX = event.x
                 touchStartY = event.y
                 startedOnBottomBar = event.y >= (view.height - bottomBarPx)
-                askPageAtBottom()
+                askPageAtTop()
             }
             MotionEvent.ACTION_UP -> {
                 val sideways = event.x - touchStartX
-                val up = touchStartY - event.y
-                if (up >= swipeMinPx && abs(sideways) <= up * MAX_SIDEWAYS_RATIO) {
-                    if (startedOnBottomBar || pageAtBottom) refresh()
-                }
+                val down = event.y - touchStartY
+                if (pageAtTop && down >= swipeMinPx && abs(sideways) <= down * MAX_SIDEWAYS_RATIO) refresh()
             }
         }
         return false
@@ -118,11 +139,92 @@ class MainActivity : AppCompatActivity() {
 
     /** Reads the live scroll position from the page. On any doubt it stays false, so a broken
      *  read can only make the gesture do nothing, never reload while he is scrolling. */
-    private fun askPageAtBottom() {
+    private fun askPageAtTop() {
         if (!::web.isInitialized) return
-        web.evaluateJavascript(PAGE_AT_BOTTOM_JS) { result ->
-            pageAtBottom = result != null && result.contains("1")
+        web.evaluateJavascript(PAGE_AT_TOP_JS) { result ->
+            pageAtTop = result != null && result.contains("1")
         }
+    }
+
+    /**
+     * Writes the QR PNG into the phone's Downloads folder. On Android 10+ this needs no storage
+     * permission and MediaStore also makes it visible to the gallery, which is what GPay/PhonePe
+     * read when the payer picks "choose from gallery".
+     */
+    private fun savePngBase64(base64: String, name: String): Boolean {
+        return try {
+            val bytes = Base64.decode(base64, Base64.DEFAULT)
+            val fileName = if (name.lowercase().endsWith(".png")) name else "$name.png"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                    put(MediaStore.Downloads.MIME_TYPE, "image/png")
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/CrazyEBooks")
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+                val resolver = contentResolver
+                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
+                resolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
+                values.clear()
+                values.put(MediaStore.Downloads.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+            } else {
+                val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                if (!dir.exists()) dir.mkdirs()
+                File(dir, fileName).writeBytes(bytes)
+            }
+            runOnUiThread { Toast.makeText(this, "QR saved to Downloads: $fileName", Toast.LENGTH_LONG).show() }
+            true
+        } catch (e: Exception) {
+            runOnUiThread { Toast.makeText(this, "Could not save the QR: " + (e.message ?: "unknown error"), Toast.LENGTH_LONG).show() }
+            false
+        }
+    }
+
+    /** What the page calls when its own save button cannot finish the job. */
+    inner class QrBridge {
+        @JavascriptInterface
+        fun savePngBase64(base64: String, name: String) {
+            this@MainActivity.savePngBase64(base64, if (name.isBlank()) "crazy-ebooks-qr" else name)
+        }
+
+        @JavascriptInterface
+        fun adminMode(): Boolean = adminOn()
+
+        @JavascriptInterface
+        fun toggleAdmin() {
+            val next = !adminOn()
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_ADMIN, next).apply()
+            runOnUiThread {
+                Toast.makeText(this@MainActivity, if (next) "Admin mode on" else "Admin mode off", Toast.LENGTH_SHORT).show()
+                injectAdminChrome()
+            }
+        }
+    }
+
+    private fun adminOn(): Boolean = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_ADMIN, false)
+
+    /**
+     * Reads the QR the page has drawn and hands the PNG to the app. The site's own download
+     * uses a blob: URL, which a WebView drops without a word - this is the path that works.
+     */
+    private fun injectQrBridge() {
+        web.evaluateJavascript(QR_BRIDGE_JS, null)
+    }
+
+    /** Hides the site's admin toggle and admin panel unless admin mode is on. */
+    private fun injectAdminChrome() {
+        val hide = !adminOn()
+        val css = if (hide) ADMIN_HIDE_CSS else ADMIN_SHOW_CSS
+        val js = "(function(){try{var s=document.getElementById('ceb-admin-css');" +
+            "if(!s){s=document.createElement('style');s.id='ceb-admin-css';document.head.appendChild(s);}" +
+            "s.textContent=" + jsString(css) + ";return 1;}catch(e){return 0;}})()"
+        web.evaluateJavascript(js, null)
+    }
+
+    private fun jsString(value: String): String {
+        val escaped = value.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ")
+        return "'" + escaped + "'"
     }
 
     private fun refresh() {
@@ -171,9 +273,47 @@ class MainActivity : AppCompatActivity() {
         /** Two reloads closer together than this are treated as one. */
         private const val REFRESH_GAP_MS = 1500L
 
-        private const val PAGE_AT_BOTTOM_JS =
+        private const val PREFS = "ceb_app"
+        private const val KEY_ADMIN = "admin_mode"
+
+        private const val PAGE_AT_TOP_JS =
             "(function(){try{var d=document.scrollingElement||document.documentElement;" +
-                "if(!d)return 0;var gap=d.scrollHeight-(d.scrollTop+window.innerHeight);" +
-                "return gap<=8?1:0;}catch(e){return 0;}})()"
+                "if(!d)return 0;return d.scrollTop<=2?1:0;}catch(e){return 0;}})()"
+
+        /** Everything the app hides while admin mode is off. */
+        private const val ADMIN_HIDE_CSS =
+            "#ceAdminPortalToggle,#adminModal,#ceAdminQrReviewPanel{display:none !important}" +
+            "#ceTopCtrlGroup>#ceAdminPortalToggle{display:none !important}"
+
+        private const val ADMIN_SHOW_CSS = ""
+
+        /**
+         * Wraps the page's QR save so the PNG is handed to the app instead of a blob: URL.
+         * The page draws the QR on a canvas inside #upiQrDynamic; we read that canvas.
+         */
+        private const val QR_BRIDGE_JS = "(function(){try{" +
+            "if(window.__cebQrHook)return 1;window.__cebQrHook=1;" +
+            "function grab(){var box=document.getElementById('upiQrDynamic');if(!box)return null;" +
+            "var c=box.querySelector('canvas');if(c&&c.toDataURL){try{return c.toDataURL('image/png');}catch(e){}}" +
+            "var img=box.querySelector('img');if(img&&img.src&&img.src.indexOf('data:image')===0)return img.src;" +
+            "return null;}" +
+            "document.addEventListener('click',function(ev){" +
+            "var t=ev.target;var btn=t&&t.closest?t.closest('#ceSaveQrBtn'):null;" +
+            "if(!btn)return;var data=grab();if(!data)return;" +
+            "try{ev.preventDefault();ev.stopPropagation();}catch(e){}" +
+            "var b64=data.substring(data.indexOf('base64,')+7);" +
+            "try{CebApp.savePngBase64(b64,'crazy-ebooks-qr');}catch(e){}" +
+            "},true);return 1;}catch(e){return 0;}})()"
+
+        /** Two-second press on the logo reveals or hides the admin toggle. */
+        private const val ADMIN_LONG_PRESS_JS = "(function(){try{" +
+            "if(window.__cebLpHook)return 1;window.__cebLpHook=1;" +
+            "var t=null;function start(){t=setTimeout(function(){t=null;try{CebApp.toggleAdmin();}catch(e){}} ,2000);}" +
+            "function cancel(){if(t){clearTimeout(t);t=null;}}" +
+            "document.addEventListener('touchstart',function(ev){var el=ev.target;" +
+            "if(!el||!el.closest)return;var logo=el.closest('header a, header img, .ce-logo, #ceTopBar');" +
+            "if(!logo)return;if(ev.touches&&ev.touches.length>1)return;start();},{passive:true});" +
+            "['touchend','touchmove','touchcancel','scroll'].forEach(function(n){document.addEventListener(n,cancel,{passive:true});});" +
+            "return 1;}catch(e){return 0;}})()"
     }
 }
