@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z6";
+    var BUILD = "2026-12-30-z7";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -7079,6 +7079,16 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         if (!anyVisible && (document.body.classList.contains("modal-open") || document.body.classList.contains("ce-checkout-open"))) {
           document.body.classList.remove("modal-open", "ce-checkout-open");
         }
+        /* Same rule for the admin flag: an admin dialog that is not on screen must never keep the
+           rest of the page invisible. */
+        if (document.documentElement.classList.contains("ce-admin-open")) {
+          const adminModal = document.getElementById("adminModal");
+          let painted = false;
+          if (adminModal && !adminModal.classList.contains("hidden")) {
+            try { const cs = getComputedStyle(adminModal); painted = cs.display !== "none" && cs.visibility !== "hidden"; } catch (e) { painted = true; }
+          }
+          if (!painted) document.documentElement.classList.remove("ce-admin-open");
+        }
       } catch (e) {}
     }
     window.ceSweepStuckOverlays = ceSweepStuckOverlays;
@@ -13398,7 +13408,14 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
   /* hide the bar while the keyboard is open */
   modal.addEventListener("focusin", function (e) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) modal.classList.add("ce-kb"); });
   modal.addEventListener("focusout", function () { setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) modal.classList.remove("ce-kb"); }, 150); });
-  function flag() { document.documentElement.classList.toggle("ce-admin-open", !modal.classList.contains("hidden")); }
+  function flag() {
+    /* ce-admin-open hides the whole page (visibility:hidden on every other element). It has to
+       follow what is really painted: if the dialog is hidden by anything outside this script -
+       a stylesheet, or the buyer app hiding admin chrome in its WebView - the page must come back. */
+    var shown = !modal.classList.contains("hidden");
+    if (shown) { try { var cs = getComputedStyle(modal); shown = cs.display !== "none" && cs.visibility !== "hidden"; } catch (e) {} }
+    document.documentElement.classList.toggle("ce-admin-open", shown);
+  }
   var stateObserver = new MutationObserver(function () { if (modal.classList.contains("hidden")) { hideSheet(); if (modal.classList.contains("ce-kb")) modal.classList.remove("ce-kb"); } sync(); flag(); });
   stateObserver.observe(modal, { attributes: true, attributeFilter: ["class"] });
   if (dashboard) stateObserver.observe(dashboard, { attributes: true, attributeFilter: ["class"] });
