@@ -17,5 +17,5 @@ import androidx.annotation.RequiresApi
  */
 @RequiresApi(Build.VERSION_CODES.S)
 internal fun View.applyPrivacyBlur(on: Boolean) {
-    renderEffect = if (on) RenderEffect.createBlurEffect(5f, 5f, Shader.TileMode.CLAMP) else null
+    setRenderEffect(if (on) RenderEffect.createBlurEffect(5f, 5f, Shader.TileMode.CLAMP) else null)
 }
