@@ -11,8 +11,8 @@ android {
         applicationId = "com.crazyebooks.admin"
         minSdk = 24
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.5.8"
+        versionCode = 14
+        versionName = "1.5.9"
     }
 
     signingConfigs {
