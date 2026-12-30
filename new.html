@@ -6448,6 +6448,12 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         viewport.addEventListener("pointercancel", function () { touchX = null; start(); });
         if (reduce.addEventListener) reduce.addEventListener("change", function () { stop(); start(); });
         window.cePromoGo = go;
+        window.cePromoSyncHeight = syncHeight;
+        new MutationObserver(function () {
+          if (document.documentElement.getAttribute("data-ce-view") === "offers") {
+            requestAnimationFrame(function () { go(i); setTimeout(syncHeight, 120); setTimeout(syncHeight, 450); });
+          }
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-ce-view"] });
         go(0); start();
       })();
     </script>
@@ -10313,7 +10319,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
       const slide = document.createElement('div');
       slide.className = 'promo-slide'; slide.id = 'promoSaleSlide';
       slide.setAttribute('role', 'group'); slide.setAttribute('aria-roledescription', 'slide'); slide.setAttribute('aria-label', 'Winter sale');
-      slide.innerHTML = '<div class="deep-promo-card promo-ask-card promo-sale-card"><div class="promo-poster-text"><p class="deep-promo-kicker">Winter sale \u00b7 1 Dec to 28 Feb</p><h2 class="deep-promo-title">20% off every book</h2><p class="deep-promo-text">Programming guides, comics and self-improvement books. The discount is applied automatically at checkout, no code needed.</p><div class="deep-promo-row"><a class="deep-promo-btn" href="#books">Shop the sale</a></div><p class="deep-promo-note">Sale price replaces other offers (3-book bundle, combo): the better one for you is used. Ends 28 February.</p></div></div>';
+      slide.innerHTML = '<div class="deep-promo-card promo-ask-card promo-sale-card"><div class="promo-poster-text"><p class="deep-promo-kicker">Winter sale \u00b7 1 Dec to 28 Feb</p><h2 class="deep-promo-title">20% off every book</h2><p class="deep-promo-text">Programming guides, comics and self-improvement books. The discount is applied automatically at checkout, no code needed.</p><div class="deep-promo-row"><a class="deep-promo-btn" href="#books">Shop the sale</a></div><p class="deep-promo-note">Sale price replaces other offers: the better one for you is used. Ends 28 February.</p></div></div>';
       track.insertBefore(slide, track.firstChild);
       const dotsBox = document.querySelector('.promo-dots');
       if (dotsBox) { const d = document.createElement('button'); d.type = 'button'; d.className = 'promo-dot'; d.setAttribute('aria-label', 'Winter sale'); d.setAttribute('aria-current', 'false'); dotsBox.insertBefore(d, dotsBox.firstChild); }
@@ -13350,18 +13356,25 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
       else if (e.key === 'Tab') { e.preventDefault(); restore.focus(); }
     });
     var max = document.getElementById('ceWinMax'), notice = document.getElementById('ceWindowNotice'), noticeTimer;
+    function isFsActive() {
+      return !!(document.fullscreenElement || document.documentElement.classList.contains('ce-fs-fallback'));
+    }
     function syncFullscreen() {
-      var label = (document.fullscreenElement || document.documentElement.classList.contains('ce-fs-fallback')) ? 'Exit fullscreen' : 'Enter fullscreen';
-      max.setAttribute('aria-label', label); max.title = label; max.setAttribute('aria-pressed', String(!!document.fullscreenElement));
+      var active = isFsActive();
+      var label = active ? 'Exit fullscreen' : 'Enter fullscreen';
+      max.setAttribute('aria-label', label); max.title = label; max.setAttribute('aria-pressed', String(active));
     }
     max.addEventListener('click', async function () {
       try {
         if (document.fullscreenElement) await document.exitFullscreen();
-        else if (root.requestFullscreen) await root.requestFullscreen();
-        else { document.documentElement.classList.toggle('ce-fs-fallback'); throw new Error('unavailable'); }
+        else if (document.documentElement.classList.contains('ce-fs-fallback')) {
+          document.documentElement.classList.remove('ce-fs-fallback');
+        } else if (root.requestFullscreen) await root.requestFullscreen();
+        else { document.documentElement.classList.toggle('ce-fs-fallback'); }
       } catch (e) {
-        notice.textContent = 'Fullscreen is unavailable here. Try your browser fullscreen control.'; notice.hidden = false;
-        clearTimeout(noticeTimer); noticeTimer = setTimeout(function () { notice.hidden = true; }, 4500);
+        document.documentElement.classList.toggle('ce-fs-fallback');
+        notice.textContent = 'Fullscreen is unavailable in this browser view; expanded layout toggled instead.'; notice.hidden = false;
+        clearTimeout(noticeTimer); noticeTimer = setTimeout(function () { notice.hidden = true; }, 3500);
       }
       syncFullscreen();
     });
@@ -13548,8 +13561,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
             var st = history.state || {};
             var onWin = st.ceWin && st.ceWin !== "home" && !st.__crazyEbookOverlay;
             if (name === "home") {
-              if (onWin) { window.ceBackSkip = true; history.go(-1); }
-              else history.replaceState({ ceWin: "home" }, "", "#home");
+              history.replaceState({ ceWin: "home" }, "", "#home");
             } else if (onWin) history.replaceState({ ceWin: name }, "", "#" + name);
             else history.pushState({ ceWin: name }, "", "#" + name);
           } else if (!(history.state && history.state.ceGuard)) {
@@ -13724,7 +13736,11 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
           ceShowWindow("home", { push: false });
           return;
         }
-        window.ceBackSkip = false;
+        if (window.ceBackSkip) {
+          window.ceBackSkip = false;
+          if (location.hash !== "#home") { try { history.replaceState({ ceWin: "home" }, "", "#home"); } catch (e) {} }
+          return;
+        }
         var name = st.ceWin || HASH[location.hash] || "home";
         /* closing a book page (X or Back) returns to the same section without jumping to the top */
         if (name === current && document.documentElement.getAttribute("data-ce-view") === name) return;
@@ -14059,7 +14075,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
       paintText(); paintCorner(); paintSnow();
     })();
   </script>
-  <script src="site/js/chatbot.js?v=20261227b" defer></script>
+  <script src="site/js/chatbot.js?v=20261230z26" defer></script>
 
   
 
@@ -14580,7 +14596,18 @@ if(document.body)go();else document.addEventListener("DOMContentLoaded",go);})()
   var built=false;
   function covers(){
     var src=[].slice.call(document.querySelectorAll('#csFan img')).map(function(i){return i.currentSrc||i.src;}).filter(Boolean);
-    var seen={}; return src.filter(function(u){if(seen[u])return false;seen[u]=1;return true;});
+    if(src.length<3 && typeof STORE!=='undefined' && STORE && Array.isArray(STORE.books)){
+      STORE.books.forEach(function(b){
+        if(!b || b.status==='inactive') return;
+        try{
+          var u = (typeof coverUrl==='function' && typeof safeHrefOrBlank==='function')
+            ? coverUrl(safeHrefOrBlank(b.coverImage))
+            : (b.coverImage || '');
+          if(u && /^https?:\/\//i.test(u) || /^uploads\//i.test(u)) src.push(u);
+        }catch(e){}
+      });
+    }
+    var seen={}; return src.filter(function(u){if(!u||seen[u])return false;seen[u]=1;return true;});
   }
   function build(){
     if(built) return true;
@@ -15486,7 +15513,8 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
     var books=read().map(byKey).filter(Boolean);
     if(!books.length){box.innerHTML='<p class="ce-wish-empty">No saved books yet. Tap Save on any book to keep it here.</p>';return;}
     box.innerHTML=books.map(function(b){var c=coverUrl(safeHrefOrBlank(b.coverImage));
-      return '<div class="ce-wish-row"><img src="'+escapeHtml(c||"")+'" alt="'+escapeHtml(b.title)+' cover" loading="lazy"><div class="ce-wish-info"><div class="ce-wish-title">'+escapeHtml(b.title)+'</div><div class="ce-wish-price">'+money(b.price)+'</div><div class="ce-wish-actions"><button type="button" data-wv="'+escapeHtml(bk(b))+'">View</button><button type="button" data-wr="'+escapeHtml(bk(b))+'">Remove</button></div></div></div>';}).join("");
+      var media=c?'<img src="'+escapeHtml(c)+'" alt="'+escapeHtml(b.title)+' cover" loading="lazy" decoding="async" width="52" height="78">':'<div class="ce-wish-ph" aria-hidden="true">'+escapeHtml(String(b.coverLabel||b.title||'BOOK').slice(0,18))+'</div>';
+      return '<div class="ce-wish-row">'+media+'<div class="ce-wish-info"><div class="ce-wish-title">'+escapeHtml(b.title)+'</div><div class="ce-wish-price">'+money(b.price)+'</div><div class="ce-wish-actions"><button type="button" data-wv="'+escapeHtml(bk(b))+'">View</button><button type="button" data-wr="'+escapeHtml(bk(b))+'">Remove</button></div></div></div>';}).join("");
   }
   function bar(){
     var b=document.getElementById("ceSearchWishBtn"); if(!b)return;
@@ -16109,7 +16137,7 @@ html[data-ui-theme][data-theme="dark"] #bookDetailsModal .ce-detail-top{
   background:rgba(16,22,45,.72) !important;color:#eaf2f4 !important;border-bottom-color:rgba(255,255,255,.12) !important;
 }
 html[data-ui-theme][data-theme="dark"] #bookDetailsModal .ce-details-actions{
-  background:rgba(16,22,45,.78);border-top-color:rgba(255,255,255,.12);
+  background:rgba(16,22,45,.94) !important;border-top-color:rgba(255,255,255,.14) !important;color:#F1F7F8 !important;
 }
 /* v653 (Akki): the heart has exactly two looks - pink outline (not saved) and pink filled (saved).
    The colour is painted on the svg, so no inherited grey and no placeholder can leak through. */
@@ -16715,6 +16743,114 @@ html[data-theme="dark"] .ce-bd-close{background:#11192d;border-color:rgba(148,16
   setInterval(run, 2000);
 })();
 </script>
+
+<style id="ce-storefront-fixes-20261230">
+/* 1. Bottom navigation & toast safe clearance across storefront views */
+#siteFooter, #books, #collections, #deepOffer, .ce-win {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
+}
+#libraryWin #ceRestore { margin-bottom: 16px; }
+#toast {
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 95 !important;
+}
+@media (max-width: 1023px) {
+  #cecbFab.cecb-fab {
+    bottom: calc(98px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* 2. Opaque sticky header so scrolled cards/reviews never bleed behind logo/title */
+html[data-theme="light"] header.ce-glass-bar.ce-banner {
+  background: linear-gradient(90deg, rgba(242,250,251,.97), rgba(224,242,245,.97) 58%, rgba(248,236,242,.97)) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4) !important;
+  backdrop-filter: blur(14px) saturate(1.4) !important;
+}
+html[data-theme="dark"] header.ce-glass-bar.ce-banner {
+  background: rgba(10, 17, 36, .96) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4) !important;
+  backdrop-filter: blur(14px) saturate(1.4) !important;
+  border-bottom-color: rgba(148, 163, 184, .22) !important;
+}
+
+/* 3. Book Details modal: dark footer readability, mobile title breathing room, balanced facts grid */
+html[data-theme="light"] #bookDetailsModal .ce-details-actions {
+  background: rgba(255, 255, 255, .95) !important;
+}
+html[data-theme="dark"] #bookDetailsModal .ce-details-actions {
+  background: rgba(16, 22, 45, .96) !important;
+  color: #F1F7F8 !important;
+}
+#bookDetailsModal .ce-detail-scroll {
+  padding-top: 20px !important;
+  scroll-padding-top: 72px;
+}
+#bookDetailsModal .ce-detail-facts {
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)) !important;
+}
+#bookDetailsModal .ce-detail-fact-wide {
+  grid-column: 1 / -1 !important;
+}
+
+/* 4. Saved Books: single heading & styled missing-cover placeholder */
+#wishWin #wishTitle { display: none !important; }
+.ce-wish-ph {
+  width: 52px;
+  height: 78px;
+  flex: none;
+  border-radius: 6px;
+  background: linear-gradient(155deg, #0e7490, #0f172a);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px;
+  font: 800 9px/1.15 system-ui, sans-serif;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* 5. Offers carousel: crisp poster sizing & no giant empty vertical gap */
+#deepOffer .promo-track { align-items: flex-start !important; }
+#deepOffer .promo-viewport { min-height: 0 !important; }
+#deepOffer .promo-slide .promo-poster-card > img {
+  max-height: 390px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  margin-left: auto;
+  margin-right: auto;
+}
+#deepOffer .promo-slide .deep-promo-card { height: auto !important; }
+#deepOffer .promo-dots { padding-top: 12px !important; }
+
+/* 6. Sale countdown badge high contrast in dark mode */
+html[data-theme="dark"] #heroSection .ce-cd {
+  background: rgba(34, 211, 238, .18) !important;
+  color: #7FF3E4 !important;
+  border: 1px solid rgba(34, 211, 238, .38) !important;
+}
+
+/* 7. Mobile Winter Sale strip: keep cleanly clipped inside viewport with readable sizing */
+#ceSaleStrip { width: 100% !important; max-width: 100vw !important; overflow: hidden !important; }
+@media (max-width: 480px) {
+  #ceSaleStrip .ce-mq-grp { gap: .5rem !important; padding-right: 1.75rem !important; font-size: .72rem !important; }
+  #ceSaleStrip .ce-mq-grp a { padding: .18rem .55rem !important; font-size: .64rem !important; }
+}
+
+/* 8. Settings picker sheet: never swallow clicks while fading out */
+#ceSetSheet:not(.open) { pointer-events: none !important; }
+#ceSetSheet.open { pointer-events: auto !important; }
+
+/* 9. Cart sticky total bar: opaque surface so cards never bleed visually behind it */
+html[data-theme="light"] #cartWin #cartTopBar { background: rgba(255, 255, 255, .95) !important; }
+html[data-theme="dark"] #cartWin #cartTopBar { background: rgba(12, 18, 44, .95) !important; }
+
+/* 10. Fullscreen fallback visual expansion when browser blocks native fullscreen */
+html.ce-fs-fallback .ce-deskbar { position: sticky; top: 0; z-index: 41; }
+html.ce-fs-fallback #ceWinMax { box-shadow: 0 0 0 2px #22D3EE !important; }
+</style>
 </body>
 </html>
 

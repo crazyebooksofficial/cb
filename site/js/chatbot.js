@@ -270,6 +270,24 @@
   .cecb-input input::placeholder{color:var(--ne-muted)}
   .cecb-send{border:1px solid var(--ne-primary);background:var(--ne-primary);color:var(--ne-ink);border-radius:var(--ne-r-md);font:800 13px 'Plus Jakarta Sans',Inter,system-ui,sans-serif;cursor:pointer;min-height:var(--ne-tap);padding:0 16px;flex:none}
   .cecb-send:active{transform:scale(.94)}
+  .cecb-panel{background:#070B12 !important;color:#E6EDF7}
+  .cecb-head,.cecb-chips,.cecb-privacy,.cecb-input{background:#0E1622}
+  .cecb-msgs{background:#070B12}
+  html[data-theme="light"] .cecb-panel{background:#F1F6F9 !important;color:#0B1B22 !important;border-color:rgba(8,145,178,.36) !important;box-shadow:0 18px 42px rgba(15,23,42,.22) !important}
+  html[data-theme="light"] .cecb-head,html[data-theme="light"] .cecb-chips,html[data-theme="light"] .cecb-privacy,html[data-theme="light"] .cecb-input{background:#FFFFFF !important;border-color:rgba(8,145,178,.22) !important;color:#0B1B22 !important}
+  html[data-theme="light"] .cecb-head .cecb-ht b{color:#0B1B22 !important}
+  html[data-theme="light"] .cecb-head .cecb-ht span,html[data-theme="light"] .cecb-privacy,html[data-theme="light"] .cecb-day{color:#46626E !important}
+  html[data-theme="light"] .cecb-close{background:#E6F2F5 !important;color:#0B1B22 !important;border-color:rgba(8,145,178,.32) !important}
+  html[data-theme="light"] .cecb-msgs{background:#F1F6F9 !important}
+  html[data-theme="light"] .cecb-bub{background:#FFFFFF !important;color:#0B1B22 !important;border-color:rgba(8,145,178,.24) !important;box-shadow:0 2px 8px rgba(15,23,42,.08) !important}
+  html[data-theme="light"] .cecb-row.cecb-user .cecb-bub{background:#0E7490 !important;border-color:#0E7490 !important;color:#FFFFFF !important}
+  html[data-theme="light"] .cecb-bub .cecb-act{background:#EAF6F8 !important;color:#0E7490 !important;border-color:rgba(8,145,178,.35) !important}
+  html[data-theme="light"] .cecb-chip{background:#FFFFFF !important;color:#0B1B22 !important;border-color:rgba(8,145,178,.28) !important}
+  html[data-theme="light"] .cecb-chip:hover{background:#EAF6F8 !important;border-color:#0E7490 !important;color:#0E7490 !important}
+  html[data-theme="light"] .cecb-input input{background:#FFFFFF !important;color:#0B1B22 !important;border-color:rgba(8,145,178,.35) !important}
+  html[data-theme="light"] .cecb-input input::placeholder{color:#5A7480 !important}
+  html[data-theme="light"] .cecb-send{background:#0E7490 !important;border-color:#0E7490 !important;color:#FFFFFF !important}
+  html[data-theme="light"] .cecb-note{background:#FFFFFF !important;color:#46626E !important;border-color:rgba(8,145,178,.22) !important}
   @media (prefers-reduced-motion:reduce){.cecb-fab,.cecb-panel,.cecb-typing i,.cecb-chip{animation:none !important;transition-duration:0.01ms !important}}
   `;
 
@@ -826,7 +844,7 @@
       }
 
       var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      var to = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000) : null;
+      var to = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 18000) : null;
       var headers = { "Content-Type": "application/json" };
       if (typeof SUPABASE_ANON_KEY !== "undefined" && SUPABASE_ANON_KEY) {
         headers["apikey"] = SUPABASE_ANON_KEY;
@@ -902,6 +920,17 @@
     fab.addEventListener("click", open);
     closeBtn.addEventListener("click", close);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) close(); });
+    window.addEventListener("hashchange", function () { if (!panel.hidden) hidePanel(); });
+    try {
+      var __ceLastView = document.documentElement.getAttribute("data-ce-view");
+      new MutationObserver(function () {
+        var v = document.documentElement.getAttribute("data-ce-view");
+        if (v !== __ceLastView) {
+          __ceLastView = v;
+          if (!panel.hidden) hidePanel();
+        }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-ce-view"] });
+    } catch (e) {}
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
@@ -921,7 +950,7 @@
     + '.cecb-chip{flex:0 0 auto!important;min-height:0!important;border:0!important;background:transparent!important;'
     + 'border-radius:0!important;padding:3px 7px!important;'
     + "font:600 11px 'Plus Jakarta Sans',Inter,system-ui,sans-serif!important;color:var(--ne-text)!important}"
-    + '.cecb-chip:hover{color:var(--ne-primary)!important}'
+    + '.cecb-chip:hover{color:var(--ne-primary)!important}'+ 'html[data-theme="light"] .cecb-chip{background:transparent!important;color:#0B1B22!important}'+ 'html[data-theme="light"] .cecb-chip:hover{color:#0E7490!important}'
     + '}';
   function boot() {
     if (document.getElementById('cecbPcCss')) return;
@@ -1078,7 +1107,8 @@
       if(!col.textContent) col.style.display='none';
       info.appendChild(col); info.appendChild(pg);
       meta.appendChild(info);
-      row.insertBefore(meta, rm);
+      if (rm && rm.parentNode) rm.parentNode.insertBefore(meta, rm);
+      else row.appendChild(meta);
       row.setAttribute('data-ce-cart','1');
     }
   }
