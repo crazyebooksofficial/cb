@@ -189,7 +189,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Active: FamPay (Primary · Auto-Verify)"
+                    android:text="FAMPAY AUTO-VERIFY · ACTIVE"
                     android:textColor="@color/ce_emerald_text"
                     android:textSize="12.5sp"
                     android:textStyle="bold" />
@@ -210,53 +210,7 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:orientation="horizontal">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGwFamPay"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginEnd="5dp"
-                    android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:singleLine="true"
-                    android:text="FamPay (Primary)"
-                    android:textAllCaps="false"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold"
-                    app:cornerRadius="12dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGwNavi"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="5dp"
-                    android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:singleLine="true"
-                    android:text="FamPay Only"
-                    android:textAllCaps="false"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold"
-                    app:cornerRadius="12dp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvGwSource"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Synced via Supabase"
-                android:textColor="@color/ce_muted"
-                android:textSize="11sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

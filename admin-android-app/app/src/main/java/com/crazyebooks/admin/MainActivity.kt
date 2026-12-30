@@ -43,10 +43,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var tvEmpty: TextView
     private lateinit var tvGwActiveLabel: TextView
-    private lateinit var tvGwSource: TextView
     private lateinit var tvAlertLiveState: TextView
-    private lateinit var btnGwFamPay: Button
-    private lateinit var btnGwNavi: Button
     private lateinit var btnToggleAlerts: Button
     private lateinit var tvStatTotal: TextView
     private lateinit var tvStatPending: TextView
@@ -144,7 +141,6 @@ class MainActivity : AppCompatActivity() {
         val swSiren = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.swSiren)
         val ivLogo = findViewById<android.widget.ImageView>(R.id.ivLogo)
         tvGwActiveLabel = findViewById(R.id.tvGwActiveLabel)
-        tvGwSource = findViewById(R.id.tvGwSource)
         tvAlertLiveState = findViewById(R.id.tvAlertLiveState)
         tvAlertLiveState.setOnClickListener {
             if (!isIgnoringBatteryOptimizations()) {
@@ -154,8 +150,6 @@ class MainActivity : AppCompatActivity() {
                 toast(if (OrderWatchService.isLiveConnected) "Realtime WebSocket connected · Battery unrestricted" else "Syncing every 20s + 2m Doze heartbeat")
             }
         }
-        btnGwFamPay = findViewById(R.id.btnGwFamPay)
-        btnGwNavi = findViewById(R.id.btnGwNavi)
         tvStatTotal = findViewById(R.id.tvStatTotal)
         tvStatPending = findViewById(R.id.tvStatPending)
         tvStatPaid = findViewById(R.id.tvStatPaid)
@@ -218,8 +212,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        btnGwFamPay.setOnClickListener { switchGateway("fampay") }
-        btnGwNavi.setOnClickListener { switchGateway("fampay") }
 
         chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
             currentFilter = when (checkedIds.firstOrNull()) {
@@ -428,53 +420,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun paintGateway() {
-        val isFam = true
-        tvGwActiveLabel.text = if (isFam) {
-            "Active: FamPay (Primary · Auto-Verify)"
-        } else {
-            "Active: FamPay (Auto-Verify · 8887514125@fam)"
-        }
-        tvGwActiveLabel.setTextColor(if (isFam) 0xFF34D399.toInt() else 0xFFFBBF24.toInt())
-        tvGwSource.text = "Synced via Supabase (${currentConfig.source})"
-
-        val activeBg = ColorStateList.valueOf(if (isFam) 0xFF059669.toInt() else 0xFFD97706.toInt())
-        val inactiveBg = ColorStateList.valueOf(0xFF1E293B.toInt())
-
-        btnGwFamPay.backgroundTintList = if (isFam) activeBg else inactiveBg
-        btnGwNavi.backgroundTintList = if (!isFam) activeBg else inactiveBg
-        btnGwFamPay.setTextColor(if (isFam) 0xFFFFFFFF.toInt() else 0xFF94A3B8.toInt())
-        btnGwNavi.setTextColor(if (!isFam) 0xFFFFFFFF.toInt() else 0xFF94A3B8.toInt())
-    }
-
-    private fun switchGateway(target: String) {
-        if (currentConfig.activeGateway == target) return
-        val label = "FamPay (Primary)"
-        btnGwFamPay.isEnabled = false
-        btnGwNavi.isEnabled = false
-        tvGwSource.text = "Switching to $label..."
-        lifecycleScope.launch {
-            val token = SupabaseApi.ensureFreshToken(store)
-            if (token.isNullOrBlank()) {
-                goLogin()
-                return@launch
-            }
-            val res = SupabaseApi.setActiveGateway(
-                token,
-                target,
-                currentConfig.naviUpiId,
-                currentConfig.naviPayeeName
-            )
-            btnGwFamPay.isEnabled = true
-            btnGwNavi.isEnabled = true
-            res.onSuccess { src ->
-                currentConfig = currentConfig.copy(activeGateway = target, source = src)
-                paintGateway()
-                toast("Live checkout switched to $label")
-            }.onFailure { err ->
-                paintGateway()
-                toast(err.message ?: "Failed to switch gateway")
-            }
-        }
+        /* One gateway, stated once. The old "FamPay (Primary)" / "FamPay Only" buttons and the
+           "Synced via Supabase" caption are gone: nothing on this screen is a gateway switch. */
+        tvGwActiveLabel.text = "FAMPAY AUTO-VERIFY · ACTIVE"
+        tvGwActiveLabel.setTextColor(0xFF4ADE80.toInt())
     }
 
     private fun refreshAll(silentRefresh: Boolean = false) {
