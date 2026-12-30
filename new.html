@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z3";
+    var BUILD = "2026-12-30-z4";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -10578,6 +10578,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       if (!val) ceCloseAdminPortalOnly();
       ceSyncAdminPortalToggle();
       try { ceApplyAdminNos(); } catch (e) {}
+      try { (window.ceAdminUiSyncs || []).forEach(fn => { try { fn(); } catch (e) {} }); } catch (e) {}
       showAdminToast(val ? "Admin Portal turned ON" : "Admin Portal turned OFF");
     }
     /* v299 (Akki): the switch only hides the portal or makes it available again. It never navigates.
@@ -13451,7 +13452,15 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
 /* v159: admin-only "Open full book" (owner/free access, no cart, no approval). The private link is read
    at click time from the signed-in admin store. Nothing is written to the page for visitors. */
 (function () {
-  function isAdmin() { try { return adminAuthenticated === true; } catch (e) { return false; } }
+  /* Admin controls follow the Admin toggle, not just the login: with the toggle OFF the shop must
+     look like a plain buyer's copy. A buyer never gets the free full-book link or the edit pencil. */
+  function isAdmin() {
+    try {
+      if (adminAuthenticated !== true) return false;
+      if (typeof ceIsAdminPortalEnabled === "function" && ceIsAdminPortalEnabled() !== true) return false;
+      return true;
+    } catch (e) { return false; }
+  }
   function linkFor(id) {
     try {
       var b = STORE.books.find(function (x) { return Number(x.id) === Number(id); });
@@ -13502,6 +13511,7 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
   function later() { if (t) return; t = requestAnimationFrame(function () { t = null; sync(); }); }
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
   setInterval(sync, 1500);
+  (window.ceAdminUiSyncs = window.ceAdminUiSyncs || []).push(sync);
   sync();
 })();
 </script>
@@ -13951,7 +13961,13 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
 <script id="ce-admin-edit-v191-js">/* v191 (Akki): inline admin Edit on the public site. Admin session only (adminAuthenticated),
    saves through the portal's own saveStore(). No emoji. */
 (function(){
-  function isAdmin(){ try{ return adminAuthenticated===true; }catch(e){ return false; } }
+  function isAdmin(){
+    try{
+      if(adminAuthenticated!==true) return false;
+      if(typeof ceIsAdminPortalEnabled==="function" && ceIsAdminPortalEnabled()!==true) return false;
+      return true;
+    }catch(e){ return false; }
+  }
   function findBook(id){ try{ return STORE.books.find(function(b){ return Number(b.id)===Number(id); }); }catch(e){ return null; } }
   function mkBtn(id, extra){
     var b=document.createElement('button');
@@ -14146,6 +14162,7 @@ win.addEventListener('click',function(){setTimeout(refresh,120);});
   function later(){ if(t) return; t=requestAnimationFrame(function(){ t=null; sync(); }); }
   new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
   setInterval(sync,2000);
+  (window.ceAdminUiSyncs = window.ceAdminUiSyncs || []).push(sync);
   sync();
 })();
 </script>
