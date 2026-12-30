@@ -222,19 +222,18 @@ class MainActivity : AppCompatActivity() {
         web.evaluateJavascript(QR_BRIDGE_JS, null)
     }
 
-    /** Hides the site's admin toggle and admin panel unless admin mode is on. */
+    /**
+     * Drives the site's own Admin switch instead of hiding anything with CSS. Hiding the admin
+     * dialog from the outside left the page thinking a dialog was open, which stuck the body in
+     * modal mode - no bottom nav, and a home screen with only the hero on it.
+     */
     private fun injectAdminChrome() {
-        val hide = !adminOn()
-        val css = if (hide) ADMIN_HIDE_CSS else ADMIN_SHOW_CSS
-        val js = "(function(){try{var s=document.getElementById('ceb-admin-css');" +
-            "if(!s){s=document.createElement('style');s.id='ceb-admin-css';document.head.appendChild(s);}" +
-            "s.textContent=" + jsString(css) + ";return 1;}catch(e){return 0;}})()"
+        val want = adminOn()
+        val js = "(function(){try{if(typeof ceSetAdminPortalEnabled!=='function')return 0;" +
+            "var want=" + want + ";" +
+            "if(typeof ceIsAdminPortalEnabled==='function'&&ceIsAdminPortalEnabled()===want)return 1;" +
+            "ceSetAdminPortalEnabled(want);return 1;}catch(e){return 0;}})()"
         web.evaluateJavascript(js, null)
-    }
-
-    private fun jsString(value: String): String {
-        val escaped = value.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ")
-        return "'" + escaped + "'"
     }
 
     /** Books, samples and anything else served over http(s): the system downloader saves it in
@@ -344,13 +343,6 @@ class MainActivity : AppCompatActivity() {
             "(function(){try{var d=document.scrollingElement||document.documentElement;" +
                 "if(!d)return 0;return d.scrollTop<=2?1:0;}catch(e){return 0;}})()"
 
-        /** Everything the app hides while admin mode is off. */
-        private const val ADMIN_HIDE_CSS =
-            "#ceAdminPortalToggle,#adminModal,#ceAdminQrReviewPanel{display:none !important}" +
-            "#ceTopCtrlGroup>#ceAdminPortalToggle{display:none !important}"
-
-        private const val ADMIN_SHOW_CSS = ""
-
         /**
          * Wraps the page's QR save so the PNG is handed to the app instead of a blob: URL.
          * The page draws the QR on a canvas inside #upiQrDynamic; we read that canvas.
@@ -376,7 +368,7 @@ class MainActivity : AppCompatActivity() {
             "var t=null;function start(){t=setTimeout(function(){t=null;try{CebApp.toggleAdmin();}catch(e){}} ,2000);}" +
             "function cancel(){if(t){clearTimeout(t);t=null;}}" +
             "document.addEventListener('touchstart',function(ev){var el=ev.target;" +
-            "if(!el||!el.closest)return;var logo=el.closest('header a, header img, .ce-logo, #ceTopBar');" +
+            "if(!el||!el.closest)return;var logo=el.closest('.ce-logo, header a[href=\'#home\'], #ceBanner img');" +
             "if(!logo)return;if(ev.touches&&ev.touches.length>1)return;start();},{passive:true});" +
             "['touchend','touchmove','touchcancel','scroll'].forEach(function(n){document.addEventListener(n,cancel,{passive:true});});" +
             "return 1;}catch(e){return 0;}})()"
