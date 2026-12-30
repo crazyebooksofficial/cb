@@ -68,18 +68,8 @@ async function fetchLiveCatalog(): Promise<{ books: StoreBook[]; upiNote: string
   const active = rawBooks.filter((b) => b && b.status !== "inactive");
 
   let upiNote = "Instant Automated UPI Verification (FamPay QR / UPI App). E-books unlock automatically in Library within seconds to 1-2 minutes.";
-  try {
-    const { data: ps } = await client
-      .from("payment_settings")
-      .select("active_gateway")
-      .eq("id", 1)
-      .maybeSingle();
-    if (ps?.active_gateway === "navi") {
-      upiNote = "UPI payment via Navi UPI QR/App. Check Library after payment.";
-    }
-  } catch {
-    // ignore
-  }
+  /* The checkout is FamPay-only now; the old Navi branch is gone so the assistant can
+     never tell a buyer to pay a Navi UPI ID that no longer exists on the site. */
   return { books: active, upiNote, totalCount: active.length };
 }
 

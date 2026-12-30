@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-u";
+    var BUILD = "2026-12-30-v";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -8525,9 +8525,14 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
       if (acts) acts.classList.add("hidden");
       try {
         if (!supabaseReady || !supabase) throw new Error("Supabase unavailable");
-        const { data, error } = await supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
-          body: { action: "qr_create", purchase_id: purchaseId, access_token: accessToken, force_new: !!forceNew }
-        });
+        /* A hung edge function used to leave the order code on "Generating…" for ever.
+           Twenty seconds is far longer than a cold start needs; after that we say retry. */
+        const { data, error } = await Promise.race([
+          supabase.functions.invoke(FAMAPP_EDGE_FUNCTION, {
+            body: { action: "qr_create", purchase_id: purchaseId, access_token: accessToken, force_new: !!forceNew }
+          }),
+          new Promise((_res, rej) => setTimeout(() => rej(new Error("The QR order is taking too long. Tap Generate Fresh QR.")), 20000))
+        ]);
         if (createSeq !== ceGwPollSeq) return;
         if (error || !data || !data.ok) {
           throw new Error((data && data.error) || (error && error.message) || "Could not create QR order");
