@@ -128,3 +128,55 @@ a deliberately wrong password, so the endpoint and key are healthy and reachable
 versionCode 21, versionName 1.6.5.
 
 1.6.5 hand-off marker: 2026-12-30T14:22:17Z
+
+## 1.6.6 - light/dark switch, glossy surfaces, and the rest of the round
+
+Login is untouched: 1.6.5's LoginActivity, SessionStore and SupabaseApi are exactly as they were.
+
+Theme
+- values/colors.xml is now the LIGHT token set and values-night/colors.xml the DARK one, same token
+  names, so every surface flips together. Theme parent is Theme.Material3.DayNight.NoActionBar with
+  windowLightStatusBar set per mode.
+- The saved choice is applied in CebApp before any activity exists (no flash, no recreate loop).
+- New light/dark button in the header (34dp, sun/moon icon) next to the lock button; it writes the
+  preference and calls setDefaultNightMode, so the whole app switches.
+- Order status badges, snackbar, sync spinner and the account sheet now read their colours from the
+  theme tokens instead of hard-coded hex, so light mode keeps its contrast.
+
+Gloss
+- Every surface is a layered glass drawable: translucent surface, specular sheen across the top,
+  hairline rim. Cards 18dp, KPI tiles 14dp, inputs and soft buttons 11-12dp, sheet 24dp, nav
+  indicator 14dp, pills 999dp. The order card is a transparent card shell around the glass panel.
+
+Notifications
+- The foreground service no longer runs as a foreground service and no longer posts the permanent
+  "Payment Alerts Active" notification. It keeps the live feed connected while the console is open;
+  the 2 minute alarm does the background check. Both paths post a notification only for a new order
+  or an order turning Paid, which is what OrderWatch already enforced.
+- CebApp cancels the old notification id once, so upgrades clear it.
+
+Revenue
+- KPI strip is now Orders | Pending | Today | Lifetime, with the 0/10 FamPay cap meter still in the
+  operations card. Today is the sum of paid orders created today; Lifetime comes from the database
+  total with the loaded rows as fallback.
+
+Order cards
+- Delivery link button (visible once an order is Paid or Delivered) copies a ready-to-send message:
+  order id, book title and the store link. There is no per-order page on the site, so no fake URL.
+- "DELIVERY DONE" pill next to the status badge when the order is delivered.
+- Chat opens WhatsApp with the buyer's number and the order id plus book name already written.
+- Approve / Reject / Mark Delivered paint the new status locally first, so the KPI numbers move
+  immediately, then the silent sync confirms it.
+
+Nav and feed
+- Bottom bar is a glossy bar with a sliding pill indicator that animates to the selected tab.
+- Empty state has Reset Filters and Sync Now.
+- Sync strip shows "Syncing…" while a refresh runs, the normal hint when idle, and "Sync failed · …"
+  with a one-tap Retry when a fetch fails.
+
+Already there, verified rather than rebuilt
+- Ingest pill opens the health sheet with last sync, gateway endpoint and Doze Fix.
+- 15 minute Expired badge without deleting.
+- Delete asks first, then archives with a 5 second Undo; the row is only removed when the window ends.
+
+versionCode 22, versionName 1.6.6.

@@ -75,6 +75,23 @@ object Ui {
     fun isTestOrder(o: PurchaseOrder): Boolean =
         o.couponCode.equals("TEST", true) || o.customerName.trim().equals("test", true)
 
+
+    /** Where a buyer opens their books. There is no per-order page on the site, so the message
+     *  carries the order id and the book instead of inventing a link. */
+    const val STORE_URL = "https://crazyebooksofficial.github.io/cb/new.html"
+
+    fun deliveryMessage(o: PurchaseOrder): String =
+        "Crazy E-Books \u00b7 Order " + o.purchaseId + "\n" + o.bookTitle + "\nOpen: " + STORE_URL
+
+    /** WhatsApp chat with the buyer, with the order and the book already written in the message. */
+    fun chatUrl(o: PurchaseOrder): String? {
+        val digits = o.whatsapp.filter { it.isDigit() }
+        if (digits.isEmpty()) return null
+        val text = "Namaste " + o.customerName + "! Your Crazy E-Books order " + o.purchaseId +
+            " for \"" + o.bookTitle + "\" is ready.\nOpen: " + STORE_URL
+        return "https://wa.me/" + digits + "?text=" + android.net.Uri.encode(text)
+    }
+
     fun startOfToday(): Long {
         val c = Calendar.getInstance()
         c.set(Calendar.HOUR_OF_DAY, 0)

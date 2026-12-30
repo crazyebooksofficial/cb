@@ -65,14 +65,9 @@ class OrderWatchService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val notification = ongoingNotification("Connecting live payment alerts…")
-        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-        } else 0
-        try {
-            ServiceCompat.startForeground(this, NOTIF_ID, notification, type)
-        } catch (_: Exception) {
-        }
+        /* No foreground notification: this service only keeps the live feed connected while
+           the console is open. Background checks run on the 2 minute alarm, and both paths
+           post a notification only when a new order arrives or an order turns Paid. */
         OrderAlarmReceiver.scheduleNext(this)
         registerNetworkCallback()
         connectRealtime()
@@ -140,7 +135,7 @@ class OrderWatchService : Service() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
                     isLiveConnected = true
                     backoffMs = 2_000L
-                    updateOngoing("Live alerts connected · instant siren ready")
+                    /* status is shown in the app, not in a notification */
                     val joinPurchases = JSONObject()
                         .put("topic", "realtime:public:purchases")
                         .put("event", "phx_join")
@@ -190,7 +185,7 @@ class OrderWatchService : Service() {
                 override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                     isLiveConnected = false
                     if (ws === webSocket) ws = null
-                    updateOngoing("Syncing every 20s · reconnecting live feed")
+                    /* status is shown in the app, not in a notification */
                     scheduleReconnect()
                 }
 
@@ -235,14 +230,7 @@ class OrderWatchService : Service() {
         }
     }
 
-    private fun updateOngoing(subtitle: String) {
-        try {
-            val nm = getSystemService(NotificationManager::class.java) ?: return
-            nm.notify(NOTIF_ID, ongoingNotification(subtitle))
-        } catch (_: Exception) {
-        }
-    }
-
+    
     override fun onDestroy() {
         isLiveConnected = false
         try { netCb?.let { (getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)?.unregisterNetworkCallback(it) } } catch (_: Exception) { }
@@ -271,27 +259,7 @@ class OrderWatchService : Service() {
         nm.createNotificationChannel(ch)
     }
 
-    private fun ongoingNotification(subtitle: String): Notification {
-        createChannel()
-        val pi = PendingIntent.getActivity(
-            this, 0,
-            Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        return NotificationCompat.Builder(this, CHANNEL_WATCH)
-            .setSmallIcon(R.drawable.ic_stat_order)
-            .setContentTitle("Payment Alerts Active")
-            .setContentText(subtitle)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setOngoing(true)
-            .setSilent(true)
-            .setShowWhen(false)
-            .setContentIntent(pi)
-            .build()
-    }
-
+    
     companion object {
         const val NOTIF_ID = 4711
         private const val CHANNEL_WATCH = "ce_order_watch"
@@ -301,11 +269,10 @@ class OrderWatchService : Service() {
         fun start(context: Context) {
             val intent = Intent(context, OrderWatchService::class.java)
             try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(intent)
-                } else {
-                    context.startService(intent)
-                }
+                /* A plain start: the console is on screen when this is called from the activity,
+                   and from the background the alarm path does its own check, so a foreground
+                   service (and its permanent notification) is not needed. */
+                context.startService(intent)
             } catch (_: Exception) {
             }
         }

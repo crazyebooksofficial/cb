@@ -95,18 +95,18 @@
         android:paddingVertical="8dp">
 
         <TextView
-            android:id="@+id/tvStatPaid"
+            android:id="@+id/tvStatToday"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMinTextSize="9sp"
             android:autoSizeStepGranularity="1sp"
             android:autoSizeTextType="uniform"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"
-            android:text="0"
+            android:text="₹0"
             android:textColor="@color/ce_ok_text"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -117,7 +117,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"
-            android:text="Paid"
+            android:text="Today"
             android:textColor="@color/ce_muted"
             android:textSize="10sp" />
     </LinearLayout>
@@ -134,7 +134,7 @@
         android:paddingVertical="8dp">
 
         <TextView
-            android:id="@+id/tvStatRevenue"
+            android:id="@+id/tvStatLifetime"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:autoSizeMaxTextSize="18sp"
@@ -156,7 +156,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"
-            android:text="Revenue"
+            android:text="Lifetime"
             android:textColor="@color/ce_muted"
             android:textSize="10sp" />
     </LinearLayout>

@@ -77,8 +77,15 @@ class MainActivity : AppCompatActivity() {
     /* KPI strip */
     private var tvStatTotal: TextView? = null
     private var tvStatPending: TextView? = null
-    private var tvStatPaid: TextView? = null
-    private var tvStatRevenue: TextView? = null
+    private var tvStatToday: TextView? = null
+    private var tvStatLifetime: TextView? = null
+
+    /* Theme switch, sync strip, nav indicator */
+    private var btnThemeToggle: View? = null
+    private var ivThemeIcon: ImageView? = null
+    private var tvSyncState: TextView? = null
+    private var btnSyncRetry: View? = null
+    private var navIndicator: View? = null
 
     /* Lock gate */
     private var lockGate: View? = null
@@ -252,6 +259,10 @@ class MainActivity : AppCompatActivity() {
         tvAlertsState = find(R.id.tvAlertsState)
         ivAlertsIcon = find(R.id.ivAlertsIcon)
         navBar = find(R.id.navBar)
+        btnThemeToggle = find(R.id.btnThemeToggle)
+        ivThemeIcon = find(R.id.ivThemeIcon)
+        paintThemeIcon()
+        btnThemeToggle?.setOnClickListener { toggleTheme() }
 
         tvHeaderEmail?.text = store.email ?: SupabaseApi.ADMIN_EMAIL
         find<View>(R.id.ivLogo)?.setOnLongClickListener { showAccountSheet(); true }
@@ -381,6 +392,26 @@ class MainActivity : AppCompatActivity() {
         chipHideExpired?.setTextColor(ContextCompat.getColor(this, if (hideExpired) R.color.ce_blue_text else R.color.ce_muted))
         chipTestOnly?.setBackgroundResource(if (testOnly) R.drawable.bg_chip_on_warn else R.drawable.bg_chip_soft)
         chipTestOnly?.setTextColor(ContextCompat.getColor(this, if (testOnly) R.color.ce_warn_text else R.color.ce_muted))
+    }
+
+    private fun darkNow(): Boolean =
+        (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+    private fun paintThemeIcon() {
+        ivThemeIcon?.setImageResource(if (darkNow()) R.drawable.ic_sun else R.drawable.ic_moon)
+        btnThemeToggle?.contentDescription =
+            if (darkNow()) "Dark mode on. Tap for light mode." else "Light mode on. Tap for dark mode."
+    }
+
+    private fun toggleTheme() {
+        val goDark = !darkNow()
+        getSharedPreferences("ce_ui", MODE_PRIVATE).edit()
+            .putString("theme", if (goDark) "dark" else "light").apply()
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+            if (goDark) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+            else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+        )
     }
 
     private fun paintGateway() {
@@ -515,8 +546,11 @@ class MainActivity : AppCompatActivity() {
         chipTestOnly = inRoot(opsHeader, R.id.chipTestOnly)
         tvStatTotal = inRoot(kpiHeader, R.id.tvStatTotal)
         tvStatPending = inRoot(kpiHeader, R.id.tvStatPending)
-        tvStatPaid = inRoot(kpiHeader, R.id.tvStatPaid)
-        tvStatRevenue = inRoot(kpiHeader, R.id.tvStatRevenue)
+        tvStatToday = inRoot(kpiHeader, R.id.tvStatToday)
+        tvStatLifetime = inRoot(kpiHeader, R.id.tvStatLifetime)
+        navIndicator = find(R.id.navIndicator)
+        tvSyncState = find(R.id.tvSyncState)
+        btnSyncRetry = find(R.id.btnSyncRetry)
 
         try {
             val headers = listOfNotNull(opsHeader, kpiHeader)
@@ -525,11 +559,12 @@ class MainActivity : AppCompatActivity() {
             list?.adapter = adapter
 
             swipeRefresh?.setColorSchemeColors(0xFF38BDF8.toInt(), 0xFF16A34A.toInt())
-            swipeRefresh?.setProgressBackgroundColorSchemeColor(0xFF172033.toInt())
+            swipeRefresh?.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(this, R.color.ce_surface))
             swipeRefresh?.setOnRefreshListener { refreshAll() }
             swipeRefresh?.setOnChildScrollUpCallback { _, _ -> rvOrders?.canScrollVertically(-1) ?: false }
 
             find<View>(R.id.btnResetFilters)?.setOnClickListener { resetFilters() }
+            find<View>(R.id.btnEmptySync)?.setOnClickListener { refreshAll() }
             wireRefreshStrip()
         } catch (t: Throwable) {
             notes.add("list setup failed: " + android.util.Log.getStackTraceString(t))
@@ -565,12 +600,41 @@ class MainActivity : AppCompatActivity() {
             val on = key == name
             find<View>(trip.first)?.let { item ->
                 item.isSelected = on
-                if (on) item.setBackgroundResource(R.drawable.bg_nav_active) else item.setBackgroundColor(0)
+                item.setBackgroundColor(0)
+                if (on) {
+                    /* The glossy pill slides to the selected tab instead of blinking on. */
+                    if (item.width == 0) item.post { moveNavIndicator(item) } else moveNavIndicator(item)
+                }
             }
             val color = ContextCompat.getColor(this, if (on) R.color.ce_blue_active else R.color.ce_muted)
             find<ImageView>(trip.second)?.imageTintList = ColorStateList.valueOf(color)
             find<TextView>(trip.third)?.setTextColor(color)
         }
+        applyFilter()
+    }
+
+    private fun moveNavIndicator(tab: View) {
+        val ind = navIndicator ?: return
+        val margin = (5 * resources.displayMetrics.density).toInt()
+        val targetW = tab.width + margin * 2
+        val targetX = (tab.left - margin).toFloat()
+        val lp = ind.layoutParams
+        if (lp.width != targetW) {
+            val previousX = ind.translationX
+            lp.width = targetW
+            ind.layoutParams = lp
+            ind.translationX = previousX
+        }
+        ind.animate().translationX(targetX).setDuration(220)
+            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+    }
+
+    /** Paint the new status straight away so the KPI numbers move before the next sync. */
+    private fun applyLocalStatus(order: PurchaseOrder, paySt: String, ordSt: String) {
+        allOrders = allOrders.map {
+            if (it.purchaseId == order.purchaseId) it.copy(paymentStatus = paySt, orderStatus = ordSt) else it
+        }
+        updateStats()
         applyFilter()
     }
 
@@ -585,10 +649,14 @@ class MainActivity : AppCompatActivity() {
                 !Ui.isExpired(Ui.parseCreatedAt(it.createdAt), true, now)
         }
         val paidList = base.filter { it.paymentStatus.equals("Paid", true) }
+        val todayStart = Ui.startOfToday()
+        val today = paidList
+            .filter { Ui.parseCreatedAt(it.createdAt) >= todayStart && !Ui.isTestOrder(it) }
+            .sumOf { it.price }
         tvStatTotal?.text = total.toString()
         tvStatPending?.text = pending.toString()
-        tvStatPaid?.text = paidList.size.toString()
-        tvStatRevenue?.text = Ui.rupees(paidList.filter { !Ui.isTestOrder(it) }.sumOf { it.price })
+        tvStatToday?.text = Ui.rupees(today)
+        tvStatLifetime?.text = Ui.rupees(paidList.filter { !Ui.isTestOrder(it) }.sumOf { it.price })
         paintCounts(base)
         paintCapMeter(base)
     }
@@ -678,10 +746,17 @@ class MainActivity : AppCompatActivity() {
             }
         }
         strip.setOnClickListener { refreshAll() }
+        find<View>(R.id.btnSyncRetry)?.setOnClickListener { refreshAll() }
+    }
+
+    private fun setSyncState(text: String, retry: Boolean) {
+        tvSyncState?.text = text
+        btnSyncRetry?.visibility = if (retry) View.VISIBLE else View.GONE
     }
 
     private fun refreshAll(silentRefresh: Boolean = false) {
         if (!silentRefresh) swipeRefresh?.isRefreshing = true
+        setSyncState("Syncing\u2026", retry = false)
         lifecycleScope.launch {
             try {
             val token = SupabaseApi.ensureFreshToken(store)
@@ -696,6 +771,7 @@ class MainActivity : AppCompatActivity() {
             val res = SupabaseApi.fetchPurchases(token)
             swipeRefresh?.isRefreshing = false
             res.onSuccess { orders ->
+                setSyncState("\u2191  Swipe up or tap to sync orders", retry = false)
                 allOrders = orders
                 store.lastSyncMs = System.currentTimeMillis()
                 updateStats()
@@ -705,7 +781,7 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     val lifetime = SupabaseApi.fetchLifetimeRevenue(token)
                         ?: orders.filter { it.paymentStatus.equals("Paid", true) }.sumOf { it.price }
-                    tvStatRevenue?.text = Ui.rupees(lifetime)
+                    tvStatLifetime?.text = Ui.rupees(lifetime)
                 }
             }.onFailure { err ->
                 /* A failed fetch is shown, not a silent kick back to the login screen: the message
@@ -714,6 +790,7 @@ class MainActivity : AppCompatActivity() {
                 val msg = err.message ?: "Failed to load orders"
                 if (!silentRefresh) toast(msg)
                 notes.add("orders fetch failed: " + msg)
+                setSyncState("Sync failed \u00b7 " + msg.take(60), retry = true)
                 paintIngestPill()
             }
             } catch (t: Throwable) {
@@ -972,6 +1049,7 @@ class MainActivity : AppCompatActivity() {
                     val token = SupabaseApi.ensureFreshToken(store) ?: return@launch
                     SupabaseApi.updateOrderStatus(token, order.purchaseId, paySt, ordSt)
                         .onSuccess {
+                            applyLocalStatus(order, paySt, ordSt)
                             toast("Order updated: $paySt \u00B7 $ordSt")
                             refreshAll(silentRefresh = true)
                         }
@@ -1024,9 +1102,9 @@ class MainActivity : AppCompatActivity() {
             val bar = Snackbar.make(root, "Order archived", 5_000)
             bar.setAction("Undo") { undoArchive(order) }
             navBar?.let { bar.setAnchorView(it) }
-            bar.setBackgroundTint(0xFF172033.toInt())
-            bar.setTextColor(0xFFF3F6FB.toInt())
-            bar.setActionTextColor(0xFF38BDF8.toInt())
+            bar.setBackgroundTint(ContextCompat.getColor(this, R.color.ce_surface))
+            bar.setTextColor(ContextCompat.getColor(this, R.color.ce_text))
+            bar.setActionTextColor(ContextCompat.getColor(this, R.color.ce_blue_active))
             bar.show()
         }
     }
@@ -1069,7 +1147,12 @@ class MainActivity : AppCompatActivity() {
         val okBat = isIgnoringBatteryOptimizations()
         if (tvBat != null) {
             tvBat.text = if (okBat) "On" else "Fix"
-            tvBat.setTextColor(if (okBat) 0xFF4ADE80.toInt() else 0xFFFBBF24.toInt())
+            tvBat.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (okBat) R.color.ce_ok_text else R.color.ce_warn_text
+                )
+            )
         }
         dialog.findViewById<View>(R.id.rowBatteryOpt)?.setOnClickListener {
             dialog.dismiss()
@@ -1109,6 +1192,7 @@ class MainActivity : AppCompatActivity() {
             OrderAlarmReceiver.scheduleNext(this)
         }
         paintIngestPill()
+        paintThemeIcon()
         statusHandler.removeCallbacks(statusTicker)
         statusHandler.postDelayed(statusTicker, 5_000L)
         if (store.lockEnabled && !unlockedThisSession) showLockGate()

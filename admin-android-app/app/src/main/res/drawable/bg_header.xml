@@ -2,7 +2,12 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/ce_glass" />
+            <solid android:color="@color/ce_nav_bg" />
+        </shape>
+    </item>
+    <item android:top="0dp" android:bottom="40dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="@color/ce_sheen" android:endColor="#00FFFFFF" />
         </shape>
     </item>
     <item android:gravity="bottom">

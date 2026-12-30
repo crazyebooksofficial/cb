@@ -65,6 +65,8 @@ class OrdersAdapter(
         val btnApprove: MaterialButton = v.findViewById(R.id.btnApprove)
         val btnReject: MaterialButton = v.findViewById(R.id.btnReject)
         val btnDeliver: MaterialButton = v.findViewById(R.id.btnDeliver)
+        val tvDeliveryDone: TextView = v.findViewById(R.id.tvDeliveryDone)
+        val btnCopyLink: MaterialButton = v.findViewById(R.id.btnCopyLink)
         val btnCopyId: MaterialButton = v.findViewById(R.id.btnCopyId)
         val btnContact: MaterialButton = v.findViewById(R.id.btnContact)
         val btnDelete: MaterialButton = v.findViewById(R.id.btnDelete)
@@ -112,27 +114,40 @@ class OrdersAdapter(
         val created = Ui.parseCreatedAt(o.createdAt)
         val expired = Ui.isExpired(created, pending, System.currentTimeMillis())
 
+        /* Colours come from the theme tokens, so the badges stay readable in light and dark. */
         val label: String
         val fg: Int
         val bg: Int
         val stroke: Int
         when {
             expired -> {
-                label = "EXPIRED"; fg = 0xFFFBBF24.toInt(); bg = 0x1AFBBF24; stroke = 0x4DFBBF24
+                label = "EXPIRED"
+                fg = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_warn_text)
+                bg = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_warn_surface)
+                stroke = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_warn_border)
             }
-            delivered -> {
-                label = "DELIVERED"; fg = 0xFF4ADE80.toInt(); bg = 0x2916A34A; stroke = 0x7316A34A
-            }
-            paid -> {
-                label = "PAID"; fg = 0xFF4ADE80.toInt(); bg = 0x2916A34A; stroke = 0x7316A34A
+            delivered || paid -> {
+                label = if (delivered) "DELIVERED" else "PAID"
+                fg = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_ok_text)
+                bg = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_ok_surface)
+                stroke = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_ok_border)
             }
             rejected -> {
-                label = "REJECTED"; fg = 0xFFFB7185.toInt(); bg = 0x29E11D48; stroke = 0x73E11D48
+                label = "REJECTED"
+                fg = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_bad_text)
+                bg = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_bad_surface)
+                stroke = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_bad_border)
             }
             else -> {
-                label = "PENDING"; fg = 0xFFFBBF24.toInt(); bg = 0x29D97706; stroke = 0x73D97706
+                label = "PENDING"
+                fg = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_warn_text)
+                bg = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_warn_surface)
+                stroke = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_warn_border)
             }
         }
+        h.tvDeliveryDone.visibility = if (delivered) View.VISIBLE else View.GONE
+        /* The delivery link is useful once money is in: paid or delivered. */
+        h.btnCopyLink.visibility = if (paid || delivered) View.VISIBLE else View.GONE
         h.tvStatus.text = label
         h.tvStatus.setTextColor(fg)
         h.tvStatus.background = GradientDrawable().apply {
@@ -162,6 +177,11 @@ class OrdersAdapter(
         h.btnDeliver.setOnClickListener { onAction(o, "deliver") }
         h.btnDelete.setOnClickListener { onAction(o, "delete") }
 
+        h.btnCopyLink.setOnClickListener {
+            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("Delivery message", Ui.deliveryMessage(o)))
+            Toast.makeText(ctx, "Delivery message copied", Toast.LENGTH_SHORT).show()
+        }
         h.btnCopyId.setOnClickListener {
             val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("Order ID", o.purchaseId))
@@ -169,7 +189,7 @@ class OrdersAdapter(
         }
         h.btnContact.setOnClickListener {
             val uri = when {
-                o.whatsapp.isNotBlank() -> Uri.parse("https://wa.me/" + o.whatsapp.filter { it.isDigit() })
+                o.whatsapp.isNotBlank() -> Uri.parse(Ui.chatUrl(o))
                 o.telegram.isNotBlank() -> Uri.parse("https://t.me/" + o.telegram.removePrefix("@"))
                 else -> null
             }
@@ -185,8 +205,9 @@ class OrdersAdapter(
         }
 
         /* Keep the tint lists in step with the theme (a recycled button must not keep old colours). */
-        h.btnCopyId.backgroundTintList = ColorStateList.valueOf(0xFF111827.toInt())
-        h.btnContact.backgroundTintList = ColorStateList.valueOf(0xFF111827.toInt())
+        val soft = androidx.core.content.ContextCompat.getColor(ctx, R.color.ce_input_bg)
+        h.btnCopyId.backgroundTintList = ColorStateList.valueOf(soft)
+        h.btnContact.backgroundTintList = ColorStateList.valueOf(soft)
     }
 
     companion object {

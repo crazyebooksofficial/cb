@@ -2,13 +2,18 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/ce_glass" />
+            <solid android:color="@color/ce_nav_bg" />
+        </shape>
+    </item>
+    <item android:top="0dp" android:bottom="44dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="@color/ce_sheen" android:endColor="#00FFFFFF" />
         </shape>
     </item>
     <item android:gravity="top">
         <shape android:shape="rectangle">
             <size android:height="1dp" />
-            <solid android:color="@color/ce_hairline" />
+            <solid android:color="@color/ce_nav_stroke" />
         </shape>
     </item>
 </layer-list>

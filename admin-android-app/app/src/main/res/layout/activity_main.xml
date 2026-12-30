@@ -101,6 +101,26 @@
                     app:tint="@color/ce_text" />
             </FrameLayout>
 
+            <FrameLayout
+                android:id="@+id/btnThemeToggle"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_btn_soft"
+                android:clickable="true"
+                android:contentDescription="Light or dark mode"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivThemeIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Light or dark mode"
+                    android:src="@drawable/ic_moon"
+                    app:tint="@color/ce_text" />
+            </FrameLayout>
+
             <LinearLayout
                 android:id="@+id/btnToggleAlerts"
                 android:layout_width="wrap_content"
@@ -176,21 +196,43 @@
                         android:textColor="@color/ce_muted"
                         android:textSize="13sp" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnResetFilters"
+                    <LinearLayout
                         android:layout_width="wrap_content"
-                        android:layout_height="36dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="14dp"
-                        android:text="Reset Filters"
-                        android:textAllCaps="false"
-                        android:textColor="@color/ce_blue_text"
-                        android:textSize="12.5sp"
-                        app:backgroundTint="@color/ce_blue_surface"
-                        app:cornerRadius="8dp" />
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnResetFilters"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingHorizontal="14dp"
+                            android:text="Reset Filters"
+                            android:textAllCaps="false"
+                            android:textColor="@color/ce_blue_text"
+                            android:textSize="12.5sp"
+                            app:backgroundTint="@color/ce_blue_surface"
+                            app:cornerRadius="10dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEmptySync"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="8dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingHorizontal="14dp"
+                            android:text="Sync Now"
+                            android:textAllCaps="false"
+                            android:textColor="@color/ce_ok_text"
+                            android:textSize="12.5sp"
+                            app:backgroundTint="@color/ce_ok_surface"
+                            app:cornerRadius="10dp" />
+                    </LinearLayout>
                 </LinearLayout>
             </FrameLayout>
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
@@ -209,21 +251,55 @@
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/tvSyncState"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:singleLine="true"
                 android:text="&#8593;  Swipe up or tap to sync orders"
                 android:textColor="@color/ce_muted"
                 android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btnSyncRetry"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_pill_bad"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="Retry"
+                android:textColor="@color/ce_bad_text"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- z=30 fixed bottom navigation, 58dp, 5 equal tabs -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/navBar"
             android:layout_width="match_parent"
             android:layout_height="58dp"
             android:background="@drawable/bg_nav_bar"
-            android:elevation="10dp"
-            android:orientation="horizontal">
+            android:elevation="10dp">
+
+            <View
+                android:id="@+id/navIndicator"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/bg_nav_indicator" />
+
+            <LinearLayout
+                android:id="@+id/navTabsRow"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/navAll"
@@ -494,7 +570,8 @@
                     android:textColor="@color/ce_muted"
                     android:textSize="10sp" />
             </LinearLayout>
-        </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 
     <!-- z=60 app lock gate overlay -->

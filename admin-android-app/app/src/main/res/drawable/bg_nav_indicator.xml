@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sliding glossy pill that follows the selected bottom tab. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ce_blue_surface" />
+            <corners android:radius="14dp" />
+            <stroke android:width="1dp" android:color="@color/ce_blue_border" />
+        </shape>
+    </item>
+    <item android:bottom="16dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="@color/ce_sheen" android:endColor="#00FFFFFF" />
+            <corners
+                android:topLeftRadius="14dp"
+                android:topRightRadius="14dp"
+                android:bottomLeftRadius="7dp"
+                android:bottomRightRadius="7dp" />
+        </shape>
+    </item>
+</layer-list>
