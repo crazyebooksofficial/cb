@@ -60,7 +60,21 @@ jobs:
           fi
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle-build.log
+
+      # When a build fails, put the actual compiler/AAPT error on the run summary so it can be
+      # read without a GitHub login.
+      - name: Build error digest
+        if: failure()
+        run: |
+          {
+            echo '### Build failed'
+            echo '```'
+            grep -n -E "^e: |error:|FAILURE:|Execution failed|Caused by|AAPT|what went wrong" /tmp/gradle-build.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
