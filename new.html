@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z14";
+    var BUILD = "2026-12-30-z15";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -2722,7 +2722,7 @@ html body #ceSortViewBar [data-book-view]{flex:1 1 0 !important;justify-content:
 /* Desktop checkout: a balanced two-column card instead of a stretched column and a floating QR.
    Phones keep the single-column order untouched. */
 @media (min-width:1024px){
-  #buyModal > div{max-width:860px !important;width:100%;margin:0 auto !important}
+  #buyModal > div{max-width:860px !important;width:100%;margin:0 auto !important;max-height:92vh !important;overflow-y:auto !important}
   #buyModal{align-items:center !important;justify-content:center !important}
   #buyModal #paymentCollectBox{display:grid !important;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto;
     column-gap:22px;row-gap:10px;align-items:start;padding:16px 18px !important;text-align:center}
