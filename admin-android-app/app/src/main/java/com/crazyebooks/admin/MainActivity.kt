@@ -57,7 +57,7 @@ class MainActivity : AppCompatActivity() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val shouldRing = intent?.getBooleanExtra(OrderWatch.EXTRA_RING, false) == true
             if (shouldRing && store.alertsEnabled && store.sirenEnabled) {
-                startSiren(8)
+                startSiren()
             }
             paintAlertLiveState()
             refreshAll(silentRefresh = true)
@@ -190,7 +190,7 @@ class MainActivity : AppCompatActivity() {
         /* Long press on the same switch plays the test siren. */
         swSiren.setOnLongClickListener {
             toast("Siren test")
-            startSiren(3)
+            startSiren()
             true
         }
 
@@ -253,12 +253,12 @@ class MainActivity : AppCompatActivity() {
      * Bottom strip: swipe up on it (or tap it) to refresh. The list keeps its own
      * pull-down, so the two gestures never fight each other.
      */
-    /** Two-tone siren, no sound file needed: alternating alert tones for [seconds]. */
-    private fun startSiren(seconds: Int = 6) {
+    /** One coin clatter, about two seconds, played once per event: no loop, no long tail. */
+    private fun startSiren() {
         stopSiren()
         try {
-            val player = MediaPlayer.create(this, R.raw.siren) ?: throw IllegalStateException("no clip")
-            player.isLooping = true
+            val player = MediaPlayer.create(this, R.raw.coin_clatter) ?: throw IllegalStateException("no clip")
+            player.isLooping = false
             player.setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
@@ -266,18 +266,20 @@ class MainActivity : AppCompatActivity() {
                     .build()
             )
             player.setVolume(1f, 1f)
+            player.setOnCompletionListener { stopSiren() }
             player.start()
             sirenPlayer = player
             val handler = Handler(Looper.getMainLooper())
             sirenHandler = handler
             val stop = Runnable { stopSiren() }
             sirenRun = stop
-            handler.postDelayed(stop, (seconds * 1000).toLong())
+            /* The clip is 2.0 s; this timer is only a safety net if completion never fires. */
+            handler.postDelayed(stop, 2_400L)
         } catch (_: Exception) {
-            /* If the clip cannot play, fall back to the tone so the test button never does nothing. */
+            /* If the clip cannot play, fall back to a short tone so the test button never does nothing. */
             val tg = try { ToneGenerator(AudioManager.STREAM_ALARM, 95) } catch (_: Exception) { null } ?: return
             toneGen = tg
-            tg.startTone(ToneGenerator.TONE_CDMA_HIGH_L, seconds * 1000)
+            tg.startTone(ToneGenerator.TONE_PROP_ACK, 400)
         }
     }
 
@@ -293,7 +295,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The siren, once per event:
+     * The coin alert, once per event:
      *  - a buyer reaches the payment page (a new order appears, still unpaid) - he can watch it land;
      *  - a payment completes (an order turns Paid).
      * Both moments ring, one ring per event, and never two rings for the same order: a buyer who
@@ -321,7 +323,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         store.saveSeenStatuses(seen)
-        if ((arrived || paid) && store.alertsEnabled && store.sirenEnabled) startSiren(8)
+        if ((arrived || paid) && store.alertsEnabled && store.sirenEnabled) startSiren()
     }
 
     private fun wireRefreshStrip() {
@@ -568,7 +570,7 @@ class MainActivity : AppCompatActivity() {
         dialog.findViewById<android.widget.TextView>(R.id.btnAccountClose).setOnClickListener { dialog.dismiss() }
         dialog.findViewById<android.widget.LinearLayout>(R.id.rowTestSiren).setOnClickListener {
             toast("Siren test")
-            startSiren(3)
+            startSiren()
         }
         val tvBat = dialog.findViewById<TextView>(R.id.tvBatteryState)
         val okBat = isIgnoringBatteryOptimizations()
