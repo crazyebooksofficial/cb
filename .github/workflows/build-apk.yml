@@ -84,6 +84,6 @@ jobs:
           cp admin-android-app/app/build/outputs/apk/debug/app-debug.apk /tmp/crazyebooks-admin.apk
           gh release create "$TAG" /tmp/crazyebooks-admin.apk#crazyebooks-admin-${VER}.apk --title "Admin console ${VER}" --notes "Hand-off build ${VER}."
           echo "PUBLISHED_AT $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          sleep 90
+          sleep 240
           gh release delete "$TAG" --yes --cleanup-tag
           echo "DELETED_AT $(date -u +%Y-%m-%dT%H:%M:%SZ)"
