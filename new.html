@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z9";
+    var BUILD = "2026-12-30-z10";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -786,6 +786,7 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
       #paymentCollectBox > .ce-qr-tools,
       #paymentCollectBox > #qrFallback { order: 3; }
       #paymentCollectBox > #ceUpiIdBlock { order: 4; }
+      #paymentCollectBox > #ceScanPayHint { order: 4; }
       #paymentCollectBox > #cePayGuide { order: 5; }
       #paymentCollectBox > #paymentError { order: 6; }
       #paymentCollectBox > #gwLiveBar { order: 7; }
@@ -2716,6 +2717,12 @@ html body #ceSortViewBar #ceSortBtn{flex:1 1 100% !important;min-width:0 !import
 html body #ceSortViewBar .ce-sv-viewbtn{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important}
 html body #ceSortViewBar [data-book-view]{flex:1 1 0 !important;justify-content:center}
 }
+</style>
+<style id="ce-scanpay-v191">
+/* One short line under the Download button: what to do next, in the site's teal. */
+#ceScanPayHint{display:flex;justify-content:center;margin:8px 0 0}
+#ceScanPayHint span{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(14,124,138,.10);color:#0E7C8A;font-size:12px;font-weight:900;letter-spacing:.02em;white-space:nowrap;line-height:1.25}
+html[data-theme="dark"] #ceScanPayHint span{background:rgba(127,227,238,.16);color:#7FE3EE}
 </style>
 <style id="ce-sortrow-v190">
 /* Sort, Slider and Grid on ONE flat row at the same height - the sort control used to take a
@@ -6274,6 +6281,8 @@ html[data-theme="dark"] body.modal-open .ce-bottom-nav{
         <div id="qrFallback" class="hidden rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">
           QR generation is unavailable. Copy the UPI ID below and pay the exact payable amount.
         </div>
+
+        <div id="ceScanPayHint"><span>Scan &amp; Pay via UPI</span></div>
 
         <div id="cePayGuide" class="mt-2 rounded-xl border border-slate-200 bg-white p-3 text-left">
           <p class="text-xs font-bold uppercase tracking-widest text-slate-400">How to pay</p>
