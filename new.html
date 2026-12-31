@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-31-z33";
+    var BUILD = "2026-12-31-z34";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -7063,6 +7063,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
           </div>
         </div>
 
+        <div id="ceScanPayHint"><span>Scan/Download &amp; Pay via UPI</span></div>
         <div id="upiQrDynamic" class="mx-auto mt-3 grid min-h-52 w-52 place-items-center rounded-xl border border-slate-200 bg-white p-2" aria-label="Payment QR code"></div>
         <div class="ce-qr-tools">
           <button id="ceSaveQrBtn" type="button" class="ce-copy-chip primary">Download QR (PNG)</button>
@@ -7071,7 +7072,6 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
           QR generation is unavailable. Copy the UPI ID below and pay the exact payable amount.
         </div>
 
-        <div id="ceScanPayHint"><span>Scan/Download &amp; Pay via UPI</span></div>
 
         <div id="cePayGuide" class="mt-2 rounded-xl border border-slate-200 bg-white p-3 text-left">
           <p class="text-xs font-bold uppercase tracking-widest text-slate-400">How to pay</p>
