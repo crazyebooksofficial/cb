@@ -48,6 +48,24 @@ class CebMessagingService : FirebaseMessagingService() {
             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString("fcm_token", "").orEmpty()
 
+        /** 1.6.9: the app now says out loud what happened to the push token, instead of failing silently. */
+        fun note(context: Context, status: String) {
+            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString("push_status", status).apply()
+        }
+
+        fun statusText(context: Context): String {
+            val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val st = p.getString("push_status", "").orEmpty()
+            val tok = p.getString("fcm_token", "").orEmpty()
+            val tail = if (tok.length >= 6) tok.takeLast(6) else ""
+            return when {
+                st.isNotBlank() -> st + (if (tail.isNotBlank()) " · token …" + tail else "")
+                tok.isNotBlank() -> "token …" + tail + ", not confirmed by the server yet"
+                else -> "no token yet"
+            }
+        }
+
         /** Called on start and on every resume: makes sure Supabase has the current token. */
         fun sync(context: Context) {
             val app = context.applicationContext
@@ -57,20 +75,28 @@ class CebMessagingService : FirebaseMessagingService() {
                 return
             }
             try {
-                FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
-                    if (!token.isNullOrBlank()) {
-                        saveToken(app, token)
-                        pushToken(app, token)
+                FirebaseMessaging.getInstance().token
+                    .addOnSuccessListener { token ->
+                        if (!token.isNullOrBlank()) {
+                            saveToken(app, token)
+                            pushToken(app, token)
+                        } else {
+                            note(app, "Firebase returned an empty token")
+                        }
                     }
-                }
-            } catch (_: Throwable) {
+                    .addOnFailureListener { e ->
+                        note(app, "token failed: " + (e.message ?: e.javaClass.simpleName))
+                    }
+            } catch (e: Throwable) {
+                note(app, "token failed: " + (e.message ?: "unknown"))
             }
         }
 
         private fun pushToken(context: Context, token: String) {
             val app = context.applicationContext
             val store = SessionStore(app)
-            if (!store.isLoggedIn() || !store.alertsEnabled) return
+            if (!store.isLoggedIn()) { note(app, "not logged in, token not sent"); return }
+            if (!store.alertsEnabled) { note(app, "alerts switch is off, token not sent"); return }
             val version = try {
                 app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
             } catch (_: Throwable) {
@@ -78,8 +104,10 @@ class CebMessagingService : FirebaseMessagingService() {
             }
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    val access = SupabaseApi.ensureFreshToken(store) ?: return@launch
-                    SupabaseApi.upsertDeviceToken(access, token, version)
+                    val access = SupabaseApi.ensureFreshToken(store)
+                    if (access == null) { note(app, "session expired, token not sent"); return@launch }
+                    val ok = SupabaseApi.upsertDeviceToken(access, token, version)
+                    note(app, if (ok) "registered with the server" else "server rejected the token")
                 } catch (_: Throwable) {
                 }
             }

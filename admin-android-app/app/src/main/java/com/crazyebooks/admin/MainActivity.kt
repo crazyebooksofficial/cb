@@ -1132,6 +1132,30 @@ class MainActivity : AppCompatActivity() {
         val w = (resources.displayMetrics.widthPixels * 0.92f).toInt()
         dialog.window?.setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
         dialog.findViewById<TextView>(R.id.tvAccountEmail)?.text = store.email ?: SupabaseApi.ADMIN_EMAIL
+        /* 1.6.9: push has to say what it did. One line, the live state, and a tap to try again. */
+        try {
+            val host = dialog.findViewById<TextView>(R.id.tvAccountEmail)?.parent as? ViewGroup
+            if (host != null) {
+                val tvPush = TextView(this).apply {
+                    text = "Push: " + CebMessagingService.statusText(this@MainActivity)
+                    textSize = 11f
+                    setPadding(0, 10, 0, 2)
+                }
+                host.addView(tvPush)
+                val btnPush = TextView(this).apply {
+                    text = "Retry push registration"
+                    textSize = 11f
+                    setPadding(0, 2, 0, 10)
+                    setTextColor(0xFF1D4ED8.toInt())
+                    setOnClickListener {
+                        CebMessagingService.sync(this@MainActivity)
+                        tvPush.text = "Push: " + CebMessagingService.statusText(this@MainActivity)
+                        toast("Checking the push token again")
+                    }
+                }
+                host.addView(btnPush)
+            }
+        } catch (_: Throwable) {}
         dialog.findViewById<TextView>(R.id.btnAccountClose)?.setOnClickListener { dialog.dismiss() }
         dialog.findViewById<View>(R.id.rowTestSiren)?.setOnClickListener {
             toast("Siren test")
