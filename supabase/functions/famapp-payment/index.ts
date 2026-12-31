@@ -74,10 +74,14 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: "Invalid JSON body" }, 400, origin);
   }
 
-  const action = String(body.action || "").toLowerCase();
+  const rawAction = String(body.action || "").toLowerCase();
+  /* The storefront speaks qr_create / qr_status; they are the same two operations under the
+     names the QR panel uses, and they answer in the shape that panel reads. */
+  const action = rawAction === "qr_create" ? "create" : rawAction === "qr_status" ? "status" : rawAction;
+  const qrFlow = rawAction === "qr_create" || rawAction === "qr_status";
   const purchaseId = String(body.purchase_id || "").trim();
   const accessToken = String(body.access_token || "").trim();
-  const gatewayOrderId = String(body.gateway_order_id || "").trim().toUpperCase();
+  let gatewayOrderId = String(body.gateway_order_id || "").trim().toUpperCase();
   const deviceId = String(body.device_id || "").trim().slice(0, 80) || null;
   const forceNew = Boolean(body.force_new);
 
@@ -167,7 +171,7 @@ Deno.serve(async (req) => {
 
   if (action === "create") {
     if (alreadyApproved) {
-      return json({ ok: true, alreadyPaid: true, status: "PAID" }, 200, origin);
+      return json({ ok: true, alreadyPaid: true, already_paid: true, status: "PAID", approved: true }, 200, origin);
     }
     if (!Number.isFinite(dbPrice) || dbPrice <= 0) {
       return json({ ok: false, error: "Order has no payable amount" }, 400, origin);
@@ -200,12 +204,54 @@ Deno.serve(async (req) => {
       );
     }
 
+    if (qrFlow) {
+      const gw = gwData.order;
+      const { data: settings } = await supabaseAdmin
+        .from("payment_settings").select("famapp_upi_id,famapp_payee_name,active_qr_profile").eq("id", 1).maybeSingle();
+      const baseAmt = Number(gw.baseAmount ?? dbPrice);
+      const payAmt = Number(gw.amount ?? dbPrice);
+      try {
+        await supabaseAdmin.from("payment_orders").insert({
+          order_code: String(gw.orderId),
+          purchase_id: purchaseId,
+          base_amount: baseAmt,
+          payable_amount: payAmt,
+          paise_offset: Math.max(0, Math.round((payAmt - baseAmt) * 100)),
+          active_qr_profile: String(settings?.active_qr_profile || "famapp"),
+          upi_id: String(settings?.famapp_upi_id || ""),
+          payee_name: String(settings?.famapp_payee_name || "Crazy E-Book"),
+          status: "pending",
+          expires_at: gw.expiresAt || null,
+        });
+      } catch (_) { /* the QR still shows even if the bookkeeping row cannot be written */ }
+      return json({
+        ok: true,
+        order: {
+          order_code: String(gw.orderId),
+          base_amount: Number(gw.baseAmount ?? dbPrice),
+          payable_amount: Number(gw.amount ?? dbPrice),
+          active_qr_profile: String(settings?.active_qr_profile || "famapp"),
+          upi_id: String(settings?.famapp_upi_id || ""),
+          payee_name: String(settings?.famapp_payee_name || "Crazy E-Book"),
+          expires_at: gw.expiresAt || new Date(Date.now() + 5 * 60000).toISOString(),
+          status: "pending",
+        },
+        server_time: gwData.serverTime || new Date().toISOString(),
+      }, 201, origin);
+    }
+
     return json({ ok: true, order: gwData.order, serverTime: gwData.serverTime || new Date().toISOString() }, 201, origin);
   }
 
   if (action === "status") {
     if (alreadyApproved) {
       return json({ ok: true, status: "PAID", paid: true, approved: true }, 200, origin);
+    }
+    if (qrFlow && !/^FAM_[A-F0-9]{8}$/.test(gatewayOrderId)) {
+      const { data: po } = await supabaseAdmin
+        .from("payment_orders").select("order_code").eq("purchase_id", purchaseId)
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (po?.order_code) gatewayOrderId = String(po.order_code).toUpperCase();
     }
     if (!/^FAM_[A-F0-9]{8}$/.test(gatewayOrderId)) {
       return json({ ok: false, error: "Invalid gateway_order_id" }, 400, origin);
@@ -243,7 +289,50 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (qrFlow) {
+      const { data: settings } = await supabaseAdmin
+        .from("payment_settings").select("famapp_upi_id,famapp_payee_name,active_qr_profile").eq("id", 1).maybeSingle();
+      const gwStatus = String(gwData.status || "").toUpperCase();
+      const expired = gwStatus === "EXPIRED" || (gwData.expiresAt ? Date.parse(gwData.expiresAt) < Date.now() : false);
+      return json({
+        ok: true,
+        approved,
+        order: {
+          order_code: gatewayOrderId,
+          base_amount: Number(gwData.baseAmount ?? dbPrice),
+          payable_amount: Number(gwData.amount ?? dbPrice),
+          active_qr_profile: String(settings?.active_qr_profile || "famapp"),
+          upi_id: String(settings?.famapp_upi_id || ""),
+          payee_name: String(settings?.famapp_payee_name || "Crazy E-Book"),
+          expires_at: gwData.expiresAt || null,
+          status: approved ? "verified" : expired ? "expired" : "pending",
+        },
+        server_time: gwData.serverTime || new Date().toISOString(),
+      }, 200, origin);
+    }
+
     return json({ ...gwData, approved, serverTime: gwData.serverTime || new Date().toISOString() }, 200, origin);
+  }
+
+  /* The UTR fallback panel: recorded as a manual-review request instead of dead-ending. */
+  if (action === "claim") {
+    const utr = String(body.utr || "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{6,32}$/.test(utr)) {
+      return json({ ok: false, error: "Enter the UTR / reference number from your UPI app (6-32 letters or digits)." }, 400, origin);
+    }
+    if (alreadyApproved) {
+      return json({ ok: true, already_unlocked: true }, 200, origin);
+    }
+    try {
+      await supabaseAdmin.from("payment_claims").upsert({
+        purchase_id: purchaseId,
+        utr,
+        amount: Number(body.amount || dbPrice),
+        status: "pending_review",
+        created_at: new Date().toISOString(),
+      }, { onConflict: "purchase_id" });
+    } catch (_) { /* review row is best effort; the customer still gets an answer */ }
+    return json({ ok: true, pending_review: true }, 200, origin);
   }
 
   return json({ ok: false, error: "Unknown action" }, 400, origin);
