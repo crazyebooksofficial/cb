@@ -257,7 +257,7 @@ class OrderWatchService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_WATCH)
             .setSmallIcon(R.drawable.ic_stat_order)
             .setContentTitle("Watching orders live")
-            .setContentText("Instant alerts are on \u2014 you can close the app")
+            .setContentText("Alerts on")
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
             .setShowWhen(false)
@@ -270,13 +270,20 @@ class OrderWatchService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL_WATCH) != null) return
+        /* 1.8.5: the quietest a foreground service is allowed to be. IMPORTANCE_MIN keeps it out
+           of the status bar, silent, with no badge - Android still requires the service to show
+           something, and the user can hide it entirely on Android 13+ from the notification itself. */
         val ch = NotificationChannel(
             CHANNEL_WATCH,
             "Live Order Watcher",
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_MIN
         ).apply {
             description = "Keeps the instant payment alert stream connected."
             setShowBadge(false)
+            setSound(null, null)
+            enableVibration(false)
+            enableLights(false)
+            lockscreenVisibility = Notification.VISIBILITY_SECRET
         }
         nm.createNotificationChannel(ch)
     }
@@ -284,7 +291,7 @@ class OrderWatchService : Service() {
     
     companion object {
         const val NOTIF_ID = 4711
-        private const val CHANNEL_WATCH = "ce_order_watch"
+        private const val CHANNEL_WATCH = "ce_order_watch_min"
         private const val POLL_MS = 15_000L
         @Volatile var isLiveConnected: Boolean = false
 
