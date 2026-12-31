@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-30-z25";
+    var BUILD = "2026-12-31-z26";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -5263,6 +5263,26 @@ html[data-theme="dark"] #ceApprovedPanel .ce-ok-disc{fill:rgba(52,211,153,.16)}
   #ceApprovedPanel .ce-ok-ring,#ceApprovedPanel .ce-ok-check{stroke-dashoffset:0;animation:none}
   #ceApprovedPanel .ce-ok-disc{opacity:1;transform:none;animation:none}
 }
+/* The PC layout sets #buyModal #paymentCollectBox{display:grid !important}, which outranks a
+   single-id hide. State the hide with the same weight so the pay block really leaves the screen
+   once the payment is verified. */
+#buyModal #paymentCollectBox.hidden,
+#buyModal #payNowBtn.hidden,
+#buyModal #paymentError.hidden,
+#buyModal #gwLiveBar.hidden,
+#buyModal #gwActions.hidden{display:none !important}
+/* The swap itself: the pay block fades up and away, then the approved panel eases in. */
+#buyModal #paymentCollectBox.ce-leaving{opacity:0;transform:translateY(-8px);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
+#ceApprovedPanel:not(.hidden){animation:ceApprovedIn .42s ease-out both}
+#ceApprovedPanel:not(.hidden) .ce-ok-tick{animation:ceTickIn .5s cubic-bezier(.2,.9,.25,1.15) both}
+#customerOrderStatus.ce-gw-success:not(.hidden){animation:ceVerifiedIn .46s .1s ease-out both}
+@keyframes ceApprovedIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes ceTickIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes ceVerifiedIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #ceApprovedPanel:not(.hidden),#ceApprovedPanel:not(.hidden) .ce-ok-tick,#customerOrderStatus.ce-gw-success:not(.hidden){animation:none}
+  #buyModal #paymentCollectBox.ce-leaving{transition:none}
+}
 </style>
 <style id="ceAdminPortalToggleCss">
 #ceTopCtrlGroup{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto;z-index:5}
@@ -7062,7 +7082,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
           </svg>
         </div>
         <p class="ce-ok-title">Payment approved</p>
-        <p class="ce-ok-sub">Thank you for purchasing. Have a good day from Crazy Ebooks.</p>
+        <p class="ce-ok-sub">Thank you for purchasing. Have a good day from CrazyEBooks.</p>
       </div>
 <p id="customerOrderStatus" class="mt-3 hidden rounded-xl border p-4 text-sm font-bold" aria-live="polite"></p>
 
@@ -9579,6 +9599,12 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
       window.__ceLastStatusDomSig = null;
       ceInitFamGatewayFlow(purchaseId, accessToken, false);
     }
+    /* v735: hide a block with a short fade so the verified panel does not snap in over it. */
+    function ceHideWithFade(el) {
+      if (!el || el.classList.contains("hidden")) return;
+      el.classList.add("ce-leaving");
+      setTimeout(function () { el.classList.add("hidden"); el.classList.remove("ce-leaving"); }, 220);
+    }
     async function refreshCustomerPurchaseStatus(purchaseId, accessToken = latestPurchaseAccessToken) {
       if (!supabase || !purchaseId || !accessToken) return;
       const { data, error } = await supabase.rpc("get_customer_purchase_items", { p_purchase_id: purchaseId, p_access_token: accessToken });
@@ -9621,7 +9647,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         window.__ceLastStatusDomSig = domSig;
         { const tn = document.getElementById("ceTyNote"); if (tn) tn.classList.toggle("hidden", !approved); const tyR = document.getElementById("tyWriteReviewBtn"); if (tyR) tyR.classList.toggle("hidden", !approved); }
         { const ap = document.getElementById("ceApprovedPanel"); if (ap) ap.classList.toggle("hidden", !approved); }
-        ["paymentCollectBox", "payNowBtn", "paymentError", "ceUpiFallbackBox", "ceInAppBanner"].forEach(id => { const el = document.getElementById(id); if (el && (approved || declined)) el.classList.add("hidden"); });
+        ["paymentCollectBox", "payNowBtn", "paymentError", "ceUpiFallbackBox", "ceInAppBanner"].forEach(id => { const el = document.getElementById(id); if (el && (approved || declined)) ceHideWithFade(el); });
         const savedMessage = document.getElementById("checkoutSavedMessage");
         if (savedMessage) savedMessage.textContent = approved
           ? `Order ${purchaseId} · Payment Verified — Access Unlocked ✓`
@@ -9634,7 +9660,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         box.className = "ce-gw-success";
         const ico = document.createElement("div"); ico.className = "ce-gw-success-ico"; ico.textContent = "✓"; box.append(ico);
         const h = document.createElement("div"); h.className = "text-base font-black"; h.textContent = "Payment Verified Automatically — Access Unlocked"; box.append(h);
-        const sub = document.createElement("p"); sub.className = "mt-1 text-xs font-semibold opacity-85"; sub.textContent = "Your UPI payment succeeded. Open or download your ebook right away below (also saved in My Library)."; box.append(sub);
+        const sub = document.createElement("p"); sub.className = "mt-1 text-xs font-semibold opacity-85"; sub.textContent = "Your UPI payment succeeded. Open or download your ebook right away (also saved in My Library)."; box.append(sub);
         approvedItems.forEach(item => { const link = document.createElement("a"); link.href = window.ceReaderUrl(safeHrefOrBlank(item.delivery_url), item.book_title); link.textContent = `Open ${item.book_title}`; link.className = "mt-3 block rounded-xl bg-amber-400 px-4 py-3 text-center text-sm font-extrabold text-slate-950"; box.append(link); const dl = document.createElement("a"); dl.href = window.ceDownloadUrl(safeHrefOrBlank(item.delivery_url)); dl.setAttribute("data-ce-title", item.book_title); dl.textContent = `Download ${item.book_title}`; dl.className = "mt-2 block rounded-xl border border-emerald-500 px-4 py-3 text-center text-sm font-extrabold"; box.append(dl); });
         if (!approvedItems.length) { const pendingLink = document.createElement("p"); pendingLink.className = "mt-2 text-xs font-semibold"; pendingLink.textContent = "Payment verified! Your download link is syncing — check My Library in a moment or contact support."; box.append(pendingLink); }
       } else if (declined) {
