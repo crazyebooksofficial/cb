@@ -80,7 +80,7 @@ class MainActivity : AppCompatActivity() {
     /** 1.6.8: FamPay allows 20 accepted payments per day. */
     private val DAILY_CAP = 20
     /* NPCI full-KYC ceiling for a UPI handle in a rolling 24 hours. */
-    private const val MONEY_CAP = 100000.0
+    private val MONEY_CAP = 100000.0
 
     private var tvStatToday: TextView? = null
     private var tvStatLifetime: TextView? = null
