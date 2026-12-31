@@ -133,12 +133,12 @@ object SupabaseApi {
 
     /**
      * Everything collected so far, from the same purchases table the console already reads.
-     * PostgREST adds it up server-side, so the number does not depend on how many rows the list
-     * happens to have loaded.
+     * 1.7.1: the project refuses server-side aggregates (PostgREST answers PGRST123 "Use of
+     * aggregate functions is not allowed"), so the rows are fetched and added up here.
      */
     suspend fun fetchLifetimeRevenue(accessToken: String): Double? = withContext(Dispatchers.IO) {
         try {
-            val url = "$SUPABASE_URL/rest/v1/purchases?select=total:price.sum()&payment_status=eq.Paid"
+            val url = "$SUPABASE_URL/rest/v1/purchases?select=price&payment_status=eq.Paid&limit=5000"
             val req = Request.Builder()
                 .url(url)
                 .header("apikey", SUPABASE_ANON_KEY)
@@ -150,9 +150,11 @@ object SupabaseApi {
                 val raw = resp.body?.string().orEmpty()
                 val arr = JSONArray(raw)
                 if (arr.length() == 0) return@withContext 0.0
-                val first = arr.optJSONObject(0) ?: return@withContext null
-                if (first.isNull("total")) return@withContext 0.0
-                first.optDouble("total", 0.0)
+                var total = 0.0
+                for (i in 0 until arr.length()) {
+                    total += arr.optJSONObject(i)?.optDouble("price", 0.0) ?: 0.0
+                }
+                total
             }
         } catch (e: Exception) {
             null
