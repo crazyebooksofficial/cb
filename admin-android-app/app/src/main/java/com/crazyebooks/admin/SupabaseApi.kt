@@ -183,6 +183,30 @@ object SupabaseApi {
         }
     }
 
+    /** 1.7.0: one tiny row per phone saying how the last push-token attempt went. No secrets in it. */
+    suspend fun upsertPushDiagnostic(accessToken: String, deviceId: String, appVersion: String, status: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val body = JSONObject()
+                .put("device_id", deviceId.take(64))
+                .put("admin_email", ADMIN_EMAIL)
+                .put("app_version", appVersion)
+                .put("status", status.take(180))
+                .put("updated_at", java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date()))
+                .toString()
+            val req = Request.Builder()
+                .url("$SUPABASE_URL/rest/v1/push_diagnostics?on_conflict=device_id")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Authorization", "Bearer $accessToken")
+                .header("Content-Type", "application/json")
+                .header("Prefer", "resolution=merge-duplicates,return=minimal")
+                .post(body.toRequestBody(JSON_TYPE))
+                .build()
+            client.newCall(req).execute().use { resp -> resp.isSuccessful }
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     suspend fun fetchPurchases(accessToken: String): Result<List<PurchaseOrder>> = withContext(Dispatchers.IO) {
         try {
             val url = "$SUPABASE_URL/rest/v1/purchases?select=purchase_id,book_title,book_id,price,customer_name,whatsapp,telegram,payment_status,order_status,coupon_code,created_at&order=created_at.desc&limit=150"

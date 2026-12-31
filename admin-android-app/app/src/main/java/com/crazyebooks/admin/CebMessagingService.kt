@@ -54,6 +54,33 @@ class CebMessagingService : FirebaseMessagingService() {
                 .edit().putString("push_status", status).apply()
         }
 
+        /** 1.7.0: the outcome of every sync attempt goes to the server, so it can be read without
+            a screenshot. It never throws and never blocks: a failed report changes nothing. */
+        private fun report(context: Context, status: String) {
+            note(context, status)
+            try {
+                val app = context.applicationContext
+                val store = SessionStore(app)
+                if (!store.isLoggedIn()) return
+                val version = try {
+                    app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
+                } catch (_: Throwable) { "" }
+                val deviceId = try {
+                    android.provider.Settings.Secure.getString(
+                        app.contentResolver, android.provider.Settings.Secure.ANDROID_ID
+                    ).orEmpty()
+                } catch (_: Throwable) { "" }
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        val access = SupabaseApi.ensureFreshToken(store) ?: return@launch
+                        SupabaseApi.upsertPushDiagnostic(
+                            access, deviceId.ifBlank { "unknown" }, version, status
+                        )
+                    } catch (_: Throwable) { }
+                }
+            } catch (_: Throwable) { }
+        }
+
         fun statusText(context: Context): String {
             val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val st = p.getString("push_status", "").orEmpty()
@@ -81,22 +108,22 @@ class CebMessagingService : FirebaseMessagingService() {
                             saveToken(app, token)
                             pushToken(app, token)
                         } else {
-                            note(app, "Firebase returned an empty token")
+                            report(app, "Firebase returned an empty token")
                         }
                     }
                     .addOnFailureListener { e ->
-                        note(app, "token failed: " + (e.message ?: e.javaClass.simpleName))
+                        report(app, "token failed: " + (e.message ?: e.javaClass.simpleName))
                     }
             } catch (e: Throwable) {
-                note(app, "token failed: " + (e.message ?: "unknown"))
+                report(app, "token failed: " + (e.message ?: "unknown"))
             }
         }
 
         private fun pushToken(context: Context, token: String) {
             val app = context.applicationContext
             val store = SessionStore(app)
-            if (!store.isLoggedIn()) { note(app, "not logged in, token not sent"); return }
-            if (!store.alertsEnabled) { note(app, "alerts switch is off, token not sent"); return }
+            if (!store.isLoggedIn()) { report(app, "not logged in, token not sent"); return }
+            if (!store.alertsEnabled) { report(app, "alerts switch is off, token not sent"); return }
             val version = try {
                 app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
             } catch (_: Throwable) {
@@ -105,9 +132,9 @@ class CebMessagingService : FirebaseMessagingService() {
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     val access = SupabaseApi.ensureFreshToken(store)
-                    if (access == null) { note(app, "session expired, token not sent"); return@launch }
+                    if (access == null) { report(app, "session expired, token not sent"); return@launch }
                     val ok = SupabaseApi.upsertDeviceToken(access, token, version)
-                    note(app, if (ok) "registered with the server" else "server rejected the token")
+                    report(app, if (ok) "registered with the server" else "server rejected the token")
                 } catch (_: Throwable) {
                 }
             }
