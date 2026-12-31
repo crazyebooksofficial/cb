@@ -280,7 +280,23 @@ class MainActivity : AppCompatActivity() {
 
         btnLock?.setOnClickListener {
             if (!store.lockEnabled) {
-                promptSetPin()
+                /* 1.7.2: a phone with a fingerprint turns the lock on with that fingerprint.
+                   A phone without one keeps the PIN setup exactly as it was. */
+                if (biometricReady()) {
+                    promptBiometric(
+                        "Turn on app lock",
+                        "Confirm your fingerprint to lock this console",
+                        onSuccess = {
+                            store.lockEnabled = true
+                            unlockedThisSession = true
+                            paintLockIcon()
+                            toast("App lock on. Fingerprint unlocks it.")
+                        },
+                        onFallback = { promptSetPin() }
+                    )
+                } else {
+                    promptSetPin()
+                }
             } else {
                 unlockedThisSession = false
                 showLockGate()
@@ -959,38 +975,71 @@ class MainActivity : AppCompatActivity() {
         etLockPin?.setText("")
         tvLockError?.text = ""
         gate.visibility = View.VISIBLE
-        etLockPin?.requestFocus()
-        /* 1.7.0: fingerprint is offered on top of the PIN gate, never instead of it. If the phone
-           has no biometric hardware, or none is enrolled, this returns silently and the gate is
-           exactly what it was before. */
-        promptBiometricUnlock()
+        /* 1.7.2: when the phone has a fingerprint, the gate asks for it and keeps the PIN out of
+           sight. The PIN only appears when biometrics is missing, fails, or he taps Use PIN. */
+        val bio = biometricReady()
+        etLockPin?.visibility = if (bio) View.GONE else View.VISIBLE
+        find<View>(R.id.btnUnlock)?.visibility = if (bio) View.GONE else View.VISIBLE
+        if (bio) {
+            promptBiometric(
+                "Unlock Crazy E-Books Admin",
+                "Use your fingerprint",
+                onSuccess = {
+                    unlockedThisSession = true
+                    hideLockGate()
+                    paintLockIcon()
+                },
+                onFallback = { showPinFallback() }
+            )
+        } else {
+            etLockPin?.requestFocus()
+        }
     }
 
-    private fun promptBiometricUnlock() {
+    private fun showPinFallback() {
+        etLockPin?.visibility = View.VISIBLE
+        find<View>(R.id.btnUnlock)?.visibility = View.VISIBLE
+        etLockPin?.requestFocus()
+    }
+
+    private fun biometricReady(): Boolean = try {
+        androidx.biometric.BiometricManager.from(this)
+            .canAuthenticate(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK) ==
+            androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS
+    } catch (_: Throwable) {
+        false
+    }
+
+    private fun promptBiometric(
+        title: String,
+        subtitle: String,
+        onSuccess: () -> Unit,
+        onFallback: () -> Unit
+    ) {
         try {
-            val manager = androidx.biometric.BiometricManager.from(this)
-            val allowed = androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-            if (manager.canAuthenticate(allowed) != androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS) return
+            if (!biometricReady()) { onFallback(); return }
             val prompt = androidx.biometric.BiometricPrompt(
                 this,
                 androidx.core.content.ContextCompat.getMainExecutor(this),
                 object : androidx.biometric.BiometricPrompt.AuthenticationCallback() {
                     override fun onAuthenticationSucceeded(result: androidx.biometric.BiometricPrompt.AuthenticationResult) {
-                        unlockedThisSession = true
-                        hideLockGate()
-                        paintLockIcon()
+                        onSuccess()
+                    }
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                        onFallback()
                     }
                 }
             )
             val info = androidx.biometric.BiometricPrompt.PromptInfo.Builder()
-                .setTitle("Unlock Crazy E-Books Admin")
-                .setSubtitle("Fingerprint, or your PIN below")
+                .setTitle(title)
+                .setSubtitle(subtitle)
                 .setNegativeButtonText("Use PIN")
-                .setAllowedAuthenticators(allowed)
+                .setAllowedAuthenticators(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK)
                 .setConfirmationRequired(false)
                 .build()
             prompt.authenticate(info)
         } catch (_: Throwable) {
+            onFallback()
         }
     }
 
@@ -1007,6 +1056,12 @@ class MainActivity : AppCompatActivity() {
     private fun tryUnlock() {
         val saved = store.lockPinHash
         if (saved.isNullOrBlank()) {
+            if (biometricReady()) {
+                unlockedThisSession = true
+                hideLockGate()
+                paintLockIcon()
+                return
+            }
             store.lockEnabled = false
             unlockedThisSession = true
             hideLockGate()
