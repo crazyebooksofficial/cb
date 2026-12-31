@@ -462,8 +462,12 @@ class MainActivity : AppCompatActivity() {
     private fun paintCapMeter(base: List<PurchaseOrder>) {
         val capValue = tvCapValue ?: return
         val todayStart = Ui.startOfToday()
-        val used = base.count { Ui.parseCreatedAt(it.createdAt) >= todayStart && !Ui.isTestOrder(it) }
-            .coerceIn(0, DAILY_CAP)
+        /* 1.8.3: the cap counts APPROVED payments only - the same set the Approved tile and the
+           revenue use. A checkout that is still Pending must not move it. */
+        val used = base.count {
+            it.paymentStatus.equals("Paid", true) &&
+                Ui.parseCreatedAt(it.createdAt) >= todayStart && !Ui.isTestOrder(it)
+        }.coerceIn(0, DAILY_CAP)
         capValue.text = "$used/$DAILY_CAP Today \u00B7 Resets " + Ui.resetClock()
 
         val fill = meterFill
