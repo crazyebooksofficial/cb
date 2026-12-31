@@ -362,6 +362,7 @@ class MainActivity : AppCompatActivity() {
 (function(){
   try{
     var CSS = '#ceWinMax{display:none !important}'
+            + '#ceAdminPortalToggle{display:none !important}'
             + '#ceInstallApkWrap{display:none !important}'
             + '#ceAskApkChip{display:none !important}'
             + 'a[data-ce-apk]{display:none !important}';
