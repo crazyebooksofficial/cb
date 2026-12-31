@@ -77,6 +77,9 @@ class MainActivity : AppCompatActivity() {
     /* KPI strip */
     private var tvStatTotal: TextView? = null
     private var tvStatPending: TextView? = null
+    /** 1.6.8: FamPay allows 20 accepted payments per day. */
+    private val DAILY_CAP = 20
+
     private var tvStatToday: TextView? = null
     private var tvStatLifetime: TextView? = null
 
@@ -440,8 +443,8 @@ class MainActivity : AppCompatActivity() {
         val capValue = tvCapValue ?: return
         val todayStart = Ui.startOfToday()
         val used = base.count { Ui.parseCreatedAt(it.createdAt) >= todayStart && !Ui.isTestOrder(it) }
-            .coerceIn(0, 10)
-        capValue.text = "$used/10 Today \u00B7 Resets " + Ui.resetClock()
+            .coerceIn(0, DAILY_CAP)
+        capValue.text = "$used/$DAILY_CAP Today \u00B7 Resets " + Ui.resetClock()
 
         val fill = meterFill
         val spacer = meterSpacer
@@ -452,13 +455,14 @@ class MainActivity : AppCompatActivity() {
         }
         val spacerParams = spacer?.layoutParams as? LinearLayout.LayoutParams
         if (spacer != null && spacerParams != null) {
-            spacerParams.weight = (10 - used).toFloat()
+            spacerParams.weight = (DAILY_CAP - used).toFloat()
             spacer.layoutParams = spacerParams
         }
 
+        /* 1.6.8: the daily FamPay cap is 20. 0-13 green, 14-19 amber, 20 crimson. */
         val color = when {
-            used >= 10 -> 0xFFE11D48.toInt()
-            used >= 8 -> 0xFFD97706.toInt()
+            used >= DAILY_CAP -> 0xFFE11D48.toInt()
+            used >= 14 -> 0xFFD97706.toInt()
             else -> 0xFF16A34A.toInt()
         }
         fill?.background = GradientDrawable().apply {
