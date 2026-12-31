@@ -174,6 +174,7 @@ class MainActivity : AppCompatActivity() {
 
         step("alerts pill") { paintAlertsPill() }
         step("gateway pill") { paintGateway() }
+        step("rail switch") { bindRailSwitch() }
         step("ingest pill") { paintIngestPill() }
         step("privacy") { paintPrivacy() }
         step("lock icon") { paintLockIcon() }
@@ -457,6 +458,54 @@ class MainActivity : AppCompatActivity() {
         pill.setTextColor(ContextCompat.getColor(this, colorRes))
     }
 
+    /* --------------------------------------------------- 1.8.6 FamPay / Navi rail */
+
+    private var tvRailSwitch: TextView? = null
+    private var activeRail: String = "famapp"
+
+    private fun bindRailSwitch() {
+        val label = tvGwActiveLabel ?: return
+        val row = label.parent as? ViewGroup ?: return
+        val card = row.parent as? ViewGroup ?: return
+        val tv = TextView(this)
+        tv.textSize = 11f
+        tv.setPadding(0, 8, 0, 0)
+        tv.setOnClickListener { toggleRail() }
+        card.addView(tv)
+        tvRailSwitch = tv
+        paintRailSwitch()
+        lifecycleScope.launch {
+            try {
+                val token = SupabaseApi.ensureFreshToken(store)
+                activeRail = SupabaseApi.fetchQrProfile(token)
+                paintRailSwitch()
+            } catch (_: Throwable) { }
+        }
+    }
+
+    private fun paintRailSwitch() {
+        val tv = tvRailSwitch ?: return
+        val navi = activeRail.equals("navi", true)
+        tv.text = if (navi) "Payment rail: Navi (manual) \u00B7 tap to switch to FamPay"
+                   else "Payment rail: FamPay (auto) \u00B7 tap to switch to Navi"
+        tv.setTextColor(ContextCompat.getColor(this, if (navi) R.color.ce_warn_text else R.color.ce_ok_text))
+    }
+
+    private fun toggleRail() {
+        val next = if (activeRail.equals("navi", true)) "famapp" else "navi"
+        lifecycleScope.launch {
+            try {
+                val token = SupabaseApi.ensureFreshToken(store)
+                if (token.isNullOrBlank()) { toast("Sign in again to switch the rail"); return@launch }
+                SupabaseApi.setQrProfile(token, next).onSuccess {
+                    activeRail = next
+                    paintRailSwitch()
+                    toast(if (next == "navi") "Navi is live: checkout shows the Navi QR and orders need your approval" else "FamPay is live: checkout auto-verifies again")
+                }.onFailure { toast("Could not switch: " + (it.message ?: "unknown error")) }
+            } catch (e: Throwable) { toast("Could not switch: " + (e.message ?: "unknown error")) }
+        }
+    }
+
     private fun paintCapMeter(base: List<PurchaseOrder>) {
         val capValue = tvCapValue ?: return
         val todayStart = Ui.startOfToday()
@@ -466,7 +515,8 @@ class MainActivity : AppCompatActivity() {
             it.paymentStatus.equals("Paid", true) &&
                 Ui.parseCreatedAt(it.createdAt) >= todayStart && !Ui.isTestOrder(it)
         }.coerceIn(0, DAILY_CAP)
-        capValue.text = "$used/$DAILY_CAP Today \u00B7 Resets " + Ui.resetClock()
+        capValue.text = if (used >= DAILY_CAP) "$used/$DAILY_CAP Today \u00B7 Limit reached \u2014 switch to Navi"
+                         else "$used/$DAILY_CAP Today \u00B7 Resets " + Ui.resetClock()
 
         val fill = meterFill
         val spacer = meterSpacer

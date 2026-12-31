@@ -209,6 +209,45 @@ object SupabaseApi {
         }
     }
 
+    /** 1.8.6: the FamPay / Navi rail lives in payment_settings.active_qr_profile. */
+    suspend fun fetchQrProfile(accessToken: String?): String = withContext(Dispatchers.IO) {
+        try {
+            val req = Request.Builder()
+                .url("$SUPABASE_URL/rest/v1/payment_settings?select=active_qr_profile&id=eq.1")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .apply { if (!accessToken.isNullOrBlank()) header("Authorization", "Bearer $accessToken") }
+                .get()
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return@withContext "famapp"
+                val arr = JSONArray(resp.body?.string().orEmpty())
+                if (arr.length() == 0) return@withContext "famapp"
+                arr.optJSONObject(0)?.optString("active_qr_profile", "famapp") ?: "famapp"
+            }
+        } catch (_: Throwable) { "famapp" }
+    }
+
+    suspend fun setQrProfile(accessToken: String, profile: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val body = JSONObject().put("active_qr_profile", profile).toString()
+            val req = Request.Builder()
+                .url("$SUPABASE_URL/rest/v1/payment_settings?id=eq.1")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Authorization", "Bearer $accessToken")
+                .header("Content-Type", "application/json")
+                .header("Prefer", "return=minimal")
+                .patch(body.toRequestBody(JSON_TYPE))
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    val err = resp.body?.string().orEmpty()
+                    return@withContext Result.failure(RuntimeException("Switch failed (HTTP ${resp.code}): $err"))
+                }
+                Result.success(Unit)
+            }
+        } catch (e: Exception) { Result.failure(e) }
+    }
+
     suspend fun fetchPurchases(accessToken: String): Result<List<PurchaseOrder>> = withContext(Dispatchers.IO) {
         try {
             val url = "$SUPABASE_URL/rest/v1/purchases?select=purchase_id,book_title,book_id,price,customer_name,whatsapp,telegram,payment_status,order_status,coupon_code,created_at&order=created_at.desc&limit=150"
