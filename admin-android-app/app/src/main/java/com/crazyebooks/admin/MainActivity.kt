@@ -668,12 +668,14 @@ class MainActivity : AppCompatActivity() {
     private fun updateStats() {
         val base = baseOrders()
         val now = System.currentTimeMillis()
-        val total = base.size
         val pending = base.count {
             it.paymentStatus.equals("Pending", true) &&
                 !Ui.isExpired(Ui.parseCreatedAt(it.createdAt), true, now)
         }
+        /* 1.8.2: the headline counts approved payments only - a checkout that is still Pending,
+           abandoned or unpaid must never move it. Pending has its own tile. */
         val paidList = base.filter { it.paymentStatus.equals("Paid", true) }
+        val total = paidList.size
         val todayStart = Ui.startOfToday()
         val today = paidList
             .filter { Ui.parseCreatedAt(it.createdAt) >= todayStart && !Ui.isTestOrder(it) }

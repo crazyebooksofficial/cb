@@ -39,7 +39,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"
-            android:text="Orders"
+            android:text="Approved"
             android:textColor="@color/ce_muted"
             android:textSize="10sp" />
     </LinearLayout>
