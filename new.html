@@ -62,11 +62,20 @@ html[data-ce-view="home"] #ceSeries{margin-bottom:0 !important;padding-bottom:12
         /* v667 (Akki): admin "Default Settings" - a visitor who never changed a setting gets the site default.
            A visitor who already picked their own value keeps it. */
         try {
+          /* v736: the admin's saved Settings values are the single source of truth. They apply to
+             every visitor and every session; a visitor's own pick only survives if it was made
+             AFTER those defaults were saved (see ce-user-choice-at / ce-defaults-at). */
           var __AD = JSON.parse(localStorage.getItem('ce-site-defaults-v1') || 'null') || {};
+          var __cfg = null;
+          try { __cfg = JSON.parse(localStorage.getItem('crazyebook-site-config-v1') || 'null'); } catch (e4) {}
+          if (__cfg && __cfg.siteDefaults) { for (var k3 in __cfg.siteDefaults) { if (__AD[k3] == null) __AD[k3] = __cfg.siteDefaults[k3]; } }
+          var __userAt = Number(localStorage.getItem('ce-user-choice-at') || 0);
+          var __defAt = Number(localStorage.getItem('ce-defaults-at') || 0);
+          var __userWins = __userAt > __defAt;
           for (var k2 in __AD) {
             if (!__AD[k2]) continue;
-            var __cur = localStorage.getItem(k2);
-            if (__cur === null || __cur === D[k2]) localStorage.setItem(k2, __AD[k2]);
+            if (__userWins && k2 !== 'crazyebook-theme-v1') continue;
+            localStorage.setItem(k2, __AD[k2]);
           }
         } catch (e3) {}
         localStorage.setItem('ce-defaults-v2', '1');
@@ -119,7 +128,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-31-z48";
+    var BUILD = "2026-12-31-z49";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -11958,24 +11967,71 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
 
     /* Push the owner's site-wide choices into the visitor's browser (a cached copy of
        the Supabase storefront config) and reconcile the live page with them. */
+    /* ---- Appearance: one place that turns the admin Settings row into what the page shows ----
+       Used by the load path and by Reset, so the two can never drift apart again. */
+    function ceAdminDefaults() {
+      const sd = (STORE.siteDefaults && typeof STORE.siteDefaults === "object") ? STORE.siteDefaults : {};
+      let cached = {};
+      try { cached = (JSON.parse(localStorage.getItem(SITE_CONFIG_CACHE_KEY) || "null") || {}).siteDefaults || {}; } catch (e) {}
+      const out = Object.assign({}, cached, sd);
+      const theme = STORE.defaultTheme === "dark" ? "dark" : "light";
+      out["crazyebook-theme-v1"] = theme;
+      return out;
+    }
+    function ceApplyAppearance(vals, opts) {
+      const force = !!(opts && opts.force);
+      const ds = document.documentElement.dataset;
+      const map = {
+        "ce-font-v1": "font", "ce-pattern-v1": "pattern", "ce-nav-style-v1": "navStyle",
+        "ce-line-v1": "line", "ce-corner-v1": "corner", "ce-cardsize-v1": "cardSize",
+        "ce-bg-tone-v1": "bgTone", "ce-accent-v1": "accent", "ce-btnshape-v1": "btnShape",
+        "ce-cardstyle-v1": "cardStyle", "ce-anim-v1": "anim", "ce-density-v1": "density",
+        "ce-glass-v1": "glass"
+      };
+      let userAt = 0, defAt = 0;
+      try {
+        userAt = Number(localStorage.getItem("ce-user-choice-at") || 0);
+        defAt = Number(localStorage.getItem("ce-defaults-at") || 0);
+      } catch (e) {}
+      const userWins = !force && userAt > defAt;
+      let applied = 0;
+      Object.keys(vals || {}).forEach(k => {
+        const v = vals[k];
+        if (v == null || v === "") return;
+        if (userWins && k !== "crazyebook-theme-v1") return;
+        try { localStorage.setItem(k, String(v)); } catch (e) {}
+        applied++;
+        if (k === "crazyebook-theme-v1") {
+          try { applyTheme(String(v) === "dark" ? "dark" : "light"); } catch (e) {}
+          return;
+        }
+        if (k === "ce-text-size-v1") {
+          try { document.documentElement.style.fontSize = (String(v) === "100") ? "" : String(v) + "%"; } catch (e) {}
+          return;
+        }
+        const prop = map[k];
+        if (prop) { try { if (String(v) === "default") delete ds[prop]; else ds[prop] = String(v); } catch (e) {} }
+      });
+      if (applied && typeof window.ceMoveNavGlow === "function") { try { setTimeout(window.ceMoveNavGlow, 30); } catch (e) {} }
+      return applied;
+    }
+    window.ceApplyAppearance = ceApplyAppearance;
+    window.ceAdminDefaults = ceAdminDefaults;
+
     function applySiteConfig() {
       const defaultTheme = STORE.defaultTheme === "dark" ? "dark" : "light";
-      try { localStorage.setItem(SITE_CONFIG_CACHE_KEY, JSON.stringify({ defaultTheme })); } catch {}
+      try {
+        localStorage.setItem(SITE_CONFIG_CACHE_KEY, JSON.stringify({
+          defaultTheme,
+          siteDefaults: (STORE.siteDefaults && typeof STORE.siteDefaults === "object") ? STORE.siteDefaults : {}
+        }));
+      } catch {}
       // Default view touches only visitors who never picked a theme themselves.
       let visitorPicked = null;
       try { visitorPicked = localStorage.getItem(THEME_KEY); } catch {}
       if (visitorPicked !== "dark" && visitorPicked !== "light") applyTheme(defaultTheme);
-      // Apply admin-selected default navigation bar style for visitors who haven't customized it
-      try {
-        const sd = STORE.siteDefaults && typeof STORE.siteDefaults === "object" ? STORE.siteDefaults : null;
-        if (sd && sd["ce-nav-style-v1"] && localStorage.getItem("ce-nav-style-user-v1") !== "1") {
-          const ns = String(sd["ce-nav-style-v1"]);
-          localStorage.setItem("ce-nav-style-v1", ns);
-          if (ns === "default") delete document.documentElement.dataset.navStyle;
-          else document.documentElement.dataset.navStyle = ns;
-          if (typeof window.ceMoveNavGlow === "function") setTimeout(window.ceMoveNavGlow, 30);
-        }
-      } catch (e) {}
+      /* Every control in the admin Settings tab is applied here, through the one mapping function. */
+      try { ceApplyAppearance(ceAdminDefaults()); } catch (e) {}
     }
 
     /* ---- Scheduled offers: admin list and form ---- */
@@ -12094,6 +12150,17 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
       { id: "ce-sound-style-v1", label: "Sound style", opts: [["chime", "Chime"], ["pop", "Pop"], ["click", "Click"], ["drop", "Drop"], ["bell", "Bell"], ["bubble", "Bubble"], ["wood", "Wood"], ["star", "Star"], ["calm", "Calm"], ["toy", "Toy"]] },
       { id: "ce-sound-vol-v1", label: "Volume", range: [0, 100, 5] }
     ];
+    /* Any pick a visitor makes in the appearance settings is stamped, so the next load knows the
+       choice came after the admin defaults and must be kept. */
+    document.addEventListener("click", function (ev) {
+      try {
+        const t = ev.target;
+        if (!t || !t.closest) return;
+        if (!t.closest("#settingsWin")) return;
+        if (!t.closest("[data-pat],[data-font],[data-line],[data-ts],[data-navs],[data-bgt],[data-acc],[data-btn],[data-card],[data-anim],[data-den],[data-gls],[data-cardsz],[data-cor]")) return;
+        localStorage.setItem("ce-user-choice-at", String(Date.now()));
+      } catch (e) {}
+    }, true);
     const ceDsVals = {};
     let ceDsActive = CE_DS[0].id;
     function ceDsRead() {
@@ -12138,6 +12205,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
       });
       STORE.siteDefaults = out;
       try { localStorage.setItem("ce-site-defaults-v1", JSON.stringify(out)); } catch (e) {}
+      try { localStorage.setItem("ce-defaults-at", String(Date.now())); } catch (e) {}
       /* the admin's own view follows the new default right away */
       try {
         localStorage.removeItem("ce-nav-style-user-v1");
@@ -15953,35 +16021,18 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
     btn.className = "ce-reset-btn";
     btn.textContent = "Reset appearance to default look";
     btn.addEventListener("click", function () {
-      var D = {
-"crazyebook-theme-v1": "light",
-"ce-ui-theme-v1": "default",
-"ce-bg-tone-v1": "default",
-"ce-accent-v1": "cyan",
-"ce-font-v1": "rounded",
-"ce-nav-style-v1": "glass-glow",
-"ce-cardsize-v1": "compact",
-"ce-text-size-v1": "100",
-"ce-line-v1": "default",
-"ce-corner-v1": "soft",
-"ce-btnshape-v1": "round",
-"ce-cardstyle-v1": "soft",
-"ce-pattern-v1": "grid",
-"ce-density-v1": "default",
-"ce-anim-v1": "slow",
-"ce-glass-v1": "clear",
-"ce-fx-parallax-v1": "1",
-"ce-fx-hover-v1": "1",
-"ce-snow-v1": "1",
-"ce-cursor-v1": "1",
-"ce-sound-v1": "1",
-"ce-sound-style-v1": "chime",
-"ce-sound-vol-v1": "50"
-};
+      /* v736: reset goes back to the values saved in the admin Settings tab - the same row the
+         load path uses - not to an old hardcoded map. */
       try {
         localStorage.removeItem('ce-nav-style-user-v1');
         localStorage.removeItem('ce-cart-bg-v1');
-        for (var k in D) localStorage.setItem(k, D[k]);
+        localStorage.removeItem('ce-user-choice-at');
+      } catch (e) {}
+      try {
+        var vals = (typeof window.ceAdminDefaults === "function") ? window.ceAdminDefaults() : {};
+        if (typeof window.ceApplyAppearance === "function" && vals && Object.keys(vals).length) {
+          window.ceApplyAppearance(vals, { force: true });
+        }
       } catch (e) {}
       location.reload();
     });
