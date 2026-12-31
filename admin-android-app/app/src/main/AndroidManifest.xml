@@ -67,7 +67,7 @@
             android:value="ce_orders_alerts_v5" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_stat_order" />
+            android:resource="@drawable/ic_stat_ce" />
 
         <receiver
             android:name=".OrderAlarmReceiver"

@@ -255,7 +255,7 @@ class OrderWatchService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return NotificationCompat.Builder(this, CHANNEL_WATCH)
-            .setSmallIcon(R.drawable.ic_stat_order)
+            .setSmallIcon(R.drawable.ic_stat_ce)
             .setContentTitle("Watching orders live")
             .setContentText("Alerts on")
             .setPriority(NotificationCompat.PRIORITY_LOW)
