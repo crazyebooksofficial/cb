@@ -30,7 +30,21 @@ class SessionStore(context: Context) {
     /** True while the console is on screen, so a background notification does not also ring. */
     var appInForeground: Boolean
         get() = prefs.getBoolean("app_foreground", false)
-        set(v) = prefs.edit().putBoolean("app_foreground", v).apply()
+        set(v) = prefs.edit()
+            .putBoolean("app_foreground", v)
+            .putLong("app_foreground_at", System.currentTimeMillis())
+            .apply()
+
+    /**
+     * 1.6.7: the on-screen flag is only trusted for 90 seconds. If the process is killed while the
+     * console is open, onPause never runs and the stored flag stayed true forever, so every later
+     * alert was posted silent.
+     */
+    fun isAppForegroundNow(): Boolean {
+        if (!prefs.getBoolean("app_foreground", false)) return false
+        val at = prefs.getLong("app_foreground_at", 0L)
+        return at > 0L && System.currentTimeMillis() - at < 90_000L
+    }
 
     var alertsEnabled: Boolean
         get() = prefs.getBoolean("alerts_enabled", true)

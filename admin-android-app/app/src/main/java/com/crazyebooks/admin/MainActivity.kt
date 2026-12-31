@@ -183,6 +183,7 @@ class MainActivity : AppCompatActivity() {
                 OrderAlarmReceiver.scheduleNext(this)
             }
         }
+        step("push token") { try { CebMessagingService.sync(this) } catch (_: Throwable) { } }
         step("first sync") { refreshAll() }
         step("app lock") { if (store.lockEnabled && !unlockedThisSession) showLockGate() }
 
@@ -1190,6 +1191,7 @@ class MainActivity : AppCompatActivity() {
         if (store.isLoggedIn() && store.alertsEnabled && notificationsAllowed()) {
             OrderWatchService.start(this)
             OrderAlarmReceiver.scheduleNext(this)
+            try { CebMessagingService.sync(this) } catch (_: Throwable) { }
         }
         paintIngestPill()
         paintThemeIcon()

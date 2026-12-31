@@ -32,11 +32,24 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Use the shared signing keystore
-        run: cp admin-android-app/app/ce-release.jks buyer-android-app/app/ce-release.jks
+      - name: Write signing keystore
+        run: |
+          set -e
+          echo "${{ secrets.CE_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/ce-release.jks"
+          SIZE=$(wc -c < "$RUNNER_TEMP/ce-release.jks")
+          if [ "$SIZE" -lt 1000 ]; then
+            echo "::error title=Signing::CE_KEYSTORE_BASE64 secret is missing or empty ($SIZE bytes)"
+            exit 1
+          fi
+          echo "keystore bytes: $SIZE"
 
       - name: Build buyer APK
         working-directory: buyer-android-app
+        env:
+          CE_KEYSTORE_PATH: ${{ runner.temp }}/ce-release.jks
+          CE_KEYSTORE_PASSWORD: ${{ secrets.CE_KEYSTORE_PASSWORD }}
+          CE_KEY_ALIAS: ${{ secrets.CE_KEY_ALIAS }}
+          CE_KEY_PASSWORD: ${{ secrets.CE_KEY_PASSWORD }}
         run: gradle assembleDebug --no-daemon --stacktrace
 
       # The site no longer serves this build: app/crazyebooks.apk is Akki's own app

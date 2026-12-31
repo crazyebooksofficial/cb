@@ -44,22 +44,22 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Ensure signing keystore
-        if: github.ref == 'refs/heads/main'
-        working-directory: .
+      - name: Write signing keystore
         run: |
           set -e
-          KS=admin-android-app/app/ce-release.jks
-          if [ ! -f "$KS" ]; then
-            keytool -genkeypair -v -keystore "$KS" -storepass crazyebooks2026 -keypass crazyebooks2026 -alias crazyebooks -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Crazy E-Books, OU=Admin, O=Crazy E-Books, L=Lucknow, ST=UP, C=IN"
-            git config user.email "actions@github.com"
-            git config user.name "CEB Build"
-            git add "$KS"
-            git commit -m "Add the app signing keystore (one time, never regenerate)"
-            git push || true
+          echo "${{ secrets.CE_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/ce-release.jks"
+          SIZE=$(wc -c < "$RUNNER_TEMP/ce-release.jks")
+          if [ "$SIZE" -lt 1000 ]; then
+            echo "::error title=Signing::CE_KEYSTORE_BASE64 secret is missing or empty ($SIZE bytes)"
+            exit 1
           fi
-
+          echo "keystore bytes: $SIZE"
       - name: Build debug APK
+        env:
+          CE_KEYSTORE_PATH: ${{ runner.temp }}/ce-release.jks
+          CE_KEYSTORE_PASSWORD: ${{ secrets.CE_KEYSTORE_PASSWORD }}
+          CE_KEY_ALIAS: ${{ secrets.CE_KEY_ALIAS }}
+          CE_KEY_PASSWORD: ${{ secrets.CE_KEY_PASSWORD }}
         run: |
           set -o pipefail
           gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle-build.log

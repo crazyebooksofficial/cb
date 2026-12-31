@@ -1,0 +1,4 @@
+
+# App signing material never lives in the repo (2026-12-31 rotation): keystore + passwords are GitHub Actions secrets.
+*.jks
+*.keystore

@@ -13,6 +13,9 @@ class CebApp : Application() {
             else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
         )
         CrashReporter.install(this)
+        /* 1.6.7: a push that arrives before any local alert would land on Android's fallback
+           channel. Create the real one at startup. */
+        try { OrderAlerts.createChannel(this) } catch (_: Throwable) { }
         /* Clear the "Payment Alerts Active" notification older builds left behind. */
         try {
             (getSystemService(NOTIFICATION_SERVICE) as? android.app.NotificationManager)?.cancel(4711)

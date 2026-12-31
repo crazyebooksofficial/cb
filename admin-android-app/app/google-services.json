@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "956549589124",
+    "project_id": "crazy-e-books",
+    "storage_bucket": "crazy-e-books.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:956549589124:android:bb818e572feb6421507ad1",
+        "android_client_info": {
+          "package_name": "com.crazyebooks.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDovLKo3djdRbs963vqKdbj-geRWyzMTrg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

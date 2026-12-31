@@ -26,7 +26,8 @@ object OrderWatch {
         val firstSeed = !store.seeded || seen.isEmpty()
         var changed = false
         var shouldRing = false
-        val silenceNotif = store.appInForeground || !store.sirenEnabled
+        /* 1.6.7: a stale on-screen flag must not silence a real alert (see SessionStore). */
+        val silenceNotif = store.isAppForegroundNow() || !store.sirenEnabled
 
         for (o in orders) {
             val sig = "${o.paymentStatus}|${o.orderStatus}"

@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -11,23 +12,28 @@ android {
         applicationId = "com.crazyebooks.admin"
         minSdk = 24
         targetSdk = 34
-        versionCode = 22
-        versionName = "1.6.6"
+        versionCode = 23
+        versionName = "1.6.7"
     }
 
     signingConfigs {
-        create("ce") {
-            storeFile = file("ce-release.jks")
-            storePassword = "crazyebooks2026"
-            keyAlias = "crazyebooks"
-            keyPassword = "crazyebooks2026"
+        /* The keystore and its passwords are GitHub Actions secrets (2026-12-31 rotation).
+           Nothing about the signing identity lives in this repository any more. */
+        val ksPath = System.getenv("CE_KEYSTORE_PATH").orEmpty()
+        if (ksPath.isNotBlank() && File(ksPath).exists()) {
+            create("ce") {
+                storeFile = File(ksPath)
+                storePassword = System.getenv("CE_KEYSTORE_PASSWORD").orEmpty()
+                keyAlias = System.getenv("CE_KEY_ALIAS").orEmpty()
+                keyPassword = System.getenv("CE_KEY_PASSWORD").orEmpty()
+            }
         }
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ""
-            signingConfig = signingConfigs.getByName("ce")
+            signingConfig = signingConfigs.findByName("ce")
             isMinifyEnabled = false
         }
         release {
@@ -55,4 +61,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    /* 1.6.7: push delivery that survives the app being swiped out of recents. */
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
 }

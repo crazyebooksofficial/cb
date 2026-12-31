@@ -159,6 +159,30 @@ object SupabaseApi {
         }
     }
 
+    /** 1.6.7: keep this phone's FCM token on the server so a push can reach it with the app closed. */
+    suspend fun upsertDeviceToken(accessToken: String, token: String, appVersion: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val body = JSONObject()
+                .put("token", token)
+                .put("admin_email", ADMIN_EMAIL)
+                .put("platform", "android")
+                .put("app_version", appVersion)
+                .put("updated_at", java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date()))
+                .toString()
+            val req = Request.Builder()
+                .url("$SUPABASE_URL/rest/v1/device_tokens?on_conflict=token")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .header("Authorization", "Bearer $accessToken")
+                .header("Content-Type", "application/json")
+                .header("Prefer", "resolution=merge-duplicates,return=minimal")
+                .post(body.toRequestBody(JSON_TYPE))
+                .build()
+            client.newCall(req).execute().use { resp -> resp.isSuccessful }
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     suspend fun fetchPurchases(accessToken: String): Result<List<PurchaseOrder>> = withContext(Dispatchers.IO) {
         try {
             val url = "$SUPABASE_URL/rest/v1/purchases?select=purchase_id,book_title,book_id,price,customer_name,whatsapp,telegram,payment_status,order_status,coupon_code,created_at&order=created_at.desc&limit=150"

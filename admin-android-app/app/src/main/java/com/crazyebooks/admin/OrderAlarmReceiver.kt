@@ -19,11 +19,12 @@ class OrderAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
         val appCtx = context.applicationContext
+        // 1.6.7: re-arm before anything can return early. The old order meant one heartbeat that
+        // landed while logged out or with alerts paused killed the chain for good.
+        scheduleNext(appCtx)
+
         val store = SessionStore(appCtx)
         if (!store.isLoggedIn() || !store.alertsEnabled) return
-
-        // Re-arm immediately for the next heartbeat
-        scheduleNext(appCtx)
         // Ensure the Realtime WebSocket service is alive
         OrderWatchService.start(appCtx)
 

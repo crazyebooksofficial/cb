@@ -11,27 +11,32 @@ android {
         applicationId = "com.crazyebooks.shop"
         minSdk = 24
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.0.5"
+        versionCode = 7
+        versionName = "1.0.6"
     }
 
     signingConfigs {
-        create("ce") {
-            storeFile = file("ce-release.jks")
-            storePassword = "crazyebooks2026"
-            keyAlias = "crazyebooks"
-            keyPassword = "crazyebooks2026"
+        /* The keystore and its passwords are GitHub Actions secrets (2026-12-31 rotation).
+           Nothing about the signing identity lives in this repository any more. */
+        val ksPath = System.getenv("CE_KEYSTORE_PATH").orEmpty()
+        if (ksPath.isNotBlank() && File(ksPath).exists()) {
+            create("ce") {
+                storeFile = File(ksPath)
+                storePassword = System.getenv("CE_KEYSTORE_PASSWORD").orEmpty()
+                keyAlias = System.getenv("CE_KEY_ALIAS").orEmpty()
+                keyPassword = System.getenv("CE_KEY_PASSWORD").orEmpty()
+            }
         }
     }
 
     buildTypes {
         debug {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("ce")
+            signingConfig = signingConfigs.findByName("ce")
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("ce")
+            signingConfig = signingConfigs.findByName("ce")
         }
     }
 

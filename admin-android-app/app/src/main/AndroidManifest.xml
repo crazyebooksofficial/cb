@@ -53,6 +53,22 @@
             </intent-filter>
         </receiver>
 
+        <!-- 1.6.7: push delivery through Play Services, so an alert still lands with the app closed. -->
+        <service
+            android:name=".CebMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="ce_orders_alerts_v5" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_order" />
+
         <receiver
             android:name=".OrderAlarmReceiver"
             android:enabled="true"
