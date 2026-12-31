@@ -960,6 +960,38 @@ class MainActivity : AppCompatActivity() {
         tvLockError?.text = ""
         gate.visibility = View.VISIBLE
         etLockPin?.requestFocus()
+        /* 1.7.0: fingerprint is offered on top of the PIN gate, never instead of it. If the phone
+           has no biometric hardware, or none is enrolled, this returns silently and the gate is
+           exactly what it was before. */
+        promptBiometricUnlock()
+    }
+
+    private fun promptBiometricUnlock() {
+        try {
+            val manager = androidx.biometric.BiometricManager.from(this)
+            val allowed = androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+            if (manager.canAuthenticate(allowed) != androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS) return
+            val prompt = androidx.biometric.BiometricPrompt(
+                this,
+                androidx.core.content.ContextCompat.getMainExecutor(this),
+                object : androidx.biometric.BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: androidx.biometric.BiometricPrompt.AuthenticationResult) {
+                        unlockedThisSession = true
+                        hideLockGate()
+                        paintLockIcon()
+                    }
+                }
+            )
+            val info = androidx.biometric.BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Unlock Crazy E-Books Admin")
+                .setSubtitle("Fingerprint, or your PIN below")
+                .setNegativeButtonText("Use PIN")
+                .setAllowedAuthenticators(allowed)
+                .setConfirmationRequired(false)
+                .build()
+            prompt.authenticate(info)
+        } catch (_: Throwable) {
+        }
     }
 
     private fun hideLockGate() {
