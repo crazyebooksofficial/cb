@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-31-z28";
+    var BUILD = "2026-12-31-z29";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -1788,6 +1788,12 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
 <script id="ce-navstyle-early">/* v152: apply the saved nav style before first paint so the bottom bar does not change height when the boot prefs run */try{var v=(localStorage.getItem("ce-nav-style-v1")||"").toLowerCase();if(v==="raised"||v==="notch"){v="glass-glow";localStorage.setItem("ce-nav-style-v1",v);}if(["glass-glow","glass-spot","glass-wave","glass-stem","classic","glow","pill","compact","icons","segment","square","dock"].indexOf(v)>=0)document.documentElement.setAttribute("data-nav-style",v);}catch(e){}</script><style id="ce-v163-ui">
 /* v163 (Akki): top strip removed, green dot in a corner, sale line scrolls like a news ticker, Ask button in the bottom bar */
 .ce-deskbar{display:none !important}
+#ceWinMax.ce-corner{position:fixed;top:8px;right:8px;z-index:80;width:14px;height:14px;margin:0}
+@media (max-width:1023px){#ceWinMax.ce-corner{display:none}}
+/* The buyer app (1.0.7+) marks itself with html[data-ce-app]. Inside the app the screen is
+   already full, so the fullscreen control is hidden there and only there. A normal browser
+   never carries the flag, so the button stays exactly as it is. */
+html[data-ce-app] #ceWinMax{display:none !important}
 #ceSaleStrip .ce-sale-in{display:block !important;padding:.45rem 0 !important;overflow:hidden !important;white-space:nowrap !important;max-width:100% !important}
 #ceSaleStrip .ce-mq{overflow:hidden;width:100%}
 #ceSaleStrip .ce-mq-track{display:flex;width:max-content;animation:ceMarq 30s linear infinite;will-change:transform}
@@ -2197,6 +2203,7 @@ html[data-theme="light"] #ceSkelGrid .ce-skel-cover,html[data-theme="light"] #ce
     #ceWindowRestore { background:var(--ac); color:#0A191B; border:0; border-radius:14px; padding:14px 24px; font-weight:800; cursor:pointer; }
     html[data-theme="light"] #ceWindowState { background:#F3F9F9; color:#1e293b; }
     html[data-theme="light"] .ce-window-card { background:#fff; }
+    #ceWindowNotice { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); z-index:99999; max-width:90vw; background:#1e293b; color:#fff; padding:12px 18px; border-radius:14px; font-size:13px; }
   </style>
 <style>
     #ceBookCursor { display:none; position:fixed; left:0; top:0; width:36px; height:36px; z-index:2147483647; pointer-events:none; will-change:transform; contain:layout style; transform:translate3d(-100px,-100px,0); }
@@ -3714,6 +3721,27 @@ html[data-theme="dark"][data-theme="dark"][data-theme="dark"] header.ce-glass-ba
 #ceSaleStrip .ce-mq-grp { align-items: center; padding-right: 2.5rem; }
 #ceSaleStrip .ce-mq-grp a { padding: .2rem .65rem !important; font-size: .68rem !important; line-height: 1.2 !important; }
 
+/* Desktop fullscreen control: docked cleanly inside banner flex row so it never overlaps text or modal Close buttons */
+@media (min-width: 1024px) {
+  #ceWinMax.ce-corner {
+    position: static !important; top: auto !important; right: auto !important;
+    flex: 0 0 auto; margin-left: 14px; z-index: 2;
+    width: 36px; height: 36px; border-radius: 9999px;
+    border: 1px solid rgba(15, 23, 42, .14);
+    background-color: rgba(255, 255, 255, .86);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 3 21 3 21 9'/><polyline points='9 21 3 21 3 15'/><line x1='21' y1='3' x2='14' y2='10'/><line x1='3' y1='21' x2='10' y2='14'/></svg>");
+    background-size: 16px 16px; background-position: center; background-repeat: no-repeat;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .08);
+    transition: transform .15s ease, background-color .15s ease;
+  }
+  #ceWinMax.ce-corner:hover { transform: scale(1.06); background-color: #fff; }
+  html[data-theme="dark"] #ceWinMax.ce-corner {
+    background-color: rgba(255, 255, 255, .10);
+    border-color: rgba(255, 255, 255, .20);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 3 21 3 21 9'/><polyline points='9 21 3 21 3 15'/><line x1='21' y1='3' x2='14' y2='10'/><line x1='3' y1='21' x2='10' y2='14'/></svg>");
+  }
+}
+
 /* 7. Bottom Navigation Bar & Active Tab Pill Highlight */
 .ce-bottom-nav {
   position: fixed !important;
@@ -3940,6 +3968,27 @@ html[data-ui-theme="neon"][data-theme][data-theme] #siteCreators.ce-banner-sub,
 html[data-ui-theme="neon"] .ce-banner-sub {
   color: var(--ne-muted) !important;
   opacity: 1 !important;
+}
+html[data-ui-theme="neon"] #ceWinMax,
+html[data-ui-theme="neon"] #ceWinMax.ce-corner,
+html[data-ui-theme="neon"] #ceWinMax .ce-win {
+  min-width: var(--ne-tap) !important;
+  min-height: var(--ne-tap) !important;
+  width: var(--ne-tap) !important;
+  height: var(--ne-tap) !important;
+  border-radius: var(--ne-r-md) !important;
+  background: var(--ne-elevated) !important;
+  color: var(--ne-text) !important;
+  border: 1px solid var(--ne-border-strong) !important;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322D3EE' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 3 21 3 21 9'/><polyline points='9 21 3 21 3 15'/><line x1='21' y1='3' x2='14' y2='10'/><line x1='3' y1='21' x2='10' y2='14'/></svg>") !important;
+  background-size: 16px 16px !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+html[data-ui-theme="neon"] #ceWinMax:hover,
+html[data-ui-theme="neon"] #ceWinMax .ce-win:hover {
+  border-color: var(--ne-primary) !important;
+  color: var(--ne-primary) !important;
 }
 html[data-ui-theme="neon"] #cecbFab.cecb-fab,
 html[data-ui-theme="neon"] body .cecb-fab {
@@ -4521,6 +4570,7 @@ html[data-ui-theme="neon"] .ce-bn-glow::after {
 html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] [class~="bg-amber-400"]{color:#070B12!important}
 html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] :is(#writeReviewBtn,#tyWriteReviewBtn,#heroBuyBtn,#bundleCheckout,#checkoutNextBtn,#createPurchaseBtn,#payNowBtn){color:#070B12!important}
 </style>
+<style id=ce-fs-mobile>@media (max-width:1023px){#ceWinMax.ce-corner{position:static!important;top:auto!important;right:auto!important;flex:0 0 auto;margin-left:10px;width:40px;height:40px;border-radius:9999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.9);display:flex!important;align-items:center;justify-content:center;z-index:3}#ceWinMax.ce-corner:before{content:"\26F6";font-size:17px;line-height:1;color:#0f172a}html[data-theme=dark] #ceWinMax.ce-corner{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}html[data-theme=dark] #ceWinMax.ce-corner:before{color:#e2e8f0}}html.ce-fs-fallback #ceBanner,html.ce-fs-fallback #ceSaleStrip,html.ce-fs-fallback .ce-bottom-nav,html.ce-fs-fallback .ce-win-titlebar{display:none!important}html.ce-fs-fallback main{padding-top:0!important}</style>
 <style id=ce-brand-nowrap>#siteBrand{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;-webkit-hyphens:none!important}</style>
 <style id="ce-glass-clear-v2">
 /* v599: clear glass actually renders now - the old rule lost to later !important blocks and missed the surfaces people see */
@@ -5252,6 +5302,7 @@ html[data-theme="dark"] #ceApprovedPanel .ce-ok-disc{fill:rgba(52,211,153,.16)}
 html[data-theme="dark"] #ceAdminPortalToggle,html[data-ui-theme="neon"] #ceAdminPortalToggle{background:rgba(19,29,43,.78);color:#e6edf7;border-color:rgba(245,158,11,.35);box-shadow:0 6px 16px rgba(0,0,0,.35)}
 html[data-theme="dark"] #ceAdminPortalToggle[aria-checked="true"],html[data-ui-theme="neon"] #ceAdminPortalToggle[aria-checked="true"]{background:rgba(6,78,59,.78);color:#ecfdf5;border-color:rgba(52,211,153,.55)}
 html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adminAppNav,html[data-admin-portal-off="1"] #adminMoreSheet,html[data-admin-portal-off="1"] .ce-adminno{display:none !important}
+#ceTopCtrlGroup #ceWinMax{margin-left:0 !important}
 @media (max-width:520px){
   #ceTopCtrlGroup{flex-direction:column-reverse;align-items:flex-end;gap:4px}
   #ceAdminPortalToggle{height:28px;padding:0 7px 0 8px;font-size:10px;gap:5px}
@@ -6128,7 +6179,8 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         <a href="#collections" class="text-sm font-semibold opacity-80 transition hover:opacity-100">Categories</a>
         <a href="#deepOffer" class="text-sm font-semibold opacity-80 transition hover:opacity-100">Offers</a>
       </div>
-          </nav>
+      <span class="ce-hd-traffic flex ml-auto" aria-label="Window controls"><button type="button" id="ceWinMax" class="ce-tl ce-tl-g" aria-label="Enter fullscreen" title="Enter fullscreen"></button></span>
+    </nav>
   </div>
 
   <div class="ce-win-titlebar mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -11458,6 +11510,8 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         grp.id = "ceTopCtrlGroup";
         bannerIn.appendChild(grp);
       }
+      const fs = document.getElementById("ceWinMax");
+      if (fs && fs.parentNode !== grp) grp.appendChild(fs);
       let btn = document.getElementById("ceAdminPortalToggle");
       if (!btn) {
         btn = document.createElement("button");
@@ -13214,6 +13268,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
       <button type="button" id="ceWindowRestore">Reopen Crazy E-Book</button>
     </div>
   </section>
+  <div id="ceWindowNotice" role="status" hidden></div>
   <script>
   (function () {
     /* v67: window-switch animation removed; bottom nav hardened (no backdrop-filter, own layer, scroll-anchor off) */
@@ -13330,6 +13385,30 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
       if (e.key === 'Escape') { e.preventDefault(); reopen(); }
       else if (e.key === 'Tab') { e.preventDefault(); restore.focus(); }
     });
+    var max = document.getElementById('ceWinMax'), notice = document.getElementById('ceWindowNotice'), noticeTimer;
+    function isFsActive() {
+      return !!(document.fullscreenElement || document.documentElement.classList.contains('ce-fs-fallback'));
+    }
+    function syncFullscreen() {
+      var active = isFsActive();
+      var label = active ? 'Exit fullscreen' : 'Enter fullscreen';
+      max.setAttribute('aria-label', label); max.title = label; max.setAttribute('aria-pressed', String(active));
+    }
+    max.addEventListener('click', async function () {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.documentElement.classList.contains('ce-fs-fallback')) {
+          document.documentElement.classList.remove('ce-fs-fallback');
+        } else if (root.requestFullscreen) await root.requestFullscreen();
+        else { document.documentElement.classList.toggle('ce-fs-fallback'); }
+      } catch (e) {
+        document.documentElement.classList.toggle('ce-fs-fallback');
+        notice.textContent = 'Fullscreen is unavailable in this browser view; expanded layout toggled instead.'; notice.hidden = false;
+        clearTimeout(noticeTimer); noticeTimer = setTimeout(function () { notice.hidden = true; }, 3500);
+      }
+      syncFullscreen();
+    });
+    document.addEventListener('fullscreenchange', syncFullscreen); syncFullscreen();
   })();
   </script>
 
@@ -14454,6 +14533,9 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
 <script id="ce-v163-js">
 (function(){
   function go(){
+    var dot=document.getElementById('ceWinMax');
+    var bhost=document.getElementById('ceTopCtrlGroup')||document.querySelector('#ceBanner .ce-banner-inner')||document.body;
+    if(dot&&!dot.classList.contains('ce-corner')){bhost.appendChild(dot);dot.classList.add('ce-corner');}
     var nav=document.querySelector('.ce-bottom-nav');
     if(nav&&!document.getElementById('ceAskNav')){
       var b=document.createElement('button');b.type='button';b.id='ceAskNav';b.className='ce-bn-item ce-bn-ask';b.setAttribute('aria-label','Ask the Crazy E-Book assistant');
@@ -15889,6 +15971,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
       __ceAddReset();
     }, 250);
   }
+  /* Move desktop fullscreen toggle inside banner inner row so it never overlaps banner text or sheets */
+  if (typeof ceEnsureAdminPortalToggle === "function") ceEnsureAdminPortalToggle();
+  var dot = document.getElementById("ceWinMax");
+  var bannerIn = document.getElementById("ceTopCtrlGroup") || document.querySelector("#ceBanner .ce-banner-inner");
+  if (dot && bannerIn && dot.parentNode !== bannerIn) bannerIn.appendChild(dot);
   /* Sync html.ce-modal-open with body.modal-open to eliminate outer scrollbar behind modals */
   function syncModalLock() {
     document.documentElement.classList.toggle("ce-modal-open", document.body.classList.contains("modal-open"));
@@ -16789,6 +16876,13 @@ html[data-theme="dark"] #heroSection .ce-cd {
 /* 9. Cart sticky total bar: opaque surface so cards never bleed visually behind it */
 html[data-theme="light"] #cartWin #cartTopBar { background: rgba(255, 255, 255, .95) !important; }
 html[data-theme="dark"] #cartWin #cartTopBar { background: rgba(12, 18, 44, .95) !important; }
+
+/* 10. Fullscreen fallback visual expansion when browser blocks native fullscreen */
+html.ce-fs-fallback .ce-deskbar { position: sticky; top: 0; z-index: 41; }
+html.ce-fs-fallback #ceWinMax { box-shadow: 0 0 0 2px #22D3EE !important; }
+</style>
+</body>
+</html>
 
 
 
