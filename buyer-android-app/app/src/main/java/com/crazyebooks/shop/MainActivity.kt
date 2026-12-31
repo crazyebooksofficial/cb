@@ -358,18 +358,42 @@ class MainActivity : AppCompatActivity() {
          * "Try our APK" install button and chat chip (pointless inside the app), and any
          * link that would download the APK from inside the app.
          */
-        private const val APP_ONLY_JS = "(function(){try{" +
-            "var css='#ceWinMax{display:none !important}" +
-            "#ceInstallApkWrap{display:none !important}" +
-            "#ceAskApkChip{display:none !important}" +
-            "a[data-ce-apk]{display:none !important}';" +
-            "function paint(){try{document.documentElement.setAttribute('data-ce-app','1');}catch(e){}" +
-            "if(!document.getElementById('ceAppOnlyCss')){var s=document.createElement('style');" +
-            "s.id='ceAppOnlyCss';s.textContent=css;" +
-            "(document.head||document.documentElement).appendChild(s);}}" +
-            "paint();document.addEventListener('DOMContentLoaded',paint);" +
-            "}catch(e){}})();" +
-            ""
+        private const val APP_ONLY_JS = """
+(function(){
+  try{
+    var CSS = '#ceWinMax{display:none !important}'
+            + '#ceInstallApkWrap{display:none !important}'
+            + '#ceAskApkChip{display:none !important}'
+            + 'a[data-ce-apk]{display:none !important}';
+    function paint(){
+      try{
+        if(document.documentElement.getAttribute('data-ce-app') !== '1'){
+          document.documentElement.setAttribute('data-ce-app','1');
+        }
+        var s=document.getElementById('ceAppOnlyCss');
+        if(!s){
+          s=document.createElement('style');
+          s.id='ceAppOnlyCss';
+          (document.head||document.documentElement).appendChild(s);
+        }
+        if(s.textContent!==CSS) s.textContent=CSS;
+      }catch(e){}
+    }
+    paint();
+    ['DOMContentLoaded','load','popstate','hashchange','pageshow'].forEach(function(ev){
+      window.addEventListener(ev, paint, true);
+    });
+    /* The site re-inserts its header controls after boot, so a one-shot style is not enough:
+       keep watching and put the style back whenever the page touches the DOM. paint() is a
+       no-op once everything is in place, so the observer cannot loop. */
+    try{
+      new MutationObserver(paint).observe(document.documentElement,
+        {childList:true, subtree:true, attributes:true, attributeFilter:['class','data-ce-app']});
+    }catch(e){}
+    setInterval(paint, 2000);
+  }catch(e){}
+})();
+"""
 
         private const val PAGE_AT_TOP_JS =
             "(function(){try{var d=document.scrollingElement||document.documentElement;" +
