@@ -16,6 +16,11 @@ on:
     # Twice a day, 02:17 and 14:17 UTC (07:47 and 19:47 IST). Off the hour to avoid
     # GitHub's peak, and two slots so a single skipped run is survivable.
     - cron: "17 2,14 * * *"
+    # Every 10 minutes: keeps the FamPay gateway on Render awake, because a Free web
+    # service spins down after 15 minutes without inbound traffic and the Gmail poller
+    # stops with it. 24/7 uptime costs ~744 Free instance hours in a 31-day month
+    # against the 750 Render grants per workspace.
+    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -27,6 +32,8 @@ concurrency:
 
 jobs:
   ping:
+    # The Supabase ping runs on the daily schedule and on a manual run only.
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 2,14 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -54,3 +61,38 @@ jobs:
             exit 1
           fi
           echo "Keep-alive OK."
+
+  gateway-ping:
+    # Keeps the FamPay gateway awake and writes down the mail-poller state every 10 minutes.
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/10 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Render gateway (/health)
+        run: |
+          set -euo pipefail
+          url="https://famapp-gateway-46f4.onrender.com/health"
+          code=$(curl -sS --max-time 45 -o /tmp/gw-health.json -w '%{http_code}' "$url" || echo 000)
+          echo "GET $url -> HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "Body: $(head -c 400 /tmp/gw-health.json 2>/dev/null || true)"
+            echo "::error::Gateway keep-alive returned HTTP $code"
+            exit 1
+          fi
+          if ! command -v jq >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq jq; fi
+          jq -r '
+            "service=\(.service // "?") version=\(.version // "?") ok=\(.ok)",
+            "poller enabled=\(.emailPoller.enabled) connected=\(.emailPoller.connected) intervalSec=\(.emailPoller.intervalSec)",
+            "lastPollAt=\(.emailPoller.lastPollAt // "-") lastPollError=\(.emailPoller.lastPollError // "none")",
+            "mailboxMessages=\(.emailPoller.mailboxExists // 0) unmatchedQueue=\(.emailPoller.unmatchedQueueCount // 0)",
+            "lastMatchedAt=\(.emailPoller.lastMatchedAt // "never") totalMatched=\(.emailPoller.totalMatched // 0)"
+          ' /tmp/gw-health.json
+          echo "--- recent gateway events ---"
+          jq -r '(.emailPoller.recentEvents // [])[0:3][] | "\(.t) \(.msg)"' /tmp/gw-health.json || true
+          enabled=$(jq -r '.emailPoller.enabled // false' /tmp/gw-health.json)
+          connected=$(jq -r '.emailPoller.connected // false' /tmp/gw-health.json)
+          if [ "$enabled" != "true" ] || [ "$connected" != "true" ]; then
+            echo "::error::Gateway is up but the Gmail poller is not running (enabled=$enabled connected=$connected). Payments would stop verifying."
+            exit 1
+          fi
+          echo "Gateway keep-alive OK."

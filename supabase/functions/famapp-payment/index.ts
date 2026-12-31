@@ -17,6 +17,16 @@ const GATEWAY_API_KEY = Deno.env.get("FAMAPP_API_KEY") || "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
+/* 2026-12-31: money is compared in whole paise, never as a float window.
+   A payment must be the exact order total or that total plus the unique-paise marking
+   (0 to 99 paise). One paisa short is a mismatch, never a guess. */
+function paidCoversOrder(paid: unknown, total: unknown): boolean {
+  const p = Math.round(Number(paid) * 100);
+  const t = Math.round(Number(total) * 100);
+  if (!Number.isFinite(p) || !Number.isFinite(t) || t <= 0) return false;
+  return p >= t && p <= t + 99;
+}
+
 const ALLOWED_ORIGINS = new Set([
   "https://crazyebooksofficial.github.io",
   "http://127.0.0.1:8765",
@@ -101,7 +111,7 @@ Deno.serve(async (req) => {
 
     const dbPrice = Number(parentRow.price ?? 0);
     const gwAmount = Number(body.base_amount ?? body.amount ?? 0);
-    if (!Number.isFinite(gwAmount) || !(gwAmount + 0.01 >= dbPrice && Math.abs(gwAmount - dbPrice) < 1.0)) {
+    if (!paidCoversOrder(gwAmount, dbPrice)) {
       return json({ ok: false, error: "Amount mismatch" }, 400, origin);
     }
 
@@ -215,7 +225,7 @@ Deno.serve(async (req) => {
     if (gwData.paid === true || gwData.status === "PAID") {
       // Verify paid amount covers the database order total (allowing +.00 to +.99 unique paise)
       const gwAmount = Number(gwData.baseAmount ?? gwData.amount ?? 0);
-      const exactEnough = gwAmount + 0.01 >= dbPrice && Math.abs(gwAmount - dbPrice) < 1.0;
+      const exactEnough = paidCoversOrder(gwAmount, dbPrice);
       if (!exactEnough) {
         return json({ ok: false, error: "Paid amount mismatch with order total", status: gwData.status }, 400, origin);
       }
