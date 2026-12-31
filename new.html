@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-31-z38";
+    var BUILD = "2026-12-31-z39";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -9689,7 +9689,6 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         if (box) box.replaceChildren();
       if (approved) {
         box.className = "ce-gw-success";
-        const ico = document.createElement("div"); ico.className = "ce-gw-success-ico"; ico.textContent = "✓"; box.append(ico);
         const sub = document.createElement("p"); sub.className = "mt-1 text-xs font-semibold opacity-85"; sub.textContent = "Your UPI payment succeeded. Open or download your ebook right away (also saved in My Library)."; box.append(sub);
         approvedItems.forEach(item => { const link = document.createElement("a"); link.href = window.ceReaderUrl(safeHrefOrBlank(item.delivery_url), item.book_title); link.textContent = `Open ${item.book_title}`; link.className = "mt-3 block rounded-xl bg-amber-400 px-4 py-3 text-center text-sm font-extrabold text-slate-950"; box.append(link); const dl = document.createElement("a"); dl.href = window.ceDownloadUrl(safeHrefOrBlank(item.delivery_url)); dl.setAttribute("data-ce-title", item.book_title); dl.textContent = `Download ${item.book_title}`; dl.className = "mt-2 block rounded-xl border border-emerald-500 px-4 py-3 text-center text-sm font-extrabold"; box.append(dl); });
         if (!approvedItems.length) { const pendingLink = document.createElement("p"); pendingLink.className = "mt-2 text-xs font-semibold"; pendingLink.textContent = "Payment verified! Your download link is syncing — check My Library in a moment or contact support."; box.append(pendingLink); }
