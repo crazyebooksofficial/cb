@@ -65,9 +65,14 @@ class OrderWatchService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        /* No foreground notification: this service only keeps the live feed connected while
-           the console is open. Background checks run on the 2 minute alarm, and both paths
-           post a notification only when a new order arrives or an order turns Paid. */
+        /* 1.8.4: a real foreground service again. Android keeps a process that shows a foreground
+           notification alive when the app is swiped out of Recents, which is exactly the moment the
+           alert matters. The notification is low importance, silent and permanent, and it never
+           looks like an order: it only says the watcher is running. */
+        try {
+            createChannel()
+            startForeground(NOTIF_ID, buildWatcherNotification())
+        } catch (_: Throwable) { }
         OrderAlarmReceiver.scheduleNext(this)
         registerNetworkCallback()
         connectRealtime()
@@ -244,6 +249,23 @@ class OrderWatchService : Service() {
         super.onDestroy()
     }
 
+    private fun buildWatcherNotification(): Notification {
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        return NotificationCompat.Builder(this, CHANNEL_WATCH)
+            .setSmallIcon(R.drawable.ic_stat_order)
+            .setContentTitle("Watching orders live")
+            .setContentText("Instant alerts are on \u2014 you can close the app")
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOngoing(true)
+            .setShowWhen(false)
+            .setSilent(true)
+            .setContentIntent(open)
+            .build()
+    }
+
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(NotificationManager::class.java) ?: return
@@ -263,17 +285,21 @@ class OrderWatchService : Service() {
     companion object {
         const val NOTIF_ID = 4711
         private const val CHANNEL_WATCH = "ce_order_watch"
-        private const val POLL_MS = 20_000L
+        private const val POLL_MS = 15_000L
         @Volatile var isLiveConnected: Boolean = false
 
         fun start(context: Context) {
             val intent = Intent(context, OrderWatchService::class.java)
             try {
-                /* A plain start: the console is on screen when this is called from the activity,
-                   and from the background the alarm path does its own check, so a foreground
-                   service (and its permanent notification) is not needed. */
-                context.startService(intent)
+                /* 1.8.4: startForegroundService on Oreo and later. A plain startService from the
+                   background is refused there, which is why the watcher used to die with the app. */
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
             } catch (_: Exception) {
+                try { context.startService(intent) } catch (_: Exception) { }
             }
         }
 
