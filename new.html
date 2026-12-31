@@ -128,7 +128,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-31-z50";
+    var BUILD = "2026-12-31-z51";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -8837,7 +8837,9 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
       famapp_upi_id: "8887514125@fam",
       famapp_payee_name: "Crazy E-Book",
       phonepe_upi_id: "",
-      phonepe_payee_name: "Crazy E-Books"
+      phonepe_payee_name: "Crazy E-Books",
+      navi_upi_id: "",
+      navi_payee_name: "Akash"
     };
 
     function ceActiveUpiId() {
@@ -8856,15 +8858,20 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
       let famName = "Crazy E-Book";
       let ppUpi = "";
       let ppName = "Crazy E-Books";
+      let nvUpi = "";
+      let nvName = "Akash";
       if (supabaseReady && supabase) {
         try {
           const { data, error } = await supabase
             .from("payment_settings")
-            .select("active_qr_profile, famapp_upi_id, famapp_payee_name, phonepe_upi_id, phonepe_payee_name")
+            .select("active_qr_profile, famapp_upi_id, famapp_payee_name, phonepe_upi_id, phonepe_payee_name, navi_upi_id, navi_payee_name")
             .eq("id", 1)
             .maybeSingle();
           if (!error && data) {
             if (data.active_qr_profile === "phonepe" && data.phonepe_upi_id) profile = "phonepe";
+            if (data.active_qr_profile === "navi" && data.navi_upi_id) profile = "navi";
+            if (data.navi_upi_id) nvUpi = String(data.navi_upi_id).trim();
+            if (data.navi_payee_name) nvName = String(data.navi_payee_name).trim();
             if (data.famapp_upi_id) famUpi = String(data.famapp_upi_id).trim();
             if (data.famapp_payee_name) famName = String(data.famapp_payee_name).trim();
             if (data.phonepe_upi_id) ppUpi = String(data.phonepe_upi_id).trim();
@@ -8878,7 +8885,9 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         famapp_upi_id: famUpi,
         famapp_payee_name: famName,
         phonepe_upi_id: ppUpi,
-        phonepe_payee_name: ppName
+        phonepe_payee_name: ppName,
+        navi_upi_id: nvUpi,
+        navi_payee_name: nvName
       };
       return cePaymentSettings;
     }
@@ -9410,6 +9419,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
     function ceQrProfileLabel(profile) {
       const p = String(profile || "famapp").toLowerCase();
       if (p === "phonepe") return "PhonePe QR";
+      if (p === "navi") return "Navi QR";
       return "FamPay";
     }
     function ceBuildQrPayloadFromOrder(order) {
@@ -9535,7 +9545,51 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         ceGwStatusInFlight = false;
       }
     }
+    /* Navi is a backup rail: a plain UPI QR on a fixed handle, approved by hand in the console.
+       It never claims to auto-verify. FamPay keeps its own path untouched - this is only entered
+       when payment_settings.active_qr_profile is "navi". */
+    function ceNaviRailActive() {
+      return String((cePaymentSettings && cePaymentSettings.active_qr_profile) || "famapp").toLowerCase() === "navi";
+    }
+    function ceInitNaviRail(purchaseId, accessToken) {
+      ceStopGwTimers();
+      ceBindGwButtons();
+      const upi = String(cePaymentSettings.navi_upi_id || "").trim();
+      const payee = String(cePaymentSettings.navi_payee_name || "Akash").trim();
+      const amount = Number(storedOrderTotal(purchaseId) || latestPurchasePrice || 0);
+      const qrBox = document.getElementById("upiQrDynamic");
+      if (!upi || !upi.includes("@")) {
+        if (qrBox) qrBox.innerHTML = '<div class="py-10 text-xs font-bold text-rose-600">Navi UPI id is not set. Switch back to FamPay in the console.</div>';
+        return;
+      }
+      const order = {
+        order_code: purchaseId,
+        base_amount: amount,
+        payable_amount: amount,
+        upi_id: upi,
+        payee_name: payee,
+        active_qr_profile: "navi",
+        expires_at: null,
+        status: "MANUAL"
+      };
+      ceApplyQrOrderToUi(order, purchaseId);
+      const badge = document.getElementById("gwTrustBadge");
+      if (badge) badge.textContent = "Navi \u00B7 Approved by hand";
+      const txt = document.getElementById("gwLiveText");
+      if (txt) txt.textContent = "Pay the exact amount to this UPI id. The shop approves it by hand, so the book unlocks once it is approved.";
+      const tmr = document.getElementById("gwTimerBadge");
+      if (tmr) tmr.textContent = "";
+      const info = document.getElementById("pendingPaymentInfo");
+      if (info) {
+        info.className = "mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900";
+        info.innerHTML = "<strong>Navi backup rail:</strong> this QR is not auto-verified. Pay the exact amount, then the order is approved by hand and your book unlocks.";
+        info.classList.remove("hidden");
+      }
+      const pNote = document.getElementById("gwPaiseNote");
+      if (pNote) pNote.classList.add("hidden");
+    }
     async function ceInitFamGatewayFlow(purchaseId, accessToken, forceNew = false) {
+      if (ceNaviRailActive()) { ceInitNaviRail(purchaseId, accessToken); return; }
       ceStopGwTimers();
       ceBindGwButtons();
       const createSeq = ceGwPollSeq;
