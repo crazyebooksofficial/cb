@@ -94,6 +94,7 @@ class MainActivity : AppCompatActivity() {
                 pageAtTop = false
                 injectQrBridge()
                 injectAdminChrome()
+                injectAppOnlyChrome()
                 web.evaluateJavascript(ADMIN_LONG_PRESS_JS, null)
             }
         }
@@ -218,6 +219,18 @@ class MainActivity : AppCompatActivity() {
      * Reads the QR the page has drawn and hands the PNG to the app. The site's own download
      * uses a blob: URL, which a WebView drops without a word - this is the path that works.
      */
+    /**
+     * 1.0.7: this app is already the full screen, so controls that only make sense in a
+     * browser are removed here and only here. The site keeps its normal behaviour in a
+     * real browser because the style is injected by the app, not added to the page.
+     */
+    private fun injectAppOnlyChrome() {
+        try {
+            web.evaluateJavascript(APP_ONLY_JS, null)
+        } catch (_: Throwable) {
+        }
+    }
+
     private fun injectQrBridge() {
         web.evaluateJavascript(QR_BRIDGE_JS, null)
     }
@@ -338,6 +351,25 @@ class MainActivity : AppCompatActivity() {
 
         private const val PREFS = "ceb_app"
         private const val KEY_ADMIN = "admin_mode"
+
+        /**
+         * Hides, inside the app only: the header fullscreen control (its browser fallback
+         * toast "Fullscreen is unavailable in this browser view" is what Akki hit), the
+         * "Try our APK" install button and chat chip (pointless inside the app), and any
+         * link that would download the APK from inside the app.
+         */
+        private const val APP_ONLY_JS = "(function(){try{" +
+            "var css='#ceWinMax{display:none !important}" +
+            "#ceInstallApkWrap{display:none !important}" +
+            "#ceAskApkChip{display:none !important}" +
+            "a[data-ce-apk]{display:none !important}';" +
+            "function paint(){try{document.documentElement.setAttribute('data-ce-app','1');}catch(e){}" +
+            "if(!document.getElementById('ceAppOnlyCss')){var s=document.createElement('style');" +
+            "s.id='ceAppOnlyCss';s.textContent=css;" +
+            "(document.head||document.documentElement).appendChild(s);}}" +
+            "paint();document.addEventListener('DOMContentLoaded',paint);" +
+            "}catch(e){}})();" +
+            ""
 
         private const val PAGE_AT_TOP_JS =
             "(function(){try{var d=document.scrollingElement||document.documentElement;" +
