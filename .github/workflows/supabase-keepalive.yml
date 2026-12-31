@@ -13,8 +13,9 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    # Every 24 hours, 02:17 UTC (07:47 IST). Off the hour to avoid GitHub's peak.
-    - cron: "17 2 * * *"
+    # Twice a day, 02:17 and 14:17 UTC (07:47 and 19:47 IST). Off the hour to avoid
+    # GitHub's peak, and two slots so a single skipped run is survivable.
+    - cron: "17 2,14 * * *"
   workflow_dispatch:
 
 permissions:
