@@ -54,6 +54,15 @@ class SessionStore(context: Context) {
         get() = prefs.getBoolean("orders_seeded", false)
         set(v) = prefs.edit().putBoolean("orders_seeded", v).apply()
 
+    /** 1.8.1: the alert walkthrough runs once per install, and the OEM auto-start page once. */
+    var setupSeen: Boolean
+        get() = prefs.getBoolean("setup_seen", false)
+        set(v) = prefs.edit().putBoolean("setup_seen", v).apply()
+
+    var autoStartDone: Boolean
+        get() = prefs.getBoolean("autostart_done", false)
+        set(v) = prefs.edit().putBoolean("autostart_done", v).apply()
+
     fun isLoggedIn(): Boolean =
         !accessToken.isNullOrBlank() && email.equals(SupabaseApi.ADMIN_EMAIL, ignoreCase = true)
 

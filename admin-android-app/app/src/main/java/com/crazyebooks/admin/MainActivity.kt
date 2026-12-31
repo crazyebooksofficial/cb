@@ -144,6 +144,8 @@ class MainActivity : AppCompatActivity() {
             toast("Siren needs notification permission. Turn it on in Settings > Apps > Crazy E-Books Admin > Notifications.")
         }
         paintAlertsPill()
+        try { paintHealth() } catch (_: Throwable) { }
+        try { maybeRunAlertSetup() } catch (_: Throwable) { }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -180,6 +182,7 @@ class MainActivity : AppCompatActivity() {
         step("first filter") { pickFilter("All") }
 
         step("notification monitor") { ensureNotificationAndStartMonitor() }
+        step("alert health") { wireHealthStrip() }
         step("watch service") {
             if (store.alertsEnabled && notificationsAllowed()) {
                 OrderWatchService.start(this)
@@ -1328,6 +1331,8 @@ class MainActivity : AppCompatActivity() {
             try { CebMessagingService.sync(this) } catch (_: Throwable) { }
         }
         paintIngestPill()
+        try { paintHealth() } catch (_: Throwable) { }
+        try { maybeRunAlertSetup() } catch (_: Throwable) { }
         paintThemeIcon()
         statusHandler.removeCallbacks(statusTicker)
         statusHandler.postDelayed(statusTicker, 5_000L)
@@ -1351,6 +1356,82 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    /* ------------------------------------------- 1.8.1: alert health, three pills */
+
+    private var lastPromptStep = ""
+
+    private fun tokenRegistered(): Boolean =
+        try { CebMessagingService.statusText(this).startsWith("registered") } catch (_: Throwable) { false }
+
+    private fun paintHealth() {
+        val strip = findViewById<View>(R.id.healthStrip) ?: return
+        strip.visibility = View.VISIBLE
+        paintHealthPill(R.id.tvHealthNotif, "Notifications", notificationsAllowed())
+        paintHealthPill(R.id.tvHealthBg, "Background", isIgnoringBatteryOptimizations())
+        paintHealthPill(R.id.tvHealthToken, "Server", tokenRegistered())
+    }
+
+    private fun paintHealthPill(id: Int, label: String, ok: Boolean) {
+        val tv = findViewById<TextView>(id) ?: return
+        tv.text = if (ok) label + " \u2713" else label + " \u00B7 Fix"
+        tv.setTextColor(ContextCompat.getColor(this, if (ok) R.color.ce_ok_text else R.color.ce_warn_text))
+        try { tv.setBackgroundResource(if (ok) R.drawable.bg_pill_ok else R.drawable.bg_pill_warn) } catch (_: Throwable) { }
+    }
+
+    private fun wireHealthStrip() {
+        paintHealth()
+        findViewById<View>(R.id.tvHealthNotif)?.setOnClickListener {
+            if (notificationsAllowed()) openNotificationSettings()
+            else notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        findViewById<View>(R.id.tvHealthBg)?.setOnClickListener {
+            if (isIgnoringBatteryOptimizations()) toast("Background running is already allowed")
+            else requestBatteryExemption()
+        }
+        findViewById<View>(R.id.tvHealthToken)?.setOnClickListener {
+            CebMessagingService.sync(this)
+            toast("Checking the push token now")
+            statusHandler.postDelayed({ try { paintHealth() } catch (_: Throwable) { } }, 3000)
+        }
+    }
+
+    /** Walks him through the three switches once, in order, each with its own system prompt. */
+    private fun maybeRunAlertSetup() {
+        if (!store.isLoggedIn()) return
+        val step = when {
+            !notificationsAllowed() -> "notif"
+            !isIgnoringBatteryOptimizations() -> "bg"
+            Health.isOemDevice() && !store.autoStartDone -> "oem"
+            else -> ""
+        }
+        if (step.isEmpty()) { store.setupSeen = true; return }
+        if (step == lastPromptStep) return
+        lastPromptStep = step
+        when (step) {
+            "notif" -> AlertDialog.Builder(this)
+                .setTitle("Allow alerts")
+                .setMessage("Android needs your permission before any order alert can appear. Tap Allow on the next screen.")
+                .setPositiveButton("Allow") { _, _ -> notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                .setNegativeButton("Later", null)
+                .show()
+            "bg" -> AlertDialog.Builder(this)
+                .setTitle("Let it run in the background")
+                .setMessage("Without this, " + Health.oemLabel() + " freezes the app and alerts stop arriving. Choose Allow on the next screen.")
+                .setPositiveButton("Open") { _, _ -> requestBatteryExemption() }
+                .setNegativeButton("Later", null)
+                .show()
+            else -> AlertDialog.Builder(this)
+                .setTitle("Allow auto-start")
+                .setMessage(Health.oemLabel() + " stops apps from starting on their own. On the next screen turn on auto-start for Crazy E-Books Admin.")
+                .setPositiveButton("Open") { _, _ ->
+                    store.autoStartDone = true
+                    if (!Health.openAutoStart(this)) toast("Open Settings > Apps > Crazy E-Books Admin > Auto-start")
+                }
+                .setNegativeButton("Later", null)
+                .show()
+        }
+    }
 
     private fun toast(msg: String) {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
