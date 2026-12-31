@@ -79,6 +79,8 @@ class MainActivity : AppCompatActivity() {
     private var tvStatPending: TextView? = null
     /** 1.6.8: FamPay allows 20 accepted payments per day. */
     private val DAILY_CAP = 20
+    /* NPCI full-KYC ceiling for a UPI handle in a rolling 24 hours. */
+    private const val MONEY_CAP = 100000.0
 
     private var tvStatToday: TextView? = null
     private var tvStatLifetime: TextView? = null
@@ -508,15 +510,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun paintCapMeter(base: List<PurchaseOrder>) {
         val capValue = tvCapValue ?: return
-        val todayStart = Ui.startOfToday()
-        /* 1.8.3: the cap counts APPROVED payments only - the same set the Approved tile and the
-           revenue use. A checkout that is still Pending must not move it. */
-        val used = base.count {
-            it.paymentStatus.equals("Paid", true) &&
-                Ui.parseCreatedAt(it.createdAt) >= todayStart && !Ui.isTestOrder(it)
-        }.coerceIn(0, DAILY_CAP)
-        capValue.text = if (used >= DAILY_CAP) "$used/$DAILY_CAP Today \u00B7 Limit reached \u2014 switch to Navi"
-                         else "$used/$DAILY_CAP Today \u00B7 Resets " + Ui.resetClock()
+        /* 1.8.8: the UPI cap is a ROLLING 24-hour window (NPCI rule), not a calendar day, so there is
+           no midnight reset to show. Approved payments only - a Pending checkout never moves it. */
+        val windowStart = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
+        val recent = base.filter {
+            it.paymentStatus.equals("Paid", true) && !Ui.isTestOrder(it) &&
+                Ui.parseCreatedAt(it.createdAt) >= windowStart
+        }
+        val used = recent.size.coerceIn(0, DAILY_CAP)
+        val money24 = recent.sumOf { it.price }
+        capValue.text = when {
+            used >= DAILY_CAP -> "$used/$DAILY_CAP in last 24h \u00B7 Limit reached \u2014 switch to Navi"
+            money24 >= MONEY_CAP -> Ui.rupees(money24) + " in last 24h \u00B7 Limit reached \u2014 switch to Navi"
+            else -> "$used/$DAILY_CAP in last 24h \u00B7 " + Ui.rupees(money24)
+        }
 
         val fill = meterFill
         val spacer = meterSpacer
