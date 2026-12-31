@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-31-z36";
+    var BUILD = "2026-12-31-z37";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -1798,10 +1798,9 @@ html[data-ce-app] #ceWinMax{display:none !important}
    card: the frame under every cover carries the same dark plate the placeholder art uses. */
 .cover-shadow,.ce-ph{background-color:#0f1b2d}
 .cover-shadow{background-image:linear-gradient(165deg,#0f1b2d 0%,#1b3350 55%,#0b1220 100%)}
-/* Inside the buyer app the admin pill must stay on screen. The APK injects its own
-   #ceAdminPortalToggle{display:none !important}; this rule outranks it on specificity so the
-   switch shows in the app exactly as it does in a browser. */
-html[data-ce-app] #ceAdminPortalToggle{display:inline-flex !important}
+/* The switch appears only once an admin session exists, in the browser and in the app alike:
+   the default is hidden, and ceSyncAdminPortalToggle adds .is-visible after an admin signs in.
+   That class outranks the hide rule older app builds inject, so the app matches the site. */
 /* The brand line shrinks and ellipsises instead of sliding under a header control. */
 header.ce-glass-bar #siteBrand{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header.ce-glass-bar .ce-banner-copy{min-width:0;overflow:hidden}
@@ -5303,7 +5302,7 @@ html[data-theme="dark"] #ceApprovedPanel .ce-ok-disc{fill:rgba(52,211,153,.16)}
 </style>
 <style id="ceAdminPortalToggleCss">
 #ceTopCtrlGroup{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto;z-index:5}
-#ceAdminPortalToggle{display:inline-flex;align-items:center;gap:0;height:36px;padding:0 8px;border-radius:9999px;border:1px solid rgba(15,23,42,.18);background:rgba(255,255,255,.76);color:#0f172a;font:800 11px/1 "Plus Jakarta Sans",Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:0 4px 14px rgba(15,23,42,.10);transition:transform .14s ease,background .18s ease,border-color .18s ease}
+#ceAdminPortalToggle{display:none;align-items:center;gap:0;height:36px;padding:0 8px;border-radius:9999px;border:1px solid rgba(15,23,42,.18);background:rgba(255,255,255,.76);color:#0f172a;font:800 11px/1 "Plus Jakarta Sans",Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:0 4px 14px rgba(15,23,42,.10);transition:transform .14s ease,background .18s ease,border-color .18s ease}
 #ceAdminPortalToggle:active{transform:scale(.95)}
 #ceAdminPortalToggle.is-visible{display:inline-flex !important}
 #ceAdminPortalToggle .ce-apt-track{position:relative;width:30px;height:17px;border-radius:9999px;background:#64748b;transition:background .18s ease;flex:0 0 auto}
