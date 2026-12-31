@@ -188,6 +188,7 @@ class MainActivity : AppCompatActivity() {
         }
         step("push token") { try { CebMessagingService.sync(this) } catch (_: Throwable) { } }
         step("first sync") { refreshAll() }
+        step("notification target") { openNotificationTarget(intent) }
         step("app lock") { if (store.lockEnabled && !unlockedThisSession) showLockGate() }
 
         if (startupErrors.isNotEmpty() || notes.isNotEmpty()) reportStartupErrors()
@@ -1041,6 +1042,24 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Throwable) {
             onFallback()
         }
+    }
+
+    /** 1.8.0: an alert tapped from the notification shade opens the console on that order. */
+    private fun openNotificationTarget(from: Intent?) {
+        try {
+            val target = from?.getStringExtra(OrderAlerts.EXTRA_PURCHASE_ID).orEmpty()
+            if (target.isBlank()) return
+            etSearch?.setText(target)
+            etSearch?.setSelection(etSearch?.text?.length ?: 0)
+            toast("Showing order " + target)
+        } catch (_: Throwable) {
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openNotificationTarget(intent)
     }
 
     private fun hideLockGate() {

@@ -32,7 +32,7 @@ class CebMessagingService : FirebaseMessagingService() {
         val store = SessionStore(this)
         if (!store.alertsEnabled) return
         val id = (data["purchase_id"] ?: message.messageId ?: title).hashCode()
-        OrderAlerts.post(this, id, title, body, silent = store.isAppForegroundNow())
+        OrderAlerts.post(this, id, title, body, silent = store.isAppForegroundNow(), purchaseId = data["purchase_id"])
     }
 
     companion object {

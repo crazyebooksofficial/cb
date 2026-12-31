@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit
 object OrderAlerts {
 
     const val CHANNEL_ALERTS = "ce_orders_alerts_v5"
+    const val EXTRA_PURCHASE_ID = "ce_purchase_id"
     private const val WORK_NAME = "ce_order_check"
 
     fun schedule(context: Context) {
@@ -78,13 +79,15 @@ object OrderAlerts {
         nm.createNotificationChannel(ch)
     }
 
-    fun post(context: Context, id: Int, title: String, text: String, silent: Boolean = false) {
+    fun post(context: Context, id: Int, title: String, text: String, silent: Boolean = false, purchaseId: String? = null) {
         createChannel(context)
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val pi = PendingIntent.getActivity(
             context, id,
             Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                /* Tapping the alert opens the console on that order. */
+                if (!purchaseId.isNullOrBlank()) putExtra(EXTRA_PURCHASE_ID, purchaseId)
             },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
