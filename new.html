@@ -119,7 +119,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2026-12-31-z47";
+    var BUILD = "2026-12-31-z48";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -6143,22 +6143,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
   color: #f8fafc !important;
 }
 </style>
-<style id="ceDeskNavBar">/* Desktop: the same nav bar, pinned to the very bottom edge as a full-width bar, with the
-   page padded by its height so it never sits on top of content. Same items, same order,
-   same styling as the phone bar - only the position and the page padding change. */
-@media (min-width:768px){
-  .ce-bottom-nav{
-    display:flex !important; visibility:visible !important; pointer-events:auto !important;
-    left:0 !important; right:0 !important; bottom:0 !important;
-    transform:translateZ(0) !important;
-    border-radius:0 !important;
-    border-left:0 !important; border-right:0 !important; border-bottom:0 !important;
-    justify-content:center !important; gap:22px !important;
-    padding:10px 16px calc(10px + env(safe-area-inset-bottom)) !important;
-  }
-  body{ padding-bottom:72px !important; }
-}
-</style>
+
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -16976,39 +16961,26 @@ html.ce-fs-fallback #ceWinMax { box-shadow: 0 0 0 2px #22D3EE !important; }
   } catch (e) {}
 })();
 </script>
-<script id="ceDeskNavPin">
-/* Desktop: the nav bar belongs on the bottom edge, not floating over the page. Inline important
-   styles are used because several older rules try to centre it as a pill; this pins it and pads
-   the page by its own height so nothing is ever covered. Phones are untouched. */
+<script id="ceDeskNavPad">
+/* The desktop pill keeps exactly its original rounded, centred shape and position. The only
+   change is page padding equal to the pill's height, so it can never sit on top of content.
+   Phones are untouched. */
 (function () {
-  function pin() {
+  function pad() {
     try {
       if (window.innerWidth < 768) return;
       var nav = document.querySelector(".ce-bottom-nav");
       if (!nav) return;
-      var s = nav.style;
-      s.setProperty("left", "0", "important");
-      s.setProperty("right", "0", "important");
-      s.setProperty("bottom", "0", "important");
-      s.setProperty("transform", "none", "important");
-      s.setProperty("border-radius", "0", "important");
-      s.setProperty("border-left", "0", "important");
-      s.setProperty("border-right", "0", "important");
-      s.setProperty("border-bottom", "0", "important");
-      s.setProperty("display", "flex", "important");
-      s.setProperty("width", "100%", "important");
-      s.setProperty("max-width", "none", "important");
-      s.setProperty("box-sizing", "border-box", "important");
-      s.setProperty("justify-content", "center", "important");
       var h = nav.offsetHeight || 64;
-      document.body.style.setProperty("padding-bottom", (h + 10) + "px", "important");
+      var bottom = 14 + h + 12;
+      document.body.style.setProperty("padding-bottom", bottom + "px", "important");
     } catch (e) {}
   }
-  pin();
-  document.addEventListener("DOMContentLoaded", pin);
-  window.addEventListener("load", pin);
-  window.addEventListener("resize", pin);
-  setInterval(pin, 1500);
+  pad();
+  document.addEventListener("DOMContentLoaded", pad);
+  window.addEventListener("load", pad);
+  window.addEventListener("resize", pad);
+  setInterval(pad, 1500);
 })();
 </script>
 </body>
