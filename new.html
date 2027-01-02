@@ -128,7 +128,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2027-01-02-z54";
+    var BUILD = "2027-01-02-z55";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -175,7 +175,7 @@ html,body,.cecb-panel,.cecb-msgs,.cecb-chips,.ce-bn-item,.ce-bottom-nav{touch-ac
   <script>try { var __ceTheme = localStorage.getItem("crazyebook-theme-v1"); if (__ceTheme !== "dark" && __ceTheme !== "light") { var __ceCfg = null; try { __ceCfg = JSON.parse(localStorage.getItem("crazyebook-site-config-v1") || "null"); } catch (e2) {} __ceTheme = (__ceCfg && __ceCfg.defaultTheme === "light") ? "light" : "dark"; } document.documentElement.dataset.theme = __ceTheme; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
   <script>try{localStorage.removeItem("ce-site")}catch(e){}</script>
   <script>try{var __ceFA={serif:"playfair",merri:"slab",poppins:"fredoka",nunito:"fredoka",quicksand:"default"};var __ceF=localStorage.getItem("ce-font-v1");if(__ceF&&__ceFA[__ceF]){__ceF=__ceFA[__ceF];localStorage.setItem("ce-font-v1",__ceF);}if(__ceF&&__ceF!=="default"){document.documentElement.dataset.font=__ceF;}}catch(e){}</script>
-<script>try { var de = document.documentElement; de.dataset.uiTheme = localStorage.getItem("ce-ui-theme-v1") || "neon"; de.dataset.bgTone = localStorage.getItem("ce-bg-tone-v1") || "default"; de.dataset.fxParallax = localStorage.getItem("ce-fx-parallax-v1") !== "0" ? "1" : "0"; de.dataset.fxHover = localStorage.getItem("ce-fx-hover-v1") !== "0" ? "1" : "0"; } catch (e) {}</script>
+<script>try { var de = document.documentElement; var __ceUit = localStorage.getItem("ce-ui-theme-v1"); if (!__ceUit || __ceUit === "neon") { __ceUit = "default"; try { localStorage.setItem("ce-ui-theme-v1", "default"); } catch (e2) {} } de.dataset.uiTheme = __ceUit; de.dataset.bgTone = localStorage.getItem("ce-bg-tone-v1") || "default"; de.dataset.fxParallax = localStorage.getItem("ce-fx-parallax-v1") !== "0" ? "1" : "0"; de.dataset.fxHover = localStorage.getItem("ce-fx-hover-v1") !== "0" ? "1" : "0"; } catch (e) {}</script>
   <link rel="manifest" href="manifest.json?v=20261227" />
 <link rel="icon" href="site/icons/favicon.ico?v=20261227" sizes="any" />
   <link rel="icon" type="image/png" sizes="48x48" href="site/icons/favicon-48.png?v=20261227" />
@@ -3933,674 +3933,7 @@ html.ce-modal-open, html:has(body.modal-open), html body.modal-open { overflow: 
 .ce-reset-btn:hover { background: rgba(148, 163, 184, .22); }
 .ce-reset-btn:active { transform: scale(.98); }
 </style>
-<style id="ce-neon-system">
-/* Unified Neon Design System: zero hardcoded hex inside rules, 1px accent borders, max 2-layer shadows, no blur filters, >=4.5:1 contrast */
-html[data-ui-theme="neon"] {
-  color-scheme: dark;
-}
-html[data-ui-theme="neon"] body,
-html[data-ui-theme="neon"][data-theme][data-theme] body {
-  background: var(--ne-base) !important;
-  color: var(--ne-text) !important;
-}
-html[data-ui-theme="neon"] .blur-3xl,
-html[data-ui-theme="neon"] .ce-bg-blob {
-  display: none !important;
-}
-html[data-ui-theme="neon"] .backdrop-blur-sm,
-html[data-ui-theme="neon"] .backdrop-blur,
-html[data-ui-theme="neon"] .backdrop-blur-md,
-html[data-ui-theme="neon"] .backdrop-blur-lg,
-html[data-ui-theme="neon"] .ce-glass-bar,
-html[data-ui-theme="neon"] .ce-glass,
-html[data-ui-theme="neon"] .ce-tile,
-html[data-ui-theme="neon"] .ce-search,
-html[data-ui-theme="neon"] .ce-bottom-nav,
-html[data-ui-theme="neon"] .hero-scene-card,
-html[data-ui-theme="neon"] .deep-promo-card,
-html[data-ui-theme="neon"] .modal-box {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-html[data-ui-theme="neon"] :is(h1,h2,h3,h4,.ce-banner-title,.ce-b-white,.ce-b-gold,.ce-win-title) {
-  background-image: none !important;
-  -webkit-text-fill-color: unset !important;
-  color: var(--ne-text) !important;
-}
-html[data-ui-theme="neon"] .ce-banner-title .ce-b-gold {
-  color: var(--ne-primary) !important;
-}
-html[data-ui-theme="neon"] :is(a,button,input,select,textarea,[role="button"],[tabindex]):focus-visible {
-  outline: 2px solid var(--ne-primary) !important;
-  outline-offset: 2px !important;
-  box-shadow: var(--ne-ring) !important;
-}
 
-/* Header + Sale Strip */
-html[data-ui-theme="neon"][data-theme][data-theme] header.ce-glass-bar.ce-banner,
-html[data-ui-theme="neon"] #ceBanner {
-  background: var(--ne-surface) !important;
-  border-bottom: 1px solid var(--ne-border-strong) !important;
-  box-shadow: var(--ne-shadow-md) !important;
-  color: var(--ne-text) !important;
-}
-html[data-ui-theme="neon"] .ce-banner-logo {
-  border-color: var(--ne-primary) !important;
-  box-shadow: var(--ne-shadow-sm) !important;
-  background: var(--ne-elevated) !important;
-}
-html[data-ui-theme="neon"] .ce-banner-logo img {
-  background: var(--ne-elevated) !important;
-}
-html[data-ui-theme="neon"] .ce-banner-tag {
-  color: var(--ne-primary) !important;
-}
-html[data-ui-theme="neon"][data-theme][data-theme] #siteCreators.ce-banner-sub,
-html[data-ui-theme="neon"] .ce-banner-sub {
-  color: var(--ne-muted) !important;
-  opacity: 1 !important;
-}
-html[data-ui-theme="neon"] #ceWinMax,
-html[data-ui-theme="neon"] #ceWinMax.ce-corner,
-html[data-ui-theme="neon"] #ceWinMax .ce-win {
-  min-width: var(--ne-tap) !important;
-  min-height: var(--ne-tap) !important;
-  width: var(--ne-tap) !important;
-  height: var(--ne-tap) !important;
-  border-radius: var(--ne-r-md) !important;
-  background: var(--ne-elevated) !important;
-  color: var(--ne-text) !important;
-  border: 1px solid var(--ne-border-strong) !important;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322D3EE' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 3 21 3 21 9'/><polyline points='9 21 3 21 3 15'/><line x1='21' y1='3' x2='14' y2='10'/><line x1='3' y1='21' x2='10' y2='14'/></svg>") !important;
-  background-size: 16px 16px !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-}
-html[data-ui-theme="neon"] #ceWinMax:hover,
-html[data-ui-theme="neon"] #ceWinMax .ce-win:hover {
-  border-color: var(--ne-primary) !important;
-  color: var(--ne-primary) !important;
-}
-html[data-ui-theme="neon"] #cecbFab.cecb-fab,
-html[data-ui-theme="neon"] body .cecb-fab {
-  position: fixed !important;
-  left: auto !important;
-  right: 12px !important;
-  bottom: calc(84px + env(safe-area-inset-bottom)) !important;
-  scale: 1 !important;
-  transform-origin: 100% 100% !important;
-  min-height: var(--ne-tap) !important;
-  z-index: 60 !important;
-}
-html[data-ui-theme="neon"] #ceSaleStrip {
-  background: var(--ne-surface-alt) !important;
-  border-bottom: 1px solid var(--ne-border) !important;
-  color: var(--ne-text) !important;
-}
-html[data-ui-theme="neon"] #ceSaleStrip :is(b,strong,.ce-sale-hi) {
-  color: var(--ne-amber) !important;
-}
-
-/* Floating Pill Navigation + Safe Area + 44px+ Tap Targets */
-html[data-ui-theme="neon"][data-theme][data-theme] #ceBottomNav.ce-bottom-nav,
-html[data-ui-theme="neon"] .ce-bottom-nav {
-  background: var(--ne-surface) !important;
-  border-top: 1px solid var(--ne-border-strong) !important;
-  box-shadow: var(--ne-shadow-lg) !important;
-  padding-top: var(--ne-sp-1) !important;
-  padding-bottom: max(var(--ne-sp-1), env(safe-area-inset-bottom)) !important;
-  padding-left: var(--ne-sp-2) !important;
-  padding-right: var(--ne-sp-2) !important;
-}
-@media (min-width:768px) {
-  html[data-ui-theme="neon"][data-theme][data-theme] #ceBottomNav.ce-bottom-nav,
-  html[data-ui-theme="neon"] .ce-bottom-nav {
-    border: 1px solid var(--ne-border-strong) !important;
-    border-radius: var(--ne-r-pill) !important;
-    padding: var(--ne-sp-1) var(--ne-sp-2) !important;
-    bottom: var(--ne-sp-3) !important;
-  }
-}
-html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item {
-  min-height: var(--ne-tap) !important;
-  min-width: var(--ne-tap) !important;
-  border-radius: var(--ne-r-pill) !important;
-  color: var(--ne-muted) !important;
-  background: transparent !important;
-  border: 1px solid transparent !important;
-}
-html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item:hover {
-  color: var(--ne-text) !important;
-  background: var(--ne-elevated) !important;
-}
-html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item.active,
-html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item[aria-current="page"] {
-  color: var(--ne-primary) !important;
-  background: var(--ne-primary-dim) !important;
-  border-color: var(--ne-border-strong) !important;
-}
-html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-badge {
-  background: var(--ne-primary) !important;
-  color: var(--ne-ink) !important;
-  font-weight: 800 !important;
-}
-html[data-ui-theme="neon"] #cartCount,
-html[data-ui-theme="neon"] #libraryCount {
-  background: transparent !important;
-  color: var(--ne-primary) !important;
-  font-weight: 800 !important;
-}
-
-/* Surfaces & Cards */
-html[data-ui-theme="neon"][data-theme][data-theme] :is(.ce-glass,.ce-tile,.glass-card,.hero-scene-card,.deep-promo-card,.promo-si-card,.promo-poster-card,.promo-ask-card,.ce-col-card,#ceSeriesBox,#cartTopBar,#cartItems>*,.ce-lc,#purchaseForm,#paymentCollectBox,.ce-ps-card,.review-card) {
-  background: var(--ne-surface) !important;
-  border: 1px solid var(--ne-border) !important;
-  border-radius: var(--ne-r-lg) !important;
-  box-shadow: var(--ne-shadow-md) !important;
-  color: var(--ne-text) !important;
-}
-html[data-ui-theme="neon"] :is(.text-slate-500,.text-slate-600,.text-slate-400,.book-summary,.ce-col-card>p,.ce-ps-sub) {
-  color: var(--ne-muted) !important;
-}
-html[data-ui-theme="neon"] :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-white) {
-  color: var(--ne-text) !important;
-}
-
-/* Hero Section */
-html[data-ui-theme="neon"] #heroSection {
-  background: var(--ne-base) !important;
-  color: var(--ne-text) !important;
-}
-html[data-ui-theme="neon"] #heroSection .ce-stat {
-  background: var(--ne-elevated) !important;
-  border: 1px solid var(--ne-border) !important;
-  border-radius: var(--ne-r-md) !important;
-  box-shadow: var(--ne-shadow-sm) !important;
-}
-html[data-ui-theme="neon"] #heroSection .ce-stat b {
-  color: var(--ne-primary) !important;
-}
-html[data-ui-theme="neon"] #heroSection .ce-stat span {
-  color: var(--ne-muted) !important;
-}
-html[data-ui-theme="neon"] .hero-scene-card.ce-loading :is(#heroShowcaseTag,#heroShowcaseCategory,#heroShowcaseTitle,#heroShowcaseSummary,#heroShowcasePrice) {
-  background: var(--ne-elevated-hi) !important;
-  border: 1px solid var(--ne-border-subtle) !important;
-}
-
-/* Primary Neon Cyan Buttons & Secondary Outline Buttons */
-html[data-ui-theme="neon"] :is(#heroBuyBtn,.buy-btn,.deep-promo-btn,#checkoutNextBtn,#createPurchaseBtn,#payNowBtn,#ceReferBtn,.ce-dl,.admin-tab.active) {
-  background: var(--ne-primary) !important;
-  color: var(--ne-ink) !important;
-  border: 1px solid var(--ne-primary) !important;
-  border-radius: var(--ne-r-md) !important;
-  box-shadow: var(--ne-shadow-sm) !important;
-  min-height: var(--ne-tap) !important;
-  font-weight: 800 !important;
-}
-html[data-ui-theme="neon"] :is(#heroBuyBtn,.buy-btn,.deep-promo-btn,#checkoutNextBtn,#createPurchaseBtn,#payNowBtn,#ceReferBtn,.ce-dl):hover {
-  box-shadow: var(--ne-shadow-md) !important;
-}
-html[data-ui-theme="neon"] :is(#heroSampleBtn,.sample-btn,.add-cart-btn,.details-btn,.ce-xbtn,.promo-arrow,#ceColClose) {
-  background: var(--ne-elevated) !important;
-  color: var(--ne-text) !important;
-  border: 1px solid var(--ne-border-strong) !important;
-  border-radius: var(--ne-r-md) !important;
-  min-height: var(--ne-tap) !important;
-  font-weight: 700 !important;
-}
-html[data-ui-theme="neon"] .ce-xbtn,
-html[data-ui-theme="neon"] .promo-arrow,
-html[data-ui-theme="neon"] .wish-btn {
-  min-width: var(--ne-tap) !important;
-  min-height: var(--ne-tap) !important;
-}
-html[data-ui-theme="neon"] :is(#heroSampleBtn,.sample-btn,.add-cart-btn,.details-btn,.ce-xbtn,.promo-arrow):hover:not([disabled]) {
-  border-color: var(--ne-primary) !important;
-  color: var(--ne-primary) !important;
-  box-shadow: var(--ne-shadow-sm) !important;
-}
-html[data-ui-theme="neon"] :is(.add-cart-btn.cart-added,#detailsCart.cart-added) {
-  background: var(--ne-success-dim) !important;
-  border-color: var(--ne-border-success) !important;
-  color: var(--ne-success) !important;
-}
-
-/* Promo Badges & Book Cards & Price Badges */
-html[data-ui-theme="neon"] .promo-si-save,
-html[data-ui-theme="neon"] .promo-si-price,
-html[data-ui-theme="neon"] .book-card .book-price,
-html[data-ui-theme="neon"] #heroShowcasePrice {
-  background: var(--ne-amber-dim) !important;
-  color: var(--ne-amber) !important;
-  border: 1px solid var(--ne-border-amber) !important;
-  border-radius: var(--ne-r-sm) !important;
-  padding: var(--ne-sp-1) var(--ne-sp-2) !important;
-  font-weight: 800 !important;
-}
-html[data-ui-theme="neon"] .book-card .book-price del,
-html[data-ui-theme="neon"] .promo-si-price del {
-  color: var(--ne-muted) !important;
-}
-html[data-ui-theme="neon"][data-theme][data-theme] .book-card {
-  background: var(--ne-surface) !important;
-  border: 1px solid var(--ne-border) !important;
-  border-radius: var(--ne-r-lg) !important;
-  box-shadow: var(--ne-shadow-sm) !important;
-  padding: var(--ne-sp-3) !important;
-}
-html[data-ui-theme="neon"][data-theme][data-theme] .book-card:hover {
-  border-color: var(--ne-border-strong) !important;
-  box-shadow: var(--ne-shadow-md) !important;
-}
-html[data-ui-theme="neon"] .book-card .book-actions {
-  gap: var(--ne-sp-2) !important;
-}
-html[data-ui-theme="neon"] body #bookGrid .book-card .book-actions :is(.sample-btn,.add-cart-btn,button,a),
-html[data-ui-theme="neon"] body #bookGrid .book-card .buy-btn {
-  min-height: var(--ne-tap) !important;
-  height: auto !important;
-  padding: var(--ne-sp-2) var(--ne-sp-2) !important;
-}
-html[data-ui-theme="neon"] body #bookGrid .book-card .ce-sale-chip,
-html[data-ui-theme="neon"] body #bookGrid .book-card [class*="sale-chip"] {
-  background: var(--ne-success-dim) !important;
-  color: var(--ne-success) !important;
-  border: 1px solid var(--ne-border-success) !important;
-  border-radius: var(--ne-r-pill) !important;
-  min-height: 0 !important;
-  padding: var(--ne-sp-1) var(--ne-sp-2) !important;
-  font-weight: 800 !important;
-}
-html[data-ui-theme="neon"] .book-card .cover-shadow {
-  box-shadow: var(--ne-shadow-md) !important;
-  border: 1px solid var(--ne-border-subtle) !important;
-  border-radius: var(--ne-r-md) !important;
-}
-html[data-ui-theme="neon"] .promo-dots button {
-  min-width: var(--ne-tap) !important;
-  min-height: var(--ne-tap) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: transparent !important;
-  border: 0 !important;
-  padding: 0 !important;
-}
-html[data-ui-theme="neon"] .promo-dots button::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: var(--ne-r-pill);
-  background: var(--ne-muted);
-  display: block;
-}
-html[data-ui-theme="neon"] .promo-dots button.active::after,
-html[data-ui-theme="neon"] .promo-dots button[aria-selected="true"]::after {
-  width: 20px;
-  background: var(--ne-primary);
-}
-
-/* Search, Pills, Sort & Filter Bar */
-html[data-ui-theme="neon"] .ce-bar-btn,
-html[data-ui-theme="neon"] #ceSearchBack,
-html[data-ui-theme="neon"] #ceSearchWishBtn,
-html[data-ui-theme="neon"] #ceSearchCartBtn {
-  min-width: var(--ne-tap) !important;
-  min-height: var(--ne-tap) !important;
-  width: var(--ne-tap) !important;
-  height: var(--ne-tap) !important;
-  background: var(--ne-elevated) !important;
-  color: var(--ne-text) !important;
-  border: 1px solid var(--ne-border-strong) !important;
-  border-radius: var(--ne-r-md) !important;
-}
-html[data-ui-theme="neon"] .ce-search,
-html[data-ui-theme="neon"] body #books #searchInput,
-html[data-ui-theme="neon"] #searchInput,
-html[data-ui-theme="neon"] body #books #ceSortViewBar :is(select,#ceSortBtn,[data-book-view]),
-html[data-ui-theme="neon"] #ceSortViewBar select,
-html[data-ui-theme="neon"] #books select,
-html[data-ui-theme="neon"] #buyModal :is(input,textarea,select),
-html[data-ui-theme="neon"] #reviewSubmitModal :is(input,textarea,select),
-html[data-ui-theme="neon"] #adminModal :is(input,textarea,select) {
-  background: var(--ne-elevated) !important;
-  color: var(--ne-text) !important;
-  border: 1px solid var(--ne-border-strong) !important;
-  border-radius: var(--ne-r-md) !important;
-  min-height: var(--ne-tap) !important;
-  height: auto !important;
-  padding-top: var(--ne-sp-2) !important;
-  padding-bottom: var(--ne-sp-2) !important;
-}
-html[data-ui-theme="neon"] body #books #ceSortViewBar [data-book-view][aria-pressed="true"],
-html[data-ui-theme="neon"] body #books #ceSortViewBar [data-book-view].active {
-  background: var(--ne-primary) !important;
-  color: var(--ne-ink) !important;
-  border-color: var(--ne-primary) !important;
-  font-weight: 800 !important;
-}
-html[data-ui-theme="neon"] #searchInput::placeholder {
-  color: var(--ne-muted) !important;
-  opacity: 1 !important;
-}
-/* v492 (Akki): phone category chips are the two-row sideways strip again, soft fade at both edges.
-   Structure comes from ce-pills-v189; neon only supplies the colours and the 44px tap height. */
-@media (max-width: 899px) {
-  html[data-ui-theme="neon"] body #books #filterPills {
-    display: grid !important;
-    grid-auto-flow: column !important;
-    grid-template-rows: repeat(2, auto) !important;
-    grid-template-columns: none !important;
-    grid-auto-columns: max-content !important;
-    gap: var(--ne-sp-2) !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    overscroll-behavior-inline: contain !important;
-    padding: 4px 2px 10px !important;
-    scrollbar-width: none !important;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent) !important;
-    mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent) !important;
-  }
-  html[data-ui-theme="neon"] body #books #filterPills::-webkit-scrollbar {
-    display: none !important;
-  }
-}
-html[data-ui-theme="neon"] body #books #filterPills > *,
-html[data-ui-theme="neon"] body #books #filterPills .category-btn,
-html[data-ui-theme="neon"] #filterPills > *,
-html[data-ui-theme="neon"] #ceSetBar button,
-html[data-ui-theme="neon"] .ce-lib-tabs button {
-  flex: 0 1 auto !important;
-  width: auto !important;
-  max-width: 100% !important;
-  min-height: var(--ne-tap) !important;
-  height: auto !important;
-  background: var(--ne-surface) !important;
-  color: var(--ne-muted) !important;
-  border: 1px solid var(--ne-border) !important;
-  border-radius: var(--ne-r-pill) !important;
-  padding: var(--ne-sp-2) var(--ne-sp-4) !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-}
-html[data-ui-theme="neon"] body #books #filterPills > .category-btn.bg-slate-950,
-html[data-ui-theme="neon"] #filterPills > .category-btn.bg-slate-950,
-html[data-ui-theme="neon"] body #books #filterPills > .active,
-html[data-ui-theme="neon"] body #books #filterPills > [aria-pressed="true"],
-html[data-ui-theme="neon"] #filterPills > .active,
-html[data-ui-theme="neon"] #filterPills > [aria-pressed="true"],
-html[data-ui-theme="neon"] #ceSetBar button[aria-pressed="true"],
-html[data-ui-theme="neon"] .ce-lib-tabs button[aria-selected="true"] {
-  background: var(--ne-primary) !important;
-  color: var(--ne-ink) !important;
-  border-color: var(--ne-primary) !important;
-  box-shadow: var(--ne-shadow-sm) !important;
-}
-html[data-ui-theme="neon"] #filterPills .ce-cnt {
-  background: var(--ne-ink) !important;
-  color: var(--ne-primary) !important;
-}
-
-/* Collection Sheet & Settings Sheet & Modals */
-html[data-ui-theme="neon"][data-theme][data-theme] :is(#cartModal,#libraryModal,#ceSettingsSheet,#bookDetailsModal,#buyModal,#reviewReadModal,#reviewSubmitModal,#adminModal,#ceColSheet,#ceReferModal) {
-  background: var(--ne-backdrop) !important;
-}
-html[data-ui-theme="neon"][data-theme][data-theme] :is(#ceSettingsSheet>div,#ceColSheet .ce-col-panel,#bookDetailsModal>div,#buyModal>div>.rounded-2xl,#reviewReadModal>div,#reviewSubmitModal>div,#adminModal>div,#ceReferModal .rm-card) {
-  background: var(--ne-surface) !important;
-  color: var(--ne-text) !important;
-  border: 1px solid var(--ne-border-strong) !important;
-  box-shadow: var(--ne-shadow-lg) !important;
-  border-radius: var(--ne-r-xl) !important;
-}
-html[data-ui-theme="neon"] #bookDetailsModal #closeBookDetails {
-  width: var(--ne-tap) !important;
-  height: var(--ne-tap) !important;
-  min-width: var(--ne-tap) !important;
-  min-height: var(--ne-tap) !important;
-}
-html[data-ui-theme="neon"] #bookDetailsModal :is(#detailsShare,#detailsWish,#detailsWishView,.ce-dt-btn) {
-  min-height: var(--ne-tap) !important;
-  height: var(--ne-tap) !important;
-  padding: var(--ne-sp-2) var(--ne-sp-3) !important;
-  background: var(--ne-elevated) !important;
-  color: var(--ne-text) !important;
-  border: 1px solid var(--ne-border-strong) !important;
-  border-radius: var(--ne-r-md) !important;
-}
-html[data-ui-theme="neon"] #ceSetSheet .bk {
-  background: var(--ne-backdrop) !important;
-}
-html[data-ui-theme="neon"] #ceSetSheet .pn {
-  background: var(--ne-surface) !important;
-  color: var(--ne-text) !important;
-  border: 1px solid var(--ne-border-strong) !important;
-  box-shadow: var(--ne-shadow-lg) !important;
-}
-html[data-ui-theme="neon"] #ceSetSheet :is(button,a) {
-  min-height: var(--ne-tap) !important;
-  height: auto !important;
-}
-html[data-ui-theme="neon"] .ce-ps-opt.on {
-  background: var(--ne-primary-dim) !important;
-  border: 1px solid var(--ne-border) !important;
-}
-html[data-ui-theme="neon"] .ce-ps-opt .ck {
-  color: var(--ne-primary) !important;
-}
-html[data-ui-theme="neon"] .ce-ps-sw.on {
-  background: var(--ne-primary) !important;
-}
-html[data-ui-theme="neon"] .ce-set-row,
-html[data-ui-theme="neon"] .ce-ps-row,
-html[data-ui-theme="neon"] .ce-uit-opt {
-  min-height: var(--ne-tap) !important;
-  color: var(--ne-text) !important;
-}
-html[data-ui-theme="neon"] .ce-set-pill {
-  background: var(--ne-primary-dim) !important;
-  color: var(--ne-primary) !important;
-  border: 1px solid var(--ne-border) !important;
-}
-html[data-ui-theme="neon"] .ce-uit-opt {
-  background: var(--ne-elevated) !important;
-  border: 1px solid var(--ne-border) !important;
-  border-radius: var(--ne-r-md) !important;
-}
-html[data-ui-theme="neon"] .ce-uit-opt[aria-pressed="true"] {
-  background: var(--ne-primary) !important;
-  color: var(--ne-ink) !important;
-  border-color: var(--ne-primary) !important;
-  box-shadow: var(--ne-shadow-sm) !important;
-  font-weight: 800 !important;
-}
-html[data-ui-theme="neon"] #ceResetDefaultsBtn {
-  min-height: var(--ne-tap) !important;
-  background: var(--ne-danger-dim) !important;
-  color: var(--ne-danger) !important;
-  border: 1px solid var(--ne-border-danger) !important;
-  border-radius: var(--ne-r-md) !important;
-}
-
-/* Keep UPI QR scannable on crisp white paper inside dark modals */
-html[data-ui-theme="neon"] #upiQrDynamic,
-html[data-ui-theme="neon"] #upiQrDynamic canvas,
-html[data-ui-theme="neon"] #upiQrDynamic img {
-  background: var(--ne-paper) !important;
-  border-radius: var(--ne-r-sm) !important;
-}
-
-/* Toasts, Empty & Loading States, Footer */
-html[data-ui-theme="neon"] #toast,
-html[data-ui-theme="neon"] .toast {
-  background: var(--ne-elevated) !important;
-  color: var(--ne-text) !important;
-  border: 1px solid var(--ne-primary) !important;
-  box-shadow: var(--ne-shadow-lg) !important;
-  border-radius: var(--ne-r-md) !important;
-}
-html[data-ui-theme="neon"] #siteFooter,
-html[data-ui-theme="neon"] footer {
-  background: var(--ne-surface-alt) !important;
-  border-top: 1px solid var(--ne-border-strong) !important;
-  color: var(--ne-muted) !important;
-}
-html[data-ui-theme="neon"] #siteFooter a,
-html[data-ui-theme="neon"] footer a {
-  color: var(--ne-primary) !important;
-}
-html[data-ui-theme="neon"] #siteFooter :is(a,button) {
-  min-height: var(--ne-tap) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  html[data-ui-theme="neon"] *,
-  html[data-ui-theme="neon"] *::before,
-  html[data-ui-theme="neon"] *::after {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-</style>
-<style id="ce-neon-light">
-/* v493 (Akki): neon light palette + bottom-nav active shape restored from v490 */
-html[data-ui-theme="neon"][data-theme="light"] {
-  color-scheme: light;
-  --ne-base: #F1F6F9;
-  --ne-surface: #FFFFFF;
-  --ne-surface-alt: #F6FAFC;
-  --ne-elevated: #FFFFFF;
-  --ne-elevated-hi: #EEF4F8;
-  --ne-border: rgba(8,145,178,.26);
-  --ne-border-strong: rgba(8,145,178,.48);
-  --ne-border-subtle: rgba(71,85,105,.18);
-  --ne-border-amber: rgba(180,83,9,.40);
-  --ne-border-success: rgba(4,120,87,.40);
-  --ne-border-danger: rgba(185,28,28,.40);
-  --ne-text: #0B1B22;
-  --ne-muted: #46626E;
-  --ne-ink: #FFFFFF;
-  --ne-paper: #FFFFFF;
-  --ne-primary: #0E7490;
-  --ne-primary-dim: rgba(14,116,144,.10);
-  --ne-primary-mid: rgba(14,116,144,.20);
-  --ne-amber: #92400E;
-  --ne-amber-dim: rgba(180,83,9,.12);
-  --ne-success: #047857;
-  --ne-success-dim: rgba(4,120,87,.12);
-  --ne-danger: #B91C1C;
-  --ne-danger-dim: rgba(185,28,28,.10);
-  --ne-backdrop: rgba(15,23,42,.42);
-  --ne-shadow-sm: 0 1px 3px rgba(15,23,42,.10);
-  --ne-shadow-md: 0 6px 18px rgba(15,23,42,.12);
-  --ne-shadow-lg: 0 12px 28px rgba(15,23,42,.16);
-  --ne-shadow-amber: 0 6px 16px rgba(15,23,42,.12);
-  --ne-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--ne-primary);
-  --ce-teal-ink: #0A5F58;
-}
-html[data-ui-theme="neon"][data-theme="light"][data-theme][data-theme] :is(.text-amber-500,.text-amber-600,.text-amber-700,.text-amber-800,.text-amber-900,.catalog-category-heading h3,.ce-col-meta) {
-  color: #1F6A73 !important;
-}
-html[data-ui-theme="neon"][data-theme="light"][data-theme][data-theme] :is(.text-emerald-600,.text-emerald-700,.promo-si-save) {
-  color: #0F5F2E !important;
-}
-html[data-ui-theme="neon"][data-theme="light"][data-theme][data-theme] #booksIntro p.text-xs.font-black.uppercase,
-html[data-ui-theme="neon"][data-theme="light"][data-theme][data-theme] .cs-kicker {
-  color: #1F6A73 !important;
-}
-html[data-ui-theme="neon"][data-theme="light"][data-theme][data-theme] #ceCd {
-  color: #0B4F5A !important;
-}
-html[data-ui-theme="neon"] .book-mrp {
-  color: var(--ne-muted) !important;
-}
-html[data-ui-theme="neon"] #ceCd {
-  color: var(--ne-primary) !important;
-}
-html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item:hover {
-  color: var(--ne-primary) !important;
-  background: transparent !important;
-}
-html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item.is-active,
-html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item.active,
-html[data-ui-theme="neon"] .ce-bottom-nav .ce-bn-item[aria-current="page"] {
-  color: var(--ne-primary) !important;
-  background: transparent !important;
-  border-color: transparent !important;
-}
-html[data-ui-theme="neon"] .ce-bn-glow {
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: var(--ne-r-md) !important;
-}
-/* Ask pill + floating Ask button: one solid teal-blue button in both themes.
-   The Crazy E-Book logo image stays exactly as it is; only the fill changes. */
-html[data-ui-theme="neon"] #ceAskNav.ce-bn-item > span,
-html[data-ui-theme="neon"] .cecb-fab .cecb-fab-label {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  color: inherit !important;
-}
-html[data-ui-theme="neon"] #ceAskNav.ce-bn-item .ce-bn-ico {
-  width: 30px !important;
-  height: 30px !important;
-  min-width: 30px !important;
-  display: block !important;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-html[data-ui-theme="neon"] .cecb-fab .cecb-fab-ava {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  overflow: hidden !important;
-}
-html[data-ui-theme="neon"] #ceAskNav.ce-bn-item .ce-bn-ico img,
-html[data-ui-theme="neon"] .cecb-fab .cecb-fab-ava img {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-}
-html[data-ui-theme="neon"][data-theme="light"] #ceAskNav.ce-bn-item {
-  background: linear-gradient(135deg, #0E7490 0%, #0C6B84 100%) !important;
-  color: #FFFFFF !important;
-  border-color: transparent !important;
-  box-shadow: 0 6px 16px rgba(12,107,132,.26) !important;
-}
-html[data-ui-theme="neon"][data-theme="dark"] #ceAskNav.ce-bn-item {
-  background: linear-gradient(135deg, #22D3EE 0%, #67E8F9 100%) !important;
-  color: #062229 !important;
-  border-color: transparent !important;
-  box-shadow: 0 6px 16px rgba(34,211,238,.28) !important;
-}
-html[data-ui-theme="neon"][data-theme="light"] .cecb-fab {
-  background-image: linear-gradient(135deg, #0E7490 0%, #0C6B84 100%) !important;
-  color: #FFFFFF !important;
-  border-color: transparent !important;
-}
-html[data-ui-theme="neon"][data-theme="dark"] .cecb-fab {
-  background-image: linear-gradient(135deg, #22D3EE 0%, #67E8F9 100%) !important;
-  color: #062229 !important;
-  border-color: transparent !important;
-}
-html[data-ui-theme="neon"] .ce-bn-glow::after {
-  background: var(--ne-primary) !important;
-  background-image: none !important;
-  box-shadow: none !important;
-}
-/* amber-filled buttons turn neon cyan in dark mode; keep their label dark so it reads */
-html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] [class~="bg-amber-400"]{color:#070B12!important}
-html[data-ui-theme="neon"][data-theme="dark"][data-theme][data-theme] :is(#writeReviewBtn,#tyWriteReviewBtn,#heroBuyBtn,#bundleCheckout,#checkoutNextBtn,#createPurchaseBtn,#payNowBtn){color:#070B12!important}
-</style>
 <style id=ce-fs-mobile>@media (max-width:767px){#ceWinMax.ce-corner{position:static!important;top:auto!important;right:auto!important;flex:0 0 auto;margin-left:10px;width:40px;height:40px;border-radius:9999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.9);display:flex!important;align-items:center;justify-content:center;z-index:3}#ceWinMax.ce-corner:before{content:"\26F6";font-size:17px;line-height:1;color:#0f172a}html[data-theme=dark] #ceWinMax.ce-corner{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}html[data-theme=dark] #ceWinMax.ce-corner:before{color:#e2e8f0}}html.ce-fs-fallback #ceBanner,html.ce-fs-fallback #ceSaleStrip,html.ce-fs-fallback .ce-bottom-nav,html.ce-fs-fallback .ce-win-titlebar{display:none!important}html.ce-fs-fallback main{padding-top:0!important}</style>
 <style id=ce-brand-nowrap>#siteBrand{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;-webkit-hyphens:none!important}</style>
 <style id="ce-glass-clear-v2">
@@ -5324,8 +4657,8 @@ html[data-theme="dark"] #ceApprovedPanel .ce-ok-disc{fill:rgba(52,211,153,.16)}
 #ceAdminPortalToggle[aria-checked="true"]{border-color:rgba(16,185,129,.45);background:rgba(236,253,245,.9)}
 #ceAdminPortalToggle[aria-checked="true"] .ce-apt-track{background:#10b981}
 #ceAdminPortalToggle[aria-checked="true"] .ce-apt-knob{transform:translateX(13px)}
-html[data-theme="dark"] #ceAdminPortalToggle,html[data-ui-theme="neon"] #ceAdminPortalToggle{background:rgba(19,29,43,.78);color:#e6edf7;border-color:rgba(245,158,11,.35);box-shadow:0 6px 16px rgba(0,0,0,.35)}
-html[data-theme="dark"] #ceAdminPortalToggle[aria-checked="true"],html[data-ui-theme="neon"] #ceAdminPortalToggle[aria-checked="true"]{background:rgba(6,78,59,.78);color:#ecfdf5;border-color:rgba(52,211,153,.55)}
+html[data-theme="dark"] #ceAdminPortalToggle{background:rgba(19,29,43,.78);color:#e6edf7;border-color:rgba(245,158,11,.35);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+html[data-theme="dark"] #ceAdminPortalToggle[aria-checked="true"]{background:rgba(6,78,59,.78);color:#ecfdf5;border-color:rgba(52,211,153,.55)}
 html[data-admin-portal-off="1"] #adminModal,html[data-admin-portal-off="1"] #adminAppNav,html[data-admin-portal-off="1"] #adminMoreSheet,html[data-admin-portal-off="1"] .ce-adminno{display:none !important}
 #ceTopCtrlGroup #ceWinMax{margin-left:0 !important}
 @media (max-width:520px){
@@ -6682,8 +6015,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         </button>
         <div id="ceUiPanel" class="ce-set-panel">
           <div class="grid grid-cols-2 gap-2" id="ceUiOptions">
-            <button type="button" data-uit="neon" class="ce-uit-opt" aria-pressed="true">Neon (default)</button>
-            <button type="button" data-uit="default" class="ce-uit-opt" aria-pressed="false">Site default (glossy)</button>
+            <button type="button" data-uit="default" class="ce-uit-opt" aria-pressed="true">Site default (glossy)</button>
             <button type="button" data-uit="matte" class="ce-uit-opt" aria-pressed="false">Matte (old look)</button>
             <button type="button" data-uit="neu" class="ce-uit-opt" aria-pressed="false">Neumorphism</button>
             <button type="button" data-uit="clay" class="ce-uit-opt" aria-pressed="false">Claymorphism</button>
@@ -12063,6 +11395,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         if (v == null || v === "") return;
         if (userWins && k !== "crazyebook-theme-v1") return;
         if (k === "ce-font-v1" && fontAliases[String(v)]) v = fontAliases[String(v)];
+        if (k === "ce-ui-theme-v1" && String(v) === "neon") v = "default";
         try { localStorage.setItem(k, String(v)); } catch (e) {}
         applied++;
         if (k === "crazyebook-theme-v1") {
@@ -12206,9 +11539,10 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
        one "Save as default" that writes STORE.siteDefaults for the whole site. */
     const CE_DS = [
       { id: "theme", label: "Theme / dark mode", opts: [["light", "Light"], ["dark", "Dark"]] },
+      { id: "ce-ui-theme-v1", label: "UI theme", opts: [["default", "Site default (glossy)"], ["matte", "Matte (old look)"], ["neu", "Neumorphism"], ["clay", "Claymorphism"], ["aurora", "Aurora gradients"], ["brutal", "Neo-Brutalism"], ["bento", "Bento grid"], ["outline", "Flat outline"], ["contrast", "High contrast"], ["minimal", "Minimal"], ["sky", "Sky blue (light mode)"]] },
       { id: "ce-nav-style-v1", label: "Navigation bar", opts: [["glass-glow", "Glass Pill Glow"], ["glass-spot", "Spotlight Beam"], ["glass-wave", "Liquid Wave Orb"], ["glass-stem", "Rising Bubble"], ["classic", "Classic"], ["glow", "Glow underline"], ["pill", "Floating pill"], ["compact", "Compact"], ["icons", "Icons only"], ["segment", "Segmented"], ["square", "Square edges"], ["dock", "Floating dock"]] },
       { id: "ce-pattern-v1", label: "Background pattern", opts: [["default", "None"], ["dots", "Dots"], ["grid", "Grid"], ["lines", "Diagonal lines"], ["cross", "Crosshatch"], ["waves", "Waves"], ["hex", "Hexagons"], ["stars", "Stars"], ["noise", "Noise"], ["circles", "Circles"], ["zigzag", "Zigzag"]] },
-      { id: "ce-font-v1", label: "Font", opts: [["default", "Site default"], ["serif", "Serif"], ["rounded", "Rounded"], ["mono", "Mono"], ["poppins", "Poppins"], ["nunito", "Nunito"], ["quicksand", "Quicksand"], ["merri", "Merriweather"], ["playfair", "Playfair"], ["caveat", "Handwritten"]] },
+      { id: "ce-font-v1", label: "Font", opts: [["default", "Modern Sans"], ["rounded", "Comic Book"], ["playfair", "Classic Serif"], ["slab", "Slab Typewriter"], ["mono", "Code Mono"], ["oswald", "Tall Condensed"], ["fredoka", "Bubbly Soft"], ["caveat", "Handwritten"], ["righteous", "Retro Tech"], ["kalam", "Student Pen"]] },
       { id: "ce-text-size-v1", label: "Text size", range: [80, 140, 5] },
       { id: "ce-line-v1", label: "Line spacing", opts: [["default", "Normal"], ["relaxed", "Relaxed"], ["tight", "Tight"], ["cosy", "Cosy"], ["loose", "Loose"], ["airy", "Airy"], ["xairy", "Extra airy"]] },
       { id: "ce-sound-style-v1", label: "Sound style", opts: [["chime", "Chime"], ["pop", "Pop"], ["click", "Click"], ["drop", "Drop"], ["bell", "Bell"], ["bubble", "Bubble"], ["wood", "Wood"], ["star", "Star"], ["calm", "Calm"], ["toy", "Toy"]] },
@@ -12235,6 +11569,8 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         if (cat.id === "theme") { ceDsVals[cat.id] = (STORE.defaultTheme === "dark") ? "dark" : "light"; return; }
         let v = saved[cat.id];
         if (v == null) { try { v = localStorage.getItem(cat.id); } catch (e) {} }
+        if (cat.id === "ce-ui-theme-v1" && String(v) === "neon") v = "default";
+        if (cat.id === "ce-font-v1") { var _fa = { serif: "playfair", merri: "slab", poppins: "fredoka", nunito: "fredoka", quicksand: "default" }; if (_fa[String(v)]) v = _fa[String(v)]; }
         if (v == null || v === "") v = cat.range ? String(cat.range[0] + (cat.range[1] - cat.range[0]) / 2) : cat.opts[0][0];
         ceDsVals[cat.id] = String(v);
       });
@@ -13342,11 +12678,11 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
 
       // UI theme picker (site-wide styles) + combinable effects
       var UIT_KEY = "ce-ui-theme-v1", FXP_KEY = "ce-fx-parallax-v1", FXH_KEY = "ce-fx-hover-v1";
-      var UIT_NAMES = { "neon": "Neon (default)", "default": "Glossy", "matte": "Matte", "neu": "Neumorphism", "clay": "Claymorphism", "aurora": "Aurora gradients", "brutal": "Neo-Brutalism", "bento": "Bento grid", "outline": "Flat outline", "contrast": "High contrast", "minimal": "Minimal", "sky": "Sky blue (light mode)" };
+      var UIT_NAMES = { "default": "Site default (glossy)", "matte": "Matte", "neu": "Neumorphism", "clay": "Claymorphism", "aurora": "Aurora gradients", "brutal": "Neo-Brutalism", "bento": "Bento grid", "outline": "Flat outline", "contrast": "High contrast", "minimal": "Minimal", "sky": "Sky blue (light mode)" };
       var pxPairs = null, pxTick = false;
       function uitGet(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
       function paintUiTheme() {
-        var t = uitGet(UIT_KEY, "neon"); if (!UIT_NAMES[t]) t = "neon"; /* v471 */
+        var t = uitGet(UIT_KEY, "default"); if (!UIT_NAMES[t]) { t = "default"; try { localStorage.setItem(UIT_KEY, "default"); } catch (e) {} }
         var p = uitGet(FXP_KEY, "1") === "1" ? "1" : "0", h = uitGet(FXH_KEY, "1") === "1" ? "1" : "0";
         var de = document.documentElement;
         de.dataset.uiTheme = t; de.dataset.fxParallax = p; de.dataset.fxHover = h;
@@ -13833,9 +13169,9 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         var W = nav.offsetWidth, H = nav.offsetHeight;
         if (!W || !H) return;
         var wide = W >= 520;
-        var hw = st === "glass-stem" ? (wide ? 50 : 40) : (wide ? 52 : 42);
-        var bh = (st === "glass-stem" ? (wide ? 22 : 20) : (wide ? 23 : 21)) + (bhExtra || 0);
-        var cr = st === "glass-stem" ? (wide ? 26 : 22) : (wide ? 28 : 23);
+        var hw = st === "glass-stem" ? (wide ? 50 : 40) : (wide ? 56 : 44);
+        var bh = (st === "glass-stem" ? (wide ? 22 : 20) : (wide ? 24 : 22)) + (bhExtra || 0);
+        var cr = st === "glass-stem" ? (wide ? 26 : 22) : (wide ? 30 : 24);
         if (bhExtra > 2) { hw -= Math.min(8, bhExtra * 0.45); }
         svg.setAttribute("viewBox", "0 0 " + W + " " + (H + 40));
         var d = ceBuildMorphPath(W, H, cx, hw, bh, cr);
@@ -13904,13 +13240,39 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         }
         glow.classList.add("is-on");
         var changed = !!(__ceLastNavEl && __ceLastNavEl !== active);
-        if (isWave) {
-          var targetCx = left + w / 2;
-          /* Snap orb + wave hump together cleanly so icon & bump never split apart */
-          __ceMorphCx = null;
-          ceAnimateMorph(nav, targetCx, !snap && changed && st === "glass-stem");
+        /* Exact mathematical icon centering inside the Liquid Wave Orb (x & y) */
+        try {
+          var allItems = nav.querySelectorAll(".ce-bn-item");
+          for (var i = 0; i < allItems.length; i++) {
+            var icEl = allItems[i].querySelector(".ce-bn-ico");
+            if (icEl && allItems[i] !== active) icEl.style.removeProperty("transform");
+          }
+          var orbEl = glow.querySelector(".ce-bn-orb");
+          var activeIco = active.querySelector(".ce-bn-ico");
+          if (st === "glass-wave" && orbEl && activeIco) {
+            var natCy = active.offsetTop + activeIco.offsetTop + activeIco.offsetHeight / 2;
+            var orbH = orbEl.offsetHeight || (nav.offsetWidth >= 520 ? 44 : 42);
+            var orbTop = parseFloat(getComputedStyle(orbEl).top);
+            if (isNaN(orbTop)) orbTop = -(orbH / 2);
+            var orbCy = orbTop + orbH / 2;
+            var dy = orbCy - natCy;
+            var icoCx = activeIco.offsetLeft + activeIco.offsetWidth / 2;
+            orbEl.style.left = icoCx + "px";
+            activeIco.style.setProperty("transform", "translateY(" + dy.toFixed(2) + "px) scale(1.06)", "important");
+            var targetCx = left + icoCx;
+            __ceMorphCx = null;
+            ceAnimateMorph(nav, targetCx, false);
+          } else {
+            if (orbEl) orbEl.style.left = "50%";
+            if (activeIco) activeIco.style.removeProperty("transform");
+            if (isWave) {
+              var targetCx2 = left + w / 2;
+              __ceMorphCx = null;
+              ceAnimateMorph(nav, targetCx2, !snap && changed && st === "glass-stem");
+            }
+          }
           if (snap === true) requestAnimationFrame(function () { glow.style.transition = ""; });
-        }
+        } catch (e) {}
         if (!snap && changed && st === "glass-stem") {
           nav.classList.remove("is-stem-pop");
           void nav.offsetWidth;
@@ -14934,7 +14296,7 @@ var CK='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 var BG={default:'#ffffff',ice:'#d8f1f5',paper:'#f5efe4',lavender:'#ebe7fc',rose:'#fbe8ef',sage:'#e2f0e6',sky:'#cde7fa',slate:'#e2e8f0'};
 var ACC={default:'#14b8a6',blue:'#3b82f6',violet:'#8b5cf6',pink:'#ec4899',orange:'#f59e0b',green:'#22c55e',red:'#ef4444',indigo:'#6366f1',cyan:'#06b6d4',lime:'#84cc16',rose:'#f43f5e',gold:'#eab308'};
 var FONT={default:"'Plus Jakarta Sans','Inter','CE Rupee',sans-serif",rounded:"'Comic Relief','Comic Neue','CE Rupee',sans-serif",playfair:"'Playfair Display',Georgia,'CE Rupee',serif",slab:"'Arvo',Georgia,'CE Rupee',serif",mono:"'JetBrains Mono',ui-monospace,Consolas,'CE Rupee',monospace",oswald:"'Oswald',Impact,'CE Rupee',sans-serif",fredoka:"'Fredoka','Plus Jakarta Sans','CE Rupee',sans-serif",caveat:"'Caveat','Segoe Print','CE Rupee',cursive",righteous:"'Righteous','CE Rupee',sans-serif",kalam:"'Kalam','Caveat','CE Rupee',cursive"};
-var UIP={neon:'background:linear-gradient(135deg,#070B12 52%,#22D3EE);border:1px solid rgba(34,211,238,.55)',default:'background:linear-gradient(135deg,#2dd4bf,#0e1b3d)',matte:'background:#1e293b',neu:'background:#2a3042;box-shadow:inset 2px 2px 4px rgba(0,0,0,.5),inset -2px -2px 4px rgba(255,255,255,.12)',clay:'background:#7dd3c8;border-radius:10px',aurora:'background:linear-gradient(120deg,#22d3ee,#a78bfa,#f472b6)',brutal:'background:#fde047;border:2px solid #000;box-shadow:2px 2px 0 #000',bento:'background:linear-gradient(90deg,#334155 48%,#0f172a 48% 52%,#475569 52%)',outline:'background:transparent;border:2px solid #14b8a6',contrast:'background:linear-gradient(90deg,#000 50%,#fff 50%)',minimal:'background:#f1f5f9',sky:'background:linear-gradient(135deg,#bae6fd,#38bdf8)'};
+var UIP={default:'background:linear-gradient(135deg,#2dd4bf,#0e1b3d)',matte:'background:#1e293b',neu:'background:#2a3042;box-shadow:inset 2px 2px 4px rgba(0,0,0,.5),inset -2px -2px 4px rgba(255,255,255,.12)',clay:'background:#7dd3c8;border-radius:10px',aurora:'background:linear-gradient(120deg,#22d3ee,#a78bfa,#f472b6)',brutal:'background:#fde047;border:2px solid #000;box-shadow:2px 2px 0 #000',bento:'background:linear-gradient(90deg,#334155 48%,#0f172a 48% 52%,#475569 52%)',outline:'background:transparent;border:2px solid #14b8a6',contrast:'background:linear-gradient(90deg,#000 50%,#fff 50%)',minimal:'background:#f1f5f9',sky:'background:linear-gradient(135deg,#bae6fd,#38bdf8)'};
 var COR={soft:'border-radius:8px',round:'border-radius:14px',sharp:'border-radius:1px',tight:'border-radius:4px',squircle:'border-radius:11px',pill:'border-radius:999px',leaf:'border-radius:12px 2px 12px 2px'};
 var BTN={default:'border-radius:7px',pill:'border-radius:999px',square:'border-radius:1px',round:'border-radius:10px',leaf:'border-radius:10px 2px 10px 2px',tab:'border-radius:8px 8px 2px 2px',blob:'border-radius:12px 4px 12px 4px'};
 var CARD={default:'box-shadow:0 3px 8px rgba(0,0,0,.4)',flat:'box-shadow:none',outlined:'box-shadow:none;border:2px solid #14b8a6',soft:'border-radius:10px',sharp:'border-radius:1px',glow:'box-shadow:0 0 8px #14b8a6',double:'border:3px double #14b8a6'};
@@ -17194,37 +16556,54 @@ html[data-theme="dark"] #ceHowToBadge {
   z-index: 98 !important;
 }
 
-/* 4. Liquid Wave Orb (glass-wave): clean separation between orb & active label */
+/* 4. Liquid Wave Orb (glass-wave): crisp centered orb + specular rim finishing */
 html[data-nav-style="glass-wave"] .ce-bn-orb {
   top: -21px !important;
-  width: 38px !important;
-  height: 38px !important;
+  width: 42px !important;
+  height: 42px !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
 }
-html[data-nav-style="glass-wave"] .ce-bn-item.is-active .ce-bn-ico {
-  transform: translateY(-19px) scale(1.08) !important;
+html[data-nav-style="glass-wave"] .ce-bn-orb::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, .72) 0%, rgba(255, 255, 255, 0) 48%);
+  pointer-events: none;
+}
+html[data-theme="dark"][data-nav-style="glass-wave"] .ce-bn-orb::after {
+  background: linear-gradient(155deg, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, 0) 48%);
+}
+html[data-nav-style="glass-wave"] .ce-bn-item .ce-bn-ico {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 3;
 }
 html[data-nav-style="glass-wave"] .ce-bn-item.is-active > span:last-child {
-  transform: translateY(3px) !important;
+  transform: translateY(4px) !important;
+  font-weight: 800 !important;
   position: relative;
   z-index: 2;
 }
 @media (min-width: 768px) {
   html[data-nav-style="glass-wave"] .ce-bn-orb {
     top: -22px !important;
-    width: 40px !important;
-    height: 40px !important;
-  }
-  html[data-nav-style="glass-wave"] .ce-bn-item.is-active .ce-bn-ico {
-    transform: translateY(-20px) scale(1.08) !important;
+    width: 44px !important;
+    height: 44px !important;
   }
 }
 
 /* 5. Make ALL non-glass nav styles visibly distinct even when Neon UI theme is active */
-html[data-ui-theme="neon"][data-nav-style="glow"] .ce-bn-glow {
+html[data-nav-style="glow"] .ce-bn-glow {
   background: transparent !important;
   box-shadow: none !important;
 }
-html[data-ui-theme="neon"][data-nav-style="glow"] .ce-bn-glow::after {
+html[data-nav-style="glow"] .ce-bn-glow::after {
   content: "" !important;
   position: absolute !important;
   left: 22% !important;
@@ -17235,7 +16614,7 @@ html[data-ui-theme="neon"][data-nav-style="glow"] .ce-bn-glow::after {
   background: var(--ne-primary) !important;
   box-shadow: 0 0 12px var(--ne-primary), 0 0 4px var(--ne-primary) !important;
 }
-html[data-ui-theme="neon"][data-nav-style="square"][data-nav-style] #ceBottomNav.ce-bottom-nav,
+html[data-nav-style="square"][data-nav-style] #ceBottomNav.ce-bottom-nav,
 html[data-nav-style="square"][data-nav-style] #ceBottomNav.ce-bottom-nav {
   border-radius: 0 !important;
 }
@@ -17246,21 +16625,21 @@ html[data-nav-style="segment"] .ce-bottom-nav .ce-bn-item + .ce-bn-item {
   border-left: 1px solid rgba(148, 163, 184, .32) !important;
   border-radius: 0 !important;
 }
-html[data-ui-theme="neon"][data-nav-style="compact"][data-nav-style] #ceBottomNav.ce-bottom-nav {
+html[data-nav-style="compact"][data-nav-style] #ceBottomNav.ce-bottom-nav {
   padding-top: 2px !important;
   padding-bottom: max(2px, env(safe-area-inset-bottom)) !important;
 }
-html[data-ui-theme="neon"][data-nav-style="compact"] .ce-bottom-nav .ce-bn-item {
+html[data-nav-style="compact"] .ce-bottom-nav .ce-bn-item {
   min-height: 36px !important;
 }
-html[data-ui-theme="neon"][data-nav-style="dock"][data-nav-style] #ceBottomNav.ce-bottom-nav,
+html[data-nav-style="dock"][data-nav-style] #ceBottomNav.ce-bottom-nav,
 html[data-nav-style="dock"][data-nav-style] #ceBottomNav.ce-bottom-nav {
   border-radius: 18px !important;
   bottom: 16px !important;
   box-shadow: 0 18px 42px rgba(2, 8, 23, .45), 0 0 0 1px rgba(34, 211, 238, .38) !important;
   padding: 6px 10px !important;
 }
-html[data-ui-theme="neon"][data-nav-style="pill"][data-nav-style] #ceBottomNav.ce-bottom-nav,
+html[data-nav-style="pill"][data-nav-style] #ceBottomNav.ce-bottom-nav,
 html[data-nav-style="pill"][data-nav-style] #ceBottomNav.ce-bottom-nav {
   border-radius: 9999px !important;
   border: 2px solid rgba(34, 211, 238, .55) !important;
@@ -17270,24 +16649,12 @@ html[data-nav-style="classic"] .ce-bn-glow {
   display: none !important;
 }
 @media (min-width: 768px) {
-  html[data-ui-theme="neon"][data-nav-style="classic"][data-nav-style] #ceBottomNav.ce-bottom-nav {
+  html[data-nav-style="classic"][data-nav-style] #ceBottomNav.ce-bottom-nav {
     border-radius: 16px !important;
     border-width: 1px !important;
   }
 }
 
-/* 6. Neon active pill & Library tabs: crisp solid fill, zero leftover gradient smear */
-html[data-ui-theme="neon"] body #books #filterPills > .category-btn.bg-slate-950,
-html[data-ui-theme="neon"] #filterPills > .active,
-html[data-ui-theme="neon"] #filterPills > [aria-pressed="true"],
-html[data-ui-theme="neon"] #ceSetBar button[aria-pressed="true"],
-html[data-ui-theme="neon"] .ce-lib-tabs button[aria-selected="true"] {
-  background-image: none !important;
-  background-color: var(--ne-primary) !important;
-  color: var(--ne-ink) !important;
-  border-color: var(--ne-primary) !important;
-  overflow: hidden;
-}
 
 /* 7. Tablet / narrow-desktop (641-960px) header tagline never collides with right controls */
 @media (min-width: 641px) and (max-width: 960px) {
@@ -17486,12 +16853,6 @@ html[data-nav-style="glass-stem"] .ce-bn-item .ce-bn-ico {
 html[data-theme="dark"] #ceReviewActionTop {
   background: #141c3c;
   border-bottom-color: rgba(148, 163, 184, .22);
-}
-html[data-ui-theme="neon"] #ceReviewActionTop {
-  background: var(--ne-surface, #0E1622);
-}
-html[data-ui-theme="neon"][data-theme="light"] #ceReviewActionTop {
-  background: #ffffff;
 }
 #ceReviewItemsWrap {
   max-height: min(40vh, 340px);
