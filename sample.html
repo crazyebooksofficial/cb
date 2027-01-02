@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -88,7 +88,6 @@
 </header>
 <main id="m"><div class="msg" id="st"><div class="spin"></div>Loading sample</div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="uploads/samples/index.js?v=610"></script>
 <script src="site/js/pdfedit.js?v=704"></script>
 <script>
 (function () {
@@ -98,12 +97,14 @@
   var title = (q.get("n") || "").slice(0, 120);
   var m = document.getElementById("m"), st = document.getElementById("st");
   try { if (window.CEEdit) CEEdit.init({ root: m, key: "s:" + (id || rel) }); } catch (e) {}
-  if (title) { document.getElementById("ttl").textContent = title; document.title = title + " sample | Crazy E-Book"; }
+  if (title) { document.getElementById("ttl").textContent = title; document.title = title + " sample | Crazy E-Books"; }
   var back = document.getElementById("back");
   back.addEventListener("click", function (e) { if (history.length > 1 && document.referrer && document.referrer.indexOf(location.origin) === 0) { e.preventDefault(); history.back(); } else if (window.opener) { e.preventDefault(); window.close(); } });
   var driveView = id ? "https://drive.google.com/file/d/" + id + "/view" : "";
   function fail() {
-    st.innerHTML = 'The sample could not be shown here.' + (driveView ? '<br><br><a class="btn pri" href="' + driveView + '">Open the sample</a>' : '');
+    st.innerHTML = driveView
+      ? 'The sample could not be shown here.<br><br><a class="btn pri" href="' + driveView + '">Open the sample</a>'
+      : 'Open any book\x27s <b>Free Sample</b> from the store to preview it here.<br><br><a class="btn pri" href="new.html#books">Browse books</a>';
     if (!st.parentNode) m.appendChild(st);
   }
   function showPages(pages) {
