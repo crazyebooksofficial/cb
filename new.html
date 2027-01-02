@@ -128,7 +128,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2027-01-02-z57";
+    var BUILD = "2027-01-02-z58";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -16890,6 +16890,39 @@ html:is([data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-
   }
   #ceHeroArt {
     right: 24px !important;
+  }
+}
+/* 22. z58: Prevent Free Sample / Add to Cart text from overflowing button borders in minimized PC windows */
+#bookGrid .book-card .book-actions > *,
+#bookGrid .book-card .book-actions button,
+#bookGrid .book-card .book-actions a,
+#bookGrid .book-card .sample-btn,
+#bookGrid .book-card .add-cart-btn {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+@media (min-width: 641px) and (max-width: 1240px) {
+  #bookGrid .book-card .book-actions {
+    gap: 6px !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) !important;
+  }
+  #bookGrid .book-card .book-actions button,
+  #bookGrid .book-card .book-actions a,
+  #bookGrid .book-card .sample-btn,
+  #bookGrid .book-card .add-cart-btn {
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    font-size: clamp(9.5px, 1.02vw, 11.5px) !important;
+    line-height: 1.2 !important;
+    padding: 6px 5px !important;
+    min-height: 38px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
   }
 }
 </style>
