@@ -128,7 +128,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2027-01-02-z55";
+    var BUILD = "2027-01-02-z56";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -16866,6 +16866,18 @@ html[data-theme="dark"] #ceReviewActionTop {
   #ceReviewItemsWrap {
     max-height: min(34vh, 260px);
   }
+}
+/* 20. z56: Remove oval focus-visible outline & active pill bg on Liquid Wave Orb / Rising Bubble taskbar items */
+.ce-bottom-nav .ce-bn-item:focus,
+.ce-bottom-nav .ce-bn-item:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+html:is([data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-nav .ce-bn-item.is-active {
+  background: transparent !important;
+}
+html:is([data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-nav .ce-bn-item:focus-visible .ce-bn-ico {
+  filter: drop-shadow(0 0 6px rgba(var(--ac-rgb), .95));
 }
 </style>
 </body>
