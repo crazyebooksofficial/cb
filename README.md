@@ -1,6 +1,6 @@
 # Crazy E-Book
 
-Student-friendly digital ebook storefront selling original coding guides, comics, 30-day plans, CUET prep, and self-improvement ebooks from ₹9 — with free sample PDFs and **instant automated UPI payment verification** powered by FamApp Payment Gateway.
+Student-friendly digital ebook storefront selling original coding guides, comics, 30-day plans, CUET prep, and self-improvement ebooks from ₹49 — with free sample PDFs and **instant automated UPI payment verification** powered by FamApp Payment Gateway.
 
 **Live site:** [https://crazyebooksofficial.github.io/cb/](https://crazyebooksofficial.github.io/cb/)
 
