@@ -128,7 +128,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2027-01-02-z53";
+    var BUILD = "2027-01-02-z54";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -7068,7 +7068,7 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         </div>
       </div>
 
-      <form id="purchaseForm" class="mt-5 space-y-3 rounded-2xl border border-slate-200 p-4"><p id="checkoutStepLabel" class="text-xs font-black uppercase tracking-widest text-indigo-600">Step 1 of 3 · Your details</p><div id="checkoutStepDetails" class="space-y-3"><div><label for="customerName" class="text-xs font-bold">Your name *</label><input id="customerName" required maxlength="120" autocomplete="name" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerWhatsapp" class="text-xs font-bold">WhatsApp number *</label><input id="customerWhatsapp" type="tel" required maxlength="40" autocomplete="tel" placeholder="10-digit WhatsApp number" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><p class="text-xs opacity-70">Used only for order support if ever needed.</p><p id="detailsError" class="hidden text-sm font-bold text-rose-600"></p><button id="checkoutNextBtn" type="button" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Next</button></div><div id="checkoutStepReview" class="hidden space-y-3"><div id="reviewItems" class="space-y-2"></div><div id="reviewOffer" class="space-y-2"></div><fieldset id="discountModeBox" class="hidden space-y-2 rounded-xl border border-slate-200 p-3"><legend class="px-1 text-xs font-black">Choose one discount</legend><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="combo" class="h-4 w-4"><span id="modeComboText">Combo saving</span></label><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="coupon" class="h-4 w-4"><span>Use a coupon code instead</span></label></fieldset><section id="couponSection" class="rounded-xl border border-slate-200 bg-slate-50 p-3" aria-label="Coupon discount"><label for="couponCodeInputCheckout" class="text-xs font-bold">Coupon code</label><div class="mt-1 flex gap-2"><input id="couponCodeInputCheckout" maxlength="32" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase" placeholder="Enter code"><button id="applyCouponBtn" type="button" class="rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white">Apply</button><button id="clearCouponBtn" type="button" class="hidden rounded-lg border px-3 py-2 text-xs font-bold">Clear</button></div><p id="couponStatus" class="mt-1 hidden text-xs font-bold" role="status" aria-live="polite"></p><div id="couponTotals" class="mt-2 space-y-1 border-t border-slate-200 pt-2 text-xs"><div class="flex justify-between"><span>Normal price</span><span id="couponOriginalTotal"></span></div><div id="comboSavingRow" class="hidden flex justify-between" style="color:#34d399"><span>Combo saving</span><span id="comboSavingTotal"></span></div><div id="couponDiscountRow" class="hidden flex justify-between text-amber-700"><span>Discount</span><span id="couponDiscountTotal"></span></div><div class="flex justify-between font-black"><span>You pay</span><span id="couponFinalTotal"></span></div></div></section><p id="purchaseFormError" class="hidden text-sm font-bold text-rose-600"></p><div class="flex gap-2"><button id="checkoutBackBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold">Back</button><button id="createPurchaseBtn" class="flex-1 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Create order and continue</button></div></div></form><a id="freeAccessLink" href="#" class="hidden mt-4 w-full rounded-xl bg-slate-950 px-5 py-3.5 text-center text-sm font-extrabold text-white">Open Free Book</a><div id="purchasePayment" class="hidden"><div id="checkoutSavedMessage" class="mt-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[13px] font-bold text-emerald-900"></div>
+      <form id="purchaseForm" class="mt-5 space-y-3 rounded-2xl border border-slate-200 p-4"><p id="checkoutStepLabel" class="text-xs font-black uppercase tracking-widest text-indigo-600">Step 1 of 3 · Your details</p><div id="checkoutStepDetails" class="space-y-3"><div><label for="customerName" class="text-xs font-bold">Your name *</label><input id="customerName" required maxlength="120" autocomplete="name" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><div><label for="customerWhatsapp" class="text-xs font-bold">WhatsApp number *</label><input id="customerWhatsapp" type="tel" required maxlength="40" autocomplete="tel" placeholder="10-digit WhatsApp number" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></div><p class="text-xs opacity-70">Used only for order support if ever needed.</p><p id="detailsError" class="hidden text-sm font-bold text-rose-600"></p><button id="checkoutNextBtn" type="button" class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Next</button></div><div id="checkoutStepReview" class="hidden space-y-3"><div id="ceReviewActionTop" class="ce-review-action-top space-y-2.5"><fieldset id="discountModeBox" class="hidden space-y-2 rounded-xl border border-slate-200 p-3"><legend class="px-1 text-xs font-black">Choose one discount</legend><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="combo" class="h-4 w-4"><span id="modeComboText">Combo saving</span></label><label class="flex cursor-pointer items-center gap-2 text-sm font-bold"><input type="radio" name="discountMode" value="coupon" class="h-4 w-4"><span>Use a coupon code instead</span></label></fieldset><section id="couponSection" class="rounded-xl border border-slate-200 bg-slate-50 p-3" aria-label="Coupon discount"><label for="couponCodeInputCheckout" class="text-xs font-bold">Coupon code</label><div class="mt-1 flex gap-2"><input id="couponCodeInputCheckout" maxlength="32" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase" placeholder="Enter code"><button id="applyCouponBtn" type="button" class="rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white">Apply</button><button id="clearCouponBtn" type="button" class="hidden rounded-lg border px-3 py-2 text-xs font-bold">Clear</button></div><p id="couponStatus" class="mt-1 hidden text-xs font-bold" role="status" aria-live="polite"></p><div id="couponTotals" class="mt-2 space-y-1 border-t border-slate-200 pt-2 text-xs"><div class="flex justify-between"><span>Normal price</span><span id="couponOriginalTotal"></span></div><div id="comboSavingRow" class="hidden flex justify-between" style="color:#34d399"><span>Combo saving</span><span id="comboSavingTotal"></span></div><div id="couponDiscountRow" class="hidden flex justify-between text-amber-700"><span>Discount</span><span id="couponDiscountTotal"></span></div><div class="flex justify-between font-black"><span>You pay</span><span id="couponFinalTotal"></span></div></div></section><p id="purchaseFormError" class="hidden text-sm font-bold text-rose-600"></p><div class="flex gap-2"><button id="checkoutBackBtn" type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold">Back</button><button id="createPurchaseBtn" class="flex-1 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300">Create order and continue</button></div></div><div id="ceReviewItemsWrap" class="ce-review-items-wrap space-y-2"><p id="ceReviewItemsLabel" class="text-[11px] font-extrabold uppercase tracking-wider opacity-60">Books in this order</p><div id="reviewItems" class="space-y-2"></div><div id="reviewOffer" class="space-y-2"></div></div></div></form><a id="freeAccessLink" href="#" class="hidden mt-4 w-full rounded-xl bg-slate-950 px-5 py-3.5 text-center text-sm font-extrabold text-white">Open Free Book</a><div id="purchasePayment" class="hidden"><div id="checkoutSavedMessage" class="mt-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[13px] font-bold text-emerald-900"></div>
       <div id="paymentCollectBox" class="mt-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-center">
         <div id="ceAmountCard" class="rounded-xl border border-slate-200 bg-white px-3 py-2">
           <div id="ceAmtLabel" class="text-xs font-bold uppercase tracking-widest text-slate-400">Exact Payable Amount</div>
@@ -17473,6 +17473,38 @@ html[data-nav-style="glass-stem"] .ce-bn-glow,
 html[data-nav-style="glass-wave"] .ce-bn-item .ce-bn-ico,
 html[data-nav-style="glass-stem"] .ce-bn-item .ce-bn-ico {
   transition-duration: .24s !important;
+}
+/* 19. z54: Sticky top Review Action & Summary panel + independently scrollable items list below */
+#ceReviewActionTop {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, .22);
+  background: #ffffff;
+}
+html[data-theme="dark"] #ceReviewActionTop {
+  background: #141c3c;
+  border-bottom-color: rgba(148, 163, 184, .22);
+}
+html[data-ui-theme="neon"] #ceReviewActionTop {
+  background: var(--ne-surface, #0E1622);
+}
+html[data-ui-theme="neon"][data-theme="light"] #ceReviewActionTop {
+  background: #ffffff;
+}
+#ceReviewItemsWrap {
+  max-height: min(40vh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 4px;
+  padding-bottom: 4px;
+}
+@media (max-width: 640px) {
+  #ceReviewItemsWrap {
+    max-height: min(34vh, 260px);
+  }
 }
 </style>
 </body>
