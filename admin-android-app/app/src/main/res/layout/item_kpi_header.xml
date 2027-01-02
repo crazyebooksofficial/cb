@@ -1,41 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 1.8.9: the amount tiles used to cut the number off ("₹1568...."). The tiles are now weighted
+     so the two rupee tiles get the wider share, and the text size is worked out in code
+     (MainActivity.fitStat) from the real width of the number, so a long amount shrinks instead of
+     being ellipsised. Nothing here is allowed to ellipsise. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="10dp"
+    android:layout_marginTop="8dp"
     android:baselineAligned="false"
     android:orientation="horizontal">
 
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="64dp"
-        android:layout_weight="1"
+        android:layout_height="66dp"
+        android:layout_weight="0.82"
         android:background="@drawable/bg_kpi_tile"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="8dp">
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="7dp">
 
         <TextView
             android:id="@+id/tvStatTotal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="10sp"
-            android:autoSizeStepGranularity="1sp"
-            android:autoSizeTextType="uniform"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"
             android:text="0"
             android:textColor="@color/ce_text"
-            android:textSize="18sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"
@@ -46,35 +47,32 @@
 
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="64dp"
+        android:layout_height="66dp"
         android:layout_marginStart="8dp"
-        android:layout_weight="1"
+        android:layout_weight="0.82"
         android:background="@drawable/bg_kpi_tile"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="8dp">
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="7dp">
 
         <TextView
             android:id="@+id/tvStatPending"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="10sp"
-            android:autoSizeStepGranularity="1sp"
-            android:autoSizeTextType="uniform"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"
             android:text="0"
             android:textColor="@color/ce_warn_text"
-            android:textSize="18sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"
@@ -85,23 +83,19 @@
 
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="64dp"
+        android:layout_height="66dp"
         android:layout_marginStart="8dp"
-        android:layout_weight="1"
+        android:layout_weight="1.18"
         android:background="@drawable/bg_kpi_tile"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="8dp">
+        android:paddingHorizontal="5dp"
+        android:paddingVertical="7dp">
 
         <TextView
             android:id="@+id/tvStatToday"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeStepGranularity="1sp"
-            android:autoSizeTextType="uniform"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
@@ -114,6 +108,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"
@@ -124,23 +119,19 @@
 
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="64dp"
+        android:layout_height="66dp"
         android:layout_marginStart="8dp"
-        android:layout_weight="1"
+        android:layout_weight="1.18"
         android:background="@drawable/bg_kpi_tile"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="8dp">
+        android:paddingHorizontal="5dp"
+        android:paddingVertical="7dp">
 
         <TextView
             android:id="@+id/tvStatLifetime"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeStepGranularity="1sp"
-            android:autoSizeTextType="uniform"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
@@ -153,6 +144,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:singleLine="true"

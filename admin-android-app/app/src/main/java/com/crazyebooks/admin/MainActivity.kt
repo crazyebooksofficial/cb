@@ -22,6 +22,7 @@ import android.provider.Settings
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -576,6 +577,54 @@ class MainActivity : AppCompatActivity() {
 
     /* -------------------------------------------------------------------- KPI */
 
+    /* 1.8.9: the stat tiles size their own text. The count tiles only ever hold a couple of
+       digits, so they run at a fixed size; the rupee tiles carry an amount that grows, so their
+       text shrinks to whatever fits the tile instead of ending in "...". */
+    private val STAT_COUNT_MAX_SP = 17f
+    private val STAT_COUNT_MIN_SP = 12f
+    private val STAT_MONEY_MAX_SP = 18f
+    private val STAT_MONEY_MIN_SP = 8f
+
+    /**
+     * Put [text] in a one line stat tile at the largest size that still fits its width.
+     *
+     * The layout used to rely on autoSizeTextType, which did not shrink the amount on the phone
+     * (the tiles showed "₹1568...."), so the size is worked out here from the real measured width
+     * of the text: start at [maxSp], scale down by the ratio of available width to text width,
+     * stop at [minSp]. Ellipsis is cleared so a tile can never show dots - the number shrinks.
+     */
+    private fun fitStat(tv: TextView?, text: String, maxSp: Float, minSp: Float, retry: Boolean = true) {
+        tv ?: return
+        try {
+            if (tv.text?.toString() != text) tv.text = text
+            tv.ellipsize = null
+            tv.maxLines = 1
+            val scaled = resources.displayMetrics.scaledDensity
+            val maxPx = maxSp * scaled
+            val minPx = minSp * scaled
+            val avail = (tv.width - tv.paddingLeft - tv.paddingRight).toFloat()
+            if (avail <= 0f) {
+                /* The first paint can land before the header row is laid out; fit it once the tile
+                   has a width instead of guessing a size. One retry only. */
+                if (retry) tv.post { fitStat(tv, text, maxSp, minSp, false) }
+                return
+            }
+            var px = maxPx
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, px)
+            var guard = 0
+            while (guard++ < 24) {
+                val w = tv.paint.measureText(text)
+                if (w <= avail || px <= minPx) break
+                val next = (px * (avail / w) * 0.98f).coerceAtLeast(minPx)
+                if (next >= px) break
+                px = next
+                tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, px)
+            }
+        } catch (t: Throwable) {
+            notes.add("stat fit failed: " + android.util.Log.getStackTraceString(t))
+        }
+    }
+
     /* ------------------------------------------------------------------- feed */
 
     /**
@@ -739,10 +788,14 @@ class MainActivity : AppCompatActivity() {
         val today = paidList
             .filter { Ui.parseCreatedAt(it.createdAt) >= todayStart && !Ui.isTestOrder(it) }
             .sumOf { it.price }
-        tvStatTotal?.text = total.toString()
-        tvStatPending?.text = pending.toString()
-        tvStatToday?.text = Ui.rupees(today)
-        tvStatLifetime?.text = Ui.rupees(paidList.filter { !Ui.isTestOrder(it) }.sumOf { it.price })
+        fitStat(tvStatTotal, total.toString(), STAT_COUNT_MAX_SP, STAT_COUNT_MIN_SP)
+        fitStat(tvStatPending, pending.toString(), STAT_COUNT_MAX_SP, STAT_COUNT_MIN_SP)
+        fitStat(tvStatToday, Ui.rupees(today), STAT_MONEY_MAX_SP, STAT_MONEY_MIN_SP)
+        fitStat(
+            tvStatLifetime,
+            Ui.rupees(paidList.filter { !Ui.isTestOrder(it) }.sumOf { it.price }),
+            STAT_MONEY_MAX_SP, STAT_MONEY_MIN_SP
+        )
         paintCounts(base)
         paintCapMeter(base)
     }
@@ -867,7 +920,7 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     val lifetime = SupabaseApi.fetchLifetimeRevenue(token)
                         ?: orders.filter { it.paymentStatus.equals("Paid", true) }.sumOf { it.price }
-                    tvStatLifetime?.text = Ui.rupees(lifetime)
+                    fitStat(tvStatLifetime, Ui.rupees(lifetime), STAT_MONEY_MAX_SP, STAT_MONEY_MIN_SP)
                 }
             }.onFailure { err ->
                 /* A failed fetch is shown, not a silent kick back to the login screen: the message

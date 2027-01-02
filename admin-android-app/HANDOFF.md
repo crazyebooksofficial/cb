@@ -182,3 +182,22 @@ Already there, verified rather than rebuilt
 versionCode 22, versionName 1.6.6.
 
 1.6.6 hand-off marker: 2026-12-30T15:44:17Z
+
+## 1.8.9 - the stat tiles stop cutting the amount off
+
+His screenshot showed "₹1568...." in the Today and Lifetime tiles: the number was ellipsised
+instead of shrinking. The layout had autoSizeTextType on those TextViews, but it did not shrink
+the amount on the phone, so the size is now worked out in code.
+
+- `MainActivity.fitStat(tv, text, maxSp, minSp)`: sets the text, clears the ellipsis, then measures
+  the real text width at maxSp and scales the size down (0.98 safety margin) until it fits the
+  tile, never below minSp. If the tile has no width yet on the first paint it re-runs once after
+  layout. A longer amount simply gets a smaller number; a tile can never show "...".
+- Count tiles (Approved, Pending): fixed 17sp, weight 0.82 - a count is never long.
+- Rupee tiles (Today, Lifetime): 18sp max, 8sp floor, weight 1.18 - the wider share goes to the
+  amounts, so a lakh-scale number still reads.
+- Row spacing: 8dp above the row, 8dp between tiles, 66dp tall, 1dp between number and label.
+- Nothing else changed: header, operations card, order cards, buttons, bottom bar untouched.
+- versionCode 38, versionName 1.8.9, same signing key as 1.8.8.
+
+1.8.9 hand-off marker: 2027-01-02T11:15:00Z
