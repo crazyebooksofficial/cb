@@ -128,7 +128,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2027-01-02-z52";
+    var BUILD = "2027-01-02-z53";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -13885,15 +13885,31 @@ html[data-theme="dark"] #adminDashboardView input[type="date"]:focus {
         if (!nav || !glow) return;
         var active = nav.querySelector(".ce-bn-item.is-active");
         if (!active) { glow.classList.remove("is-on"); __ceLastNavEl = null; return; }
-        glow.style.width = active.offsetWidth + "px";
-        glow.style.transform = "translateX(" + active.offsetLeft + "px)";
-        glow.classList.add("is-on");
+        var nr = nav.getBoundingClientRect();
+        var ar = active.getBoundingClientRect();
+        var w = ar.width || active.offsetWidth;
+        var left = (nr.width && ar.width) ? (ar.left - nr.left - (nav.clientLeft || 0)) : active.offsetLeft;
         var st = document.documentElement.dataset.navStyle || "";
+        var isWave = (st === "glass-wave" || st === "glass-stem");
+        if (snap === true || isWave) {
+          glow.style.transition = "none";
+          glow.style.width = w + "px";
+          glow.style.transform = "translateX(" + left + "px)";
+          void glow.offsetWidth;
+          if (snap !== true && !isWave) glow.style.transition = "";
+        } else {
+          glow.style.transition = "";
+          glow.style.width = w + "px";
+          glow.style.transform = "translateX(" + left + "px)";
+        }
+        glow.classList.add("is-on");
         var changed = !!(__ceLastNavEl && __ceLastNavEl !== active);
-        if (st === "glass-wave" || st === "glass-stem") {
-          var targetCx = active.offsetLeft + active.offsetWidth / 2;
-          if (snap === true) __ceMorphCx = null;
+        if (isWave) {
+          var targetCx = left + w / 2;
+          /* Snap orb + wave hump together cleanly so icon & bump never split apart */
+          __ceMorphCx = null;
           ceAnimateMorph(nav, targetCx, !snap && changed && st === "glass-stem");
+          if (snap === true) requestAnimationFrame(function () { glow.style.transition = ""; });
         }
         if (!snap && changed && st === "glass-stem") {
           nav.classList.remove("is-stem-pop");
@@ -17389,6 +17405,74 @@ html[data-ui-theme="neon"] .ce-lib-tabs button[aria-selected="true"] {
 #ceFontOptions button[data-font],
 #ceSetSheet .ce-ps-opt .tx {
   line-height: 1.25;
+}
+/* 15. z53: #toast clears even the protruding Liquid Wave Orb circle */
+#toast {
+  bottom: calc(128px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* 16. z53: Distinct Classic, Floating Pill, and Floating Dock nav styles on desktop & Neon */
+html[data-nav-style="classic"][data-nav-style][data-nav-style] #ceBottomNav.ce-bottom-nav {
+  border-radius: 14px !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: rgba(148, 163, 184, .34) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .14) !important;
+  bottom: 8px !important;
+  padding: 4px 10px !important;
+}
+html[data-nav-style="classic"] .ce-bn-glow,
+html[data-nav-style="classic"] .ce-bn-item::after {
+  display: none !important;
+}
+html[data-nav-style="pill"][data-nav-style][data-nav-style] #ceBottomNav.ce-bottom-nav {
+  border-radius: 9999px !important;
+  border: 2px solid var(--ne-primary, #22D3EE) !important;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, .22) !important;
+  bottom: 12px !important;
+  padding: 5px 12px !important;
+}
+html[data-nav-style="pill"] .ce-bn-glow::after {
+  display: none !important;
+}
+html[data-nav-style="pill"] .ce-bottom-nav .ce-bn-item.is-active {
+  background: rgba(34, 211, 238, .18) !important;
+  border-radius: 9999px !important;
+}
+html[data-nav-style="dock"][data-nav-style][data-nav-style] #ceBottomNav.ce-bottom-nav {
+  border-radius: 22px !important;
+  border: 1px solid rgba(148, 163, 184, .42) !important;
+  border-bottom: 3px solid var(--ne-primary, #22D3EE) !important;
+  box-shadow: 0 20px 44px rgba(2, 8, 23, .42) !important;
+  bottom: 20px !important;
+  padding: 9px 20px !important;
+}
+html[data-nav-style="dock"] .ce-bottom-nav .ce-bn-item {
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+html[data-nav-style="dock"] .ce-bottom-nav .ce-bn-item.is-active .ce-bn-ico {
+  transform: translateY(-2px) scale(1.1) !important;
+}
+
+/* 17. z53: Tablet (768-1024px) hero 4-card fan stacks cleanly below text instead of overlapping subtitle */
+@media (min-width: 768px) and (max-width: 1024px) {
+  #ceHeroArt {
+    position: relative !important;
+    right: auto !important;
+    top: auto !important;
+    left: auto !important;
+    margin: 22px auto 0 !important;
+    zoom: .86;
+  }
+}
+
+/* 18. z53: Lock orb glow & wave transition speed so data-anim="slow" never desyncs them */
+html[data-nav-style="glass-wave"] .ce-bn-glow,
+html[data-nav-style="glass-stem"] .ce-bn-glow,
+html[data-nav-style="glass-wave"] .ce-bn-item .ce-bn-ico,
+html[data-nav-style="glass-stem"] .ce-bn-item .ce-bn-ico {
+  transition-duration: .24s !important;
 }
 </style>
 </body>
