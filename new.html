@@ -128,7 +128,7 @@ function cePendingReload() {
 }
 (function () {
   try {
-    var BUILD = "2027-01-02-z56";
+    var BUILD = "2027-01-02-z57";
     var KEY = "ce-build-reloaded";
     fetch("ce-version.json?t=" + Date.now(), { cache: "no-store", signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
       .then(function (r) { return r.json(); })
@@ -16878,6 +16878,19 @@ html:is([data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-
 }
 html:is([data-nav-style="glass-wave"],[data-nav-style="glass-stem"]) .ce-bottom-nav .ce-bn-item:focus-visible .ce-bn-ico {
   filter: drop-shadow(0 0 6px rgba(var(--ac-rgb), .95));
+}
+/* 21. z57: Reserve clean right clearance on desktop hero so text never touches #ceHeroArt 4-card fan */
+@media (min-width: 1025px) {
+  #heroSection .hero-intro {
+    max-width: calc(100% - 470px) !important;
+    padding-right: 12px !important;
+  }
+  #heroSection .hero-intro p.max-w-xl {
+    max-width: 100% !important;
+  }
+  #ceHeroArt {
+    right: 24px !important;
+  }
 }
 </style>
 </body>
